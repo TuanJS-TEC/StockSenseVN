@@ -28,7 +28,9 @@ import { ApiError } from './errors.js';
 import { createFixtureMarketRepository, createPostgresMarketRepository, PRICE_RANGES } from './market/repository.js';
 import { parseRange } from './market/nlp-news.js';
 import { createNewsHub, startNewsListener } from './market/news-hub.js';
-import { startLiveBoard } from './market/live-board.js';
+import { externalSymbolDetail, startLiveBoard } from './market/live-board.js';
+import { createDnseChart, INTRADAY_RESOLUTIONS, SYMBOL_PATTERN } from './market/dnse-chart.js';
+import { createTtlCache } from './market/ttl-cache.js';
 import { startPriceCatchup } from './market/price-catchup.js';
 import { createPdfReport, formatReportValue } from './reports/pdf.js';
 
@@ -52,10 +54,23 @@ const market = databaseEnabled ? createPostgresMarketRepository(pool) : createFi
 // demo prices, which have no real previous session to anchor quotes to.
 const liveBoardInterval = Number(process.env.LIVE_BOARD_INTERVAL_MS ?? 3000);
 const liveBoard = liveBoardInterval > 0 ? startLiveBoard({ intervalMs: liveBoardInterval, logger: app.log }) : null;
+// The end-of-day board (several LATERAL joins) and the status are read by every page at once (shell, overview,
+// summary, price board): keep them a few seconds. The SSI overlay below still runs on every call.
+if (databaseEnabled) {
+  const marketCache = createTtlCache({ maxEntries: 4 });
+  for (const [name, ttl] of [['board', 10_000], ['status', 30_000]]) {
+    const load = market[name].bind(market);
+    market[name] = () => marketCache.get(name, load, ttl);
+  }
+}
 if (liveBoard && databaseEnabled) {
-  const eodBoard = market.board.bind(market);
+  const eodBoard = market.board;
   market.board = async () => liveBoard.merge(await eodBoard());
 }
+// DNSE candles: intraday chart of any symbol, and daily bars of listed stocks the database does not track.
+// DNSE_CHART_ENABLED=false turns both off (symbol pages then only cover database symbols, as before).
+const dnseChart = process.env.DNSE_CHART_ENABLED === 'false' ? null : createDnseChart();
+const externalQuote = (symbol) => (dnseChart && SYMBOL_PATTERN.test(symbol) ? liveBoard?.quote(symbol) ?? null : null);
 const postgresAuth = databaseEnabled ? createPostgresAuthRepository(pool) : null;
 const passwordResets = databaseEnabled ? createPasswordResetRepository(pool) : null;
 const registration = databaseEnabled ? createRegistrationRepository(pool) : null;
@@ -868,16 +883,38 @@ app.get('/api/v1/reports/journal.pdf', { preHandler: [requireCapability('reports
 
 app.get('/api/v1/symbols/:symbol', { preHandler: requireCapability('symbols.read') }, async (request, reply) => {
   const item = await market.symbol(request.params.symbol);
-  if (!item) return fail(reply, request, 404, 'NOT_FOUND', 'Không tìm thấy mã cổ phiếu.');
-  return envelope(item);
+  // Listed stocks outside the database still open, from their SSI board row (chart from DNSE, no forecasts).
+  const quote = item ? null : externalQuote(request.params.symbol.toUpperCase());
+  if (!item && !quote) return fail(reply, request, 404, 'NOT_FOUND', 'Không tìm thấy mã cổ phiếu.');
+  return envelope(item ?? externalSymbolDetail(quote));
 });
 
 app.get('/api/v1/symbols/:symbol/prices', { preHandler: requireCapability('history.read') }, async (request, reply) => {
   const symbol = request.params.symbol.toUpperCase();
   const range = request.query.range ?? '3m';
   if (!PRICE_RANGES.includes(range)) return fail(reply, request, 422, 'VALIDATION_ERROR', 'Khoảng thời gian không hợp lệ.');
-  const data = await market.prices(symbol, range);
+  let data = await market.prices(symbol, range);
+  if (!data && externalQuote(symbol)) {
+    try { data = await dnseChart.daily(symbol, range); } catch (error) {
+      request.log.warn({ err: error, symbol }, 'DNSE daily bars failed');
+      return fail(reply, request, 502, 'UPSTREAM_ERROR', 'Không lấy được dữ liệu giá từ DNSE, vui lòng thử lại.');
+    }
+  }
   return data ? envelope(data) : fail(reply, request, 404, 'NOT_FOUND', 'Không tìm thấy dữ liệu giá cho mã này.');
+});
+
+// Intraday candles (1, 5, 15, 30 minutes, 1 hour) from DNSE, cached a few seconds during the session.
+app.get('/api/v1/symbols/:symbol/intraday', { preHandler: requireCapability('history.read') }, async (request, reply) => {
+  if (!dnseChart) return fail(reply, request, 404, 'FEATURE_DISABLED', 'Biểu đồ trong phiên đang tắt.');
+  const symbol = request.params.symbol.toUpperCase();
+  const resolution = request.query.resolution ?? '5';
+  if (!SYMBOL_PATTERN.test(symbol) || !Object.hasOwn(INTRADAY_RESOLUTIONS, resolution)) {
+    return fail(reply, request, 422, 'VALIDATION_ERROR', 'Mã hoặc khung thời gian không hợp lệ (1, 5, 15, 30, 1H).');
+  }
+  try { return envelope(await dnseChart.intraday(symbol, resolution)); } catch (error) {
+    request.log.warn({ err: error, symbol, resolution }, 'DNSE intraday bars failed');
+    return fail(reply, request, 502, 'UPSTREAM_ERROR', 'Không lấy được dữ liệu trong phiên từ DNSE, vui lòng thử lại.');
+  }
 });
 
 app.get('/api/v1/symbols/:symbol/history.csv', { preHandler: requireCapability('history.csv.export') }, async (request, reply) => {

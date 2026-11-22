@@ -1,4 +1,5 @@
 import { API_BASE_URL, download, request } from './client.js';
+import { cached } from './cache.js';
 
 const toQuery = (filters = {}) => new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== '' && value != null).map(([key, value]) => [key, String(value)]));
 
@@ -28,9 +29,9 @@ export const realApi = {
     deleteAccount: (password) => request('/me', { method: 'DELETE', body: JSON.stringify({ password }) }),
   },
   market: {
-    status: () => request('/market/status'),
+    status: () => cached('market.status', 30_000, () => request('/market/status')),
     summary: () => request('/market/summary'),
-    board: () => request('/market/board'),
+    board: () => cached('market.board', 15_000, () => request('/market/board')),
     // Electronic board: every listed stock with bid/ask depth, plus index cards ({ updatedAt, vn30, indices, rows }).
     live: () => request('/market/live'),
     // Server-sent events: `board` carries { updatedAt, rows (changed only), indices? }. `open` also fires on
@@ -48,7 +49,7 @@ export const realApi = {
       sync();
       return () => { document.removeEventListener('visibilitychange', sync); source?.close(); source = null; };
     },
-    symbols: () => request('/symbols'),
+    symbols: () => cached('market.symbols', 60_000, () => request('/symbols')),
     industries: () => request('/industries'),
   },
   screener: {
@@ -103,6 +104,8 @@ export const realApi = {
   symbols: {
     detail: (symbol) => request(`/symbols/${encodeURIComponent(symbol)}`),
     prices: (symbol, range = '6m') => request(`/symbols/${encodeURIComponent(symbol)}/prices?range=${encodeURIComponent(range)}`),
+    // Intraday candles from DNSE: resolution 1, 5, 15, 30 (minutes) or 1H; { items: [{ time (unix s), open, high, low, close, volume }] }.
+    intraday: (symbol, resolution) => request(`/symbols/${encodeURIComponent(symbol)}/intraday?resolution=${encodeURIComponent(resolution)}`),
     nlpNews: (symbol, { from, to } = {}) => request(`/symbols/${encodeURIComponent(symbol)}/nlp-news${from && to ? `?from=${from}&to=${to}` : ''}`),
     nlpNewsTimes: (symbol) => request(`/symbols/${encodeURIComponent(symbol)}/nlp-news/times`),
     // Server-sent events: `news` fires when this symbol's news changed. `open` also fires on automatic reconnects,

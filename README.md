@@ -1,6 +1,6 @@
 # StockSense VN (IDSS)
 
-Hệ thống hỗ trợ quyết định đầu tư cổ phiếu (Investment Decision Support System) cho thị trường Việt Nam: xem tín hiệu dự báo T+2/T+5, theo dõi watchlist và cảnh báo, sàng lọc cổ phiếu, tự lập Trade Plan, ghi Portfolio và Journal, xuất báo cáo PDF, nhận thông báo qua email/Telegram.
+Hệ thống hỗ trợ quyết định đầu tư cổ phiếu (Investment Decision Support System) cho thị trường Việt Nam: xem dải giá dự báo và mức biến động T+2/T+5, theo dõi watchlist và cảnh báo, sàng lọc cổ phiếu, tự lập Trade Plan, ghi Portfolio và Journal, xuất báo cáo PDF, nhận thông báo qua email/Telegram.
 
 > Dự báo, tín hiệu, Trade Plan và nội dung Chat chỉ mang tính tham khảo, **không phải tư vấn đầu tư**. Hệ thống không đặt lệnh giao dịch.
 
@@ -14,7 +14,7 @@ Hiện trạng: các chức năng không phụ thuộc mô hình AI đã chạy 
 | API | Node.js 22, Fastify 5, pg, pdfkit, nodemailer (`apps/api`) |
 | Worker | Node.js: đồng bộ giá SSI, tin tức, cảnh báo, gửi thông báo, pipeline hằng ngày (`apps/worker`) |
 | Thư viện dùng chung | Vai trò và quyền, chính sách mật khẩu, tính R:R và khối lượng (`packages/core`) |
-| CSDL | PostgreSQL 17 qua Docker Compose; migration ở `db/migrations` (001–023) |
+| CSDL | PostgreSQL 17 qua Docker Compose; migration ở `db/migrations`|
 
 ```text
 apps/api        REST API /api/v1
@@ -135,6 +135,7 @@ Bật quên mật khẩu: `PASSWORD_RESET_ENABLED=true` và `VITE_PASSWORD_RESET
 | `REPORT_FONT_PATH` | Bắt buộc để xuất PDF tiếng Việt: `apps/api/assets/fonts/NotoSans-Regular.ttf` (thiếu thì API trả 503 `REPORT_FONT_NOT_CONFIGURED`) |
 | `COOKIE_SECURE` | Đặt `true` khi chạy sau HTTPS |
 | `HISTORY_CSV_EXPORT_ENABLED`, `VITE_HISTORY_CSV_EXPORT_ENABLED` | Bật xuất CSV lịch sử giá cho Analyst |
+| `VITE_UI_THEME`, `VITE_NON_MODEL_CHART` | Giao diện focus, mã ngoài mô hình vẫn mở được trang biểu đồ đầy đủ |
 
 Không đưa tệp `.env` lên kho mã.
 
