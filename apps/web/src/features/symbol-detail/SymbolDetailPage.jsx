@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../api/index.js';
 import { navigate } from '../../app/navigation.js';
-import { NOT_ANALYSED } from '../../app/symbolAccess.js';
+import { NON_MODEL_CHART, NOT_ANALYSED } from '../../app/symbolAccess.js';
 import { CandleChart } from './CandleChart.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { hasCapability } from '@stocksense/core/access';
@@ -22,6 +22,8 @@ const formatPercent = (value) => (value == null ? '—' : `${value > 0 ? '+' : v
 const signClass = (value) => (value > 0 ? 'c-up' : value < 0 ? 'c-down' : 'c-hold');
 const toneClass = (tone) => `tone-${tone}`;
 const formatDate = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('vi-VN') : '—');
+// Price source of the daily bars: SSI (database), DNSE (listed stocks outside the database) or demo data.
+const SOURCE_NAMES = { live: 'SSI', dnse: 'DNSE' };
 
 export function SymbolDetailPage({ symbol }) {
   const { user } = useAuth();
@@ -47,7 +49,7 @@ export function SymbolDetailPage({ symbol }) {
     let active = true;
     setLoading(true); setError(''); setTab('trade'); setNewsRange(null);
     api.symbols.detail(symbol)
-      .then((detail) => (detail.analysisEnabled === false ? { detail, limited: true }
+      .then((detail) => (detail.analysisEnabled === false && !NON_MODEL_CHART ? { detail, limited: true }
         : Promise.all([api.symbols.prices(symbol, 'all'), api.market.status().catch(() => null)])
           .then(([prices, status]) => ({ detail, prices, status }))))
       .then((result) => { if (active) setData(result); })
@@ -63,7 +65,9 @@ export function SymbolDetailPage({ symbol }) {
   const chartBars = useMemo(() => (full ? adjustedBars(data.prices.items) : []), [data?.prices]);
   // The detail carries the news flags (recentNews, missingNews): reload it when the news changed.
   const reloadFlags = useCallback(() => api.symbols.detail(symbol).then((detail) => setData((prev) => (prev && !prev.limited && prev.detail.symbol === detail.symbol ? { ...prev, detail } : prev)), () => {}), [symbol]);
-  const nlp = useNlpNews(symbol, Boolean(full) && !loading, newsRange, reloadFlags);
+  // Stocks outside the database (detail.external) have no news, watchlist, plans or reports: those need a symbols row.
+  const external = Boolean(data?.detail?.external);
+  const nlp = useNlpNews(symbol, Boolean(full) && !loading && !external, newsRange, reloadFlags);
   // Referentially stable unless the sessions change: a new array makes CandleChart rebuild (zoom/pan reset).
   const newsDaysKey = nlp.times ? nlp.times.items.map(newsSession).join(',') : '';
   const newsDays = useMemo(() => (newsDaysKey ? newsDaysKey.split(',') : []), [newsDaysKey]);
@@ -101,8 +105,12 @@ export function SymbolDetailPage({ symbol }) {
   const t2 = detail.forecasts?.t2; const t5 = detail.forecasts?.t5;
   const fcPrice = { changePercent: quote.changePercent ?? detail.changePercent };
   const newsItem = (item) => <NlpNewsItem key={item.id} item={item} symbol={symbol} open={openNews.has(item.id)} onToggle={() => toggleNews(item.id)} />;
-  const priceSource = prices.sourceStatus === 'live' ? 'giá SSI' : 'giá minh họa';
+  const sourceName = SOURCE_NAMES[prices.sourceStatus];
+  const priceSource = sourceName ? `giá ${sourceName}` : 'giá minh họa';
   const closeTone = quote.tones.close;
+  // Symbols outside the model keep the chart, indicators and history; only the forecast parts are left out.
+  const modelled = detail.analysisEnabled !== false;
+  const tabs = [['trade', 'Giao dịch'], ...(modelled ? [['fc', 'Dự báo']] : []), ...(external ? [] : [['news', 'Tin tức']]), ['hist', 'Lịch sử giá']];
 
   return <main className="content">
     <div><button className="btn sm" type="button" onClick={goBack}><Icon name="back" />Quay lại</button></div>
@@ -114,17 +122,18 @@ export function SymbolDetailPage({ symbol }) {
           <span className={`num ${toneClass(closeTone)}`}>{quote.change == null ? '' : `${quote.change > 0 ? '+' : quote.change < 0 ? '−' : ''}${money.format(Math.abs(quote.change))} (${formatPercent(quote.changePercent)})`}</span>
           <span className="small muted">đóng cửa {formatDate(quote.date)} · {priceSource}</span></div></div>
       <div className="actions">
-        {canWatch && <button className="btn" type="button" disabled={watchBusy} onClick={toggleWatch}><Icon name={watching ? 'star' : 'plus'} />{watching ? 'Đang theo dõi' : 'Thêm watchlist'}</button>}
-        {canPlan && <button className="btn" type="button" onClick={() => navigate(`/plans?symbol=${encodeURIComponent(symbol)}`)}><Icon name="target" />Lập Trade Plan</button>}
-        <button className="btn" type="button" onClick={() => api.reports.symbol(symbol).catch((e) => setActionError(e.message))}><Icon name="pdf" />Xuất PDF</button>
-        {canExportHistory && <button className="btn" type="button" onClick={() => api.symbols.historyCsv(symbol).catch((e) => setActionError(e.message))}><Icon name="dl" />CSV giá</button>}
+        {canWatch && !external && <button className="btn" type="button" disabled={watchBusy} onClick={toggleWatch}><Icon name={watching ? 'star' : 'plus'} />{watching ? 'Đang theo dõi' : 'Thêm watchlist'}</button>}
+        {canPlan && !external && <button className="btn" type="button" onClick={() => navigate(`/plans?symbol=${encodeURIComponent(symbol)}`)}><Icon name="target" />Lập Trade Plan</button>}
+        {!external && <button className="btn" type="button" onClick={() => api.reports.symbol(symbol).catch((e) => setActionError(e.message))}><Icon name="pdf" />Xuất PDF</button>}
+        {canExportHistory && !external && <button className="btn" type="button" onClick={() => api.symbols.historyCsv(symbol).catch((e) => setActionError(e.message))}><Icon name="dl" />CSV giá</button>}
       </div>
     </div>
     {actionError && <div className="note bad" role="alert">{actionError}</div>}
-    <div className="tabs" role="tablist">{[['trade', 'Giao dịch'], ['fc', 'Dự báo'], ['news', 'Tin tức'], ['hist', 'Lịch sử giá']].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>)}
-      <button type="button" disabled title="Cần mô hình AI">Giải thích mô hình <span className="tag">Sắp có</span></button></div>
+    {!modelled && <div className="note info" role="status"><b>{NOT_ANALYSED}.</b> Mã này chưa áp dụng mô hình nên không có dự báo T+2/T+5; giá, biểu đồ nến theo phút/giờ/ngày và chỉ báo kỹ thuật vẫn đầy đủ.{external ? ' Mã chưa có trong hệ thống: giá lấy từ bảng giá SSI và biểu đồ DNSE, chưa có tin tức và watchlist.' : ''}</div>}
+    <div className="tabs" role="tablist">{tabs.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>)}
+      {modelled && <button type="button" disabled title="Cần mô hình AI">Giải thích mô hình <span className="tag">Sắp có</span></button>}</div>
 
-    {tab === 'trade' && <div className="quote-layout">
+    {tab === 'trade' && <div className={`quote-layout${modelled ? '' : ' no-forecast'}`}>
       <section className="card quote-stats">
         <div className="limits">
           <div><span className="muted small">Tham chiếu</span><b className="num tone-ref">{money.format(quote.reference ?? 0)}</b></div>
@@ -151,23 +160,23 @@ export function SymbolDetailPage({ symbol }) {
         <dl className="kv">
           <dt>Sàn</dt><dd>{detail.exchange}</dd>
           <dt>Ngành</dt><dd>{detail.industry || '—'}</dd>
-          <dt>Dữ liệu giá</dt><dd>{prices.sourceStatus === 'live' ? 'SSI, cuối ngày' : 'Minh họa'}</dd>
+          <dt>Dữ liệu giá</dt><dd>{sourceName ? `${sourceName}, cuối ngày` : 'Minh họa'}</dd>
           <dt>Trạng thái</dt><dd><DataStatusChips flags={detail.dataFlags} /></dd>
         </dl>
         <div className="small muted">Tham chiếu, trần, sàn của phiên gần nhất, tính từ phiên trước đó theo biên độ {detail.exchange === 'HOSE' ? '±7%' : detail.exchange === 'HNX' ? '±10%' : '±15%'} và bước giá của sàn.</div>
       </section>
       <section className="card chart"><div className="card-h"><h2>Biểu đồ giá</h2><span className="small muted">{prices.items.length} phiên · đến {formatDate(prices.latestDate)} · giá điều chỉnh</span></div>
-        <CandleChart bars={chartBars} newsDays={newsDays} /></section>
-      <section className="card quote-forecast"><div className="card-h"><h2>Dự báo biến động</h2></div>
+        <CandleChart bars={chartBars} newsDays={newsDays} symbol={symbol} /></section>
+      {modelled && <section className="card quote-forecast"><div className="card-h"><h2>Dự báo biến động</h2></div>
         <ForecastCard horizon="t2" forecast={t2} dueDate={addTradingDays(t2?.dataDate ?? status?.dataDate, 2, status?.holidays)} {...fcPrice} />
         <ForecastCard horizon="t5" forecast={t5} dueDate={addTradingDays(t5?.dataDate ?? status?.dataDate, 5, status?.holidays)} {...fcPrice} />
         {forecastStateNote(status?.state) && <div className="small muted">{forecastStateNote(status?.state)}.</div>}
         <div className="small muted">{RANGE_CAPTION}</div>
         <Disclaimer />
-      </section>
+      </section>}
     </div>}
 
-    {tab === 'fc' && <>
+    {tab === 'fc' && modelled && <>
       {status?.state === 'experimental' && <div className="note warn"><b>{EXPERIMENTAL_FORECAST_NOTE}.</b> {RANGE_CAPTION}</div>}
       {status?.state === 'demo' && <div className="note info">Dự báo hiển thị là <b>dữ liệu mẫu</b> trong khi mô hình AI chưa triển khai; giá thị trường {prices.sourceStatus === 'live' ? 'lấy từ SSI' : 'là dữ liệu minh họa'}.</div>}
       <div className="fcs"><ForecastCard horizon="t2" forecast={t2} dueDate={addTradingDays(t2?.dataDate ?? status?.dataDate, 2, status?.holidays)} {...fcPrice} /><ForecastCard horizon="t5" forecast={t5} dueDate={addTradingDays(t5?.dataDate ?? status?.dataDate, 5, status?.holidays)} {...fcPrice} /></div>
@@ -194,7 +203,7 @@ export function SymbolDetailPage({ symbol }) {
       <div className="small muted" style={{ marginTop: 8 }}>Mới nhất trước. Cảm xúc chấm bằng PhoBERT (AI_Core).</div>
     </section>}
 
-    {tab === 'hist' && <section className="card"><div className="card-h"><h2>Lịch sử giá theo phiên</h2><span className="small muted">{prices.sourceStatus === 'live' ? 'Nguồn SSI' : 'Dữ liệu minh họa'} · giá khớp thực tế; +/− so với tham chiếu (đã tính chia cổ tức, thưởng cổ phiếu)</span></div>
+    {tab === 'hist' && <section className="card"><div className="card-h"><h2>Lịch sử giá theo phiên</h2><span className="small muted">{sourceName ? `Nguồn ${sourceName}` : 'Dữ liệu minh họa'} · {prices.sourceStatus === 'dnse' ? 'giá đã điều chỉnh;' : 'giá khớp thực tế;'} +/− so với tham chiếu (đã tính chia cổ tức, thưởng cổ phiếu)</span></div>
       <div className="tw" style={{ maxHeight: 520, overflowY: 'auto' }}><table><thead><tr><th>Ngày</th><th className="r">Mở cửa</th><th className="r">Cao</th><th className="r">Thấp</th><th className="r">Đóng cửa</th><th className="r">+/−</th><th className="r">%</th><th className="r">Khối lượng</th><th className="r">Giá trị (tỷ)</th></tr></thead>
         <tbody>{stats.history.map((row) => <tr key={row.date}><td className="num">{formatDate(row.date)}</td>
           <td className="r num">{row.open == null ? '—' : money.format(row.open)}</td><td className="r num">{row.high == null ? '—' : money.format(row.high)}</td>

@@ -14,6 +14,7 @@
     "./quote": "./src/market/quote.js",
     "./calendar": "./src/market/calendar.js",
     "./symbol-groups": "./src/market/symbolGroups.js",
+    "./intraday": "./src/market/intraday.js",
     "./password": "./src/auth/passwordPolicy.js"
   }
 }

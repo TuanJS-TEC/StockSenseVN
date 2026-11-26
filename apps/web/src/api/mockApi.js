@@ -119,11 +119,14 @@ export const mockApi = {
     },
     async login({ email, password, role }) {
       await delay();
-      if ((password !== (demoPasswords.get(email?.trim().toLowerCase()) ?? defaultDemoPassword(role))) || !validRoles.has(role) || !email?.includes('@')) {
+      const normalizedEmail = email?.trim().toLowerCase() ?? '';
+      const resolvedRole = role ?? [...mockUsers.values()].find((item) => item.email === normalizedEmail)?.role;
+      if ((password !== (demoPasswords.get(normalizedEmail) ?? defaultDemoPassword(resolvedRole))) || !validRoles.has(resolvedRole) || !email?.includes('@')) {
         const error = new Error('Email hoặc mật khẩu demo không đúng.');
         error.status = 401;
         throw error;
       }
+      role = resolvedRole;
       const user = {
         id: `demo-${role}`,
         email: email.trim().toLowerCase(),
@@ -475,6 +478,26 @@ export const mockApi = {
         Object.assign(bar, { adjOpen: bar.open, adjHigh: bar.high, adjLow: bar.low, adjClose: bar.close });
       });
       return { symbol, currency: 'VND', interval: '1d', sourceStatus: 'demo', latestDate: points.at(-1).date, items: points };
+    },
+    // Demo intraday candles: 5 sessions of 09:00-11:30 and 13:00-14:45 Vietnam time ending 2026-10-07.
+    async intraday(symbol, resolution = '5') {
+      await delay();
+      const item = marketMock.symbols.items.find((row) => row.symbol === symbol);
+      if (!item) { const error = new Error('Không tìm thấy mã cổ phiếu.'); error.status = 404; throw error; }
+      const step = { 1: 60, 5: 300, 15: 900, 30: 1800, '1H': 3600 }[resolution] ?? 300;
+      const items = [];
+      let close = item.closePrice;
+      for (let day = 4; day >= 0; day -= 1) {
+        const open = Date.UTC(2026, 9, 7 - day, 2, 0) / 1000; // 09:00 VN
+        for (let time = open; time < open + 5.75 * 3600; time += step) {
+          const minutes = (time - open) / 60;
+          if (minutes >= 150 && minutes < 240) continue; // lunch break 11:30-13:00
+          const next = Math.max(100, Math.round((close * (1 + Math.sin((time / step + symbol.length) / 5) * 0.002)) / 50) * 50);
+          items.push({ time, open: close, high: Math.max(close, next) + 50, low: Math.min(close, next) - 50, close: next, volume: 5_000 + ((time / step) * 7919) % 20_000 });
+          close = next;
+        }
+      }
+      return { symbol, resolution, currency: 'VND', source: 'demo', items };
     },
     async nlpNews() { await delay(); return { items: [] }; },
     async nlpNewsTimes() { await delay(); return { items: [] }; },

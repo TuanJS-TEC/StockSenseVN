@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../api/index.js';
 import { navigate } from '../../app/navigation.js';
-import { Disclaimer } from '../../app/icons.jsx';
+import { Disclaimer, Icon } from '../../app/icons.jsx';
 
 const suggestions = ['Giá FPT hôm nay?', 'Dự báo T+5 của VCB', 'Tin mới về HPG', 'VN-Index hôm nay thế nào?', 'Danh mục của tôi', 'R:R là gì?'];
 const time = new Intl.DateTimeFormat('vi-VN', { timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
@@ -80,7 +80,7 @@ export function ChatPage() {
       <aside className="card chat-sessions"><div className="card-h"><div><h2>Phiên chat</h2><p className="small muted">Riêng tư theo tài khoản</p></div><button className="btn sm pri" type="button" onClick={createSession} disabled={busy}>Mới</button></div>
         {sessions.length ? <div className="chat-session-list">{sessions.map((session) => <div className={`chat-session ${session.id === selectedId ? 'selected' : ''}`} key={session.id}>
           <button type="button" className="chat-session-select" onClick={() => { setSelectedId(session.id); setError(''); }}><b>{session.title}</b><small>{new Date(session.updated_at).toLocaleDateString('vi-VN')} · {session.message_count} tin nhắn</small></button>
-          <button type="button" className="text-button chat-session-delete" aria-label={`Xóa phiên ${session.title}`} disabled={busy} onClick={() => removeSession(session.id)}>×</button>
+          <button type="button" className="chat-session-delete" aria-label={`Xóa phiên ${session.title}`} title="Xóa phiên" disabled={busy} onClick={() => removeSession(session.id)}><Icon name="close" /></button>
         </div>)}</div> : <p className="empty-row">Chưa có phiên chat. Gửi câu hỏi đầu tiên để tạo phiên.</p>}
       </aside>
       <section className="card chat-conversation" aria-label="Nội dung hội thoại">

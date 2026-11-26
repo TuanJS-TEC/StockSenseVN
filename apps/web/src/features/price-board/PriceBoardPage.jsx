@@ -1,52 +1,28 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../api/index.js';
-import { openSymbol } from '../../app/symbolAccess.js';
+import { NON_MODEL_CHART, openSymbol, pickSymbol } from '../../app/symbolAccess.js';
+import { useSymbolFocus } from '../../app/symbolFocus.js';
+import { UI_FOCUS } from '../../app/uiTheme.js';
+import { limitPosition } from '../../components/boardFormat.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { hasCapability } from '@stocksense/core/access';
 import { priceTone } from '@stocksense/core/price-board';
 import { Disclaimer, Icon } from '../../app/icons.jsx';
 import { MiniLab } from '../../components/forecast.jsx';
+import { liveBoard, useLiveBoard } from './liveBoardStore.js';
 
 // Electronic price board (bảng giá điện tử): every listed stock with 3-level bid/ask, matched trade and foreign flows,
-// fed by the API's SSI poller over Server-Sent Events. Display only, no order entry.
+// fed by the API's SSI poller over Server-Sent Events (kept app-wide in liveBoardStore.js). Display only, no order entry.
+// Rows painted in the first frame; the rest of a tab (up to ~900 on UPCoM) follows in a transition.
+const FIRST_ROWS = 60;
 const priceFmt = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const intFmt = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const pointFmt = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const px = (value) => (value ? priceFmt.format(value / 1000) : ''); // thousand VND
 const vol = (value) => (value ? intFmt.format(value / 10) : ''); // lots of 10 shares
 const signed = (value, format) => (value == null ? '' : `${value > 0 ? '+' : value < 0 ? '−' : ''}${format(Math.abs(value))}`);
+const VIEW_KEY = 'ss-board-view';
 const SESSIONS = { ATO: 'Phiên mở cửa (ATO)', LO: 'Khớp lệnh liên tục', ATC: 'Phiên đóng cửa (ATC)', PT: 'Thỏa thuận', C: 'Đã đóng cửa' };
-
-// Flattened cell values of a row: what is compared to decide which cells flash.
-function cellsOf(row) {
-  const cells = { reference: row.reference, ceiling: row.ceiling, floor: row.floor, price: row.price, matchedVolume: row.matchedVolume,
-    change: row.change, changePercent: row.changePercent, volume: row.volume, avg: row.avg, high: row.high, low: row.low,
-    foreignBuy: row.foreignBuy, foreignSell: row.foreignSell, foreignRoom: row.foreignRoom };
-  for (let i = 0; i < 3; i += 1) {
-    [cells[`bp${i}`], cells[`bv${i}`]] = row.bids?.[i] ?? [];
-    [cells[`ap${i}`], cells[`av${i}`]] = row.asks?.[i] ?? [];
-  }
-  return cells;
-}
-
-const fromSnapshot = (snapshot) => ({
-  updatedAt: snapshot.updatedAt, indices: snapshot.indices ?? [], vn30: new Set(snapshot.vn30 ?? []),
-  rows: new Map(snapshot.rows.map((row) => [row.symbol, { ...row, cells: cellsOf(row), flash: {} }])),
-});
-
-// Changed rows from the stream; a cell's flash counter re-keys it so its highlight animation replays.
-function applyUpdate(board, update) {
-  if (!board) return board;
-  const rows = new Map(board.rows);
-  for (const row of update.rows) {
-    const previous = rows.get(row.symbol);
-    const cells = cellsOf(row);
-    const flash = { ...previous?.flash };
-    if (previous) for (const id of Object.keys(cells)) if (cells[id] !== previous.cells[id]) flash[id] = (flash[id] ?? 0) + 1;
-    rows.set(row.symbol, { ...row, cells, flash });
-  }
-  return { ...board, rows, updatedAt: update.updatedAt, indices: update.indices ?? board.indices };
-}
 
 // Cell id, format and colour of each column after the symbol.
 function buildColumns(showPercent) {
@@ -103,15 +79,19 @@ function useFitWidth() {
   return ref;
 }
 
-const BoardRow = memo(function BoardRow({ row, columns, watched, tracked, forecasts }) {
-  const clickable = tracked !== undefined;
-  const open = () => clickable && openSymbol(row.symbol, tracked.analysisEnabled);
+const BoardRow = memo(function BoardRow({ row, columns, watched, tracked, forecasts, selected }) {
+  // Every listed stock opens its chart; without VITE_NON_MODEL_CHART only database symbols do (old behaviour).
+  // Focus layout: a click shows the symbol in the context column, a double click (or Enter) opens the pop-up.
+  const clickable = NON_MODEL_CHART || tracked !== undefined;
+  const open = () => clickable && openSymbol(row.symbol, tracked?.analysisEnabled);
+  const pick = () => clickable && pickSymbol(row.symbol, tracked?.analysisEnabled);
   const symbolTone = priceTone(row.price || row.reference, row);
-  return <tr className={clickable ? 'click' : ''} tabIndex={clickable ? 0 : undefined} onClick={open}
-    onKeyDown={(event) => { if (event.key === 'Enter') open(); }}>
+  const modelled = NON_MODEL_CHART ? tracked?.analysisEnabled === true : tracked !== undefined;
+  return <tr className={`${clickable ? 'click' : ''}${selected ? ' sel' : ''}`} tabIndex={clickable ? 0 : undefined} onClick={pick}
+    onDoubleClick={UI_FOCUS ? open : undefined} onKeyDown={(event) => { if (event.key === 'Enter') open(); }}>
     <th scope="row" className={`bd-sym tone-${symbolTone}`} title={row.name}>
       {watched && <span className="watch-dot" title="Trong watchlist"><Icon name="star" filled /></span>}{row.symbol}
-      {clickable && <span className="bd-tracked" title="Có phân tích StockSense">•</span>}
+      {modelled && <span className="bd-tracked" title="Có phân tích StockSense">•</span>}
     </th>
     {columns.map(({ id, fmt, tone, cls = '' }) => {
       const flash = row.flash[id];
@@ -123,32 +103,52 @@ const BoardRow = memo(function BoardRow({ row, columns, watched, tracked, foreca
   </tr>;
 });
 
+// Card view of the focus layout: price, change, where the price sits between floor and ceiling, volume, forecasts.
+const BoardCard = memo(function BoardCard({ row, tracked, selected }) {
+  const clickable = NON_MODEL_CHART || tracked !== undefined;
+  const open = () => clickable && openSymbol(row.symbol, tracked?.analysisEnabled);
+  const tone = priceTone(row.price || row.reference, row);
+  const modelled = NON_MODEL_CHART ? tracked?.analysisEnabled === true : tracked !== undefined;
+  const at = limitPosition(row.price || row.reference, row);
+  const ref = limitPosition(row.reference, row);
+  return <div className={`fx-card${selected ? ' sel' : ''}`} role="button" tabIndex={clickable ? 0 : undefined} aria-disabled={!clickable}
+    onClick={() => clickable && pickSymbol(row.symbol, tracked?.analysisEnabled)} onDoubleClick={open} onKeyDown={(event) => { if (event.key === 'Enter') open(); }}>
+    <div className="fx-card-h"><b className={`tone-${tone}`}>{row.symbol}{modelled && <span className="bd-tracked" title="Có phân tích StockSense">•</span>}</b><small title={row.name}>{row.name}</small></div>
+    <div className="fx-card-px num"><span key={row.flash.price ?? 0} className={`fx-px tone-${tone}${row.flash.price ? ' flash' : ''}`}>{px(row.price || row.reference) || '—'}</span>
+      <span className={`fx-pc tone-${tone}`}>{signed(row.changePercent, (n) => `${pointFmt.format(n)}%`) || '—'}</span></div>
+    <span className="fx-limit" title="Vị trí giá giữa sàn và trần">{at != null && <><i className="ref" style={{ left: `${ref * 100}%` }} /><i className={`dot tone-${tone}`} style={{ left: `${at * 100}%` }} /></>}</span>
+    <div className="fx-card-f num"><span>KL {vol(row.volume) || '—'}</span>
+      {modelled ? <span><MiniLab forecast={tracked?.forecasts?.t5} /></span> : <span className="chip no-analysis">Chỉ giá</span>}</div>
+  </div>;
+});
+
 export function PriceBoardPage() {
   const { user } = useAuth();
   const canWatch = hasCapability(user.role, 'watchlist.manage.self');
-  const [board, setBoard] = useState(null);
-  const [error, setError] = useState('');
-  const [tracked, setTracked] = useState(new Map()); // symbol -> { analysisEnabled, forecasts }
+  const { board, error, tracked } = useLiveBoard(); // tracked: symbol -> { analysisEnabled, forecasts }
   const [watchlist, setWatchlist] = useState(new Set());
   const [tab, setTab] = useState('HOSE');
   const [query, setQuery] = useState('');
   const [showPercent, setShowPercent] = useState(false);
   const boardRef = useFitWidth();
+  const [rowLimit, setRowLimit] = useState(FIRST_ROWS);
+  const [view, setView] = useState(() => { try { return UI_FOCUS && localStorage.getItem(VIEW_KEY) === 'cards' ? 'cards' : 'table'; } catch { return 'table'; } });
+  const { selected } = useSymbolFocus();
+  const pickView = (value) => { setView(value); try { localStorage.setItem(VIEW_KEY, value); } catch { /* not remembered */ } };
 
+  useEffect(() => liveBoard.retain(), []);
   useEffect(() => {
     let active = true;
-    const load = () => api.market.live().then((snapshot) => { if (active) { setBoard(fromSnapshot(snapshot)); setError(''); } })
-      .catch((requestError) => { if (active) setError(requestError.message || 'Không tải được bảng giá.'); });
-    load();
-    let connected = false; // the first `open` follows the initial load; later ones are reconnects that missed events
-    const stopStream = api.market.liveStream((update) => { if (active) setBoard((current) => applyUpdate(current, update)); },
-      () => { if (connected) load(); connected = true; });
-    api.market.board().then((result) => {
-      if (active) setTracked(new Map(result.items.map((item) => [item.symbol, { analysisEnabled: item.analysisEnabled, forecasts: item.forecasts }])));
-    }).catch(() => {});
     if (canWatch) api.watchlist.list().then((result) => { if (active) setWatchlist(new Set(result.items.map((item) => item.symbol))); }).catch(() => {});
-    return () => { active = false; stopStream(); };
+    return () => { active = false; };
   }, [canWatch]);
+  // First rows in this frame, the rest of the tab right after without blocking input.
+  useEffect(() => {
+    if (rowLimit === Infinity || !board) return undefined;
+    const frame = requestAnimationFrame(() => startTransition(() => setRowLimit(Infinity)));
+    return () => cancelAnimationFrame(frame);
+  }, [rowLimit, board]);
+  const pickTab = (value) => { setRowLimit(FIRST_ROWS); setTab(value); setQuery(''); };
 
   const columns = useMemo(() => buildColumns(showPercent), [showPercent]);
   const tabs = [...(canWatch ? [['watch', 'Danh mục theo dõi']] : []), ['tracked', 'Mã phân tích'], ['HOSE', 'HOSE'], ['VN30', 'VN30'], ['HNX', 'HNX'], ['UPCOM', 'UPCOM']];
@@ -172,7 +172,9 @@ export function PriceBoardPage() {
     <div className="pagehead"><div><h1>Bảng giá</h1>
       <p className="small">
         {board.updatedAt ? <>Cập nhật <b className="num">{new Date(board.updatedAt).toLocaleTimeString('vi-VN')}</b></> : 'Chưa có dữ liệu trong phiên'}
-        {session && <> · {SESSIONS[session] ?? session}</>} · {board.rows.size} mã niêm yết. Bấm mã có dấu • để xem phân tích.
+        {session && <> · {SESSIONS[session] ?? session}</>} · {board.rows.size} mã niêm yết.
+        {UI_FOCUS ? ' Bấm một mã để xem nhanh ở cột phải, bấm đúp hoặc Enter để mở chi tiết; dấu • là mã có dự báo của mô hình.'
+          : NON_MODEL_CHART ? ' Bấm vào mã bất kỳ để xem biểu đồ; dấu • là mã có dự báo của mô hình.' : ' Bấm mã có dấu • để xem phân tích.'}
       </p></div></div>
 
     {board.indices.length > 0 && <section className="index-strip" aria-label="Chỉ số thị trường">
@@ -182,10 +184,16 @@ export function PriceBoardPage() {
     <section className="card board-card">
       <div className="card-h">
         <div className="seg" role="group" aria-label="Nhóm mã">{tabs.map(([value, label]) =>
-          <button key={value} type="button" className={tab === value && !query ? 'on' : ''} onClick={() => { setTab(value); setQuery(''); }}>{label}</button>)}</div>
-        <div className="field" style={{ flexDirection: 'row' }}><input type="search" aria-label="Tìm mã trên mọi sàn" placeholder="Tìm mã hoặc tên" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
+          <button key={value} type="button" className={tab === value && !query ? 'on' : ''} onClick={() => pickTab(value)}>{label}</button>)}</div>
+        <div className="field" style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><input type="search" aria-label="Tìm mã trên mọi sàn" placeholder="Tìm mã hoặc tên" value={query} onChange={(event) => setQuery(event.target.value)} />
+          {UI_FOCUS && <div className="fx-view" role="group" aria-label="Kiểu hiển thị">
+            <button type="button" aria-pressed={view === 'table'} onClick={() => pickView('table')}><Icon name="board" />Bảng</button>
+            <button type="button" aria-pressed={view === 'cards'} onClick={() => pickView('cards')}><Icon name="cards" />Thẻ</button></div>}</div>
       </div>
-      <div className="board-scroll" ref={boardRef}><table className="eboard">
+      {view === 'cards' ? <div className="fx-cards">
+        {rows.slice(0, rowLimit).map((row) => <BoardCard key={row.symbol} row={row} tracked={tracked.get(row.symbol)} selected={selected === row.symbol} />)}
+        {!rows.length && <p className="muted">Không có mã khớp bộ lọc.</p>}
+      </div> : <div className="board-scroll" ref={boardRef}><table className="eboard">
         <thead>
           <tr>
             <th rowSpan={2} className="bd-sym">Mã CK</th>
@@ -208,11 +216,11 @@ export function PriceBoardPage() {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => <BoardRow key={row.symbol} row={row} columns={columns} watched={watchlist.has(row.symbol)}
-            tracked={tracked.get(row.symbol)} forecasts={forecasts} />)}
+          {rows.slice(0, rowLimit).map((row) => <BoardRow key={row.symbol} row={row} columns={columns} watched={watchlist.has(row.symbol)}
+            tracked={tracked.get(row.symbol)} forecasts={forecasts} selected={UI_FOCUS && selected === row.symbol} />)}
           {!rows.length && <tr><td colSpan={forecasts ? 28 : 26} className="muted bd-empty">Không có mã khớp bộ lọc.</td></tr>}
         </tbody>
-      </table></div>
+      </table></div>}
       <div className="board-legend small muted">
         <span><i className="sw tone-ceiling" />Trần</span><span><i className="sw tone-up" />Tăng</span><span><i className="sw tone-ref" />Tham chiếu</span><span><i className="sw tone-down" />Giảm</span><span><i className="sw tone-floor" />Sàn</span>
         <span>Giá: nghìn đồng · KL: 10 cổ phiếu. Nguồn SSI iBoard (cập nhật vài giây một lần), biểu đồ chỉ số từ DNSE.</span>

@@ -975,10 +975,45 @@ paths:
       parameters:
         - { in: query, name: range, schema: { type: string, enum: [1m, 3m, 6m, 1y, all], default: 3m } }
       responses:
-        '200': { description: 'Daily OHLC bars, raw and adjusted for corporate actions (all = about 5 years)', content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/PriceSeries' } } } } } }
+        '200': { description: 'Daily OHLC bars, raw and adjusted for corporate actions (all = about 5 years). Listed stocks outside the database fall back to DNSE daily bars (sourceStatus dnse).', content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/PriceSeries' } } } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /symbols/{symbol}/intraday:
+    parameters:
+      - { $ref: '#/components/parameters/Symbol' }
+    get:
+      tags: [Symbols]
+      summary: Intraday candles from DNSE (cached about 20 s in session, 10 min outside it). Off when DNSE_CHART_ENABLED=false.
+      x-required-capability: history.read
+      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
+      parameters:
+        - { in: query, name: resolution, schema: { type: string, enum: ['1', '5', '15', '30', '1H'], default: '5' } }
+      responses:
+        '200':
+          description: 'OHLCV candles in VND, time = unix seconds of the candle start (1 min: 7 days, 5 min: 30, 15 min: 60, 30 min: 90, 1 h: 180)'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      symbol: { type: string }
+                      resolution: { type: string }
+                      currency: { type: string, example: VND }
+                      source: { type: string, example: dnse }
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties: { time: { type: integer }, open: { type: number }, high: { type: number }, low: { type: number }, close: { type: number }, volume: { type: number, nullable: true } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { description: Invalid symbol or resolution }
+        '502': { description: DNSE did not answer }
   /symbols/{symbol}/news:
     parameters:
       - { $ref: '#/components/parameters/Symbol' }

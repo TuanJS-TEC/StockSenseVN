@@ -69,6 +69,15 @@ export function overlayQuote(row, quote) {
     priceDataStatus: 'intraday' };
 }
 
+// Detail of a listed stock the database does not track: name, exchange and today's quote from its SSI row.
+// No forecasts, news or watchlist (those need a symbols row); the chart reads DNSE bars instead of daily_prices.
+export function externalSymbolDetail(quote) {
+  return { symbol: quote.symbol, name: quote.name, exchange: quote.exchange, industry: null, indices: [],
+    analysisEnabled: false, external: true, closePrice: quote.price || quote.reference || 0, priceDate: quote.date,
+    priceDataStatus: 'live', changePercent: quote.changePercent ?? 0, averageTurnover20d: null,
+    dataStatus: 'complete', dataFlags: null, forecasts: null };
+}
+
 export function startLiveBoard({ intervalMs = 3000, idleMs = 300_000, chartMs = 60_000, fetchImpl = fetch, logger = console } = {}) {
   const rows = new Map(); // symbol -> { row, json }
   let indices = INDICES.map(({ id, label }) => ({ code: id, label, chart: { t: [], c: [] } }));
@@ -152,6 +161,7 @@ export function startLiveBoard({ intervalMs = 3000, idleMs = 300_000, chartMs = 
 
   return {
     snapshot: () => ({ updatedAt, vn30, indices, rows: [...rows.values()].map((entry) => entry.row) }),
+    quote: (symbol) => rows.get(symbol)?.row ?? null,
     // Tracked-symbol board (end-of-day rows) with today's quotes for rows the database has not caught up with.
     merge(board) {
       let merged = 0;

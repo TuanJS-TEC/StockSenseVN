@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { inTradingHours, mapSsiStock, overlayQuote, parseIndexChart, startLiveBoard } from './live-board.js';
+import { externalSymbolDetail, inTradingHours, mapSsiStock, overlayQuote, parseIndexChart, startLiveBoard } from './live-board.js';
 
 // Trimmed https://iboard-query.ssi.com.vn/stock/exchange/hose row.
 const ssiFpt = { stockSymbol: 'FPT', exchange: 'hose', companyNameVi: 'Công ty Cổ phần FPT', tradingDate: '20261119', session: 'LO',
@@ -62,5 +62,13 @@ describe('live board', () => {
     expect(live.snapshot()).toMatchObject({ vn30: ['FPT'], rows: [{ symbol: 'FPT', price: 47100 }] });
     const merged = live.merge({ date: '2026-11-18', items: [eodRow] });
     expect(merged).toMatchObject({ date: '2026-11-19', live: { source: 'ssi' }, items: [{ close: 47100, forecasts: { t2: null } }] });
+    expect(live.quote('FPT')).toMatchObject({ symbol: 'FPT', price: 47100 });
+    expect(live.quote('ZZZ')).toBeNull();
+  });
+
+  it('describes an untracked listed stock from its board row, without forecasts', () => {
+    expect(externalSymbolDetail(mapSsiStock(ssiFpt))).toMatchObject({ symbol: 'FPT', name: 'Công ty Cổ phần FPT', exchange: 'HOSE',
+      analysisEnabled: false, external: true, closePrice: 47050, priceDate: '2026-11-19', changePercent: 0.21, forecasts: null });
+    expect(externalSymbolDetail({ ...mapSsiStock(ssiFpt), price: null }).closePrice).toBe(46950); // no trade yet: reference
   });
 });
