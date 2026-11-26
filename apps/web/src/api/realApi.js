@@ -51,6 +51,11 @@ export const realApi = {
     },
     symbols: () => cached('market.symbols', 60_000, () => request('/symbols')),
     industries: () => request('/industries'),
+    // NV1: forecast bands of the tracked symbols in VND (they change once a day, after the AI-Core batch).
+    bands: () => cached('market.bands', 60_000, () => request('/market/bands')),
+    // NV2: settlement calendar of a buy order placed now, with the bands on their target sessions.
+    settlement: (symbol) => request(`/market/settlement?symbol=${encodeURIComponent(symbol)}`),
+    pulseProfiles: () => cached('market.pulseProfiles', 300_000, () => request('/market/pulse-profiles')),
   },
   screener: {
     run: (filters) => request(`/screener?${toQuery(filters)}`),
@@ -73,12 +78,16 @@ export const realApi = {
     updateStatus: (id, status) => request(`/plans/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
     update: (id, payload) => request(`/plans/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(payload) }),
     close: (id, payload) => request(`/plans/${encodeURIComponent(id)}/close`, { method: 'POST', body: JSON.stringify(payload) }),
+    // NV2: where the levels sit against the bands (descriptions only) and the newest band for an open plan.
+    bandPreview: (payload) => request('/plans/band-preview', { method: 'POST', body: JSON.stringify(payload) }),
+    addBandSnapshot: (id) => request(`/plans/${encodeURIComponent(id)}/band-snapshots`, { method: 'POST' }),
   },
   journal: {
     list: (filters = {}) => request(`/journal?${toQuery({ limit: 50, ...filters })}`),
     update: (id, payload) => request(`/journal/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(payload) }),
     createManual: (payload) => request('/journal', { method: 'POST', body: JSON.stringify(payload) }),
     stats: (period = 'month') => request(`/journal/stats?period=${encodeURIComponent(period)}`),
+    habits: () => request('/journal/habits'),
   },
   profile: {
     get: () => request('/me/profile'),
@@ -103,6 +112,8 @@ export const realApi = {
   },
   symbols: {
     detail: (symbol) => request(`/symbols/${encodeURIComponent(symbol)}`),
+    // NV1: σ/β over 250 sessions and 15-minute volume marks for the session pulse (profile null until the worker ran).
+    pulseProfile: (symbol) => cached(`pulse.${symbol}`, 300_000, () => request(`/symbols/${encodeURIComponent(symbol)}/pulse-profile`)),
     prices: (symbol, range = '6m') => request(`/symbols/${encodeURIComponent(symbol)}/prices?range=${encodeURIComponent(range)}`),
     // Intraday candles from DNSE: resolution 1, 5, 15, 30 (minutes) or 1H; { items: [{ time (unix s), open, high, low, close, volume }] }.
     intraday: (symbol, resolution) => request(`/symbols/${encodeURIComponent(symbol)}/intraday?resolution=${encodeURIComponent(resolution)}`),

@@ -10,6 +10,10 @@ import { priceTone } from '@stocksense/core/price-board';
 import { Disclaimer, Icon } from '../../app/icons.jsx';
 import { MiniLab } from '../../components/forecast.jsx';
 import { liveBoard, useLiveBoard } from './liveBoardStore.js';
+import { BandCell, BandFan, bandPositionOf, bandTitle } from '../session-band/BandFan.jsx';
+import { computePulse, PulseLabel } from '../session-band/SessionPulse.jsx';
+import { useBands, usePulseProfiles } from '../session-band/bandStore.js';
+import { NV1 } from '../session-band/flags.js';
 
 // Electronic price board (bảng giá điện tử): every listed stock with 3-level bid/ask, matched trade and foreign flows,
 // fed by the API's SSI poller over Server-Sent Events (kept app-wide in liveBoardStore.js). Display only, no order entry.
@@ -53,7 +57,16 @@ function buildColumns(showPercent) {
   ];
 }
 
-const BoardRow = memo(function BoardRow({ row, columns, watched, tracked, forecasts, selected }) {
+// NV1 (UC-32, UC-33): the live price against the forecast fan, and today's move against the symbol's own volatility.
+function NvCells({ row, band, profile, minAdv20Value, indexPct, horizon }) {
+  const pulse = profile ? computePulse(row, { profile, minAdv20Value }, indexPct) : null;
+  return <>
+    <td className="bd-nv"><BandCell entry={band} quote={row} horizon={horizon} /></td>
+    <td className="bd-nv">{pulse ? <PulseLabel pulse={pulse} /> : <span className="nv-pos is-none" title="Chưa có hồ sơ nhịp (tác vụ session.profile)">—</span>}</td>
+  </>;
+}
+
+const BoardRow = memo(function BoardRow({ row, columns, watched, tracked, forecasts, selected, nv }) {
   // Every listed stock opens its chart; without VITE_NON_MODEL_CHART only database symbols do (old behaviour).
   // Focus layout: a click shows the symbol in the context column, a double click (or Enter) opens the pop-up.
   const clickable = NON_MODEL_CHART || tracked !== undefined;
@@ -67,6 +80,7 @@ const BoardRow = memo(function BoardRow({ row, columns, watched, tracked, foreca
       {watched && <span className="watch-dot" title="Trong watchlist"><Icon name="star" filled /></span>}{row.symbol}
       {modelled && <span className="bd-tracked" title="Có phân tích StockSense">•</span>}
     </th>
+    {nv && <NvCells row={row} {...nv} />}
     {columns.map(({ id, fmt, tone, cls = '' }) => {
       const flash = row.flash[id];
       return <td key={`${id}:${flash ?? 0}`} className={`num tone-${tone(row)} ${cls}${flash ? ' flash' : ''}`}>{fmt(row.cells[id])}</td>;
@@ -78,7 +92,7 @@ const BoardRow = memo(function BoardRow({ row, columns, watched, tracked, foreca
 });
 
 // Card view of the focus layout: price, change, where the price sits between floor and ceiling, volume, forecasts.
-const BoardCard = memo(function BoardCard({ row, tracked, selected }) {
+const BoardCard = memo(function BoardCard({ row, tracked, selected, nv }) {
   const clickable = NON_MODEL_CHART || tracked !== undefined;
   const open = () => clickable && openSymbol(row.symbol, tracked?.analysisEnabled);
   const tone = priceTone(row.price || row.reference, row);
@@ -91,6 +105,9 @@ const BoardCard = memo(function BoardCard({ row, tracked, selected }) {
     <div className="fx-card-px num"><span key={row.flash.price ?? 0} className={`fx-px tone-${tone}${row.flash.price ? ' flash' : ''}`}>{px(row.price || row.reference) || '—'}</span>
       <span className={`fx-pc tone-${tone}`}>{signed(row.changePercent, (n) => `${pointFmt.format(n)}%`) || '—'}</span></div>
     <span className="fx-limit" title="Vị trí giá giữa sàn và trần">{at != null && <><i className="ref" style={{ left: `${ref * 100}%` }} /><i className={`dot tone-${tone}`} style={{ left: `${at * 100}%` }} /></>}</span>
+    {nv?.band?.bands && <span className="nv-bandcell" title={bandTitle(nv.band, row, nv.horizon)}>
+      <BandFan entry={nv.band} quote={row} horizon={nv.horizon} width={170} height={34} />
+      <span className={`nv-pos is-${bandPositionOf(nv.band, row, nv.horizon).key}`}>{bandPositionOf(nv.band, row, nv.horizon).text}</span></span>}
     <div className="fx-card-f num"><span>KL {vol(row.volume) || '—'}</span>
       {modelled ? <span><MiniLab forecast={tracked?.forecasts?.t5} /></span> : <span className="chip no-analysis">Chỉ giá</span>}</div>
   </div>;
@@ -107,6 +124,9 @@ export function PriceBoardPage() {
   const [rowLimit, setRowLimit] = useState(FIRST_ROWS);
   const [view, setView] = useState(() => { try { return UI_FOCUS && localStorage.getItem(VIEW_KEY) === 'cards' ? 'cards' : 'table'; } catch { return 'table'; } });
   const { selected } = useSymbolFocus();
+  const bands = useBands();
+  const pulseProfiles = usePulseProfiles();
+  const [horizon, setHorizon] = useState('t2');
   const pickView = (value) => { setView(value); try { localStorage.setItem(VIEW_KEY, value); } catch { /* not remembered */ } };
 
   useEffect(() => liveBoard.retain(), []);
@@ -140,6 +160,11 @@ export function PriceBoardPage() {
 
   const session = board.rows.get('FPT')?.session ?? [...board.rows.values()][0]?.session;
   const forecasts = tab === 'tracked';
+  // NV1 columns on the tabs of tracked symbols (bands exist only there).
+  const nvColumns = NV1 && !query && (tab === 'tracked' || tab === 'watch');
+  const indexPct = board.indices.find((card) => card.code === 'VNINDEX')?.changePercent ?? null;
+  const nvOf = (symbol) => ({ band: bands.items.get(symbol) ?? null, profile: pulseProfiles.items.get(symbol) ?? null,
+    minAdv20Value: pulseProfiles.minAdv20Value, indexPct, horizon });
 
   return <main className="content board-page">
     <div className="pagehead"><div><h1>Bảng giá</h1>
@@ -161,15 +186,21 @@ export function PriceBoardPage() {
         <div className="field" style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><input type="search" aria-label="Tìm mã trên mọi sàn" placeholder="Tìm mã hoặc tên" value={query} onChange={(event) => setQuery(event.target.value)} />
           {UI_FOCUS && <div className="fx-view" role="group" aria-label="Kiểu hiển thị">
             <button type="button" aria-pressed={view === 'table'} onClick={() => pickView('table')}><Icon name="board" />Bảng</button>
-            <button type="button" aria-pressed={view === 'cards'} onClick={() => pickView('cards')}><Icon name="cards" />Thẻ</button></div>}</div>
+            <button type="button" aria-pressed={view === 'cards'} onClick={() => pickView('cards')}><Icon name="cards" />Thẻ</button></div>}
+          {nvColumns && <div className="fx-view" role="group" aria-label="Kỳ hạn của dải">
+            <button type="button" aria-pressed={horizon === 't2'} onClick={() => setHorizon('t2')}>Dải T+2</button>
+            <button type="button" aria-pressed={horizon === 't5'} onClick={() => setHorizon('t5')}>Dải T+5</button></div>}</div>
       </div>
       {view === 'cards' ? <div className="fx-cards">
-        {rows.slice(0, rowLimit).map((row) => <BoardCard key={row.symbol} row={row} tracked={tracked.get(row.symbol)} selected={selected === row.symbol} />)}
+        {rows.slice(0, rowLimit).map((row) => <BoardCard key={row.symbol} row={row} tracked={tracked.get(row.symbol)} selected={selected === row.symbol}
+          nv={NV1 && tracked.get(row.symbol)?.analysisEnabled ? nvOf(row.symbol) : null} />)}
         {!rows.length && <p className="muted">Không có mã khớp bộ lọc.</p>}
       </div> : <div className="board-scroll"><table className="eboard">
         <thead>
           <tr>
             <th rowSpan={2} className="bd-sym">Mã CK</th>
+            {nvColumns && <><th rowSpan={2} className="bd-nv" title="Giá khớp so với dải 80% của mô hình (giá đóng cửa ở phiên đích)">Dải {horizon === 't2' ? 'T+2' : 'T+5'}</th>
+              <th rowSpan={2} className="bd-nv" title="Thay đổi hôm nay so với độ lệch chuẩn 250 phiên của chính mã">Nhịp</th></>}
             <th rowSpan={2}>TC</th><th rowSpan={2}>Trần</th><th rowSpan={2}>Sàn</th>
             <th colSpan={6}>Bên mua</th>
             <th colSpan={3} className="bd-match">Khớp lệnh</th>
@@ -190,13 +221,14 @@ export function PriceBoardPage() {
         </thead>
         <tbody>
           {rows.slice(0, rowLimit).map((row) => <BoardRow key={row.symbol} row={row} columns={columns} watched={watchlist.has(row.symbol)}
-            tracked={tracked.get(row.symbol)} forecasts={forecasts} selected={UI_FOCUS && selected === row.symbol} />)}
-          {!rows.length && <tr><td colSpan={forecasts ? 28 : 26} className="muted">Không có mã khớp bộ lọc.</td></tr>}
+            tracked={tracked.get(row.symbol)} forecasts={forecasts} selected={UI_FOCUS && selected === row.symbol} nv={nvColumns ? nvOf(row.symbol) : null} />)}
+          {!rows.length && <tr><td colSpan={(forecasts ? 28 : 26) + (nvColumns ? 2 : 0)} className="muted">Không có mã khớp bộ lọc.</td></tr>}
         </tbody>
       </table></div>}
       <div className="board-legend small muted">
         <span><i className="sw tone-ceiling" />Trần</span><span><i className="sw tone-up" />Tăng</span><span><i className="sw tone-ref" />Tham chiếu</span><span><i className="sw tone-down" />Giảm</span><span><i className="sw tone-floor" />Sàn</span>
         <span>Giá: nghìn đồng · KL: 10 cổ phiếu. Nguồn SSI iBoard (cập nhật vài giây một lần), biểu đồ chỉ số từ DNSE.</span>
+        {nvColumns && <span>Cột Dải: quạt từ giá đóng cửa ngày dữ liệu tới khoảng giá đóng cửa T+2 / T+5 (vạch đậm là kỳ đang chọn), chấm là giá khớp; "—" là mã chưa có dải. Cột Nhịp: |thay đổi hôm nay| ÷ σ 250 phiên của mã (&lt; 1σ bình thường, 1–2σ mạnh, ≥ 2σ rất mạnh).</span>}
         {error && <span className="tone-down">{error}</span>}
       </div>
     </section>

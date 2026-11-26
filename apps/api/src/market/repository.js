@@ -1,6 +1,7 @@
 import { marketMock } from '../../../../mocks/market.js';
 import { buildBoardQuote } from '@stocksense/core/price-board';
 import { defaultWindow, mapNlpNews, vnDayRange } from './nlp-news.js';
+import { applyForecastState, bandCutoff } from './session-band.js';
 
 const number = (value) => value === null || value === undefined ? null : Number(value);
 // Months of daily bars returned for each chart range.
@@ -14,6 +15,8 @@ const INDEX_CODES = { VNINDEX: ['VNINDEX', 'VN-Index'], HNXINDEX: ['HNX', 'HNX-I
 
 export function createFixtureMarketRepository() {
   const bySymbol = (symbol) => marketMock.symbols.items.find((item) => item.symbol === symbol.toUpperCase());
+  // Fixture data is a fixed sample day: its forecasts count as current for that day.
+  const fixtureState = () => ({ hasRangeBatch: marketMock.symbols.items.some((item) => item.forecasts?.t2?.range), cutoff: marketMock.status.dataDate });
   return {
     async status() { return structuredClone(marketMock.status); },
     async summary() { return structuredClone(marketMock.summary); },
@@ -37,7 +40,13 @@ export function createFixtureMarketRepository() {
       return { total: matches.length, items: sortScreener(matches, filters) };
     },
     async industries() { return { items: [...new Set(marketMock.symbols.items.map((item) => item.industry).filter(Boolean))].sort() }; },
-    async symbol(symbol) { return structuredClone(bySymbol(symbol) ?? null); },
+    async symbol(symbol) {
+      const item = bySymbol(symbol);
+      return item ? applyForecastState(structuredClone(item), fixtureState()) : null;
+    },
+    async calendar() { return { days: [...(marketMock.status.holidays ?? [])], names: {} }; },
+    async sessionProfile() { return null; },
+    async sessionProfiles() { return []; },
     // End-of-day board built from the fixture close and change (no previous bar in fixtures).
     async board() {
       const items = marketMock.symbols.items.map((item) => {
@@ -48,7 +57,7 @@ export function createFixtureMarketRepository() {
           indices: item.indices, analysisEnabled: item.analysisEnabled,
           ...buildBoardQuote(item.exchange, latest, { close: previousClose }),
           forecasts: { t2: item.forecasts?.t2 ?? null, t5: item.forecasts?.t5 ?? null }, priceDataStatus: 'demo' };
-      });
+      }).map((item) => applyForecastState(item, fixtureState()));
       return { date: marketMock.status.dataDate, items };
     },
     async prices(symbol, range = '3m') {
@@ -88,9 +97,33 @@ export function createFixtureMarketRepository() {
 export function createPostgresMarketRepository(pool) {
   async function latestBatch(client = pool) {
     const { rows } = await client.query(`SELECT id, to_char(data_date, 'YYYY-MM-DD') AS data_date,
-      batch_completed_at, model_version, state, source_status
-      FROM market_batches ORDER BY data_date DESC, id DESC LIMIT 1`);
+      batch_completed_at, model_version, state, source_status,
+      EXISTS (SELECT 1 FROM forecast_ranges r WHERE r.batch_id = b.id) AS has_ranges
+      FROM market_batches b ORDER BY has_ranges DESC, data_date DESC, id DESC LIMIT 1`);
     return rows[0] ?? null;
+  }
+
+  // Exchange holidays (all years), cached: they change only when an admin adds a year.
+  let holidayCache = null;
+  async function calendar() {
+    if (holidayCache && Date.now() - holidayCache.at < 600_000) return holidayCache.value;
+    // Weekdays of the last 120 days between two VN-Index sessions without a session of their own also count as closed
+    // (an exchange holiday nobody entered yet), so the band cut-off and T+2 do not wait for a session that never came.
+    const { rows } = await pool.query(`SELECT holiday::text AS day, name FROM market_holidays
+      UNION ALL
+      SELECT d::date::text, 'Không có phiên (theo dữ liệu VN-Index)' FROM generate_series(
+          (SELECT min(trade_date) FROM market_index_daily WHERE code = 'VNINDEX' AND trade_date > timezone('Asia/Ho_Chi_Minh', now())::date - 120),
+          (SELECT max(trade_date) FROM market_index_daily WHERE code = 'VNINDEX'), interval '1 day') d
+        WHERE extract(isodow FROM d) < 6
+          AND NOT EXISTS (SELECT 1 FROM market_index_daily m WHERE m.code = 'VNINDEX' AND m.trade_date = d::date)
+          AND NOT EXISTS (SELECT 1 FROM market_holidays h WHERE h.holiday = d::date)
+      ORDER BY 1`);
+    const value = { days: rows.map((row) => row.day), names: Object.fromEntries(rows.map((row) => [row.day, row.name])) };
+    holidayCache = { at: Date.now(), value };
+    return value;
+  }
+  async function forecastContext() {
+    return { cutoff: bandCutoff(Date.now(), (await calendar()).days) };
   }
 
   // FR-M2-07: a symbol's data is "stale" when its last bar is older than the market's last session,
@@ -99,7 +132,7 @@ export function createPostgresMarketRepository(pool) {
     const { rows } = await pool.query(`${symbolSelect}
       WHERE price.close_price IS NOT NULL AND s.symbol = $1 AND s.is_enabled = true LIMIT 1`, [symbol.toUpperCase()]);
     if (!rows[0]) return null;
-    const item = mapSymbol(rows[0]);
+    const item = applyForecastState(mapSymbol(rows[0]), { hasRangeBatch: rows[0].batch_id != null, ...(await forecastContext()) });
     const window = defaultWindow(new Date());
     const { rows: flags } = await pool.query(`SELECT
         (SELECT max(trade_date)::text FROM daily_prices WHERE source = 'ssi') AS market_date,
@@ -121,10 +154,10 @@ export function createPostgresMarketRepository(pool) {
       if (!batch) return null;
       // Daily prices are synced from SSI independently of the forecast batch, so report both dates.
       const [{ rows }, holidays] = await Promise.all([
-        pool.query(`SELECT max(trade_date)::text AS latest_price_date FROM daily_prices WHERE source='ssi'`),
-        pool.query(`SELECT holiday::text FROM market_holidays
-          WHERE holiday BETWEEN (timezone('Asia/Ho_Chi_Minh', now())::date - 60) AND (timezone('Asia/Ho_Chi_Minh', now())::date + 90)
-          ORDER BY holiday`),
+        pool.query(`SELECT max(trade_date)::text AS latest_price_date,
+          (timezone('Asia/Ho_Chi_Minh', now())::date - 60)::text AS window_from, (timezone('Asia/Ho_Chi_Minh', now())::date + 90)::text AS window_to
+          FROM daily_prices WHERE source='ssi'`),
+        calendar(),
       ]);
       return {
         dataDate: batch.data_date,
@@ -133,8 +166,27 @@ export function createPostgresMarketRepository(pool) {
         modelVersion: batch.model_version,
         state: batch.state,
         sourceStatus: batch.source_status,
-        holidays: holidays.rows.map((row) => row.holiday),
+        // Same calendar as the bands (entered holidays plus weekdays the market data shows had no session).
+        holidays: holidays.days.filter((day) => day >= rows[0].window_from && day <= rows[0].window_to),
+        // NV1/NV2: whether price bands exist and are current (no_model_data / stale / ok).
+        forecastStatus: !batch.has_ranges ? 'no_model_data' : batch.data_date < (await forecastContext()).cutoff ? 'stale' : 'ok',
       };
+    },
+    calendar,
+    // UC-33 on the board: the newest profile of every enabled symbol.
+    async sessionProfiles() {
+      const { rows } = await pool.query(`SELECT DISTINCT ON (p.symbol) p.symbol, p.trade_date::text AS trade_date, p.sessions, p.sigma250_pct,
+          p.beta250, p.beta_sessions, p.adv20_value, p.vol20, p.vol_buckets, p.minute_sessions, p.computed_at
+        FROM symbol_session_profile p JOIN symbols s ON s.symbol = p.symbol AND s.is_enabled ORDER BY p.symbol, p.trade_date DESC`);
+      return rows.map(mapProfile);
+    },
+    // UC-33: the newest pulse profile of a symbol (built after each close by the worker job session.profile).
+    async sessionProfile(symbol) {
+      const { rows } = await pool.query(`SELECT p.symbol, p.trade_date::text AS trade_date, p.sessions, p.sigma250_pct, p.beta250, p.beta_sessions,
+          p.adv20_value, p.vol20, p.vol_buckets, p.minute_sessions, p.computed_at
+        FROM symbol_session_profile p JOIN symbols s ON s.symbol = p.symbol AND s.is_enabled
+        WHERE p.symbol = $1 ORDER BY p.trade_date DESC LIMIT 1`, [symbol.toUpperCase()]);
+      return rows[0] ? mapProfile(rows[0]) : null;
     },
     // FR-M1-06: real SSI indices and breadth of the tracked symbols; label shares still come from the forecast batch.
     async summary() {
@@ -169,13 +221,12 @@ export function createPostgresMarketRepository(pool) {
       };
     },
     async symbols({ q = '', exchange = '' } = {}) {
-      const batch = await latestBatch();
-      if (!batch) return { total: 0, items: [] };
       const { rows } = await pool.query(`${symbolSelect}
         WHERE price.close_price IS NOT NULL AND s.is_enabled = true AND ($1 = '' OR s.exchange = $1)
           AND ($2 = '' OR position($2 in upper(s.symbol)) > 0 OR position($2 in upper(s.name)) > 0)
         ORDER BY s.symbol`, [exchange, q.trim().toUpperCase()]);
-      const items = rows.map(mapSymbol);
+      const context = await forecastContext();
+      const items = rows.map((row) => applyForecastState(mapSymbol(row), { hasRangeBatch: row.batch_id != null, ...context }));
       return { total: items.length, items };
     },
     async screener(filters = {}) {
@@ -224,7 +275,7 @@ export function createPostgresMarketRepository(pool) {
     // End-of-day price board: last two bars per enabled symbol give reference, ceiling and floor.
     async board() {
       const { rows } = await pool.query(`WITH ${LATEST_BATCH}
-        SELECT s.symbol, s.name, s.exchange, s.industry, s.analysis_enabled, ${INDICES_SQL}, bars.items AS bars,
+        SELECT s.symbol, s.name, s.exchange, s.industry, s.analysis_enabled, ${INDICES_SQL}, bars.items AS bars, latest.id AS batch_id,
           ${FORECAST_COLS}
         FROM symbols s
         LEFT JOIN latest ON true
@@ -240,6 +291,7 @@ export function createPostgresMarketRepository(pool) {
         ) bars ON true
         WHERE s.is_enabled = true AND bars.items IS NOT NULL
         ORDER BY s.symbol`);
+      const context = await forecastContext();
       const toBar = (bar) => bar && { date: bar.date, open: number(bar.open), high: number(bar.high), low: number(bar.low),
         close: number(bar.close), volume: number(bar.volume), turnover: number(bar.turnover), adjClose: number(bar.adj_close) };
       const items = rows.map((row) => ({
@@ -248,7 +300,7 @@ export function createPostgresMarketRepository(pool) {
         ...buildBoardQuote(row.exchange, toBar(row.bars[0]), toBar(row.bars[1])),
         forecasts: row.analysis_enabled ? { t2: forecastOf(row, 't2'), t5: forecastOf(row, 't5') } : { t2: null, t5: null },
         priceDataStatus: row.bars[0].source === 'ssi' ? 'live' : 'demo',
-      }));
+      })).map((item, index) => applyForecastState(item, { hasRangeBatch: rows[index].batch_id != null, ...context }));
       const date = items.reduce((max, item) => (item.date && item.date > max ? item.date : max), '');
       return { date: date || null, items };
     },
@@ -304,7 +356,10 @@ export function createPostgresMarketRepository(pool) {
   };
 }
 
-const LATEST_BATCH = 'latest AS (SELECT id, data_date, model_version FROM market_batches ORDER BY data_date DESC, id DESC LIMIT 1)';
+// Forecasts come from the newest batch that carries price ranges (rangecast). A newer batch of another kind (the demo
+// seed, an up/hold/down model) must not hide the bands, and no batch at all must not hide the symbols (NV1/NV2 §4.3).
+const LATEST_BATCH = `latest AS (SELECT b.id, b.data_date, b.model_version FROM market_batches b
+  WHERE EXISTS (SELECT 1 FROM forecast_ranges r WHERE r.batch_id = b.id) ORDER BY b.data_date DESC, b.id DESC LIMIT 1)`;
 // SDD AC-06/28: a symbol missing from the newest batch (its price sync failed, or the model skipped it) keeps its newest
 // forecast of the same model version from the last 7 days, tagged stale, instead of showing nothing.
 // Since migration 025 a forecast is the model's 80% price range and volatility level (forecast_ranges), not an
@@ -313,7 +368,7 @@ const LATEST_BATCH = 'latest AS (SELECT id, data_date, model_version FROM market
 // null while the price sync has not stored that session yet (clients then show the band in % only, never on another close).
 const forecastJoin = (h) => `LEFT JOIN LATERAL (
     SELECT r.risk_level, r.low_pct, r.high_pct, r.coverage, r.has_news, r.sentiment_24h, r.risk_flags,
-      b.data_date::text AS data_date, b.data_date < latest.data_date AS stale,
+      b.data_date::text AS data_date, b.data_date < latest.data_date AS stale, b.id AS batch_id, b.model_version,
       (SELECT p.close FROM daily_prices p WHERE p.symbol = r.symbol AND p.trade_date = b.data_date) AS base_close
     FROM forecast_ranges r JOIN market_batches b ON b.id = r.batch_id
     WHERE r.symbol = s.symbol AND r.horizon = '${h}' AND b.model_version = latest.model_version
@@ -324,19 +379,21 @@ const FORECAST_JOINS = `${forecastJoin('t2')}\n  ${forecastJoin('t5')}`;
 const FORECAST_COLS = ['t2', 't5'].map((h) => { const f = `f${h.slice(1)}`;
   return `${f}.risk_level AS ${h}_level, ${f}.low_pct AS ${h}_low, ${f}.high_pct AS ${h}_high, ${f}.coverage AS ${h}_coverage, `
     + `${f}.has_news AS ${h}_has_news, ${f}.sentiment_24h AS ${h}_sentiment, ${f}.risk_flags AS ${h}_flags, `
-    + `${f}.data_date AS ${h}_date, ${f}.stale AS ${h}_stale, ${f}.base_close AS ${h}_base_close`; }).join(',\n    ');
+    + `${f}.data_date AS ${h}_date, ${f}.stale AS ${h}_stale, ${f}.base_close AS ${h}_base_close, `
+    + `${f}.batch_id AS ${h}_batch, ${f}.model_version AS ${h}_model`; }).join(',\n    ');
 // dataDate is the session the forecast was made on; due dates count from it, not from the newest batch.
 export const forecastOf = (row, h) => (row[`${h}_level`] ? { riskLevel: row[`${h}_level`],
   range: { lowPct: number(row[`${h}_low`]), highPct: number(row[`${h}_high`]), coverage: number(row[`${h}_coverage`]) },
   news: { hasNews: Boolean(row[`${h}_has_news`]), sentiment24h: number(row[`${h}_sentiment`]), riskFlags: row[`${h}_flags`] ?? [] },
   dataDate: row[`${h}_date`], baseClose: number(row[`${h}_base_close`]), stale: Boolean(row[`${h}_stale`]),
+  batchId: number(row[`${h}_batch`]), modelVersion: row[`${h}_model`] ?? null,
   label: null, probabilities: null, confidence: null } : null);
 
 const symbolSelect = `WITH ${LATEST_BATCH}
   SELECT s.symbol, s.name, s.exchange, s.industry, s.analysis_enabled, ${INDICES_SQL}, latest.id AS batch_id,
     ${FORECAST_COLS},
     price.close_price, price.price_date, price.price_source, price.change_percent, price.average_turnover_20d
-  FROM symbols s CROSS JOIN latest
+  FROM symbols s LEFT JOIN latest ON true
   -- Display-only symbols have no forecasts, so these joins are optional.
   ${FORECAST_JOINS}
   LEFT JOIN LATERAL (
@@ -351,6 +408,12 @@ const symbolSelect = `WITH ${LATEST_BATCH}
     ) last_twenty) turnover ON true
     WHERE p.symbol = s.symbol ORDER BY p.trade_date DESC LIMIT 1
   ) price ON true`;
+
+function mapProfile(row) {
+  return { symbol: row.symbol, tradeDate: row.trade_date, sessions: row.sessions, sigma250Pct: number(row.sigma250_pct),
+    beta250: number(row.beta250), betaSessions: row.beta_sessions, adv20Value: number(row.adv20_value), vol20: number(row.vol20),
+    volBuckets: row.vol_buckets ?? {}, minuteSessions: row.minute_sessions, computedAt: row.computed_at.toISOString() };
+}
 
 function mapSymbol(row) {
   return {

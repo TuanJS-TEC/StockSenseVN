@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import { hasCapability } from '@stocksense/core/access';
 import { Icon } from '../../app/icons.jsx';
 import { Modal } from '../../app/Modal.jsx';
+import { HabitsPanel } from '../session-band/HabitsPanel.jsx';
 
 const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const decimal = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
@@ -150,6 +151,8 @@ export function JournalPage() {
       </tbody></table></div>
       <div className="small muted" style={{ marginTop: 8 }}>Theo ngày đóng kế hoạch. Tỷ lệ làm theo tín hiệu sẽ có khi mô hình dự báo sẵn sàng.</div>
     </section>}
+
+    {canStats && <HabitsPanel />}
 
     {manual && <Modal title="Ghi nhật ký thủ công" onClose={() => setManual(null)}>
       <form onSubmit={createManual} style={{ display: 'grid', gap: 12 }}>

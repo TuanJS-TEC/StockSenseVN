@@ -7,6 +7,8 @@ import { rangePrices, stopFromRange } from '@stocksense/core/labels';
 import { navigate } from '../../app/navigation.js';
 import { Disclaimer, Icon } from '../../app/icons.jsx';
 import { Modal } from '../../app/Modal.jsx';
+import { PlanBandPanel, PlanBandSnapshots } from '../session-band/PlanBandPanel.jsx';
+import { NV2 } from '../session-band/flags.js';
 
 const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const decimal = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
@@ -152,7 +154,7 @@ export function PlansPage() {
             <div className="field"><label htmlFor="pl-e2">đến</label><input id="pl-e2" className="num" type="number" min="0.0001" step="0.0001" value={form.entry_price_max} onChange={(e) => update('entry_price_max', e.target.value)} /><span className="hint">tùy chọn</span></div>
             <div className="field"><label htmlFor="pl-sl">Cắt lỗ</label><input id="pl-sl" className="num" type="number" required min="0.0001" step="0.0001" value={form.stop_price} onChange={(e) => update('stop_price', e.target.value)} />
               {(() => { const band = rangePrices(rangeInfo?.t5?.baseClose, rangeInfo?.t5?.range); const stop = stopFromRange(form.side, rangeInfo?.t5?.baseClose, rangeInfo?.t5);
-                return band && <span className="hint">Dải giá 80% T+5: <span className="num">{money.format(band.low)} – {money.format(band.high)}</span> <button type="button" className="text-button" onClick={() => update('stop_price', String(stop))}>Dùng cận {form.side === 'long' ? 'dưới' : 'trên'} ({money.format(stop)})</button></span>; })()}</div>
+                return band && <span className="hint">Dải giá 80% T+5: <span className="num">{money.format(band.low)} – {money.format(band.high)}</span>{!NV2 && <> <button type="button" className="text-button" onClick={() => update('stop_price', String(stop))}>Dùng cận {form.side === 'long' ? 'dưới' : 'trên'} ({money.format(stop)})</button></>}</span>; })()}</div>
             <div className="field"><label htmlFor="pl-tp">Mục tiêu</label><input id="pl-tp" className="num" type="number" required min="0.0001" step="0.0001" value={form.target_price} onChange={(e) => update('target_price', e.target.value)} /></div>
             <div className="field"><label htmlFor="pl-q">Khối lượng dự kiến</label><input id="pl-q" className="num" type="number" min="1" step="1" value={form.quantity} onChange={(e) => update('quantity', e.target.value)} /><span className="hint">cp, tùy chọn</span></div>
             <div className="field"><label htmlFor="pl-exp">Hết hạn</label><input id="pl-exp" type="date" value={form.expires_on} onChange={(e) => update('expires_on', e.target.value)} /><span className="hint">tùy chọn</span></div>
@@ -164,6 +166,7 @@ export function PlansPage() {
           {canQuantity && selected === 'new' && profile && <label className="toggle" style={{ marginTop: 12 }}><input type="checkbox" checked={form.use_profile} onChange={(e) => update('use_profile', e.target.checked)} /> Dùng hồ sơ đầu tư ({money.format(profile.capital_vnd)} đ · {profile.risk_pct}% rủi ro)</label>}
           <div className="field" style={{ marginTop: 12 }}><label htmlFor="pl-why">Lý do</label><textarea id="pl-why" maxLength="1000" value={form.note} onChange={(e) => update('note', e.target.value)} /></div>
           <div style={{ marginTop: 14 }}><CalcBox calc={calc} edge={zoneEdge(form)} canQuantity={canQuantity} /></div>
+          {NV2 && <div className="nv-plansec"><h3>Đặt cạnh dải <span className="muted small">· NV2 · UC-34, UC-35</span></h3><PlanBandPanel form={form} /></div>}
           <div className="actions" style={{ marginTop: 14 }}>
             {selected === 'new' ? <><button className="btn pri" type="submit" disabled={busy}>Tạo kế hoạch</button><button className="btn" type="button" disabled={busy} onClick={(event) => { if (event.currentTarget.form.reportValidity()) save('draft'); }}>Lưu nháp</button></>
               : <><button className="btn pri" type="submit" disabled={busy}>Lưu</button>
@@ -188,7 +191,7 @@ export function PlansPage() {
       </section>
       <div className="grid" style={{ alignContent: 'start' }}>
         <section className="card"><div className="card-h"><h2>Snapshot lúc lập</h2><span className="tag">chỉ đọc</span></div>
-          {plan ? <dl className="kv"><dt>Giá thị trường</dt><dd className="num">{snapshot.market_price == null ? '—' : money.format(snapshot.market_price)}</dd><dt>Ngày giá</dt><dd className="num">{snapshot.price_date ?? '—'}</dd><dt>Nguồn</dt><dd>{snapshot.price_source === 'ssi' ? 'SSI' : snapshot.price_source ?? '—'}</dd><dt>Dự báo T+2 / T+5</dt><dd className="muted">Chưa khả dụng</dd><dt>Lập lúc</dt><dd className="num">{dateTime.format(new Date(plan.created_at))}</dd></dl>
+          {plan ? <dl className="kv"><dt>Giá thị trường</dt><dd className="num">{snapshot.market_price == null ? '—' : money.format(snapshot.market_price)}</dd><dt>Ngày giá</dt><dd className="num">{snapshot.price_date ?? '—'}</dd><dt>Nguồn</dt><dd>{snapshot.price_source === 'ssi' ? 'SSI' : snapshot.price_source ?? '—'}</dd><dt>Dự báo T+2 / T+5</dt><dd className={NV2 ? undefined : 'muted'}>{NV2 ? <PlanBandSnapshots plan={plan} onUpdated={(updated) => { refresh(); selectPlan(updated); }} /> : 'Chưa khả dụng'}</dd><dt>Lập lúc</dt><dd className="num">{dateTime.format(new Date(plan.created_at))}</dd></dl>
             : <p className="small muted">Khi tạo kế hoạch, giá đóng cửa gần nhất được lưu lại làm snapshot. Snapshot dự báo sẽ có khi mô hình AI sẵn sàng.</p>}
         </section>
         <section className="card"><div className="card-h"><h2>Lịch sử chỉnh sửa</h2></div>

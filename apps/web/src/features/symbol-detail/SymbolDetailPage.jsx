@@ -14,6 +14,12 @@ import { ForecastCard } from '../../components/forecast.jsx';
 import { RANGE_CAPTION } from '@stocksense/core/labels';
 import { NlpNewsItem } from './NlpNewsItem.jsx';
 import { useNlpNews } from './useNlpNews.js';
+import { BandForecast } from '../session-band/BandForecast.jsx';
+import { SessionPulse } from '../session-band/SessionPulse.jsx';
+import { SettlementCard } from '../session-band/SettlementCard.jsx';
+import { useBands } from '../session-band/bandStore.js';
+import { NV1, NV2 } from '../session-band/flags.js';
+import { useLiveBoard } from '../price-board/liveBoardStore.js';
 
 const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const billions = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
@@ -35,6 +41,8 @@ export function SymbolDetailPage({ symbol }) {
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
   const [tab, setTab] = useState('trade');
+  const bands = useBands();
+  const { board: liveRows } = useLiveBoard();
   // null until the user picks dates; then the default window follows the VN calendar day (a tab left open past midnight).
   const [newsRange, setNewsRange] = useState(null);
   const base = defaultRange();
@@ -110,7 +118,10 @@ export function SymbolDetailPage({ symbol }) {
   const closeTone = quote.tones.close;
   // Symbols outside the model keep the chart, indicators and history; only the forecast parts are left out.
   const modelled = detail.analysisEnabled !== false;
-  const tabs = [['trade', 'Giao dịch'], ...(modelled ? [['fc', 'Dự báo']] : []), ...(external ? [] : [['news', 'Tin tức']]), ['hist', 'Lịch sử giá']];
+  const tabs = [['trade', 'Giao dịch'], ...(modelled ? [['fc', 'Dự báo']] : []), ...(NV1 || NV2 ? [['session', 'Nhịp & thanh toán']] : []),
+    ...(external ? [] : [['news', 'Tin tức']]), ['hist', 'Lịch sử giá']];
+  const band = bands.items.get(symbol);
+  const liveRow = liveRows?.rows.get(symbol) ?? null;
 
   return <main className="content">
     <div><button className="btn sm" type="button" onClick={goBack}><Icon name="back" />Quay lại</button></div>
@@ -177,6 +188,8 @@ export function SymbolDetailPage({ symbol }) {
     </div>}
 
     {tab === 'fc' && modelled && <>
+      {NV1 && <section className="card"><div className="card-h"><h2>Giá khớp so với dải</h2><span className="small muted">NV1 · UC-32</span></div>
+        <BandForecast entry={band} row={liveRow ?? { price: quote.close, ceiling: quote.ceiling, floor: quote.floor }} closes={prices.items} /></section>}
       {status?.state === 'experimental' && <div className="note warn"><b>{EXPERIMENTAL_FORECAST_NOTE}.</b> {RANGE_CAPTION}</div>}
       {status?.state === 'demo' && <div className="note info">Dự báo hiển thị là <b>dữ liệu mẫu</b> trong khi mô hình AI chưa triển khai; giá thị trường {prices.sourceStatus === 'live' ? 'lấy từ SSI' : 'là dữ liệu minh họa'}.</div>}
       <div className="fcs"><ForecastCard horizon="t2" forecast={t2} dueDate={addTradingDays(t2?.dataDate ?? status?.dataDate, 2, status?.holidays)} {...fcPrice} /><ForecastCard horizon="t5" forecast={t5} dueDate={addTradingDays(t5?.dataDate ?? status?.dataDate, 5, status?.holidays)} {...fcPrice} /></div>
@@ -192,6 +205,13 @@ export function SymbolDetailPage({ symbol }) {
       </div>
       <Disclaimer />
     </>}
+
+    {tab === 'session' && <div className="grid">
+      {NV1 && <section className="card"><div className="card-h"><h2>Nhịp phiên</h2><span className="small muted">Hôm nay biến động bình thường hay bất thường với chính {symbol}?</span></div>
+        <SessionPulse symbol={symbol} riskLevel={band?.bands?.t2?.riskLevel ?? null} detailed={user.role !== 'retail'} /></section>}
+      {NV2 && <section className="card"><div className="card-h"><h2>Lịch thanh toán</h2><span className="small muted">Mua hôm nay thì bán được từ phiên nào?</span></div>
+        <SettlementCard symbol={symbol} /></section>}
+    </div>}
 
     {tab === 'news' && <section className="card"><div className="card-h"><h2>Tin liên quan</h2>
       <div className="actions news-filters"><div className="field"><label htmlFor="news-from">Từ ngày</label><input id="news-from" type="date" value={newsFrom} max={newsTo || undefined} onChange={(e) => pickNews({ from: e.target.value })} /></div>

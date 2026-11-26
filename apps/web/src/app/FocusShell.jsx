@@ -13,6 +13,10 @@ import { AlertBell, DataStatus, NAV, NoticeToast, SymbolSearch, isActive, prefet
 import { ForecastCard } from '../components/forecast.jsx';
 import { limitPosition, lots, px, signedPct, signedPx, toneOf } from '../components/boardFormat.js';
 import { liveBoard, useLiveBoard } from '../features/price-board/liveBoardStore.js';
+import { BandFan, bandPositionOf, bandTitle, FanChart } from '../features/session-band/BandFan.jsx';
+import { SessionPulse } from '../features/session-band/SessionPulse.jsx';
+import { useBands } from '../features/session-band/bandStore.js';
+import { NV1 } from '../features/session-band/flags.js';
 
 const SymbolQuickView = lazy(() => import('../features/symbol-detail/SymbolQuickView.jsx').then((module) => ({ default: module.SymbolQuickView })));
 
@@ -48,10 +52,18 @@ function LimitBar({ row }) {
   return <span className="fx-limit" title="Vị trí giá giữa sàn và trần"><i className="ref" style={{ left: `${ref * 100}%` }} /><i className={`dot tone-${toneOf(row.price || row.reference, row)}`} style={{ left: `${at * 100}%` }} /></span>;
 }
 
+// NV1 / UC-32: fan of the T+2 / T+5 bands under a watchlist row, with where the live price sits.
+function WatchBand({ entry, row }) {
+  const pos = bandPositionOf(entry, row, 't2');
+  return <div className="fx-wl-band" title={bandTitle(entry, row, 't2')}><BandFan entry={entry} quote={row} horizon="t2" width={170} height={30} />
+    <span className={`nv-pos is-${pos.key}`}>{pos.text}</span></div>;
+}
+
 // Column 2: the user's lists, prices streamed from the board.
 function WatchRail({ canWatch }) {
   const { board, tracked } = useLiveBoard();
   const { selected } = useSymbolFocus();
+  const bands = useBands();
   const [tab, setTab] = useState(() => {
     let saved = null;
     try { saved = localStorage.getItem(WATCH_TAB_KEY); } catch { /* default below */ }
@@ -105,6 +117,7 @@ function WatchRail({ canWatch }) {
           <LimitBar row={row} />
           <div className="fx-wl-px"><span key={row.flash?.price ?? 0} className={`fx-px num tone-${tone}${row.flash?.price ? ' flash' : ''}`}>{px(row.price || row.reference)}</span>
             <span className={`fx-pc num tone-${tone}`}>{signedPct(row.changePercent) || '—'}</span></div>
+          {NV1 && bands.items.get(row.symbol)?.bands && <WatchBand entry={bands.items.get(row.symbol)} row={row} />}
         </div>;
       })}
       {board && !rows.length && <p className="small muted fx-pad">{tab === 'watch' && !query ? 'Danh mục theo dõi đang trống. Mở một mã và bấm "Theo dõi".' : 'Không có mã phù hợp.'}</p>}
@@ -113,10 +126,24 @@ function WatchRail({ canWatch }) {
   </aside>;
 }
 
+// NV1 in the context column: the fan of both bands with the live price, or why there is none.
+function ContextBand({ entry, row }) {
+  if (!entry) return null;
+  if (!entry.bands) return <p className="nv-reason">{entry.forecastReason}</p>;
+  const pos = bandPositionOf(entry, row, 't2');
+  return <div className="fx-ctx-band">
+    <FanChart entry={entry} quote={row} width={300} height={170} compact />
+    <p className="small">Giá khớp so với dải T+2: <b className={`nv-pos is-${pos.key}`}>{pos.text}</b>
+      {entry.bands.t2.stale && <span className="muted"> · dải ngày {entry.bands.t2.dataDate.slice(8, 10)}/{entry.bands.t2.dataDate.slice(5, 7)} — chưa cập nhật</span>}</p>
+  </div>;
+}
+
 // Column 4: quick look at the selected symbol.
 function ContextPanel({ canWatch, canChat }) {
   const { selected } = useSymbolFocus();
   const { board, tracked } = useLiveBoard();
+  const { user } = useAuth();
+  const bands = useBands();
   const [detail, setDetail] = useState(null);
   const [status, setStatus] = useState(null);
   const [watching, setWatching] = useState(false);
@@ -190,7 +217,12 @@ function ContextPanel({ canWatch, canChat }) {
       </div> : <p className="small muted">Chưa có sổ lệnh (ngoài giờ giao dịch hoặc mã không có trên bảng giá).</p>}
     </section>
 
+    {NV1 && <section className="fx-ctx-sec"><h3>Nhịp phiên</h3>
+      <SessionPulse symbol={selected} riskLevel={bands.items.get(selected)?.bands?.t2?.riskLevel ?? null} detailed={false} />
+    </section>}
+
     <section className="fx-ctx-sec"><h3>Dự báo biến động</h3>
+      {NV1 && modelled && detail && <ContextBand entry={bands.items.get(selected)} row={row} />}
       {!detail ? <p className="small muted">Đang tải…</p> : !modelled ? <p className="small muted"><b>{NOT_ANALYSED}.</b> Mã này không có dự báo T+2/T+5; giá và biểu đồ vẫn đầy đủ trong "Mở chi tiết".</p> : <>
         <ForecastCard horizon="t2" forecast={t2} dueDate={addTradingDays(t2?.dataDate ?? status?.dataDate, 2, status?.holidays)} changePercent={detail.changePercent} />
         <ForecastCard horizon="t5" forecast={t5} dueDate={addTradingDays(t5?.dataDate ?? status?.dataDate, 5, status?.holidays)} changePercent={detail.changePercent} />

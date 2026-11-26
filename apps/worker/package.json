@@ -8,9 +8,11 @@
     "news:sync": "node --env-file-if-exists=../../.env src/news-cli.js",
     "notifications:deliver": "node --env-file-if-exists=../../.env src/notification-cli.js",
     "admin-jobs:run": "node --env-file-if-exists=../../.env src/admin-jobs-cli.js",
-    "admin-jobs:watch": "node --env-file-if-exists=../../.env src/admin-jobs-cli.js --watch"
+    "admin-jobs:watch": "node --env-file-if-exists=../../.env src/admin-jobs-cli.js --watch",
+    "session:profile": "node --env-file-if-exists=../../.env src/session-profile-cli.js"
   },
   "dependencies": {
+    "@stocksense/core": "0.1.0",
     "nodemailer": "^10.2.0",
     "pg": "^8.16.3"
   }

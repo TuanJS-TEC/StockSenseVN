@@ -16,7 +16,10 @@ const planColumns = `p.id::text, p.symbol, s.name, s.industry, p.side, p.status,
   p.note, p.snapshot, p.exit_price, p.close_note, p.close_reason, p.realized_pnl,
   p.expires_on::text AS expires_on, p.created_at, p.updated_at, p.closed_at,
   COALESCE((SELECT json_agg(json_build_object('id', r.id, 'previous', r.previous, 'changes', r.changes, 'created_at', r.created_at)
-    ORDER BY r.created_at DESC) FROM trade_plan_revisions r WHERE r.plan_id = p.id), '[]'::json) AS revisions`;
+    ORDER BY r.created_at DESC) FROM trade_plan_revisions r WHERE r.plan_id = p.id), '[]'::json) AS revisions,
+  COALESCE((SELECT json_agg(json_build_object('id', b.id, 'batch_id', b.batch_id, 'model_version', b.model_version,
+    'data_date', b.data_date::text, 'stale', b.stale, 'band', b.band, 'captured_at', b.captured_at)
+    ORDER BY b.captured_at) FROM trade_plan_band_snapshots b WHERE b.plan_id = p.id), '[]'::json) AS band_snapshots`;
 
 export function createPlansRepository(pool) {
   async function withTransaction(work) {
@@ -62,6 +65,38 @@ export function createPlansRepository(pool) {
       [userId, plan.symbol, plan.side, plan.status, plan.entry_price, plan.entry_price_max, plan.stop_price, plan.target_price,
         plan.quantity ?? null, plan.capital_vnd ?? null, plan.risk_pct ?? null, plan.note, plan.expires_on, JSON.stringify(snapshot)]);
       return repository.get(userId, rows[0].id);
+    },
+    // BR-M16-06: band snapshots are only ever added. One per batch, so "cập nhật theo dải mới" needs a newer batch.
+    async addBandSnapshot(userId, id, snapshot, { requireOpen = true } = {}) {
+      const { rows } = await pool.query('SELECT status FROM trade_plans WHERE id=$1 AND user_id=$2', [id, userId]);
+      if (!rows[0]) throw new ApiError(404, 'PLAN_NOT_FOUND', 'Không tìm thấy kế hoạch giao dịch.');
+      if (requireOpen && !EDITABLE_STATUSES.has(rows[0].status)) throw new ApiError(409, 'PLAN_NOT_EDITABLE', 'Chỉ cập nhật dải cho kế hoạch chưa đóng.');
+      const inserted = await pool.query(`INSERT INTO trade_plan_band_snapshots(plan_id, batch_id, model_version, data_date, stale, band)
+        VALUES ($1,$2,$3,$4,$5,$6::jsonb) ON CONFLICT (plan_id, batch_id) DO NOTHING`,
+      [id, snapshot.batchId, snapshot.modelVersion, snapshot.dataDate, snapshot.stale, JSON.stringify(snapshot.band)]);
+      if (!inserted.rowCount) throw new ApiError(409, 'BAND_SNAPSHOT_CURRENT', 'Kế hoạch đã lưu dải của batch mới nhất.');
+      return repository.get(userId, id);
+    },
+    // UC-36: closed plans with their first band snapshot and the real high/low from the trade date to the close date.
+    async habitPlans(userId) {
+      const { rows } = await pool.query(`SELECT p.id::text, p.symbol, p.side, p.stop_price, p.target_price, p.close_reason,
+          p.created_at, p.closed_at, snap.band, snap.data_date::text AS data_date, range.low, range.high
+        FROM trade_plans p
+        JOIN LATERAL (SELECT band, data_date FROM trade_plan_band_snapshots WHERE plan_id = p.id ORDER BY captured_at LIMIT 1) snap ON true
+        LEFT JOIN LATERAL (SELECT min(COALESCE(d.low, d.close)) AS low, max(COALESCE(d.high, d.close)) AS high FROM daily_prices d
+          WHERE d.symbol = p.symbol AND d.trade_date >= COALESCE((snap.band->'settlement'->>'trade')::date, (p.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)
+            AND d.trade_date <= (COALESCE(p.closed_at, now()) AT TIME ZONE 'Asia/Ho_Chi_Minh')::date) range ON true
+        WHERE p.user_id = $1 AND p.status = 'closed' ORDER BY p.closed_at DESC`, [userId]);
+      const { rows: counts } = await pool.query(`SELECT count(*)::integer AS closed FROM trade_plans WHERE user_id=$1 AND status='closed'`, [userId]);
+      return { closed: counts[0].closed, items: rows.map((row) => {
+        const stop = Number(row.stop_price); const target = Number(row.target_price);
+        const low = row.low == null ? null : Number(row.low); const high = row.high == null ? null : Number(row.high);
+        const long = row.side === 'long';
+        return { id: row.id, symbol: row.symbol, side: row.side, stop, target, closeReason: row.close_reason, dataDate: row.data_date,
+          createdAt: row.created_at.toISOString(), closedAt: row.closed_at?.toISOString() ?? null, band: row.band,
+          stopTouched: row.close_reason === 'stop_hit' || (low != null && high != null && (long ? low <= stop : high >= stop)),
+          targetReached: row.close_reason === 'target_hit' || (low != null && high != null && (long ? high >= target : low <= target)) };
+      }) };
     },
     async updateStatus(userId, id, status) {
       await withTransaction(async (client) => {
