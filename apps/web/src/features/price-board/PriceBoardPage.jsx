@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../api/index.js';
 import { openSymbol } from '../../app/symbolAccess.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
@@ -67,7 +67,7 @@ function buildColumns(showPercent) {
       ? { id: 'changePercent', fmt: (v) => signed(v, (n) => `${pointFmt.format(n)}%`), tone: priceOf('price'), cls: 'bd-match' }
       : { id: 'change', fmt: (v) => signed(v, (n) => priceFmt.format(n / 1000)), tone: priceOf('price'), cls: 'bd-match' },
     ...side('a', [0, 1, 2]),
-    { id: 'volume', fmt: vol, tone: fixed('none'), cls: 'bd-strong' },
+    { id: 'volume', fmt: vol, tone: fixed('none'), cls: 'bd-strong bd-total' },
     { id: 'avg', fmt: px, tone: priceOf('avg') },
     { id: 'high', fmt: px, tone: priceOf('high') },
     { id: 'low', fmt: px, tone: priceOf('low') },
@@ -75,6 +75,32 @@ function buildColumns(showPercent) {
     { id: 'foreignSell', fmt: vol, tone: fixed('none') },
     { id: 'foreignRoom', fmt: vol, tone: fixed('none') },
   ];
+}
+
+// Zooms the table down until it fits its box. Measured, not estimated: the natural width depends on the viewer's fonts,
+// browser settings and the length of the day's numbers.
+// ponytail: re-measures after every render (each stream tick); throttle if large exchanges feel sluggish.
+function useFitWidth() {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return undefined;
+    const table = box.firstElementChild;
+    const fit = () => {
+      table.style.zoom = '';
+      // Text does not shrink exactly in proportion to zoom, so measure again after each step.
+      for (let zoom = 1, step = 0; step < 10 && box.scrollWidth > box.clientWidth; step += 1) {
+        zoom *= (box.clientWidth / box.scrollWidth) * 0.995;
+        table.style.zoom = zoom;
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    document.fonts.addEventListener('loadingdone', fit);
+    return () => { observer.disconnect(); document.fonts.removeEventListener('loadingdone', fit); };
+  });
+  return ref;
 }
 
 const BoardRow = memo(function BoardRow({ row, columns, watched, tracked, forecasts }) {
@@ -107,6 +133,7 @@ export function PriceBoardPage() {
   const [tab, setTab] = useState('HOSE');
   const [query, setQuery] = useState('');
   const [showPercent, setShowPercent] = useState(false);
+  const boardRef = useFitWidth();
 
   useEffect(() => {
     let active = true;
@@ -152,13 +179,13 @@ export function PriceBoardPage() {
       {board.indices.map((card) => <IndexCard key={card.code} card={card} />)}
     </section>}
 
-    <section className="card">
+    <section className="card board-card">
       <div className="card-h">
         <div className="seg" role="group" aria-label="Nhóm mã">{tabs.map(([value, label]) =>
           <button key={value} type="button" className={tab === value && !query ? 'on' : ''} onClick={() => { setTab(value); setQuery(''); }}>{label}</button>)}</div>
         <div className="field" style={{ flexDirection: 'row' }}><input type="search" aria-label="Tìm mã trên mọi sàn" placeholder="Tìm mã hoặc tên" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
       </div>
-      <div className="board-scroll"><table className="eboard">
+      <div className="board-scroll" ref={boardRef}><table className="eboard">
         <thead>
           <tr>
             <th rowSpan={2} className="bd-sym">Mã CK</th>
@@ -166,7 +193,7 @@ export function PriceBoardPage() {
             <th colSpan={6}>Bên mua</th>
             <th colSpan={3} className="bd-match">Khớp lệnh</th>
             <th colSpan={6}>Bên bán</th>
-            <th rowSpan={2}>Tổng KL</th><th rowSpan={2}>TB</th><th rowSpan={2}>Cao</th><th rowSpan={2}>Thấp</th>
+            <th rowSpan={2} className="bd-total">Tổng KL</th><th rowSpan={2}>TB</th><th rowSpan={2}>Cao</th><th rowSpan={2}>Thấp</th>
             <th colSpan={3}>ĐTNN</th>
             {forecasts && <th colSpan={2}>Dự báo</th>}
           </tr>
@@ -183,7 +210,7 @@ export function PriceBoardPage() {
         <tbody>
           {rows.map((row) => <BoardRow key={row.symbol} row={row} columns={columns} watched={watchlist.has(row.symbol)}
             tracked={tracked.get(row.symbol)} forecasts={forecasts} />)}
-          {!rows.length && <tr><td colSpan={forecasts ? 28 : 26} className="muted">Không có mã khớp bộ lọc.</td></tr>}
+          {!rows.length && <tr><td colSpan={forecasts ? 28 : 26} className="muted bd-empty">Không có mã khớp bộ lọc.</td></tr>}
         </tbody>
       </table></div>
       <div className="board-legend small muted">
