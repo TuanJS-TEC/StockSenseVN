@@ -94,12 +94,20 @@ export function createFixtureMarketRepository() {
   };
 }
 
-export function createPostgresMarketRepository(pool) {
+// FORECAST_MODEL_VERSION pins the model version the app reads (unset: the newest batch of any version). It is the
+// way back after a model switch: stored batches are immutable and the newest one wins otherwise.
+export function createPostgresMarketRepository(pool, { modelVersion = process.env.FORECAST_MODEL_VERSION || null } = {}) {
+  if (modelVersion && !/^[a-z0-9][a-z0-9.-]*$/.test(modelVersion)) {
+    throw new Error(`FORECAST_MODEL_VERSION is not a model version: ${modelVersion}`);
+  }
+  const served = modelVersion ? `WHERE model_version = '${modelVersion}' ` : '';
+  const latestCte = latestBatchCte(served);
+  const symbolSelect = symbolSelectSql(latestCte);
   async function latestBatch(client = pool) {
     const { rows } = await client.query(`SELECT id, to_char(data_date, 'YYYY-MM-DD') AS data_date,
       batch_completed_at, model_version, state, source_status,
       EXISTS (SELECT 1 FROM forecast_ranges r WHERE r.batch_id = b.id) AS has_ranges
-      FROM market_batches b ORDER BY has_ranges DESC, data_date DESC, id DESC LIMIT 1`);
+      FROM market_batches b ${served}ORDER BY has_ranges DESC, data_date DESC, id DESC LIMIT 1`);
     return rows[0] ?? null;
   }
 
@@ -127,7 +135,7 @@ export function createPostgresMarketRepository(pool) {
   }
 
   // FR-M2-07: a symbol's data is "stale" when its last bar is older than the market's last session,
-  // and "missing news" when the default news list (VN days today-7..today) is empty.
+  // and "missing news" when the default news list (VN days today-7..today) is empty although its news is followed.
   async function readSymbol(symbol) {
     const { rows } = await pool.query(`${symbolSelect}
       WHERE price.close_price IS NOT NULL AND s.symbol = $1 AND s.is_enabled = true LIMIT 1`, [symbol.toUpperCase()]);
@@ -136,11 +144,13 @@ export function createPostgresMarketRepository(pool) {
     const window = defaultWindow(new Date());
     const { rows: flags } = await pool.query(`SELECT
         (SELECT max(trade_date)::text FROM daily_prices WHERE source = 'ssi') AS market_date,
-        (SELECT count(*)::integer FROM nlp_news WHERE symbol = $1 AND published_at >= $2 AND published_at < $3) AS recent_news`, [item.symbol, window.start, window.end]);
+        (SELECT count(*)::integer FROM nlp_news WHERE symbol = $1 AND published_at >= $2 AND published_at < $3) AS recent_news,
+        (SELECT news_tracked FROM symbols WHERE symbol = $1) AS news_tracked`, [item.symbol, window.start, window.end]);
     const stalePrice = Boolean(flags[0].market_date && item.priceDate && item.priceDate < flags[0].market_date);
     const recentNews = flags[0].recent_news;
-    const missingNews = recentNews === 0;
-    return { ...item, dataFlags: { stalePrice, missingNews, recentNews }, dataStatus: stalePrice ? 'stale' : missingNews ? 'missing_news' : 'complete' };
+    const newsTracked = flags[0].news_tracked !== false;
+    const missingNews = newsTracked && recentNews === 0;
+    return { ...item, dataFlags: { stalePrice, newsTracked, missingNews, recentNews }, dataStatus: stalePrice ? 'stale' : missingNews ? 'missing_news' : 'complete' };
   }
 
   async function enabledSymbol(code) {
@@ -274,7 +284,7 @@ export function createPostgresMarketRepository(pool) {
     symbol: readSymbol,
     // End-of-day price board: last two bars per enabled symbol give reference, ceiling and floor.
     async board() {
-      const { rows } = await pool.query(`WITH ${LATEST_BATCH}
+      const { rows } = await pool.query(`WITH ${latestCte}
         SELECT s.symbol, s.name, s.exchange, s.industry, s.analysis_enabled, ${INDICES_SQL}, bars.items AS bars, latest.id AS batch_id,
           ${FORECAST_COLS}
         FROM symbols s
@@ -358,8 +368,8 @@ export function createPostgresMarketRepository(pool) {
 
 // Forecasts come from the newest batch that carries price ranges (rangecast). A newer batch of another kind (the demo
 // seed, an up/hold/down model) must not hide the bands, and no batch at all must not hide the symbols (NV1/NV2 §4.3).
-const LATEST_BATCH = `latest AS (SELECT b.id, b.data_date, b.model_version FROM market_batches b
-  WHERE EXISTS (SELECT 1 FROM forecast_ranges r WHERE r.batch_id = b.id) ORDER BY b.data_date DESC, b.id DESC LIMIT 1)`;
+const latestBatchCte = (served) => `latest AS (SELECT b.id, b.data_date, b.model_version FROM market_batches b
+  WHERE EXISTS (SELECT 1 FROM forecast_ranges r WHERE r.batch_id = b.id) ${served.replace('WHERE', 'AND')}ORDER BY b.data_date DESC, b.id DESC LIMIT 1)`;
 // SDD AC-06/28: a symbol missing from the newest batch (its price sync failed, or the model skipped it) keeps its newest
 // forecast of the same model version from the last 7 days, tagged stale, instead of showing nothing.
 // Since migration 025 a forecast is the model's 80% price range and volatility level (forecast_ranges), not an
@@ -367,7 +377,7 @@ const LATEST_BATCH = `latest AS (SELECT b.id, b.data_date, b.model_version FROM 
 // The band is a return on the close of the forecast's own session, so that close travels with it as base_close; it is
 // null while the price sync has not stored that session yet (clients then show the band in % only, never on another close).
 const forecastJoin = (h) => `LEFT JOIN LATERAL (
-    SELECT r.risk_level, r.low_pct, r.high_pct, r.coverage, r.has_news, r.sentiment_24h, r.risk_flags,
+    SELECT r.risk_level, r.low_pct, r.high_pct, r.coverage, r.news_status, r.has_news, r.sentiment_24h, r.risk_flags,
       b.data_date::text AS data_date, b.data_date < latest.data_date AS stale, b.id AS batch_id, b.model_version,
       (SELECT p.close FROM daily_prices p WHERE p.symbol = r.symbol AND p.trade_date = b.data_date) AS base_close
     FROM forecast_ranges r JOIN market_batches b ON b.id = r.batch_id
@@ -378,18 +388,19 @@ const forecastJoin = (h) => `LEFT JOIN LATERAL (
 const FORECAST_JOINS = `${forecastJoin('t2')}\n  ${forecastJoin('t5')}`;
 const FORECAST_COLS = ['t2', 't5'].map((h) => { const f = `f${h.slice(1)}`;
   return `${f}.risk_level AS ${h}_level, ${f}.low_pct AS ${h}_low, ${f}.high_pct AS ${h}_high, ${f}.coverage AS ${h}_coverage, `
-    + `${f}.has_news AS ${h}_has_news, ${f}.sentiment_24h AS ${h}_sentiment, ${f}.risk_flags AS ${h}_flags, `
+    + `${f}.news_status AS ${h}_news_status, ${f}.has_news AS ${h}_has_news, ${f}.sentiment_24h AS ${h}_sentiment, ${f}.risk_flags AS ${h}_flags, `
     + `${f}.data_date AS ${h}_date, ${f}.stale AS ${h}_stale, ${f}.base_close AS ${h}_base_close, `
     + `${f}.batch_id AS ${h}_batch, ${f}.model_version AS ${h}_model`; }).join(',\n    ');
 // dataDate is the session the forecast was made on; due dates count from it, not from the newest batch.
 export const forecastOf = (row, h) => (row[`${h}_level`] ? { riskLevel: row[`${h}_level`],
   range: { lowPct: number(row[`${h}_low`]), highPct: number(row[`${h}_high`]), coverage: number(row[`${h}_coverage`]) },
-  news: { hasNews: Boolean(row[`${h}_has_news`]), sentiment24h: number(row[`${h}_sentiment`]), riskFlags: row[`${h}_flags`] ?? [] },
+  // news_status NULL: stored before migration 027, when every pushed row had a news snapshot.
+  news: { status: row[`${h}_news_status`] ?? 'ok', hasNews: Boolean(row[`${h}_has_news`]), sentiment24h: number(row[`${h}_sentiment`]), riskFlags: row[`${h}_flags`] ?? [] },
   dataDate: row[`${h}_date`], baseClose: number(row[`${h}_base_close`]), stale: Boolean(row[`${h}_stale`]),
   batchId: number(row[`${h}_batch`]), modelVersion: row[`${h}_model`] ?? null,
   label: null, probabilities: null, confidence: null } : null);
 
-const symbolSelect = `WITH ${LATEST_BATCH}
+const symbolSelectSql = (latestCte) => `WITH ${latestCte}
   SELECT s.symbol, s.name, s.exchange, s.industry, s.analysis_enabled, ${INDICES_SQL}, latest.id AS batch_id,
     ${FORECAST_COLS},
     price.close_price, price.price_date, price.price_source, price.change_percent, price.average_turnover_20d

@@ -37,6 +37,9 @@ const NEUTRAL = 0.1; // |sentiment| below this reads as neutral (AI_Core fusion.
 // One line of context beside a forecast. It only says whether the tone of the news and the day's move point the same
 // way: news did not predict direction in AI_Core's tests, so the wording never claims a cause.
 export function newsContext(news, changePercent) {
+  // news.status (migration 027): only 'ok' (or none, from an older API) may say anything about the news itself.
+  if (news?.status === 'unsupported') return 'Chưa tổng hợp tin cho dự báo của mã này';
+  if (news?.status === 'unavailable') return 'Chưa có dữ liệu tin cho phiên dự báo này';
   if (!news?.hasNews) return 'Không có tin trong 72 giờ';
   const s = news.sentiment24h;
   if (s == null) return 'Có tin trong 72 giờ, không có tin trong 24 giờ';
@@ -46,6 +49,11 @@ export function newsContext(news, changePercent) {
   const move = Math.sign(changePercent ?? 0);
   return tone && move ? `${head}, ${tone === move ? 'cùng chiều' : 'trái chiều'} với biến động giá hôm nay` : head;
 }
+
+// A symbol whose news is not collected has an empty list for that reason alone: reported by the API for database
+// symbols (dataFlags.newsTracked), and always true of a symbol outside the database, which has no news rows at all.
+export const newsUntracked = (detail) => Boolean(detail?.external || detail?.dataFlags?.newsTracked === false);
+export const untrackedNewsText = (symbol) => `Hệ thống chưa theo dõi tin của mã ${symbol}.`;
 
 // Trade Plan hint: the edge of the T+5 band on the losing side of the plan, as a whole price; the user may overwrite it.
 export function stopFromRange(side, close, forecast) {

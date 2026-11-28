@@ -13,7 +13,7 @@ Cập nhật: 03/11/2026. Tổng hợp những gì web đang làm được, theo
   - Giá ngày 5 năm (27/10/2021 → 02/11/2026), 1.250 phiên mỗi mã, gồm giá khớp và giá đã điều chỉnh (chia cổ tức bằng cổ phiếu, thưởng, tách).
   - Chỉ số VN-Index, VN30 (1.249 phiên), HNX-Index (1.246 phiên; nguồn SSI thiếu 3 phiên).
   - 11.233 bài tin từ 01/01/2021 (CafeF theo mã, CafeF chuyên mục, VnExpress): tiêu đề, thời gian, link bài gốc.
-  - 60 ngày nghỉ của sàn 2022–2027.
+  - 61 ngày nghỉ của sàn 2022–2027.
 - **Dữ liệu còn là mẫu:** dự báo T+2/T+5 và tỷ lệ nhãn (chờ mô hình); sắc thái tin (đang để "trung tính").
 - **Công nghệ:** React 19 + Vite (web), Node.js 22 + Fastify 5 (API), Node.js worker (đồng bộ dữ liệu, thông báo), PostgreSQL 17, TradingView Lightweight Charts (biểu đồ nến), pdfkit (PDF), nodemailer + Gmail SMTP, Telegram Bot. 99 kiểm thử tự động.
 

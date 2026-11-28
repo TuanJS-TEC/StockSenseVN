@@ -17,7 +17,7 @@ button:disabled {
 
 .chat-layout { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 16px; min-height: 620px; }
 .chat-sessions, .chat-conversation { min-width: 0; }
-.chat-session-list { display: grid; gap: 6px; }
+.chat-session-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .chat-session { display: flex; align-items: center; gap: 4px; border: 1px solid transparent; border-radius: var(--r-sm); }
 .chat-session.selected { background: var(--surface-2); border-color: var(--line); }
 .chat-session-select { flex: 1; min-width: 0; text-align: left; padding: 10px; border: 0; color: inherit; background: transparent; cursor: pointer; }

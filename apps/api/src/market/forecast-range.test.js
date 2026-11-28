@@ -8,7 +8,7 @@ describe('forecastOf (price range, migration 025)', () => {
   it('maps a forecast_ranges row to level, range and news context', () => {
     expect(forecastOf(row, 't5')).toEqual({
       riskLevel: 'high', range: { lowPct: -0.038, highPct: 0.036, coverage: 0.8 },
-      news: { hasNews: true, sentiment24h: -0.31, riskFlags: ['sanction'] },
+      news: { status: 'ok', hasNews: true, sentiment24h: -0.31, riskFlags: ['sanction'] },
       dataDate: '2026-11-12', baseClose: 46950, stale: false, batchId: 12, modelVersion: 'rangecast-v1', label: null, probabilities: null, confidence: null,
     });
   });
@@ -18,7 +18,7 @@ describe('forecastOf (price range, migration 025)', () => {
   });
   it('keeps a missing sentiment null and a missing flag list empty', () => {
     const f = forecastOf({ ...row, t5_sentiment: null, t5_flags: null, t5_has_news: false, t5_stale: true }, 't5');
-    expect(f.news).toEqual({ hasNews: false, sentiment24h: null, riskFlags: [] });
+    expect(f.news).toEqual({ status: 'ok', hasNews: false, sentiment24h: null, riskFlags: [] });
     expect(f.stale).toBe(true);
   });
   it('leaves baseClose null while the forecast session has no stored close', () => {

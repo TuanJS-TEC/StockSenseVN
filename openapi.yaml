@@ -1765,8 +1765,9 @@ components:
         news:
           type: object
           description: News snapshot of the forecast session; context only, not an input of the band
-          required: [hasNews, sentiment24h, riskFlags]
+          required: [status, hasNews, sentiment24h, riskFlags]
           properties:
+            status: { type: string, enum: [ok, unsupported, unavailable], description: 'ok: the news was summarised, so hasNews false means none was found. unsupported: no news summary is built for this symbol. unavailable: the news job did not deliver for this session. Unless ok, hasNews is false, sentiment24h null and riskFlags empty' }
             hasNews: { type: boolean, description: 'Any news in the last 72 hours' }
             sentiment24h: { type: [number, 'null'], description: 'Mean sentiment of the last 24 hours, -1..1; null without news in 24h' }
             riskFlags: { type: array, items: { type: string } }
@@ -1786,7 +1787,7 @@ components:
         industry: { type: [string, 'null'] }
         indices: { $ref: '#/components/schemas/IndexGroups' }
         analysisEnabled: { type: boolean, description: 'false = display-only symbol: prices and news only, no forecast' }
-        dataFlags: { type: object, properties: { stalePrice: { type: boolean }, missingNews: { type: boolean }, recentNews: { type: integer, description: 'NLP-scored articles in the last 7 days' } } }
+        dataFlags: { type: object, properties: { stalePrice: { type: boolean }, newsTracked: { type: boolean, description: 'false: the news of this symbol is not collected; missingNews is then false' }, missingNews: { type: boolean }, recentNews: { type: integer, description: 'NLP-scored articles in the last 7 days' } } }
         closePrice: { type: number }
         priceDate: { type: [string, 'null'], format: date }
         priceDataStatus: { type: string, enum: [live, demo, unavailable] }
