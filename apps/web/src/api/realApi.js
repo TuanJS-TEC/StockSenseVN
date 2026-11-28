@@ -97,7 +97,7 @@ export const realApi = {
     sessions: () => request('/chat/sessions'),
     createSession: (title = 'Cuộc trò chuyện mới') => request('/chat/sessions', { method: 'POST', body: JSON.stringify({ title }) }),
     messages: (sessionId, limit = 100) => request(`/chat/sessions/${encodeURIComponent(sessionId)}/messages?limit=${limit}`),
-    sendMessage: (sessionId, content) => request(`/chat/sessions/${encodeURIComponent(sessionId)}/messages`, { method: 'POST', body: JSON.stringify({ content }) }),
+    sendMessage: (sessionId, content, contextSymbol = null) => request(`/chat/sessions/${encodeURIComponent(sessionId)}/messages`, { method: 'POST', body: JSON.stringify(contextSymbol ? { content, context: { symbol: contextSymbol } } : { content }) }),
     deleteSession: (sessionId) => request(`/chat/sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' }),
   },
   notifications: {
