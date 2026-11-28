@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BAND_NOTE, buildCard, renderCard, cardCitation } from './forecast-cards.js';
+import { BAND_NOTE, buildCard, buildCards, compareCards, renderCard, cardCitation } from './forecast-cards.js';
 
 const HOLIDAYS = ['2026-11-24'];
 const band = (lowPct, highPct, extra = {}) => ({ riskLevel: 'high', range: { lowPct, highPct, coverage: 0.8 },
@@ -51,5 +51,49 @@ describe('forecast card', () => {
   });
   it('fixes the 80% sentence', () => {
     expect(BAND_NOTE).toBe('Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này.');
+  });
+});
+
+const HPG = { symbol: 'HPG', analysisEnabled: true, forecasts: {
+  t2: band(-0.030903, 0.028195, { baseClose: 24000 }), t5: band(-0.050828, 0.042962, { baseClose: 24000, riskLevel: 'low' }) } };
+const pair = (a = FPT, b = HPG, horizon = 't2') => compareCards(buildCard({ symbol: 'FPT', horizon, detail: a, holidays: HOLIDAYS }),
+  buildCard({ symbol: 'HPG', horizon, detail: b, holidays: HOLIDAYS }));
+const withT2 = (detail, extra) => ({ ...detail, forecasts: { ...detail.forecasts, t2: { ...detail.forecasts.t2, ...extra } } });
+
+describe('compare and combine', () => {
+  it('compares band width only, whatever the levels say', () => {
+    const out = pair(FPT, HPG, 't5');
+    expect(out.comparable).toBe(true);
+    expect(out.text).toContain('dải của FPT rộng hơn dải của HPG (14,0 so với 9,4 điểm %)');
+    expect(out.text).not.toMatch(/biến động (cao|thấp|bình thường)/i);
+    const swapped = compareCards(buildCard({ symbol: 'HPG', horizon: 't2', detail: HPG, holidays: HOLIDAYS }),
+      buildCard({ symbol: 'FPT', horizon: 't2', detail: FPT, holidays: HOLIDAYS }));
+    expect(swapped.text).toContain('dải của FPT rộng hơn dải của HPG (8,9 so với 5,9 điểm %)');
+  });
+  it('calls widths equal at 0.1 point rounding', () => {
+    const near = withT2(HPG, { range: { lowPct: -0.0463, highPct: 0.0429, coverage: 0.8 } });
+    expect(pair(FPT, near).text).toContain('rộng bằng nhau ở mức làm tròn 0,1 điểm %');
+  });
+  it.each([
+    ['missing', { ...HPG, forecasts: { t2: null, t5: HPG.forecasts.t5 } }, 'HPG chưa có dải'],
+    ['stale', withT2(HPG, { stale: true }), 'dự báo cũ'],
+    ['another date', withT2(HPG, { dataDate: '2026-11-26' }), 'khác ngày dữ liệu'],
+    ['another model', withT2(HPG, { modelVersion: 'rangecast-v1' }), 'khác phiên bản mô hình'],
+  ])('refuses to compare when %s', (_name, other, reason) => {
+    const out = pair(FPT, other);
+    expect(out.comparable).toBe(false);
+    expect(out.text).toContain('Không so được T+2 giữa FPT và HPG');
+    expect(out.text).toContain(reason);
+    expect(out.text).not.toContain('rộng hơn');
+  });
+  it('never compares across horizons', () => {
+    const out = compareCards(card('t2'), card('t5'));
+    expect(out.comparable).toBe(false);
+    expect(out.text).toContain('khác kỳ hạn');
+  });
+  it('returns one card per symbol and horizon, missing ones included, no duplicates', () => {
+    const details = new Map([['FPT', FPT], ['HPG', { ...HPG, forecasts: { t2: HPG.forecasts.t2, t5: null } }]]);
+    const cards = buildCards({ symbols: ['FPT', 'HPG', 'FPT'], horizons: ['t5', 't2'], details, holidays: HOLIDAYS });
+    expect(cards.map((c) => `${c.symbol}:${c.horizon}:${c.status}`)).toEqual(['FPT:t2:ok', 'FPT:t5:ok', 'HPG:t2:ok', 'HPG:t5:missing']);
   });
 });

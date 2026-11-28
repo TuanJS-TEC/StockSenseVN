@@ -60,3 +60,34 @@ export function cardCitation(card) {
   return { type: 'forecast', label: `Dự báo ${title(card)} ngày ${day(card.dataDate)} · mô hình ${card.modelVersion}`,
     date: card.dataDate, path: `/symbols/${card.symbol}`, ref: refOf(card) };
 }
+
+// One card per (symbol, horizon) asked, missing ones included: symbols in the order named, then T+2 before T+5.
+export function buildCards({ symbols, horizons, details, holidays }) {
+  const ordered = Object.keys(SESSIONS).filter((h) => horizons.includes(h));
+  return [...new Set(symbols)].flatMap((symbol) => ordered.map((horizon) => buildCard({ symbol, horizon, detail: details.get(symbol), holidays })));
+}
+
+// Why two cards must not be compared, or null. Checked in this order.
+function mismatch(a, b) {
+  if (a.horizon !== b.horizon) return 'hai dải khác kỳ hạn';
+  const lacking = [a, b].filter((card) => !hasBand(card)).map((card) => card.symbol);
+  if (lacking.length) return `${lacking.join(' và ')} chưa có dải`;
+  const old = [a, b].filter((card) => card.status === 'stale').map((card) => `${card.symbol} (ngày ${day(card.dataDate)})`);
+  if (old.length) return `có dự báo cũ: ${old.join(', ')}`;
+  if (a.dataDate !== b.dataDate) return `hai dải khác ngày dữ liệu (${day(a.dataDate)} và ${day(b.dataDate)})`;
+  if (a.modelVersion !== b.modelVersion) return `hai dải khác phiên bản mô hình (${a.modelVersion} và ${b.modelVersion})`;
+  return null;
+}
+
+// Only widths are compared: a volatility level is ranked against the symbol's own history, so levels of two symbols
+// do not compare.
+export function compareCards(a, b) {
+  const name = `T+${SESSIONS[a.horizon]}`;
+  const reason = mismatch(a, b);
+  if (reason) return { comparable: false, text: `Không so được ${name} giữa ${a.symbol} và ${b.symbol}: ${reason}.` };
+  if (a.widthPp === b.widthPp) {
+    return { comparable: true, text: `${name}: hai dải của ${a.symbol} và ${b.symbol} rộng bằng nhau ở mức làm tròn 0,1 điểm % (${points(a.widthPp)} điểm %).` };
+  }
+  const [wide, narrow] = a.widthPp > b.widthPp ? [a, b] : [b, a];
+  return { comparable: true, text: `${name}: dải của ${wide.symbol} rộng hơn dải của ${narrow.symbol} (${points(wide.widthPp)} so với ${points(narrow.widthPp)} điểm %).` };
+}
