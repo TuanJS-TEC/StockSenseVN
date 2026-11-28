@@ -30,3 +30,16 @@ describe('horizons of a question', () => {
     expect(parseHorizons(norm)).toEqual({ horizons, unsupported });
   });
 });
+
+describe('review findings: parsing', () => {
+  it.each([
+    ['du bao fpt 10 phien toi', [], ['10 phiên']], ['du bao fpt cuoi nam', [], ['cuối năm']], ['du bao fpt trong 1 tuan', [], ['1 tuần']],
+    ['du bao fpt tuan nay', [], ['tuần này']], ['du bao fpt 3 ngay toi', [], ['3 ngày']], ['du bao fpt thang 12', [], ['tháng 12']],
+    ['du bao fpt 5 phien toi', ['t5'], []], ['fpt 2 phien nua', ['t2'], []],
+  ])('never swaps another horizon for T+2/T+5: "%s"', (norm, horizons, unsupported) => {
+    expect(parseHorizons(norm)).toEqual({ horizons, unsupported });
+  });
+  it.each(['du bao ma nay t+5', 'gia ma nay hom nay', 'tin tuc ma nay', 'MA 200 hiện tại?', 'du bao ma nao', 'gia ma kia'])('does not read a ticker in "%s"', (q) => {
+    expect(r(q, 'FPT')).toEqual({ symbols: ['FPT'], unknown: [], fromContext: true });
+  });
+});

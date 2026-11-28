@@ -256,3 +256,42 @@ describe('forecast cards in chat', () => {
     expect(reply.citations).toHaveLength(0);
   });
 });
+
+describe('review findings: the page symbol', () => {
+  const drafts = createChatAssistant({ ...deps, faqDrafts: true });
+  const onFpt = (question) => drafts.answer({ user: trader, question, contextSymbol: 'FPT' });
+
+  it.each([
+    'Làm sao nhận thông báo?', 'Thông tin cá nhân của tôi', 'Tôi muốn đổi thông tin cá nhân', 'Nhân viên hỗ trợ ở đâu?', 'Đại gia nào đang gom?',
+    'Lãi suất sẽ tăng không?', 'Tham gia nhóm Zalo thế nào?', 'Chuyên gia nói gì?', 'Đánh giá ứng dụng ở đâu?', 'Cổ phiếu quốc gia nào mạnh?',
+  ])('does not grab the unrelated question "%s"', async (question) => {
+    const reply = await onFpt(question);
+    expect(reply.content).not.toContain('lấy từ trang đang xem');
+    expect(['forecast', 'price', 'news']).not.toContain(reply.intent);
+  });
+  it('does not read T2/T5 (weekdays) as horizons of the page symbol', async () => {
+    expect((await onFpt('Phiên T5 có tin gì?')).intent).toBe('news');
+    expect((await onFpt('Phiên T2 tuần sau thế nào?')).intent).not.toBe('forecast');
+  });
+  it('still answers the plain data questions of a symbol page', async () => {
+    for (const [question, intent] of [['T + 5 thế nào?', 'forecast'], ['Xu hướng thế nào?', 'forecast'], ['Giá?', 'price'], ['Có tin gì mới?', 'news'], ['du bao ma nay t+5', 'forecast']]) {
+      const reply = await onFpt(question);
+      expect(reply.intent, question).toBe(intent);
+      expect(reply.content, question).toContain('Mã FPT lấy từ trang đang xem.');
+    }
+  });
+  it('says another horizon does not exist instead of showing T+2/T+5', async () => {
+    const reply = await onFpt('Dự báo 10 phiên tới');
+    expect(reply.content).toContain('không có 10 phiên');
+    expect(reply.citations).toHaveLength(0);
+  });
+  it('keeps the forecast when the same question also asks for an explanation', async () => {
+    const reply = await onFpt('Dự báo T+5 và giải thích dải giá');
+    expect(reply.content).toContain('FPT T+5:');
+    expect(reply.content).toContain('[Bản nháp chưa duyệt]');
+    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t5', 'faq:band-80']);
+    for (const question of ['Dải giá 80% nghĩa là gì?', 'T+2 và T+5 là gì?', 'Dự báo là gì?']) {
+      expect((await onFpt(question)).content, question).not.toContain('FPT T+');
+    }
+  });
+});

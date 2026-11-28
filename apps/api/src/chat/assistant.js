@@ -83,11 +83,23 @@ const GLOSSARY = [
 ];
 
 const DEFINITION = /\b(la gi|nghia la|y nghia|giai thich|hieu the nao|dinh nghia|cach tinh)\b/;
-const FORECAST = /\b(du bao|xu huong|t\+?2|t\+?5|nhan|tang hay giam|se tang|se giam|dai gia)\b/;
+const FORECAST = /\b(du bao|xu huong|t\+?2|t\+?5|tang hay giam|se tang|se giam|dai gia)\b/;
+// Without a named symbol the words must be unmistakably about a forecast: "se tang" also fits interest rates, "T5" is Thursday.
+const PAGE_FORECAST = /\b(du bao|xu huong|dai gia|t\s*\+\s*\d+)\b/;
 // Without a symbol, only these are clearly about a forecast and worth asking "which symbol?".
 const ASKS_FORECAST = /\b(du bao|t\s*\+\s*\d+|dai gia)\b/;
 // The page symbol is only used for a question that asks for symbol data. Whole words: "giam" must not match "gia".
 const SYMBOL_DATA = /\b(gia|bien dong|khoi luong|tin|tin tuc|bai bao|thong tin moi|rsi|macd|ma20|ma50|ky thuat|chi bao|trung binh)\b/;
+// Everyday compounds that only look like data words once accents are gone; removed before the page symbol is considered.
+const NOT_SYMBOL_DATA = /\b(thong tin ca nhan|doi thong tin|chuyen gia|danh gia|tham gia|quoc gia|gia dinh|tin nhan|nhan tin|tin cay|tin tuong|tu tin)\b/g;
+// "đại gia" (tycoon) reads as "dải giá" (price band) without accents; with accents it is told apart.
+const TYCOON = /đại gia/giu;
+
+// "Dự báo T+5 và giải thích dải giá" asks for a forecast and an explanation; "T+5 là gì?" only for a meaning.
+function asksForecastBesideDefinition(norm) {
+  const clauses = norm.split(/\bva\b|[,;?.]/);
+  return clauses.some((clause) => DEFINITION.test(clause)) && clauses.some((clause) => !DEFINITION.test(clause) && /\bdu bao\b/.test(clause));
+}
 const WHY = /\b(vi sao|tai sao|ly do|giai thich|nguyen nhan)\b/;
 const WHY_ABOUT = /\b(du bao|nhan|tang|giam|di ngang)\b/;
 const HISTORY = /\b(hit rate|lich su du bao|do chinh xac|dung sai|ty le dung)\b/;
@@ -123,11 +135,13 @@ export function createChatAssistant(deps) {
     const found = named.symbols;
     const nothingNamed = !found.length && !named.unknown.length;
     const asksDefinition = DEFINITION.test(norm);
-    // The page symbol stands in only when the question names none, is not asking what a term means and is not about the market.
-    const page = nothingNamed && contextSymbol && !asksDefinition && !MARKET.test(norm) ? resolveSymbols({ text, contextSymbol, known: set }) : null;
+    // The page symbol stands in only when the question names none, is not only asking what a term means and is not about the market.
+    const definitionOnly = asksDefinition && !asksForecastBesideDefinition(norm);
+    const page = nothingNamed && contextSymbol && !definitionOnly && !MARKET.test(norm) ? resolveSymbols({ text, contextSymbol, known: set }) : null;
+    const pageNorm = normalize(text.normalize('NFC').replace(TYCOON, ' ')).replace(NOT_SYMBOL_DATA, ' ');
     const has = (re) => re.test(norm);
     const faq = findFaq(norm);
-    const wantsForecast = has(FORECAST);
+    const wantsForecast = found.length ? has(FORECAST) : PAGE_FORECAST.test(pageNorm);
     const why = !faq && ((has(WHY) && has(WHY_ABOUT)) || has(HISTORY));
     const unknownSymbol = (symbol) => result('unknown_symbol', `${NO_DATA} Mã ${symbol} không nằm trong ${board.items.length} mã StockSense đang theo dõi (${board.items.map((item) => item.symbol).join(', ')}).`);
     // Runs a one-symbol answer, on the first named symbol or on the page symbol (said so; unknown ones reported).
@@ -159,7 +173,7 @@ export function createChatAssistant(deps) {
     } else if (faq && !found.length) outcome = faqReply(faq, result);
     else if (found.length) outcome = unanswered(await aboutSymbol(found[0], norm, result));
     else if (has(MARKET) && !glossaryTerm(norm)?.explicit) outcome = await marketSummary(result);
-    else if (page && has(SYMBOL_DATA)) outcome = await forPage((symbol) => aboutSymbol(symbol, norm, result));
+    else if (page && SYMBOL_DATA.test(pageNorm)) outcome = await forPage((symbol) => aboutSymbol(symbol, norm, result));
     else if (has(ASKS_FORECAST) && !asksDefinition) outcome = result('clarify', 'Bạn muốn xem dự báo của mã nào?');
     else {
       const term = glossaryTerm(norm);
