@@ -22,6 +22,7 @@ import { SessionPulse } from '../session-band/SessionPulse.jsx';
 import { SettlementCard } from '../session-band/SettlementCard.jsx';
 import { useBands } from '../session-band/bandStore.js';
 import { NV1, NV2 } from '../session-band/flags.js';
+import { newsUntracked, untrackedNewsText } from '@stocksense/core/labels';
 
 const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const billions = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
@@ -274,7 +275,7 @@ export function SymbolQuickView({ symbol }) {
             {nlp.error && <div className="note bad" role="alert">{nlp.error}</div>}
             {nlp.recent?.items.map((item) => <NlpNewsItem key={item.id} item={item} symbol={symbol} open={openNews.has(item.id)} onToggle={() => toggleNews(item.id)} />)}
             {!nlp.recent && !nlp.error && <p className="muted">Đang tải tin…</p>}
-            {nlp.recent && !nlp.recent.items.length && <p className="muted">Chưa có tin nào của mã {symbol} trong 7 ngày gần nhất.</p>}
+            {nlp.recent && !nlp.recent.items.length && <p className="muted">{newsUntracked(detail) ? untrackedNewsText(symbol) : `Chưa có tin nào của mã ${symbol} trong 7 ngày gần nhất.`}</p>}
           </div>}
         </div>
       </>}

@@ -20,6 +20,7 @@ import { SettlementCard } from '../session-band/SettlementCard.jsx';
 import { useBands } from '../session-band/bandStore.js';
 import { NV1, NV2 } from '../session-band/flags.js';
 import { useLiveBoard } from '../price-board/liveBoardStore.js';
+import { newsUntracked, untrackedNewsText } from '@stocksense/core/labels';
 
 const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const billions = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
@@ -195,10 +196,10 @@ export function SymbolDetailPage({ symbol }) {
       <div className="fcs"><ForecastCard horizon="t2" forecast={t2} dueDate={addTradingDays(t2?.dataDate ?? status?.dataDate, 2, status?.holidays)} {...fcPrice} /><ForecastCard horizon="t5" forecast={t5} dueDate={addTradingDays(t5?.dataDate ?? status?.dataDate, 5, status?.holidays)} {...fcPrice} /></div>
       <div className="grid g2">
         <section className="card"><div className="card-h"><h2>Tin mới nhất</h2><button className="btn sm" type="button" onClick={() => setTab('news')}>Xem tất cả</button></div>
-          <div className="news">{nlp.recent?.items.slice(0, 3).map(newsItem)}{!nlp.recent && <p className="muted">Đang tải tin…</p>}{nlp.recent && !nlp.recent.items.length && <p className="muted">Chưa có tin nào của mã {symbol} trong 7 ngày gần nhất.</p>}</div></section>
+          <div className="news">{nlp.recent?.items.slice(0, 3).map(newsItem)}{!nlp.recent && <p className="muted">Đang tải tin…</p>}{nlp.recent && !nlp.recent.items.length && <p className="muted">{newsUntracked(detail) ? untrackedNewsText(symbol) : `Chưa có tin nào của mã ${symbol} trong 7 ngày gần nhất.`}</p>}</div></section>
         <section className="card"><div className="card-h"><h2>Trạng thái dữ liệu</h2></div>
           <dl className="kv"><dt>Giá</dt><dd>{prices.sourceStatus !== 'live' ? <span className="chip hold">Dữ liệu minh họa</span> : detail.dataFlags?.stalePrice ? <span className="chip down">Dữ liệu cũ · {formatDate(quote.date)}</span> : <span className="chip up">SSI · {formatDate(quote.date)}</span>}</dd>
-            <dt>Tin tức</dt><dd>{detail.dataFlags?.missingNews ? <span className="chip hold">Thiếu tin 7 ngày gần nhất</span> : <span className="chip up">{detail.dataFlags?.recentNews ?? 0} bài</span>}</dd>
+            <dt>Tin tức</dt><dd>{newsUntracked(detail) ? <span className="chip hold">Chưa theo dõi tin</span> : detail.dataFlags?.missingNews ? <span className="chip hold">Thiếu tin 7 ngày gần nhất</span> : <span className="chip up">{detail.dataFlags?.recentNews ?? 0} bài</span>}</dd>
             <dt>Dự báo</dt><dd>{status?.state === 'demo' ? <span className="chip hold">Dữ liệu mẫu</span> : status?.state === 'experimental' ? <span className="chip hold">Thử nghiệm · {status?.modelVersion}</span> : <span className="chip up">Mô hình {status?.modelVersion}</span>}</dd>
             <dt>Batch</dt><dd className="num">{status?.batchCompletedAt ? dateTime.format(new Date(status.batchCompletedAt)) : '—'}</dd></dl>
           <div className="small muted" style={{ marginTop: 12 }}>Phần “Vì sao?” và “Điều gì có thể làm dự báo sai” sẽ có khi mô hình AI và giải thích (SHAP) sẵn sàng.</div></section>
@@ -219,7 +220,7 @@ export function SymbolDetailPage({ symbol }) {
         {newsRange && <button className="btn sm" type="button" onClick={() => setNewsRange(null)}>Bỏ lọc</button>}</div></div>
       {nlp.error && <div className="note bad" role="alert">{nlp.error}</div>}
       <div className="news">{nlp.ranged?.items.map(newsItem)}
-        {!nlp.ranged ? !nlp.error && <p className="muted">Đang tải tin…</p> : !nlp.ranged.items.length && <p className="muted">Không có tin của mã {symbol} trong khoảng ngày đã chọn.</p>}</div>
+        {!nlp.ranged ? !nlp.error && <p className="muted">Đang tải tin…</p> : !nlp.ranged.items.length && <p className="muted">{newsUntracked(detail) ? untrackedNewsText(symbol) : `Không có tin của mã ${symbol} trong khoảng ngày đã chọn.`}</p>}</div>
       <div className="small muted" style={{ marginTop: 8 }}>Mới nhất trước. Cảm xúc chấm bằng PhoBERT (AI_Core).</div>
     </section>}
 
@@ -239,9 +240,10 @@ export function SymbolDetailPage({ symbol }) {
 // FR-M2-07: data completeness of the symbol (price freshness, recent news).
 function DataStatusChips({ flags }) {
   if (!flags) return <span className="muted">—</span>;
-  if (!flags.stalePrice && !flags.missingNews) return <span className="chip up">Đầy đủ</span>;
+  if (!flags.stalePrice && !flags.missingNews && flags.newsTracked !== false) return <span className="chip up">Đầy đủ</span>;
   return <span style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
     {flags.stalePrice && <span className="chip down">Dữ liệu cũ</span>}
     {flags.missingNews && <span className="chip hold">Thiếu tin</span>}
+    {flags.newsTracked === false && <span className="chip hold">Chưa theo dõi tin</span>}
   </span>;
 }
