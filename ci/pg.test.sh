@@ -62,4 +62,8 @@ rm -rf -- "${fake:?}" "$CI_STATE/run.stuck"
 mkdir -p "$CI_STATE" && ln -s "$CI_STATE" "$CI_STATE.link"
 refused "a symlinked state directory is refused" "không dùng được" env CI_STATE="$CI_STATE.link" bash -c 'set -euo pipefail; source ci/pg.sh; ci_lock'
 
+# A server that cannot start (here: socket path over the ~107 byte limit) must show why before cleanup removes its log.
+long="$CI_STATE/$(printf 'x%.0s' $(seq 1 90))"; mkdir -p "$CI_STATE"
+refused "a failed start shows the server log" "Unix-domain socket path" env CI_STATE="$long" bash -c 'set -euo pipefail; source ci/pg.sh; ci_lock; trap ci_pg_stop EXIT; ci_pg_start'
+
 [ "$FAILED" = 0 ] && echo "--- pg.test.sh: đạt" || { echo "--- pg.test.sh: HỎNG"; exit 1; }

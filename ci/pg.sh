@@ -62,7 +62,8 @@ ci_pg_start() {   # sets CI_PG_DIR and DATABASE_URL
   user=$(id -un)
   CI_PG_DIR=$(mktemp -d "$CI_STATE/run.XXXXXX")
   "$PGBIN/initdb" -D "$CI_PG_DIR/data" -U "$user" --auth-local=peer --auth-host=reject --encoding=UTF8 --locale=C.UTF-8 >/dev/null
-  "$PGBIN/pg_ctl" -D "$CI_PG_DIR/data" -l "$CI_PG_DIR/pg.log" -o "-k $CI_PG_DIR -c listen_addresses=''" -w start >/dev/null 9>&-
+  "$PGBIN/pg_ctl" -D "$CI_PG_DIR/data" -l "$CI_PG_DIR/pg.log" -o "-k $CI_PG_DIR -c listen_addresses=''" -w start >/dev/null 9>&- \
+    || { echo "Lỗi: PostgreSQL không khởi động được; log:" >&2; cat "$CI_PG_DIR/pg.log" >&2; return 1; }
   "$PGBIN/createdb" -h "$CI_PG_DIR" ci_test
   export DATABASE_URL="postgresql://$user@localhost/ci_test?host=$CI_PG_DIR"
   actual=$(psql -X -v ON_ERROR_STOP=1 "$DATABASE_URL" -Atc "select current_database() || '|' || current_setting('data_directory')")
