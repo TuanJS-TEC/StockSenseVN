@@ -8,6 +8,7 @@ import { changeOver, sma, rsi, macd } from '@stocksense/core/indicators';
 import { BAND_NOTE, buildCards, cardCitation, compareCards, renderCard } from './forecast-cards.js';
 import { parseHorizons, resolveSymbols } from './question.js';
 import { answerFaq, findFaq } from './faq.js';
+import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
 
 export const CHAT_ENGINE = 'rule-based-1';
 export const NO_DATA = 'Hệ thống không có dữ liệu này.';
@@ -17,6 +18,7 @@ export const REFUSAL = 'Mình không thể đưa lệnh, khuyến nghị mua/bá
 const OTHER_USER = 'Mình chỉ truy cập được dữ liệu của chính tài khoản đang đăng nhập, không xem được danh mục, kế hoạch hay nhật ký của người khác.';
 const HELP = 'Mình trả lời dựa trên dữ liệu của StockSense VN, ví dụ:\n'
   + '• Giá và biến động: "Giá FPT hôm nay?", "HPG tuần này biến động thế nào?"\n'
+  + '• Lịch giao dịch: "Hôm nay là thứ mấy, có giao dịch không?"\n'
   + '• Dự báo: "Dự báo T+5 của VCB?"\n'
   + '• Tin tức: "Tin mới về SSI"\n'
   + '• Chỉ báo kỹ thuật: "RSI của MWG?"\n'
@@ -165,6 +167,7 @@ export function createChatAssistant(deps) {
     else if (has(/\b(trade plan|ke hoach)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await planList(user, result);
     else if (has(/\b(nhat ky|journal)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await journalSummary(user, result);
     else if (has(/\b(watchlist|danh sach theo doi|dang theo doi)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await watchlistList(user, result);
+    else if (!found.length && isTradingDayQuestion(norm)) outcome = await tradingDay(norm, result);
     else if (why && found.length) outcome = unanswered(await explain(found[0], norm, result));
     else if (why && page) outcome = await forPage((symbol) => explain(symbol, norm, result));
     else if (wantsForecast && (found.length || page)) {
@@ -210,6 +213,12 @@ export function createChatAssistant(deps) {
     if (has(/\b(tin|tin tuc|bai bao|thong tin moi)\b/)) return news(symbol, result);
     if (has(/\b(rsi|macd|ma20|ma50|ky thuat|chi bao|trung binh)\b/)) return technical(symbol, result);
     return price(symbol, result);
+  }
+
+  async function tradingDay(norm, result) {
+    const calendar = await deps.market.calendar();
+    const content = answerTradingDay({ norm, now: deps.now?.() ?? new Date(), calendar });
+    return result('trading_day', content, [{ type: 'calendar', label: 'Lịch giao dịch trong StockSense VN', path: null }]);
   }
 
   function faqReply(faq, result) {
