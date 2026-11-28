@@ -174,3 +174,109 @@ describe('chat forecast notes for experimental and stale forecasts', () => {
     expect(answer.content).not.toMatch(/dữ liệu dự báo mẫu/);
   });
 });
+
+describe('chat says when today has no session (bug 2026-11-28: Saturday answered as if 27/11 were today)', () => {
+  const at = (iso) => () => new Date(iso).getTime();
+  const lastBars = PRICES.FPT.map((bar, i, all) => ({ ...bar, date: i === all.length - 1 ? '2026-11-27' : bar.date }));
+  const closedMarket = { ...market,
+    board: async () => ({ ...BOARD, date: '2026-11-27' }),
+    prices: async () => ({ items: lastBars }),
+    summary: async () => ({ indices: [{ code: 'VNINDEX', label: 'VN-Index', value: 1653.9, changePoints: 24.22, changePercent: 1.49, date: '2026-11-27', source: 'ssi' }] }),
+    calendar: async () => ({ days: ['2026-11-24'], names: { '2026-11-24': 'Ngày Văn hóa Việt Nam' } }) };
+  const saturday = createChatAssistant({ ...deps, market: closedMarket, now: at('2026-11-28T06:56:00Z') });
+  const holiday = createChatAssistant({ ...deps, market: { ...closedMarket, board: async () => ({ ...BOARD, date: '2026-11-23' }) }, now: at('2026-11-24T03:00:00Z') });
+  const fridayMorning = createChatAssistant({ ...deps, market: { ...closedMarket, board: async () => ({ ...BOARD, date: '2026-11-26' }),
+    prices: async () => ({ items: lastBars.map((bar, i) => (i === lastBars.length - 1 ? { ...bar, date: '2026-11-26' } : bar)) }) }, now: at('2026-11-27T03:00:00Z') });
+  const fridayEvening = createChatAssistant({ ...deps, market: closedMarket, now: at('2026-11-27T11:00:00Z') });
+  const q = (bot, question) => bot.answer({ user: trader, question });
+
+  it('price answer on a weekend says the market is closed today', async () => {
+    const reply = await q(saturday, 'Giá FPT hôm nay');
+    expect(reply.content).toMatch(/^Hôm nay thứ Bảy 28\/11\/2026 thị trường nghỉ \(cuối tuần\)/);
+    expect(reply.content).toContain('phiên 27/11/2026');
+  });
+
+  it('market answer on a weekend says the market is closed today', async () => {
+    const reply = await q(saturday, 'Thị trường hôm nay');
+    expect(reply.content).toMatch(/^Hôm nay thứ Bảy 28\/11\/2026 thị trường nghỉ/);
+  });
+
+  for (const question of ['Hôm nay thị trường chứng khoán có hoạt động không ?', 'Nhưng hôm nay là 28/11/2026 mà ?', 'Hôm nay có giao dịch không', 'hôm nay sàn có mở cửa không']) {
+    it(`answers the session question "${question}"`, async () => {
+      const reply = await q(saturday, question);
+      expect(reply.intent).toBe('session');
+      expect(reply.content).toContain('Hôm nay là thứ Bảy 28/11/2026');
+      expect(reply.content).toContain('không có phiên giao dịch (cuối tuần)');
+      expect(reply.content).toContain('phiên 27/11/2026');
+      expect(reply.content).toContain('thứ Hai 30/11/2026');
+    });
+  }
+
+  it('names the holiday', async () => {
+    const reply = await q(holiday, 'Hôm nay có giao dịch không');
+    expect(reply.content).toContain('không có phiên giao dịch (Ngày Văn hóa Việt Nam)');
+  });
+
+  it('on a trading day before the end-of-day data, says today is a session whose data is not in yet', async () => {
+    const session = await q(fridayMorning, 'Hôm nay có giao dịch không');
+    expect(session.content).toContain('là ngày giao dịch');
+    expect(session.content).toContain('chưa có dữ liệu cuối ngày');
+    const price = await q(fridayMorning, 'Giá FPT hôm nay');
+    expect(price.content).toMatch(/^Phiên hôm nay 27\/11\/2026 chưa có dữ liệu cuối ngày/);
+  });
+
+  it('adds nothing once today is the data date', async () => {
+    const price = await q(fridayEvening, 'Giá FPT hôm nay');
+    expect(price.content.startsWith('FPT (HOSE')).toBe(true);
+  });
+});
+
+describe('chat answers forecast questions without a symbol (bug 2026-11-28: "dự báo tới ngày bao nhiêu" got NO_DATA)', () => {
+  const bot = (status) => createChatAssistant({ ...deps, market: { ...market, status: async () => status,
+    calendar: async () => ({ days: ['2026-11-24'], names: {} }) } });
+  const live = { state: 'experimental', dataDate: '2026-11-27', modelVersion: 'rangecast-v2', forecastStatus: 'ok' };
+
+  for (const question of ['Hiện tại hệ thống đang có dự báo tới ngày bao nhiêu ?', 'Dự báo mới nhất là ngày nào', 'dự báo T+5 đến hôm nào']) {
+    it(`"${question}" → forecast_status`, async () => {
+      const reply = await bot(live).answer({ user: trader, question });
+      expect(reply.intent).toBe('forecast_status');
+      expect(reply.content).toContain('ngày dữ liệu 27/11/2026');
+      expect(reply.content).toContain('rangecast-v2');
+      expect(reply.content).toContain('T+2 đến phiên thứ Ba 1/12/2026');
+      expect(reply.content).toContain('T+5 đến phiên thứ Sáu 4/12/2026');
+      expect(reply.citations.length).toBeGreaterThan(0);
+    });
+  }
+
+  it('says when the newest forecast is stale', async () => {
+    const reply = await bot({ ...live, dataDate: '2026-11-25', forecastStatus: 'stale' }).answer({ user: trader, question: 'Dự báo mới nhất là ngày nào' });
+    expect(reply.content).toContain('chưa có dự báo cho phiên gần nhất');
+  });
+
+  it('says when there is no forecast at all', async () => {
+    const reply = await bot(null).answer({ user: trader, question: 'Dự báo mới nhất là ngày nào' });
+    expect(reply.content.startsWith(NO_DATA)).toBe(true);
+  });
+
+  it('still explains T+2 as a term', async () => {
+    expect((await bot(live).answer({ user: trader, question: 'T+2 là gì' })).intent).toBe('glossary');
+  });
+});
+
+describe('chat explains the forecast terms (bug 2026-11-28: "mức biến động & dải giá là sao" got NO_DATA)', () => {
+  for (const question of ['mức biến động & dải giá là sao ? tôi không hiểu', 'Dải giá 80% là gì', 'Biến động cao nghĩa là gì', 'mức biến động là sao']) {
+    it(`"${question}" → glossary`, async () => {
+      const reply = await ask(question);
+      expect(reply.intent).toBe('glossary');
+      expect(reply.content).toContain('Dải giá 80%');
+      expect(reply.content).toContain('250 phiên');
+      expect(reply.content).toContain('không dự báo giá sẽ tăng hay giảm');
+    });
+  }
+
+  it('T+2/T+5 no longer says the forecast is a trend', async () => {
+    const reply = await ask('T+5 là gì');
+    expect(reply.content).not.toContain('xu hướng');
+    expect(reply.content).toContain('dải giá');
+  });
+});

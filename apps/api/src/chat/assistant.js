@@ -5,6 +5,8 @@ import { getVolatilityLabel } from '@stocksense/core/labels';
 import { EXPERIMENTAL_FORECAST_NOTE } from '@stocksense/core/disclaimer';
 import { buildBoardQuote } from '@stocksense/core/price-board';
 import { changeOver, sma, rsi, macd } from '@stocksense/core/indicators';
+import { addTradingDays } from '@stocksense/core/calendar';
+import { isTradingDay, vnDate } from '@stocksense/core/settlement';
 
 export const CHAT_ENGINE = 'rule-based-1';
 export const NO_DATA = 'Hệ thống không có dữ liệu này.';
@@ -27,6 +29,7 @@ const pct = (value) => (value == null ? '—' : `${value > 0 ? '+' : value < 0 ?
 const day = (iso) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString('vi-VN', { timeZone: 'UTC' }) : '—');
 // Period returns and indicators use back-adjusted closes so stock dividends and splits are not read as drops.
 const adjusted = (bars) => bars.map((bar) => ({ ...bar, close: bar.adjClose ?? bar.close }));
+const weekday = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('vi-VN', { weekday: 'long', timeZone: 'UTC' }).replace(/^T/, 't');
 const billions = (value) => (value == null ? '—' : `${dec.format(value / 1e9)} tỷ đ`);
 
 // Lowercase without Vietnamese diacritics, so "giá" and "gia" match the same patterns.
@@ -68,7 +71,13 @@ const GLOSSARY = [
   [['ma20', 'ma50', 'duong trung binh', 'trung binh dong'], 'MA20 và MA50 là trung bình giá đóng cửa 20 và 50 phiên gần nhất, giúp nhìn xu hướng ngắn và trung hạn trên biểu đồ nến.'],
   [['khoi luong'], 'Khối lượng là tổng số cổ phiếu khớp lệnh trong phiên.'],
   [['gtgd', 'gia tri giao dich'], 'Giá trị giao dịch (GTGD) là tổng tiền khớp lệnh trong phiên; GTGD bình quân 20 phiên dùng để đánh giá thanh khoản.'],
-  [['t+2', 't+5', 'ky han'], 'T+2 và T+5 là dự báo xu hướng sau 2 và 5 phiên giao dịch kể từ ngày dữ liệu T (bỏ qua cuối tuần và ngày nghỉ lễ).'],
+  [['t+2', 't+5', 'ky han'], 'T+2 và T+5 là hai kỳ hạn dự báo: 2 và 5 phiên giao dịch sau ngày dữ liệu T (bỏ qua cuối tuần và ngày nghỉ lễ). Với mỗi kỳ hạn, hệ thống cho mức biến động và dải giá 80%, không dự báo chiều tăng giảm.'],
+  // Matches rangecast (AI_Core): band = 10%-90% quantiles; level = rank of the predicted volatility within the symbol's last ~250 sessions (>=70% high, <=30% low).
+  [['muc bien dong', 'bien dong cao', 'bien dong thap', 'bien dong binh thuong', 'dai gia', 'khoang gia'],
+    'Mỗi dự báo T+2/T+5 có hai phần.\n'
+    + '• Dải giá 80%: khoảng giá mà giá đóng cửa sau 2 (hoặc 5) phiên được ước lượng sẽ nằm trong đó khoảng 8 trên 10 lần, ghi theo % so với giá đóng cửa ngày dữ liệu. Ví dụ giá 20.000 đ, dải từ −3% đến +3% nghĩa là khoảng 19.400–20.600 đ. Khoảng 2 trên 10 lần giá vẫn ra ngoài dải. Dải càng rộng, giá càng có thể đi xa.\n'
+    + '• Mức biến động (thấp / bình thường / cao): độ dao động mô hình dự kiến cho mã, so với chính mã đó trong khoảng 250 phiên gần nhất. Thuộc nhóm 30% cao nhất là "cao", 30% thấp nhất là "thấp", còn lại "bình thường". Vì so với lịch sử của chính mã, không dùng mức này để so hai mã với nhau; muốn so thì xem độ rộng dải giá.\n'
+    + 'Mô hình chỉ ước lượng giá có thể đi xa bao nhiêu, không dự báo giá sẽ tăng hay giảm.'],
   [['di ngang'], '"Đi ngang" là nhãn dự báo khi biến động dự kiến nằm trong ngưỡng nhỏ quanh giá hiện tại, giữa hai nhãn Tăng và Giảm.'],
   [['xac suat'], 'Mỗi dự báo có xác suất cho 3 nhãn Tăng / Đi ngang / Giảm, tổng bằng 100%; nhãn hiển thị là nhãn có xác suất cao nhất.'],
   [['do tin cay'], 'Độ tin cậy (Thấp / Trung bình / Cao) dựa trên xác suất của nhãn cao nhất và việc dữ liệu có đầy đủ hay không.'],
@@ -89,6 +98,31 @@ export function createChatAssistant(deps) {
       symbolCache = { at: Date.now(), board, set: new Map(board.items.map((item) => [item.symbol, item])) };
     }
     return symbolCache;
+  }
+
+  // "Today" in Vietnam and whether it has a session, so answers never pass the last session off as today's.
+  const now = deps.now ?? Date.now;
+  async function today() {
+    const calendar = (await deps.market.calendar?.()) ?? { days: [], names: {} };
+    const date = vnDate(now());
+    const open = isTradingDay(date, calendar.days);
+    const why = calendar.names?.[date] ?? (calendar.days.includes(date) ? 'ngày nghỉ lễ' : 'cuối tuần');
+    return { date, open, why, next: addTradingDays(date, 1, calendar.days) };
+  }
+  // Prefix for answers built on the session of `dataDate` when that is not today.
+  async function todayNote(dataDate) {
+    const t = await today();
+    if (!dataDate || dataDate >= t.date) return '';
+    return t.open ? `Phiên hôm nay ${day(t.date)} chưa có dữ liệu cuối ngày; số liệu dưới đây là của phiên ${day(dataDate)}.\n`
+      : `Hôm nay ${weekday(t.date)} ${day(t.date)} thị trường nghỉ (${t.why}); số liệu dưới đây là của phiên gần nhất ${day(dataDate)}.\n`;
+  }
+  async function session(board, result) {
+    const t = await today();
+    const last = board.date ? ` Dữ liệu mới nhất là phiên ${day(board.date)}.` : '';
+    const content = t.open
+      ? `Hôm nay là ${weekday(t.date)} ${day(t.date)}, là ngày giao dịch của HOSE và HNX.${board.date >= t.date ? ' Đã có dữ liệu cuối ngày của phiên hôm nay.' : ` Hệ thống chưa có dữ liệu cuối ngày của phiên hôm nay (cập nhật sau giờ đóng cửa).${last}`}`
+      : `Hôm nay là ${weekday(t.date)} ${day(t.date)}, HOSE và HNX không có phiên giao dịch (${t.why}).${last} Phiên tiếp theo là ${weekday(t.next)} ${day(t.next)}.`;
+    return result('session', content, [{ type: 'board', label: 'Bảng giá cuối ngày', date: board.date, path: '/board' }]);
   }
 
   async function answer({ user, question }) {
@@ -113,12 +147,14 @@ export function createChatAssistant(deps) {
     const has = (re) => re.test(norm);
     let outcome;
     if (has(/\b(ban (la ai|lam duoc gi|co the lam gi|giup duoc gi)|huong dan|tro giup|help)\b/)) outcome = result('help', HELP);
+    else if (has(/\bhom nay (la|ngay|thu)\b|\bhom nay\b.*\b(hoat dong|giao dich|mo cua|dong cua|nghi|co phien)\b.*\bkhong\b/)) outcome = await session(board, result);
     else if (unknown && !set.has(unknown) && !found.length) outcome = result('unknown_symbol', `${NO_DATA} Mã ${unknown} không nằm trong ${board.items.length} mã StockSense đang theo dõi (${board.items.map((item) => item.symbol).join(', ')}).`);
     else if (has(/\b(danh muc|portfolio|vi the|lai lo|loi lo|tai san cua toi)\b/)) outcome = await portfolio(user, result);
     else if (has(/\b(trade plan|ke hoach)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await planList(user, result);
     else if (has(/\b(nhat ky|journal)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await journalSummary(user, result);
     else if (has(/\b(watchlist|danh sach theo doi|dang theo doi)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await watchlistList(user, result);
     else if (found.length) outcome = await aboutSymbol(found[0], norm, result);
+    else if (has(/\b(du bao|forecast)\b/) && !glossaryTerm(norm)?.explicit) outcome = await forecastStatus(result);
     else if (has(/\b(thi truong|vn-?index|vnindex|hnx|vn30|chi so)\b/) && !glossaryTerm(norm)?.explicit) outcome = await marketSummary(result);
     else {
       const term = glossaryTerm(norm);
@@ -129,7 +165,7 @@ export function createChatAssistant(deps) {
   }
 
   function glossaryTerm(norm) {
-    const asksDefinition = /\b(la gi|nghia la|y nghia|giai thich|hieu the nao|dinh nghia|cach tinh)\b/.test(norm);
+    const asksDefinition = /\b(la gi|la sao|khong hieu|nghia la|y nghia|giai thich|hieu the nao|dinh nghia|cach tinh)\b/.test(norm);
     let best = null;
     for (const [keys, definition] of GLOSSARY) {
       for (const key of keys) {
@@ -167,7 +203,7 @@ export function createChatAssistant(deps) {
       + `Mở cửa ${vnd.format(quote.open)}, cao nhất ${vnd.format(quote.high)}, thấp nhất ${vnd.format(quote.low)}; khối lượng ${vnd.format(quote.volume ?? 0)} cp, giá trị ${billions(quote.turnover)}. `
       + `Trần ${vnd.format(quote.ceiling)}, sàn ${vnd.format(quote.floor)}. Thay đổi 1 tuần ${pct(changeOver(adjusted(bars), 5))}, 1 tháng ${pct(changeOver(adjusted(bars), 21))} (giá điều chỉnh). `
       + 'Dữ liệu cuối ngày từ SSI.';
-    return result('price', content, [{ type: 'price', label: `Giá ${symbol} phiên ${day(quote.date)} (SSI)`, date: quote.date, path: `/symbols/${symbol}` }]);
+    return result('price', (await todayNote(quote.date)) + content, [{ type: 'price', label: `Giá ${symbol} phiên ${day(quote.date)} (SSI)`, date: quote.date, path: `/symbols/${symbol}` }]);
   }
 
   async function technical(symbol, result) {
@@ -205,6 +241,18 @@ export function createChatAssistant(deps) {
     return result('forecast', content, [{ type: 'forecast', label: `Dự báo ${symbol} ngày ${day(status?.dataDate)}${status?.modelVersion ? ` · mô hình ${status.modelVersion}` : ''}`, date: status?.dataDate, path: `/symbols/${symbol}` }]);
   }
 
+  // Forecast question without a symbol: which session the newest batch is for and when T+2/T+5 fall due.
+  async function forecastStatus(result) {
+    const [status, calendar] = await Promise.all([deps.market.status(), deps.market.calendar?.() ?? { days: [] }]);
+    if (!status?.dataDate) return result('forecast_status', `${NO_DATA} Chưa có dự báo nào.`);
+    const due = (n) => { const d = addTradingDays(status.dataDate, n, calendar.days); return `phiên ${weekday(d)} ${day(d)}`; };
+    const note = status.forecastStatus === 'stale' ? ' Lưu ý: chưa có dự báo cho phiên gần nhất, đây là dự báo cũ.'
+      : status.state === 'experimental' ? ` Lưu ý: ${EXPERIMENTAL_FORECAST_NOTE}.` : status.state === 'demo' ? ' Lưu ý: đây là dữ liệu dự báo mẫu.' : '';
+    const content = `Dự báo mới nhất có ngày dữ liệu ${day(status.dataDate)}${status.modelVersion ? ` (mô hình ${status.modelVersion})` : ''}: `
+      + `T+2 đến ${due(2)}, T+5 đến ${due(5)}. Mỗi mã có dải giá và mức biến động riêng; hỏi "Dự báo FPT" để xem một mã.${note}`;
+    return result('forecast_status', content, [{ type: 'forecast', label: `Dự báo ngày ${day(status.dataDate)}${status.modelVersion ? ` · mô hình ${status.modelVersion}` : ''}`, date: status.dataDate, path: '/board' }]);
+  }
+
   async function news(symbol, result) {
     const list = await deps.market.news(symbol);
     const items = (list?.items ?? []).slice(0, 3);
@@ -224,7 +272,7 @@ export function createChatAssistant(deps) {
     const b = summary.breadth;
     const breadth = b?.scope === 'tracked' ? ` Trong ${b.total} mã đang theo dõi: ${b.advances} mã tăng, ${b.nochanges} mã đứng giá, ${b.declines} mã giảm.` : '';
     const source = indices[0].source === 'ssi' ? ' Nguồn SSI, dữ liệu cuối ngày.' : ' (dữ liệu mẫu).';
-    return result('market', `Thị trường phiên ${day(date)}: ${lines.join('; ')}.${breadth}${source}`,
+    return result('market', `${await todayNote(date)}Thị trường phiên ${day(date)}: ${lines.join('; ')}.${breadth}${source}`,
       [{ type: 'market', label: `Chỉ số thị trường phiên ${day(date)}`, date, path: '/overview' }, { type: 'board', label: 'Bảng giá cuối ngày', date: b?.date, path: '/board' }]);
   }
 
