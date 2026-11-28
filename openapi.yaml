@@ -1463,10 +1463,12 @@ paths:
                 properties:
                   data:
                     type: object
-                    required: [updatedAt, vn30, indices, rows]
+                    required: [updatedAt, vn30, vn100, hnx30, indices, rows]
                     properties:
                       updatedAt: { type: [string, 'null'], format: date-time }
                       vn30: { type: array, items: { type: string } }
+                      vn100: { type: array, items: { type: string } }
+                      hnx30: { type: array, items: { type: string } }
                       indices:
                         type: array
                         items:

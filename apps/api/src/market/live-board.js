@@ -81,7 +81,7 @@ export function externalSymbolDetail(quote) {
 export function startLiveBoard({ intervalMs = 3000, idleMs = 300_000, chartMs = 60_000, fetchImpl = fetch, logger = console } = {}) {
   const rows = new Map(); // symbol -> { row, json }
   let indices = INDICES.map(({ id, label }) => ({ code: id, label, chart: { t: [], c: [] } }));
-  let vn30 = [];
+  const baskets = { vn30: [], vn100: [], hnx30: [] };
   let updatedAt = null;
   let chartsAt = 0;
   let groupsAt = 0;
@@ -116,10 +116,13 @@ export function startLiveBoard({ intervalMs = 3000, idleMs = 300_000, chartMs = 
       }
 
       if (Date.now() - groupsAt > 3600_000) {
-        try {
-          vn30 = (await getJson(`${SSI}/stock/group/VN30`)).data.map((raw) => raw.stockSymbol).sort();
-          groupsAt = Date.now();
-        } catch (error) { warn('VN30 basket', error); }
+        let complete = true;
+        for (const key of Object.keys(baskets)) {
+          try {
+            baskets[key] = (await getJson(`${SSI}/stock/group/${key.toUpperCase()}`)).data.map((raw) => raw.stockSymbol).sort();
+          } catch (error) { complete = false; warn(`${key.toUpperCase()} basket`, error); }
+        }
+        if (complete) groupsAt = Date.now();
       }
 
       const today = vnToday();
@@ -160,7 +163,7 @@ export function startLiveBoard({ intervalMs = 3000, idleMs = 300_000, chartMs = 
   if (intervalMs > 0) loop();
 
   return {
-    snapshot: () => ({ updatedAt, vn30, indices, rows: [...rows.values()].map((entry) => entry.row) }),
+    snapshot: () => ({ updatedAt, ...baskets, indices, rows: [...rows.values()].map((entry) => entry.row) }),
     quote: (symbol) => rows.get(symbol)?.row ?? null,
     // Tracked-symbol board (end-of-day rows) with today's quotes for rows the database has not caught up with.
     merge(board) {

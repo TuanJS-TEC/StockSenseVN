@@ -11,6 +11,7 @@ import { UI_FOCUS } from '../../app/uiTheme.js';
 import { Disclaimer, Icon } from '../../app/icons.jsx';
 import { MiniLab, rangeText } from '../../components/forecast.jsx';
 import { liveBoard, useLiveBoard } from '../price-board/liveBoardStore.js';
+import { groupItems } from '../price-board/boardRows.js';
 
 const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
 const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
@@ -175,16 +176,17 @@ export function OverviewPage() {
     setSort((current) => ({ key, direction: current.key === key && current.direction === 'desc' ? 'asc' : 'desc' }));
   }
 
+  // A group tab lists all of its listed stocks (from the live board); headline and level counts stay on tracked ones.
+  const pool = useMemo(() => (market ? groupItems(market.items, canReadSymbols ? board : null, group) : []), [market, board, canReadSymbols, group]);
+
   const rows = useMemo(() => {
-    if (!market) return [];
-    const filtered = market.items.filter((item) => inGroup(item, group)
-      && (!industry || item.industry === industry)
+    const filtered = pool.filter((item) => (!industry || item.industry === industry)
       && (!trend || item.forecasts?.t5?.riskLevel === trend)
       && (!minTurnover || item.averageTurnover20d >= Number(minTurnover)));
     const value = SORTS[sort.key];
     const factor = sort.direction === 'asc' ? 1 : -1;
     return filtered.sort((a, b) => factor * (sort.key === 'symbol' ? value(a).localeCompare(value(b)) : value(a) - value(b)));
-  }, [market, group, industry, trend, minTurnover, sort]);
+  }, [pool, industry, trend, minTurnover, sort]);
   const industries = useMemo(() => [...new Set((data?.symbols.items ?? []).map((item) => item.industry).filter(Boolean))].sort(), [data]);
 
   if (loading) return <main className="content"><div className="card muted">Đang tải dữ liệu tổng quan…</div></main>;
@@ -231,7 +233,7 @@ export function OverviewPage() {
         </tr></thead>
         <tbody>{rows.map((item) => <tr key={item.symbol} className={`click symbol-row${UI_FOCUS && selected === item.symbol ? ' sel' : ''}`} tabIndex={0} onClick={() => pickSymbol(item.symbol, item.analysisEnabled)}
           onDoubleClick={UI_FOCUS ? () => openSymbol(item.symbol, item.analysisEnabled) : undefined} onKeyDown={(event) => { if (event.key === 'Enter') openSymbol(item.symbol, item.analysisEnabled); }}>
-          {canWatch && <td><button type="button" className={`watch-star ${watchlist.has(item.symbol) ? 'on' : ''}`} onClick={(event) => toggleWatch(event, item.symbol)} aria-pressed={watchlist.has(item.symbol)} aria-label={watchlist.has(item.symbol) ? `Bỏ ${item.symbol} khỏi watchlist` : `Thêm ${item.symbol} vào watchlist`}><Icon name="star" filled={watchlist.has(item.symbol)} /></button></td>}
+          {canWatch && <td>{item.tracked !== false && <button type="button" className={`watch-star ${watchlist.has(item.symbol) ? 'on' : ''}`} onClick={(event) => toggleWatch(event, item.symbol)} aria-pressed={watchlist.has(item.symbol)} aria-label={watchlist.has(item.symbol) ? `Bỏ ${item.symbol} khỏi watchlist` : `Thêm ${item.symbol} vào watchlist`}><Icon name="star" filled={watchlist.has(item.symbol)} /></button>}</td>}
           <td><span className="sym">{item.symbol}<small className="hide-sm">{item.name}</small></span></td>
           <td className="hide-sm muted">{item.exchange}{item.industry ? ` · ${item.industry}` : ''}</td>
           <td className="r num">{money.format(item.closePrice)}</td>
@@ -244,7 +246,7 @@ export function OverviewPage() {
         </tr>)}
         {!rows.length && <tr><td colSpan={canWatch ? 9 : 8} className="muted">Không có mã khớp bộ lọc.</td></tr>}</tbody>
       </table></div>
-      <div style={{ marginTop: 12, display: 'flex', gap: 14, flexWrap: 'wrap' }} className="small muted"><span>Bấm tiêu đề cột để sắp xếp</span>{UI_FOCUS && <span>Bấm một mã để xem nhanh, bấm đúp để mở chi tiết</span>}<span><Icon name="star" /> thêm nhanh vào watchlist</span><span>“Chỉ giá”: mã chưa có phân tích sâu</span><span>Hiển thị {rows.length}/{items.length} mã</span></div>
+      <div style={{ marginTop: 12, display: 'flex', gap: 14, flexWrap: 'wrap' }} className="small muted"><span>Bấm tiêu đề cột để sắp xếp</span>{UI_FOCUS && <span>Bấm một mã để xem nhanh, bấm đúp để mở chi tiết</span>}<span><Icon name="star" /> thêm nhanh vào watchlist</span><span>“Chỉ giá”: mã chưa có phân tích sâu</span><span>Hiển thị {rows.length}/{pool.length} mã</span></div>
     </section> : <div className="note info">Vai trò quản trị xem trạng thái thị trường và mô hình; danh sách mã và dự báo dành cho người dùng cuối.</div>}
     <Disclaimer />
   </main>;

@@ -699,7 +699,7 @@ app.get('/api/v1/market/summary', { preHandler: requireCapability('market.read')
 app.get('/api/v1/market/board', { preHandler: requireCapability('symbols.read') }, async () => envelope(await market.board()));
 // Electronic board snapshot: every listed stock with 3-level bid/ask, matched trade and foreign flows, plus index cards.
 app.get('/api/v1/market/live', { preHandler: requireCapability('symbols.read') }, async () =>
-  envelope(liveBoard?.snapshot() ?? { updatedAt: null, vn30: [], indices: [], rows: [] }));
+  envelope(liveBoard?.snapshot() ?? { updatedAt: null, vn30: [], vn100: [], hnx30: [], indices: [], rows: [] }));
 // Server-Sent Events: `board` carries { updatedAt, rows (changed only), indices? } after each SSI poll.
 // ponytail: every client gets every changed row (~1.5k symbols); filter per tab server-side if bandwidth matters.
 app.get('/api/v1/market/live/stream', { preHandler: requireCapability('symbols.read') }, (request, reply) => {
