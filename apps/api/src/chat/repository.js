@@ -18,10 +18,12 @@ export function createChatRepository(pool) {
         RETURNING id::text,title,created_at,updated_at`, [userId, title]);
       return rows[0];
     },
+    // A question and its answer are inserted in one transaction, so they share created_at (now()): the role breaks
+    // the tie (question first). The random id alone put some answers above their question.
     async listMessages(userId, sessionId, limit = 100) {
       await this.assertSession(userId, sessionId);
       const { rows } = await pool.query(`SELECT id::text,role,content,status,citations,created_at FROM chat_messages
-        WHERE session_id=$1 AND user_id=$2 ORDER BY created_at,id LIMIT $3`, [sessionId, userId, limit]);
+        WHERE session_id=$1 AND user_id=$2 ORDER BY created_at, role='assistant', id LIMIT $3`, [sessionId, userId, limit]);
       return { items: rows };
     },
     // FR-M12-07: store the question and the answer together with how the answer was produced.
@@ -56,7 +58,7 @@ export function createChatRepository(pool) {
           m.personal, m.content, m.session_id::text, u.email, u.role AS user_role
         FROM chat_messages m JOIN users u ON u.id = m.user_id
         WHERE ($2 = '' OR m.status = $2)
-        ORDER BY m.created_at DESC, m.id DESC LIMIT $1`, [limit, status]);
+        ORDER BY m.created_at DESC, (m.role='assistant') DESC, m.id DESC LIMIT $1`, [limit, status]);
       return { items: rows.map((row) => ({
         id: row.id, created_at: row.created_at, role: row.role, status: row.status, intent: row.intent,
         engine: row.engine, filter_result: row.filter_result, personal: row.personal, session_id: row.session_id,
