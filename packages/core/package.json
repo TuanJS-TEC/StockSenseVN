@@ -15,6 +15,8 @@
     "./calendar": "./src/market/calendar.js",
     "./symbol-groups": "./src/market/symbolGroups.js",
     "./intraday": "./src/market/intraday.js",
+    "./session-band": "./src/market/sessionBand.js",
+    "./settlement": "./src/market/settlement.js",
     "./password": "./src/auth/passwordPolicy.js"
   }
 }

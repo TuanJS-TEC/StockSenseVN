@@ -13,6 +13,7 @@ const scripts = {
   'market.sync': './cli.js',
   'news.sync': './news-cli.js',
   'notifications.deliver': './notification-cli.js',
+  'session.profile': './session-profile-cli.js',
 };
 const MAX_ATTEMPTS = 3;
 const LEASE_MINUTES = 45;
@@ -21,7 +22,8 @@ const IDLE_POLL_MS = 10_000;
 const HEARTBEAT_INTERVAL_MS = 15_000;
 const WATCH_MODE = process.argv.includes('--watch');
 // FR-M7-07: in watch mode the daily pipeline is queued after the close (15:30 ICT) on trading days.
-const DAILY_PIPELINE = ['market.sync', 'news.sync', 'notifications.deliver'];
+// session.profile (NV1) runs after market.sync so σ/β use the day's close.
+const DAILY_PIPELINE = ['market.sync', 'session.profile', 'news.sync', 'notifications.deliver'];
 const SCHEDULE_ENABLED = process.env.ADMIN_JOBS_SCHEDULE !== 'off';
 const SCHEDULE_TIME = /^\d{2}:\d{2}$/.test(process.env.ADMIN_JOBS_SCHEDULE_TIME ?? '') ? process.env.ADMIN_JOBS_SCHEDULE_TIME : '15:30';
 const RETRY_DELAY_MINUTES = 2;

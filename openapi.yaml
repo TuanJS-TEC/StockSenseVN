@@ -1363,6 +1363,89 @@ paths:
                         properties: { source: { type: string, enum: [ssi] }, updatedAt: { type: string, format: date-time } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /market/bands:
+    get:
+      tags: [Market]
+      summary: 'NV1 / UC-32: forecast bands of the tracked symbols in VND, placed on their target sessions. Off (404) when NV_SESSION_BAND=off.'
+      description: Bands come only from forecast_ranges of the newest batch that has ranges (AI-Core rangecast). forecastStatus is not_modelled, no_model_data (no range batch yet), missing_symbol (no row for the symbol or no close of the data date), stale (data date older than the last session whose batch should exist, 17:00 cut-off) or ok. bands is null unless the status is ok or stale; no substitute band is ever built.
+      x-required-capability: forecast.read
+      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
+      responses:
+        '200':
+          description: 'today, cutoff (last session whose band should exist), items[]: symbol, exchange, analysisEnabled, forecastStatus, forecastReason, news, bands.{t2,t5}: low, high, rawLow, rawHigh, base, due, dataDate, sessions, clippedLow, clippedHigh, adjusted (ex-rights restatement), limit, coverage, riskLevel, stale, batchId, modelVersion'
+        '404': { description: Feature disabled }
+  /market/settlement:
+    get:
+      tags: [Market]
+      summary: 'NV2 / UC-34: settlement calendar of a buy order placed now (14:45 cut-off, SETTLEMENT_DAYS sessions, exchange holidays), with the bands on their target sessions'
+      x-required-capability: symbols.read
+      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
+      parameters:
+        - { in: query, name: symbol, required: true, schema: { type: string } }
+      responses:
+        '200': { description: 'symbol, exchange, today, forecastStatus, forecastReason, cutoffTime, reference, settlement {trade, sell, days, sessions[]}, bands, limit {sessions, up, down}, relations {t2, t5} (sessions from target session to sell session), longBreaks[], calendarComplete, statements[]' }
+        '404': { description: Unknown symbol or feature disabled }
+  /symbols/{symbol}/pulse-profile:
+    parameters:
+      - { $ref: '#/components/parameters/Symbol' }
+    get:
+      tags: [Symbols]
+      summary: 'NV1 / UC-33: session pulse profile (σ and β over 250 sessions, 20-session liquidity, average cumulative volume per 15-minute mark from DNSE 1-minute candles), built after each close by the worker job session.profile'
+      x-required-capability: symbols.read
+      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
+      responses:
+        '200': { description: 'symbol, profile (null until the job has run) {tradeDate, sessions, sigma250Pct, beta250, betaSessions, adv20Value, vol20, volBuckets, minuteSessions}, minAdv20Value, reason' }
+  /market/pulse-profiles:
+    get:
+      tags: [Market]
+      summary: 'NV1 / UC-33: newest pulse profile of every enabled symbol, for the board column'
+      x-required-capability: symbols.read
+      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
+      responses:
+        '200': { description: 'minAdv20Value, items[] with the fields of /symbols/{symbol}/pulse-profile' }
+  /plans/band-preview:
+    post:
+      tags: [Plans]
+      summary: 'NV2 / UC-35: where the plan levels sit against the T+2 / T+5 bands, the settlement date and the cumulative price limit (descriptions only, BR-M16-04)'
+      x-required-capability: plans.manage.self
+      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [symbol]
+              properties:
+                symbol: { type: string }
+                side: { type: string, enum: [long, short] }
+                entry_price: { type: number }
+                entry_price_max: { type: number }
+                stop_price: { type: number }
+                target_price: { type: number }
+                expires_on: { type: string, format: date }
+      responses:
+        '200': { description: 'Same body as /market/settlement plus statements[] {code, level info|warn|block, text}' }
+  /plans/{id}/band-snapshots:
+    post:
+      tags: [Plans]
+      summary: 'BR-M16-06: add the band of the newest batch to an open plan; earlier snapshots are kept (rows are immutable). POST /plans stores the first one automatically when a band exists.'
+      x-required-capability: plans.manage.self
+      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: 'The plan, with band_snapshots[]' }
+        '409': { description: 'NO_BAND (no band for the symbol), BAND_SNAPSHOT_CURRENT (already holds the newest batch) or PLAN_NOT_EDITABLE' }
+  /journal/habits:
+    get:
+      tags: [Journal]
+      summary: 'NV2 / UC-36: placement habits over the user''s own closed plans that carry a band snapshot; items only from 10 plans (BR-M16-07)'
+      x-required-capability: journal.stats.read.self
+      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
+      responses:
+        '200': { description: 'minPlans, closedPlans, total (closed plans with a band), enough, stopInsideT2 / stopOutsideT2 {count, hits}, targetOutsideT5 / targetInsideT5 {count, hits}, items[]' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /market/live:
     get:
       tags: [Market]

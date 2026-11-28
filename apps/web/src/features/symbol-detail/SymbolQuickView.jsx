@@ -17,6 +17,11 @@ import { CandleChart } from './CandleChart.jsx';
 import { NlpNewsItem } from './NlpNewsItem.jsx';
 import { useIntradayBars } from './useIntradayBars.js';
 import { useNlpNews } from './useNlpNews.js';
+import { BandForecast } from '../session-band/BandForecast.jsx';
+import { SessionPulse } from '../session-band/SessionPulse.jsx';
+import { SettlementCard } from '../session-band/SettlementCard.jsx';
+import { useBands } from '../session-band/bandStore.js';
+import { NV1, NV2 } from '../session-band/flags.js';
 
 const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const billions = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
@@ -109,6 +114,7 @@ export function SymbolQuickView({ symbol }) {
   const [actionError, setActionError] = useState('');
   const dialogRef = useRef(null);
   const trades = useTradeTape(symbol);
+  const bands = useBands();
 
   useEffect(() => {
     let active = true;
@@ -165,7 +171,9 @@ export function SymbolQuickView({ symbol }) {
 
   const t2 = detail?.forecasts?.t2; const t5 = detail?.forecasts?.t5;
   const status = data?.status;
-  const tabs = [['fc', 'Dự báo'], ['stats', 'Thống kê'], ['hist', 'Lịch sử giá'], ...(external ? [] : [['news', 'Tin tức']])];
+  const tabs = [['fc', 'Dự báo'], ...(NV1 ? [['pulse', 'Nhịp phiên']] : []), ...(NV2 ? [['settle', 'Lịch thanh toán']] : []),
+    ['stats', 'Thống kê'], ['hist', 'Lịch sử giá'], ...(external ? [] : [['news', 'Tin tức']])];
+  const band = bands.items.get(symbol);
   const toggleNews = (id) => setOpenNews((prev) => { const next = new Set(prev); if (!next.delete(id)) next.add(id); return next; });
 
   return <div className="fx-modal-back" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
@@ -222,12 +230,16 @@ export function SymbolQuickView({ symbol }) {
         <div className="tabs sqv-tabs" role="tablist">{tabs.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>)}</div>
         <div className="sqv-bottom">
           {tab === 'fc' && (modelled ? <>
+            {NV1 && <BandForecast entry={band} row={row ?? live} closes={data.prices.items} />}
             <div className="fcs"><ForecastCard horizon="t2" forecast={t2} dueDate={addTradingDays(t2?.dataDate ?? status?.dataDate, 2, status?.holidays)} changePercent={live.changePercent} />
               <ForecastCard horizon="t5" forecast={t5} dueDate={addTradingDays(t5?.dataDate ?? status?.dataDate, 5, status?.holidays)} changePercent={live.changePercent} /></div>
             {forecastStateNote(status?.state) && <div className="small muted">{forecastStateNote(status?.state)}.</div>}
             <div className="small muted">{RANGE_CAPTION}</div>
             <Disclaimer />
           </> : <p className="muted">{NOT_ANALYSED}: mã này không có dự báo T+2/T+5.</p>)}
+
+          {tab === 'pulse' && <SessionPulse symbol={symbol} riskLevel={band?.bands?.t2?.riskLevel ?? null} detailed={user.role !== 'retail'} />}
+          {tab === 'settle' && <SettlementCard symbol={symbol} />}
 
           {tab === 'stats' && stats && <div className="sqv-stats">
             <dl className="kv">

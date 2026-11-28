@@ -1,6 +1,8 @@
 import { marketMock } from '../../../../mocks/market.js';
 import { calculateRiskReward } from '@stocksense/core/calc';
 import { buildBoardQuote } from '@stocksense/core/price-board';
+import { cumulativeLimit } from '@stocksense/core/session-band';
+import { calendarComplete, expectedTradeDate, longBreaks, planStatements, settlementDates, vnDate } from '@stocksense/core/settlement';
 
 const SESSION_KEY = 'stocksense.mock.session.v1';
 const validRoles = new Set(['retail', 'trader', 'analyst', 'admin']);
@@ -110,6 +112,27 @@ function readSession() {
   }
 }
 
+// NV1 / NV2 in mock mode: the fixtures carry no forecast_ranges, so every modelled symbol is "no_model_data" and there
+// is no band anywhere (the same state as a real system before AI-Core has pushed a batch). Calendar parts still work.
+function mockForecastState(item) {
+  return item.analysisEnabled
+    ? { forecastStatus: 'no_model_data', forecastReason: 'Chưa có dải dự báo: mô hình chưa chạy hoặc chưa đẩy batch nào lên hệ thống.' }
+    : { forecastStatus: 'not_modelled', forecastReason: 'Mã không có mô hình dự báo: không có dải, nhịp phiên và lịch thanh toán vẫn có.' };
+}
+function mockSettlement(symbol, plan = null) {
+  const item = marketMock.symbols.items.find((row) => row.symbol === String(symbol ?? '').toUpperCase());
+  if (!item) { const error = new Error('Không tìm thấy mã cổ phiếu.'); error.status = 404; throw error; }
+  const holidays = marketMock.status.holidays ?? [];
+  const now = Date.now();
+  const settlement = settlementDates(expectedTradeDate(now, holidays), holidays);
+  const reference = item.closePrice;
+  return { symbol: item.symbol, exchange: item.exchange, today: vnDate(now), ...mockForecastState(item), cutoffTime: '14:45', reference, settlement, bands: null,
+    limit: { sessions: settlement.sessions.length, ...cumulativeLimit(item.exchange, settlement.sessions.length) }, relations: null,
+    longBreaks: longBreaks(settlement.trade, settlement.sell, holidays), calendarComplete: calendarComplete(settlement.sell, holidays),
+    holidays: [], range: { from: settlement.trade, to: settlement.sell }, offsets: null,
+    statements: plan ? planStatements({ side: plan.side, stop: Number(plan.stop_price), target: Number(plan.target_price), reference, exchange: item.exchange, settlement, bands: null }) : [] };
+}
+
 export const mockApi = {
   auth: {
     async me() {
@@ -191,6 +214,13 @@ export const mockApi = {
       return { updatedAt: null, indices: [], rows, vn30: rows.filter((row) => marketMock.symbols.items.find((item) => item.symbol === row.symbol).indices.includes('VN30')).map((row) => row.symbol) };
     },
     liveStream() { return () => {}; },
+    async bands() {
+      await delay();
+      return { today: vnDate(Date.now()), cutoff: null, items: marketMock.symbols.items.map((item) => ({ symbol: item.symbol, exchange: item.exchange,
+        analysisEnabled: item.analysisEnabled, ...mockForecastState(item), news: null, bands: null })) };
+    },
+    async settlement(symbol) { await delay(); return mockSettlement(symbol); },
+    async pulseProfiles() { await delay(); return { minAdv20Value: 10_000_000_000, items: [] }; },
     async board() {
       await delay();
       const items = marketMock.symbols.items.map((item) => {
@@ -299,6 +329,8 @@ export const mockApi = {
         ...(canQuantity && payload.capital_vnd != null ? { capital_vnd: payload.capital_vnd, risk_pct: payload.risk_pct } : {}) });
     },
     async list() { await delay(); return { items: structuredClone(userCollection(mockTradePlans)) }; },
+    async bandPreview(payload) { await delay(); return mockSettlement(payload.symbol, payload); },
+    async addBandSnapshot() { await delay(); const error = new Error('Chưa có dải dự báo cho mã này để cập nhật.'); error.status = 409; throw error; },
     async create(payload) {
       await delay();
       const role = readSession()?.role;
@@ -384,6 +416,13 @@ export const mockApi = {
         realized_pnl: closed.reduce((sum, item) => sum + item.realized_pnl, 0), average_realized_pnl: closed.length ? closed.reduce((sum, item) => sum + item.realized_pnl, 0) / closed.length : null,
         periods: { period: 'month', items: [] } };
     },
+    async habits() {
+      await delay();
+      if (!['trader', 'analyst'].includes(readSession()?.role)) { const error = new Error('Journal statistics are not available for this role.'); error.status = 403; throw error; }
+      const closed = userCollection(mockTradePlans).filter((plan) => plan.status === 'closed').length;
+      const empty = { count: 0, hits: 0 };
+      return { minPlans: 10, closedPlans: closed, total: 0, enough: false, stopInsideT2: empty, stopOutsideT2: empty, targetOutsideT5: empty, targetInsideT5: empty, items: [] };
+    },
   },
   profile: {
     async get() {
@@ -456,8 +495,9 @@ export const mockApi = {
       await delay();
       const item = marketMock.symbols.items.find((row) => row.symbol === symbol);
       if (!item) { const error = new Error('Không tìm thấy mã cổ phiếu.'); error.status = 404; throw error; }
-      return structuredClone(item);
+      return { ...structuredClone(item), ...mockForecastState(item) };
     },
+    async pulseProfile(symbol) { await delay(); return { symbol, profile: null, minAdv20Value: 10_000_000_000, reason: 'Chế độ mock không có hồ sơ nhịp (cần API thật và tác vụ session.profile).' }; },
     async prices(symbol) {
       await delay();
       const item = marketMock.symbols.items.find((row) => row.symbol === symbol);

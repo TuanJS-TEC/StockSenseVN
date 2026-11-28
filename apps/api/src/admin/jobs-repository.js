@@ -4,6 +4,7 @@ const JOBS = Object.freeze([
   { key: 'market.sync', label: 'Sync SSI market data', description: 'Load daily OHLCV for enabled symbols.' },
   { key: 'news.sync', label: 'Sync news', description: 'Load headlines and link them to symbols.' },
   { key: 'notifications.deliver', label: 'Deliver pending notifications', description: 'Send queued email and Telegram notifications.' },
+  { key: 'session.profile', label: 'Build session pulse profiles', description: 'σ/β over 250 sessions and 15-minute volume marks (NV1, after market.sync).' },
 ]);
 
 export function createAdminJobsRepository(pool) {
