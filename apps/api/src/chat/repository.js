@@ -77,6 +77,21 @@ function maskEmail(email) {
   return `${name.slice(0, 2)}***@${domain ?? ''}`;
 }
 
+// A question, and optionally the symbol of the page it was asked from. The symbol only has to look like one here:
+// the assistant checks it against the tracked symbols.
+export function validateChatMessage(input) {
+  const invalid = (message) => new ApiError(422, 'VALIDATION_ERROR', message);
+  const content = input?.content;
+  if (typeof content !== 'string' || !content.trim() || content.trim().length > 8000) throw invalid('Message must contain 1 to 8000 characters.');
+  const context = input.context;
+  if (context === undefined) return { content: content.trim(), contextSymbol: null };
+  if (typeof context !== 'object' || context === null || Object.keys(context).join() !== 'symbol'
+      || typeof context.symbol !== 'string' || !/^[A-Z0-9]{3,5}$/.test(context.symbol)) {
+    throw invalid('context must be { symbol } with an upper-case symbol.');
+  }
+  return { content: content.trim(), contextSymbol: context.symbol };
+}
+
 export function validateChatSession(input) {
   const title = input?.title === undefined ? 'Cuộc trò chuyện mới' : input.title;
   if (typeof title !== 'string' || !title.trim() || title.trim().length > 120) {
