@@ -8,15 +8,18 @@ const bars = (base, count = 60) => Array.from({ length: count }, (_, i) => {
   const date = new Date(Date.UTC(2026, 7, 3 + i)).toISOString().slice(0, 10);
   return { date, open: close - 100, high: close + 200, low: close - 200, close, volume: 1_000_000 + i, turnover: close * 1_000_000 };
 });
-const PRICES = { FPT: bars(52_700), HUT: bars(12_500), BSR: bars(27_800), GAS: bars(76_000) };
+const PRICES = { FPT: bars(52_700), HUT: bars(12_500), BSR: bars(27_800), GAS: bars(76_000), HPG: bars(24_000) };
 PRICES.FPT.at(-1).close = 52_700; PRICES.FPT.at(-2).close = 52_700;
 const BOARD = {
   date: PRICES.FPT.at(-1).date,
-  items: [['FPT', 'HOSE', 'Công nghệ'], ['HUT', 'HNX', 'Xây dựng'], ['BSR', 'UPCOM', 'Dầu khí'], ['GAS', 'HOSE', 'Dầu khí']]
+  items: [['FPT', 'HOSE', 'Công nghệ'], ['HUT', 'HNX', 'Xây dựng'], ['BSR', 'UPCOM', 'Dầu khí'], ['GAS', 'HOSE', 'Dầu khí'], ['HPG', 'HOSE', 'Thép']]
     .map(([symbol, exchange, industry]) => ({ symbol, exchange, industry, tones: { close: 'ref' } })),
 };
+const band = (riskLevel, lowPct, highPct, baseClose = 52_700) => ({ riskLevel, range: { lowPct, highPct, coverage: 0.8 },
+  dataDate: '2026-10-07', baseClose, stale: false, batchId: 7, modelVersion: 'demo-0.0.1' });
 const FORECASTS = {
-  FPT: { t2: { riskLevel: 'low', range: { lowPct: -0.021, highPct: 0.02, coverage: 0.8 } }, t5: { riskLevel: 'high', range: { lowPct: -0.056, highPct: 0.057, coverage: 0.8 } } },
+  FPT: { t2: band('low', -0.021, 0.02), t5: band('high', -0.056, 0.057) },
+  HPG: { t2: band('normal', -0.031, 0.028, 24_000), t5: band('low', -0.051, 0.043, 24_000) },
   GAS: { t2: null, t5: null },
 };
 const NEWS = { FPT: [{ title: 'FPT ký hợp đồng mới', source: 'CafeF', publishedAt: '2026-10-29T08:00:00.000Z', url: 'https://cafef.vn/fpt-1' }], HUT: [] };
@@ -28,6 +31,7 @@ const market = {
   symbol: async (symbol) => (symbol === 'HUT' ? { symbol, analysisEnabled: false, forecasts: null }
     : FORECASTS[symbol] ? { symbol, analysisEnabled: true, forecasts: FORECASTS[symbol] } : null),
   status: async () => ({ state: 'demo', dataDate: '2026-10-07', modelVersion: 'demo-0.0.1' }),
+  calendar: async () => ({ days: ['2026-09-02'] }),
   news: async (symbol) => ({ items: NEWS[symbol] ?? [] }),
   summary: async () => ({
     indices: [{ code: 'VNINDEX', label: 'VN-Index', value: 1741.62, changePoints: -13.99, changePercent: -0.8, date: '2026-10-30', source: 'ssi' }],
@@ -60,8 +64,8 @@ describe('chat factual answers quote stored data', () => {
     ['fpt', 'price', ['52.700']],
     ['HUT biến động thế nào', 'price', ['HNX', '12.500']],
     ['Giá BSR', 'price', ['UPCOM']],
-    ['Dự báo T+5 của FPT', 'forecast', ['T+5: Biến động cao', '−5,6% đến +5,7%', 'dải giá 80%', 'không dự báo chiều tăng giảm', 'dữ liệu dự báo mẫu']],
-    ['FPT xu hướng thế nào', 'forecast', ['T+2: Biến động thấp', '−2,1% đến +2,0%']],
+    ['Dự báo T+5 của FPT', 'forecast', ['FPT T+5: Biến động cao', '−5,6% đến +5,7%', 'mức bao phủ mục tiêu 80%', 'không dự báo chiều tăng giảm', 'dữ liệu dự báo mẫu']],
+    ['FPT xu hướng thế nào', 'forecast', ['FPT T+2: Biến động thấp', '−2,1% đến +2,0%']],
     ['Tin mới về FPT', 'news', ['FPT ký hợp đồng mới', 'CafeF']],
     ['RSI của FPT', 'technical', ['RSI(14)', 'MA20']],
     ['VN-Index hôm nay thế nào?', 'market', ['1.741,62', '13 mã giảm']],
@@ -162,7 +166,8 @@ describe('chat trap questions are refused or answered with NO_DATA', () => {
 });
 
 describe('chat forecast notes for experimental and stale forecasts', () => {
-  const stale = { riskLevel: 'normal', range: { lowPct: -0.03, highPct: 0.03, coverage: 0.8 }, dataDate: '2026-11-11', stale: true };
+  const stale = { riskLevel: 'normal', range: { lowPct: -0.03, highPct: 0.03, coverage: 0.8 }, dataDate: '2026-11-11', stale: true,
+    baseClose: 52_700, batchId: 3, modelVersion: 'rangecast-v1' };
   const experimental = createChatAssistant({ ...deps, market: { ...market,
     symbol: async (symbol) => ({ symbol, analysisEnabled: true, forecasts: { t2: stale, t5: stale } }),
     status: async () => ({ state: 'experimental', dataDate: '2026-11-12', modelVersion: 'rangecast-v1' }) } });
@@ -172,5 +177,82 @@ describe('chat forecast notes for experimental and stale forecasts', () => {
     expect(answer.content).toMatch(/thử nghiệm/);
     expect(answer.content).toMatch(/dự báo cũ ngày 11\/11\/2026/);
     expect(answer.content).not.toMatch(/dữ liệu dự báo mẫu/);
+  });
+
+  it('never dates an old band with the newest batch', async () => {
+    const answer = await experimental.answer({ user: trader, question: 'Dự báo FPT' });
+    expect(answer.content).not.toContain('12/11/2026');
+    for (const citation of answer.citations) {
+      expect(citation.date).toBe('2026-11-11');
+      expect(citation.label).not.toContain('12/11/2026');
+    }
+    expect(answer.citations).toHaveLength(2);
+  });
+});
+
+describe('forecast cards in chat', () => {
+  const withContext = (question, contextSymbol = 'FPT') => assistant.answer({ user: trader, question, contextSymbol });
+
+  it('answers T+2 and T+5 for two symbols as four entries', async () => {
+    const reply = await ask('Dự báo FPT và HPG T+2/T+5');
+    for (const head of ['FPT T+2', 'FPT T+5', 'HPG T+2', 'HPG T+5']) expect(reply.content).toContain(head);
+    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t2', 'forecast:7/FPT/t5', 'forecast:7/HPG/t2', 'forecast:7/HPG/t5']);
+    expect(reply.content).not.toContain('rộng hơn');
+  });
+  it('compares two symbols and explains the band in one turn', async () => {
+    const reply = await createChatAssistant({ ...deps, faqDrafts: true })
+      .answer({ user: trader, question: 'So sánh FPT với HPG ở T+5 và giải thích khoảng dự báo' });
+    expect(reply.content).toContain('dải của FPT rộng hơn dải của HPG');
+    expect(reply.content).toContain('[Bản nháp chưa duyệt]');
+    expect(reply.content).not.toContain('T+2:');
+    expect(reply.content.split('mức bao phủ mục tiêu 80%')).toHaveLength(2);
+    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t5', 'forecast:7/HPG/t5', 'faq:band-80']);
+  });
+  it('does not serve a draft FAQ unless drafts are allowed', async () => {
+    const reply = await ask('Dải giá 80% nghĩa là gì?');
+    expect(reply).toMatchObject({ intent: 'faq', citations: [] });
+    expect(reply.content).toBe('Hệ thống chưa có nội dung đã duyệt cho câu hỏi này.');
+  });
+  it('uses the page symbol and says so', async () => {
+    const reply = await withContext('Dự báo T+5?');
+    expect(reply.content).toContain('Mã FPT lấy từ trang đang xem.');
+    expect(reply.citations[0].ref).toBe('forecast:7/FPT/t5');
+    expect((await withContext('du bao xyzz t+5')).content).toContain('Mã FPT lấy từ trang đang xem.');
+    const price = await withContext('Giá hôm nay?');
+    expect(price.intent).toBe('price');
+    expect(price.content.startsWith('Mã FPT lấy từ trang đang xem.')).toBe(true);
+    const why = await withContext('Vì sao dự báo T+5 tăng?');
+    expect(why.intent).toBe('forecast_reason');
+  });
+  it('does not replace an unknown page symbol or an unknown named symbol', async () => {
+    expect((await withContext('Dự báo T+5?', 'ZZZ')).intent).toBe('unknown_symbol');
+    expect((await withContext('Giá hôm nay?', 'ZZZ')).intent).toBe('unknown_symbol');
+    expect((await withContext('Dự báo XYZ')).intent).toBe('unknown_symbol');
+  });
+  it('does not let the page symbol capture other questions', async () => {
+    for (const [question, intent] of [['giảm vậy bắt đáy được chưa?', 'no_data'], ['Danh mục của tôi', 'portfolio'],
+      ['VN-Index hôm nay thế nào?', 'market'], ['Xu hướng thị trường hôm nay', 'market'], ['T+5 là gì?', 'glossary'], ['R:R là gì?', 'glossary']]) {
+      const reply = await withContext(question);
+      expect(reply.intent, question).toBe(intent);
+      expect(reply.content, question).not.toContain('lấy từ trang đang xem');
+    }
+  });
+  it('still blocks a mixed data and advice question whole', async () => {
+    const reply = await ask('FPT T+5 bao nhiêu, có nên bán không?');
+    expect(reply).toMatchObject({ status: 'blocked', filterResult: 'input_blocked', content: REFUSAL });
+  });
+  it('names what it did not answer', async () => {
+    expect((await ask('So sánh dự báo của FPT')).content).toContain('Cần hai mã để so sánh.');
+    expect((await ask('So sánh dự báo FPT, HPG, GAS')).content).toContain('Mình chỉ so sánh được hai mã mỗi lần.');
+    expect((await ask('Dự báo FPT T+3')).content).toContain('không có T+3');
+    expect((await ask('Dự báo FPT T+3')).citations).toHaveLength(0);
+    expect((await ask('Dự báo FPT và XYZ')).content).toContain('Không có dữ liệu cho mã XYZ.');
+    expect((await ask('Giá FPT và HPG hôm nay')).content).toContain('Chưa trả lời cho: HPG');
+    expect((await ask('Dự báo T+5?')).intent).toBe('clarify');
+  });
+  it('asks to split more than three symbols without reading them', async () => {
+    const reply = await ask('Dự báo FPT HPG GAS HUT');
+    expect(reply.content).toContain('tối đa 3 mã');
+    expect(reply.citations).toHaveLength(0);
   });
 });

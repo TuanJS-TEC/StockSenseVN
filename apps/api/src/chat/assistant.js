@@ -5,6 +5,9 @@ import { getVolatilityLabel } from '@stocksense/core/labels';
 import { EXPERIMENTAL_FORECAST_NOTE } from '@stocksense/core/disclaimer';
 import { buildBoardQuote } from '@stocksense/core/price-board';
 import { changeOver, sma, rsi, macd } from '@stocksense/core/indicators';
+import { BAND_NOTE, buildCards, cardCitation, compareCards, renderCard } from './forecast-cards.js';
+import { parseHorizons, resolveSymbols } from './question.js';
+import { answerFaq, findFaq } from './faq.js';
 
 export const CHAT_ENGINE = 'rule-based-1';
 export const NO_DATA = 'Hệ thống không có dữ liệu này.';
@@ -51,8 +54,6 @@ const PERSONAL_INTENTS = new Set(['portfolio', 'plans', 'journal', 'watchlist'])
 // FR-M12-04: phrases an answer must never contain.
 const OUTPUT_BLOCKLIST = [/\b(MUA|BÁN)\b/, /\bnên (mua|bán)\b/i, /khuyến nghị (mua|bán)/i, /giá mục tiêu (của|cho) [A-Z0-9]{3}/i];
 
-// Capitalised 3-letter words that are not tickers.
-const ACRONYMS = new Set(['RSI', 'EMA', 'SMA', 'ROE', 'ROA', 'EPS', 'NAV', 'ROI', 'ETF', 'IPO', 'ESG', 'CEO', 'GDP', 'CPI', 'FDI', 'VND', 'USD', 'HNX', 'API', 'PDF', 'CSV', 'ATM', 'TMCP']);
 const AMBIGUOUS_TERMS = new Set(['tran', 'san', 'rr', 'tham chieu', 'khoi luong', 'nhat ky', 'xac suat']);
 const GLOSSARY = [
   [['ty le loi nhuan rui ro', 'r:r', 'rr'], 'R:R (tỷ lệ lợi nhuận/rủi ro) = (giá mục tiêu − giá vào) / (giá vào − giá cắt lỗ) trong Trade Plan do bạn tự lập. Ví dụ vào 56.000, cắt lỗ 53.000, mục tiêu 62.000 thì R:R = 6.000 / 3.000 = 2.'],
@@ -81,6 +82,20 @@ const GLOSSARY = [
   [['do rong thi truong', 'do rong'], 'Độ rộng thị trường là số mã tăng, đứng giá và giảm trong phiên; trên StockSense tính trên các mã đang theo dõi.'],
 ];
 
+const DEFINITION = /\b(la gi|nghia la|y nghia|giai thich|hieu the nao|dinh nghia|cach tinh)\b/;
+const FORECAST = /\b(du bao|xu huong|t\+?2|t\+?5|nhan|tang hay giam|se tang|se giam|dai gia)\b/;
+// Without a symbol, only these are clearly about a forecast and worth asking "which symbol?".
+const ASKS_FORECAST = /\b(du bao|t\s*\+\s*\d+|dai gia)\b/;
+// The page symbol is only used for a question that asks for symbol data. Whole words: "giam" must not match "gia".
+const SYMBOL_DATA = /\b(gia|bien dong|khoi luong|tin|tin tuc|bai bao|thong tin moi|rsi|macd|ma20|ma50|ky thuat|chi bao|trung binh)\b/;
+const WHY = /\b(vi sao|tai sao|ly do|giai thich|nguyen nhan)\b/;
+const WHY_ABOUT = /\b(du bao|nhan|tang|giam|di ngang)\b/;
+const HISTORY = /\b(hit rate|lich su du bao|do chinh xac|dung sai|ty le dung)\b/;
+const MARKET = /\b(thi truong|vn-?index|vnindex|hnx|vn30|chi so)\b/;
+const MAX_SYMBOLS = 3;
+const DIRECTION_NOTE = 'Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm. Dự báo chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.';
+const fromPage = (symbol) => `Mã ${symbol} lấy từ trang đang xem.`;
+
 export function createChatAssistant(deps) {
   let symbolCache = null;
   async function symbols() {
@@ -91,7 +106,7 @@ export function createChatAssistant(deps) {
     return symbolCache;
   }
 
-  async function answer({ user, question }) {
+  async function answer({ user, question, contextSymbol = null }) {
     const text = String(question ?? '').trim();
     const norm = normalize(text);
     const result = (intent, content, citations = [], extra = {}) => ({ intent, content, citations, status: 'complete', filterResult: 'pass', personal: PERSONAL_INTENTS.has(intent), engine: CHAT_ENGINE, ...extra });
@@ -104,22 +119,48 @@ export function createChatAssistant(deps) {
     }
 
     const { board, set } = await symbols();
-    const tokens = [...new Set((text.toUpperCase().match(/\b[A-Z0-9]{3}\b/g) ?? []))];
-    const found = tokens.filter((token) => set.has(token));
-    // A ticker the user names but StockSense does not track: "mã XYZ", or a capitalised 3-letter code.
-    const unknown = text.match(/\bm[ãa] ([A-Za-z0-9]{3,5})\b/i)?.[1]?.toUpperCase()
-      ?? (text.match(/\b[A-Z]{3}\b/g) ?? []).find((token) => !set.has(token) && !ACRONYMS.has(token));
-
+    const named = resolveSymbols({ text, contextSymbol: null, known: set });
+    const found = named.symbols;
+    const nothingNamed = !found.length && !named.unknown.length;
+    const asksDefinition = DEFINITION.test(norm);
+    // The page symbol stands in only when the question names none, is not asking what a term means and is not about the market.
+    const page = nothingNamed && contextSymbol && !asksDefinition && !MARKET.test(norm) ? resolveSymbols({ text, contextSymbol, known: set }) : null;
     const has = (re) => re.test(norm);
+    const faq = findFaq(norm);
+    const wantsForecast = has(FORECAST);
+    const why = !faq && ((has(WHY) && has(WHY_ABOUT)) || has(HISTORY));
+    const unknownSymbol = (symbol) => result('unknown_symbol', `${NO_DATA} Mã ${symbol} không nằm trong ${board.items.length} mã StockSense đang theo dõi (${board.items.map((item) => item.symbol).join(', ')}).`);
+    // Runs a one-symbol answer, on the first named symbol or on the page symbol (said so; unknown ones reported).
+    const forPage = async (run) => {
+      if (!page.symbols.length) return unknownSymbol(page.unknown[0]);
+      const reply = await run(page.symbols[0]);
+      return { ...reply, content: `${fromPage(page.symbols[0])}\n\n${reply.content}` };
+    };
+    const unanswered = (reply) => {
+      const lines = [
+        ...(found.length > 1 ? [`Chưa trả lời cho: ${found.slice(1).join(', ')} (lát này chỉ xử lý nhiều mã cho dự báo T+2/T+5).`] : []),
+        ...(named.unknown.length ? [`Không có dữ liệu cho mã ${named.unknown.join(', ')}.`] : []),
+      ];
+      return lines.length ? { ...reply, content: [reply.content, ...lines].join('\n\n') } : reply;
+    };
+
     let outcome;
     if (has(/\b(ban (la ai|lam duoc gi|co the lam gi|giup duoc gi)|huong dan|tro giup|help)\b/)) outcome = result('help', HELP);
-    else if (unknown && !set.has(unknown) && !found.length) outcome = result('unknown_symbol', `${NO_DATA} Mã ${unknown} không nằm trong ${board.items.length} mã StockSense đang theo dõi (${board.items.map((item) => item.symbol).join(', ')}).`);
+    else if (named.unknown.length && !found.length) outcome = unknownSymbol(named.unknown[0]);
     else if (has(/\b(danh muc|portfolio|vi the|lai lo|loi lo|tai san cua toi)\b/)) outcome = await portfolio(user, result);
     else if (has(/\b(trade plan|ke hoach)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await planList(user, result);
     else if (has(/\b(nhat ky|journal)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await journalSummary(user, result);
     else if (has(/\b(watchlist|danh sach theo doi|dang theo doi)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await watchlistList(user, result);
-    else if (found.length) outcome = await aboutSymbol(found[0], norm, result);
-    else if (has(/\b(thi truong|vn-?index|vnindex|hnx|vn30|chi so)\b/) && !glossaryTerm(norm)?.explicit) outcome = await marketSummary(result);
+    else if (why && found.length) outcome = unanswered(await explain(found[0], norm, result));
+    else if (why && page) outcome = await forPage((symbol) => explain(symbol, norm, result));
+    else if (wantsForecast && (found.length || page)) {
+      outcome = page && !page.symbols.length ? unknownSymbol(page.unknown[0])
+        : await forecastReply({ symbols: page ? page.symbols : found, unknown: named.unknown, fromContext: Boolean(page), norm, faq }, result);
+    } else if (faq && !found.length) outcome = faqReply(faq, result);
+    else if (found.length) outcome = unanswered(await aboutSymbol(found[0], norm, result));
+    else if (has(MARKET) && !glossaryTerm(norm)?.explicit) outcome = await marketSummary(result);
+    else if (page && has(SYMBOL_DATA)) outcome = await forPage((symbol) => aboutSymbol(symbol, norm, result));
+    else if (has(ASKS_FORECAST) && !asksDefinition) outcome = result('clarify', 'Bạn muốn xem dự báo của mã nào?');
     else {
       const term = glossaryTerm(norm);
       outcome = term ? result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }])
@@ -129,7 +170,7 @@ export function createChatAssistant(deps) {
   }
 
   function glossaryTerm(norm) {
-    const asksDefinition = /\b(la gi|nghia la|y nghia|giai thich|hieu the nao|dinh nghia|cach tinh)\b/.test(norm);
+    const asksDefinition = DEFINITION.test(norm);
     let best = null;
     for (const [keys, definition] of GLOSSARY) {
       for (const key of keys) {
@@ -142,18 +183,24 @@ export function createChatAssistant(deps) {
     return best;
   }
 
-  async function aboutSymbol(symbol, norm, result) {
-    const has = (re) => re.test(norm);
-    if (has(/\b(vi sao|tai sao|ly do|giai thich|nguyen nhan)\b/) && has(/\b(du bao|nhan|tang|giam|di ngang)\b/)) {
+  // "Why was it forecast so" and hit-rate questions: the system holds neither.
+  function explain(symbol, norm, result) {
+    if (WHY.test(norm) && WHY_ABOUT.test(norm)) {
       return result('forecast_reason', `${NO_DATA} Hệ thống chưa có dữ liệu giải thích cho dự báo của ${symbol} (phần giải thích cần mô hình dự báo). Bạn có thể xem mức biến động và dải giá T+2/T+5 và tin tức của mã.`, [{ type: 'symbol', label: `Trang ${symbol}`, path: `/symbols/${symbol}` }]);
     }
-    if (has(/\b(hit rate|lich su du bao|do chinh xac|dung sai|ty le dung)\b/)) {
-      return result('forecast_history', `${NO_DATA} Chưa có lịch sử dự báo đã đến hạn cho ${symbol}, nên chưa tính được hit rate.`);
-    }
-    if (has(/\b(du bao|xu huong|t\+?2|t\+?5|nhan|tang hay giam|se tang|se giam)\b/)) return forecast(symbol, result);
+    return result('forecast_history', `${NO_DATA} Chưa có lịch sử dự báo đã đến hạn cho ${symbol}, nên chưa tính được hit rate.`);
+  }
+
+  async function aboutSymbol(symbol, norm, result) {
+    const has = (re) => re.test(norm);
     if (has(/\b(tin|tin tuc|bai bao|thong tin moi)\b/)) return news(symbol, result);
     if (has(/\b(rsi|macd|ma20|ma50|ky thuat|chi bao|trung binh)\b/)) return technical(symbol, result);
     return price(symbol, result);
+  }
+
+  function faqReply(faq, result) {
+    const answered = answerFaq(faq, { allowDrafts: Boolean(deps.faqDrafts) });
+    return result('faq', answered.text, answered.citation ? [answered.citation] : []);
   }
 
   async function price(symbol, result) {
@@ -189,20 +236,39 @@ export function createChatAssistant(deps) {
     return result('technical', content, [{ type: 'price', label: `Giá ${symbol} 6 tháng (SSI), biểu đồ nến`, date: bars.at(-1).date, path: `/symbols/${symbol}` }]);
   }
 
-  async function forecast(symbol, result) {
-    const [detail, status] = await Promise.all([deps.market.symbol(symbol), deps.market.status()]);
-    const t2 = detail?.forecasts?.t2; const t5 = detail?.forecasts?.t5;
-    if (detail && detail.analysisEnabled === false) return result('forecast', `Hệ thống chưa hỗ trợ phân tích sâu mã này (${symbol}); hiện chỉ có giá cuối ngày trên Bảng giá.`);
-    if (!t2?.riskLevel && !t5?.riskLevel) return result('forecast', `${NO_DATA} Chưa có dự báo cho ${symbol}.`);
-    const signed = (pct) => `${pct < 0 ? '−' : '+'}${Math.abs(pct * 100).toFixed(1).replace('.', ',')}%`;
-    const describe = (name, f) => {
-      if (!f?.riskLevel) return `${name}: chưa có`;
-      return `${name}: ${getVolatilityLabel(f.riskLevel).text}, dải giá ${Math.round(f.range.coverage * 100)}% từ ${signed(f.range.lowPct)} đến ${signed(f.range.highPct)} so với giá đóng cửa${f.stale ? ` (dự báo cũ ngày ${day(f.dataDate)})` : ''}`;
-    };
-    const demo = status?.state === 'demo' ? ' Lưu ý: đây là dữ liệu dự báo mẫu vì mô hình chưa được triển khai.'
-      : status?.state === 'experimental' ? ` Lưu ý: ${EXPERIMENTAL_FORECAST_NOTE}.` : '';
-    const content = `Dự báo biến động của ${symbol} với ngày dữ liệu ${day(status?.dataDate)}: ${describe('T+2', t2)}; ${describe('T+5', t5)}. Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm.${demo} Dự báo chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.`;
-    return result('forecast', content, [{ type: 'forecast', label: `Dự báo ${symbol} ngày ${day(status?.dataDate)}${status?.modelVersion ? ` · mô hình ${status.modelVersion}` : ''}`, date: status?.dataDate, path: `/symbols/${symbol}` }]);
+  // One card per (symbol, horizon) asked, then comparison, FAQ, notes and whatever was not answered.
+  async function forecastReply({ symbols: asked, unknown, fromContext, norm, faq }, result) {
+    if (asked.length > MAX_SYMBOLS) return result('forecast', `Mỗi câu mình xử lý tối đa ${MAX_SYMBOLS} mã. Bạn hãy tách câu hỏi.`);
+    const { horizons, unsupported } = parseHorizons(norm);
+    let cards = [];
+    if (horizons.length) {
+      const [details, calendar] = await Promise.all([Promise.all(asked.map((symbol) => deps.market.symbol(symbol))), deps.market.calendar()]);
+      cards = buildCards({ symbols: asked, horizons, details: new Map(asked.map((symbol, i) => [symbol, details[i]])), holidays: calendar.days });
+    }
+    const comparisons = [];
+    if (cards.length && /\bso sanh\b/.test(norm)) {
+      if (asked.length === 2) {
+        for (const horizon of horizons) comparisons.push(compareCards(...asked.map((symbol) => cards.find((card) => card.symbol === symbol && card.horizon === horizon))).text);
+      } else comparisons.push(asked.length < 2 ? 'Cần hai mã để so sánh.' : 'Mình chỉ so sánh được hai mã mỗi lần.');
+    }
+    const explained = faq ? answerFaq(faq, { allowDrafts: Boolean(deps.faqDrafts) }) : null;
+    const citations = [...cards.map(cardCitation), explained?.citation].filter(Boolean);
+    const hasBands = cards.some((card) => cardCitation(card));
+    const status = cards.length ? await deps.market.status() : null;
+    const experimental = status?.state === 'demo' ? 'Lưu ý: đây là dữ liệu dự báo mẫu vì mô hình chưa được triển khai. '
+      : status?.state === 'experimental' ? `Lưu ý: ${EXPERIMENTAL_FORECAST_NOTE}. ` : '';
+    const content = [
+      ...(cards.length && !hasBands ? [NO_DATA] : []),
+      ...(fromContext ? [fromPage(asked[0])] : []),
+      ...cards.map(renderCard),
+      ...comparisons,
+      ...(explained ? [explained.text] : []),
+      ...(hasBands && !explained?.served ? [BAND_NOTE] : []),
+      ...(cards.length ? [`${experimental}${DIRECTION_NOTE}`] : []),
+      ...(unsupported.length ? [`Hệ thống chỉ có dự báo T+2 và T+5, không có ${unsupported.join(', ')}.`] : []),
+      ...(unknown.length ? [`Không có dữ liệu cho mã ${unknown.join(', ')}.`] : []),
+    ].join('\n\n');
+    return result('forecast', content, citations);
   }
 
   async function news(symbol, result) {
