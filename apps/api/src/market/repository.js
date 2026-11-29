@@ -1,4 +1,7 @@
+import { createHash } from 'node:crypto';
 import { marketMock } from '../../../../mocks/market.js';
+import { confirmedThroughFrom, intersectRanges, mergeRanges } from '@stocksense/core/calendar';
+import { vnDate } from '@stocksense/core/settlement';
 import { buildBoardQuote } from '@stocksense/core/price-board';
 import { defaultWindow, mapNlpNews, vnDayRange } from './nlp-news.js';
 import { applyForecastState, bandCutoff } from './session-band.js';
@@ -13,10 +16,28 @@ const INDICES_SQL = `ARRAY(SELECT m.index_code FROM index_memberships m WHERE m.
   ORDER BY array_position(ARRAY['VN30','VN100','HNX30'], m.index_code)) AS indices`;
 const INDEX_CODES = { VNINDEX: ['VNINDEX', 'VN-Index'], HNXINDEX: ['HNX', 'HNX-Index'], VN30: ['VN30', 'VN30'] };
 
+// Calendar from its table rows (spec 2026-11-29-market-calendar-coverage, section 3). A day is confirmed only inside the
+// overlap of the HOSE ranges and the HNX ranges.
+// shortcut: one calendar for every symbol (plus per-symbol halts); split per exchange when a symbol needs its own sessions.
+export function buildCalendar({ holidayRows, inferredRows, coverageRows, exceptionRows, today }) {
+  const byExchange = (code) => mergeRanges(coverageRows.filter((row) => row.exchange === code).map(({ from, to }) => ({ from, to })));
+  const ranges = intersectRanges(byExchange('HOSE'), byExchange('HNX'));
+  const days = holidayRows.map((row) => row.day);
+  const exceptions = {};
+  for (const row of exceptionRows) (exceptions[row.symbol] ??= []).push({ from: row.from, to: row.to, reason: row.reason });
+  const version = createHash('sha1').update(JSON.stringify({ days, ranges, exceptions })).digest('hex').slice(0, 12);
+  return { days, inferred: inferredRows.map((row) => row.day), names: Object.fromEntries([...holidayRows, ...inferredRows].map((row) => [row.day, row.name])),
+    ranges, confirmedThrough: confirmedThroughFrom(ranges, today), version, exceptions };
+}
+
 export function createFixtureMarketRepository() {
   const bySymbol = (symbol) => marketMock.symbols.items.find((item) => item.symbol === symbol.toUpperCase());
   // Fixture data is a fixed sample day: its forecasts count as current for that day.
-  const fixtureState = () => ({ hasRangeBatch: marketMock.symbols.items.some((item) => item.forecasts?.t2?.range), cutoff: marketMock.status.dataDate });
+  // Fixtures carry no confirmed range, so every due date is "chưa xác nhận" there.
+  const fixtureCalendar = () => buildCalendar({ holidayRows: (marketMock.status.holidays ?? []).map((day) => ({ day, name: null })), inferredRows: [],
+    coverageRows: [], exceptionRows: [], today: vnDate(Date.now()) });
+  const fixtureState = () => ({ hasRangeBatch: marketMock.symbols.items.some((item) => item.forecasts?.t2?.range), cutoff: marketMock.status.dataDate,
+    calendar: fixtureCalendar() });
   return {
     async status() { return structuredClone(marketMock.status); },
     async summary() { return structuredClone(marketMock.summary); },
@@ -44,7 +65,7 @@ export function createFixtureMarketRepository() {
       const item = bySymbol(symbol);
       return item ? applyForecastState(structuredClone(item), fixtureState()) : null;
     },
-    async calendar() { return { days: [...(marketMock.status.holidays ?? [])], names: {} }; },
+    async calendar() { return fixtureCalendar(); },
     async sessionProfile() { return null; },
     async sessionProfiles() { return []; },
     // End-of-day board built from the fixture close and change (no previous bar in fixtures).
@@ -111,27 +132,31 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     return rows[0] ?? null;
   }
 
-  // Exchange holidays (all years), cached: they change only when an admin adds a year.
+  // Exchange holidays, confirmed ranges and symbol halts, cached: they change only when an admin or the sync adds some.
   let holidayCache = null;
   async function calendar() {
     if (holidayCache && Date.now() - holidayCache.at < 600_000) return holidayCache.value;
-    // Weekdays of the last 120 days between two VN-Index sessions without a session of their own also count as closed
-    // (an exchange holiday nobody entered yet), so the band cut-off and T+2 do not wait for a session that never came.
-    const { rows } = await pool.query(`SELECT holiday::text AS day, name FROM market_holidays
-      UNION ALL
-      SELECT d::date::text, 'Không có phiên (theo dữ liệu VN-Index)' FROM generate_series(
+    // Weekdays of the last 120 days between two VN-Index sessions without a session of their own (an exchange holiday
+    // nobody entered yet) are kept apart as `inferred`: the band cut-off skips them, but they never count as confirmed.
+    const [{ rows: holidayRows }, { rows: inferredRows }, { rows: coverageRows }, { rows: exceptionRows }] = await Promise.all([
+      pool.query('SELECT holiday::text AS day, name FROM market_holidays ORDER BY 1'),
+      pool.query(`SELECT d::date::text AS day, 'Không có phiên (theo dữ liệu VN-Index)' AS name FROM generate_series(
           (SELECT min(trade_date) FROM market_index_daily WHERE code = 'VNINDEX' AND trade_date > timezone('Asia/Ho_Chi_Minh', now())::date - 120),
           (SELECT max(trade_date) FROM market_index_daily WHERE code = 'VNINDEX'), interval '1 day') d
         WHERE extract(isodow FROM d) < 6
           AND NOT EXISTS (SELECT 1 FROM market_index_daily m WHERE m.code = 'VNINDEX' AND m.trade_date = d::date)
           AND NOT EXISTS (SELECT 1 FROM market_holidays h WHERE h.holiday = d::date)
-      ORDER BY 1`);
-    const value = { days: rows.map((row) => row.day), names: Object.fromEntries(rows.map((row) => [row.day, row.name])) };
+      ORDER BY 1`),
+      pool.query(`SELECT exchange, covers_from::text AS "from", covers_to::text AS "to" FROM market_calendar_coverage`),
+      pool.query(`SELECT symbol, halt_from::text AS "from", halt_to::text AS "to", reason FROM symbol_session_exceptions ORDER BY symbol, halt_from`),
+    ]);
+    const value = buildCalendar({ holidayRows, inferredRows, coverageRows, exceptionRows, today: vnDate(Date.now()) });
     holidayCache = { at: Date.now(), value };
     return value;
   }
   async function forecastContext() {
-    return { cutoff: bandCutoff(Date.now(), (await calendar()).days) };
+    const cal = await calendar();
+    return { cutoff: bandCutoff(Date.now(), [...cal.days, ...cal.inferred]), calendar: cal };
   }
 
   // FR-M2-07: a symbol's data is "stale" when its last bar is older than the market's last session,
@@ -177,7 +202,9 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
         state: batch.state,
         sourceStatus: batch.source_status,
         // Same calendar as the bands (entered holidays plus weekdays the market data shows had no session).
-        holidays: holidays.days.filter((day) => day >= rows[0].window_from && day <= rows[0].window_to),
+        holidays: [...holidays.days, ...holidays.inferred].sort().filter((day) => day >= rows[0].window_from && day <= rows[0].window_to),
+        calendarConfirmedThrough: holidays.confirmedThrough,
+        calendarVersion: holidays.version,
         // NV1/NV2: whether price bands exist and are current (no_model_data / stale / ok).
         forecastStatus: !batch.has_ranges ? 'no_model_data' : batch.data_date < (await forecastContext()).cutoff ? 'stale' : 'ok',
       };

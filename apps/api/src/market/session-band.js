@@ -1,7 +1,7 @@
 // NV1 / NV2 (new_usecase.md M15, M16): forecast state of a symbol, its band in VND, and the settlement context of a plan.
 // Bands only ever come from forecast_ranges (AI-Core). Without them the state says why, and the calendar, cumulative
 // limit and pulse parts keep working (BR-M15-06).
-import { addTradingDays } from '@stocksense/core/calendar';
+import { addTradingDays, forecastTarget } from '@stocksense/core/calendar';
 import { bandPrices, cumulativeLimit } from '@stocksense/core/session-band';
 import { BAND_READY_MINUTES, calendarComplete, expectedTradeDate, lastClosedSession, longBreaks, planStatements, sessionsBetween,
   settlementDates, vnDate } from '@stocksense/core/settlement';
@@ -29,8 +29,15 @@ export function forecastState({ analysisEnabled, forecasts, hasRangeBatch, cutof
   return { status: 'ok', reason: null };
 }
 
-export function applyForecastState(item, { hasRangeBatch, cutoff }) {
+export function applyForecastState(item, { hasRangeBatch, cutoff, calendar = null }) {
   const state = forecastState({ analysisEnabled: item.analysisEnabled, forecasts: item.forecasts, hasRangeBatch, cutoff });
+  // The one due date every channel shows (web, mobile, chat, Trade Plan).
+  if (calendar) {
+    for (const h of ['t2', 't5']) {
+      const f = item.forecasts?.[h];
+      if (f?.dataDate) f.target = forecastTarget({ dataDate: f.dataDate, sessions: HORIZON_SESSIONS[h], calendar, exceptions: calendar.exceptions?.[item.symbol] ?? [] });
+    }
+  }
   return { ...item, forecastStatus: state.status, forecastReason: state.reason };
 }
 
