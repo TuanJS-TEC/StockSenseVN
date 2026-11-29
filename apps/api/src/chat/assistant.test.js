@@ -15,11 +15,13 @@ const BOARD = {
   items: [['FPT', 'HOSE', 'Công nghệ'], ['HUT', 'HNX', 'Xây dựng'], ['BSR', 'UPCOM', 'Dầu khí'], ['GAS', 'HOSE', 'Dầu khí'], ['HPG', 'HOSE', 'Thép']]
     .map(([symbol, exchange, industry]) => ({ symbol, exchange, industry, tones: { close: 'ref' } })),
 };
-const band = (riskLevel, lowPct, highPct, baseClose = 52_700) => ({ riskLevel, range: { lowPct, highPct, coverage: 0.8 },
-  dataDate: '2026-10-07', baseClose, stale: false, batchId: 7, modelVersion: 'demo-0.0.1' });
+// `target` is what the market repository serves (2 and 5 sessions after 07/10/2026).
+const target = (date) => ({ date, status: 'confirmed', firstUnknownDate: null, calendarVersion: 'test' });
+const band = (riskLevel, lowPct, highPct, baseClose = 52_700, due = '2026-10-09') => ({ riskLevel, range: { lowPct, highPct, coverage: 0.8 },
+  dataDate: '2026-10-07', baseClose, stale: false, batchId: 7, modelVersion: 'demo-0.0.1', target: target(due) });
 const FORECASTS = {
-  FPT: { t2: band('low', -0.021, 0.02), t5: band('high', -0.056, 0.057) },
-  HPG: { t2: band('normal', -0.031, 0.028, 24_000), t5: band('low', -0.051, 0.043, 24_000) },
+  FPT: { t2: band('low', -0.021, 0.02), t5: band('high', -0.056, 0.057, 52_700, '2026-10-14') },
+  HPG: { t2: band('normal', -0.031, 0.028, 24_000), t5: band('low', -0.051, 0.043, 24_000, '2026-10-14') },
   GAS: { t2: null, t5: null },
 };
 const NEWS = { FPT: [{ title: 'FPT ký hợp đồng mới', source: 'CafeF', publishedAt: '2026-10-29T08:00:00.000Z', url: 'https://cafef.vn/fpt-1' }], HUT: [] };
@@ -31,7 +33,7 @@ const market = {
   symbol: async (symbol) => (symbol === 'HUT' ? { symbol, analysisEnabled: false, forecasts: null }
     : FORECASTS[symbol] ? { symbol, analysisEnabled: true, forecasts: FORECASTS[symbol] } : null),
   status: async () => ({ state: 'demo', dataDate: '2026-10-07', modelVersion: 'demo-0.0.1' }),
-  calendar: async () => ({ days: ['2026-09-02'] }),
+  calendar: async () => ({ days: ['2026-09-02'], ranges: [{ from: '2026-01-01', to: '2026-12-31' }], version: 'test' }),
   news: async (symbol) => ({ items: NEWS[symbol] ?? [] }),
   summary: async () => ({
     indices: [{ code: 'VNINDEX', label: 'VN-Index', value: 1741.62, changePoints: -13.99, changePercent: -0.8, date: '2026-10-30', source: 'ssi' }],
@@ -304,7 +306,7 @@ describe('chat says when today has no session (bug 2026-11-28: Saturday answered
     board: async () => ({ ...BOARD, date: '2026-11-27' }),
     prices: async () => ({ items: lastBars }),
     summary: async () => ({ indices: [{ code: 'VNINDEX', label: 'VN-Index', value: 1653.9, changePoints: 24.22, changePercent: 1.49, date: '2026-11-27', source: 'ssi' }] }),
-    calendar: async () => ({ days: ['2026-11-24'], names: { '2026-11-24': 'Ngày Văn hóa Việt Nam' } }) };
+    calendar: async () => ({ days: ['2026-11-24'], names: { '2026-11-24': 'Ngày Văn hóa Việt Nam' }, ranges: [{ from: '2026-01-01', to: '2026-12-31' }], version: 'test' }) };
   const saturday = createChatAssistant({ ...deps, market: closedMarket, now: at('2026-11-28T06:56:00Z') });
   const holiday = createChatAssistant({ ...deps, market: { ...closedMarket, board: async () => ({ ...BOARD, date: '2026-11-23' }) }, now: at('2026-11-24T03:00:00Z') });
   const fridayMorning = createChatAssistant({ ...deps, market: { ...closedMarket, board: async () => ({ ...BOARD, date: '2026-11-26' }),
@@ -341,7 +343,7 @@ describe('chat says when today has no session (bug 2026-11-28: Saturday answered
 
   it('on a trading day before the end-of-day data, says today is a session whose data is not in yet', async () => {
     const session = await q(fridayMorning, 'Hôm nay có giao dịch không');
-    expect(session.content).toContain('là ngày giao dịch');
+    expect(session.content).toContain('Theo lịch thị trường đã xác nhận, đây là ngày có phiên giao dịch.');
     expect(session.content).toContain('chưa có dữ liệu cuối ngày');
     const price = await q(fridayMorning, 'Giá FPT hôm nay');
     expect(price.content).toMatch(/^Phiên hôm nay 27\/11\/2026 chưa có dữ liệu cuối ngày/);
@@ -354,8 +356,8 @@ describe('chat says when today has no session (bug 2026-11-28: Saturday answered
 });
 
 describe('chat answers forecast questions without a symbol (bug 2026-11-28: "dự báo tới ngày bao nhiêu" got NO_DATA)', () => {
-  const bot = (status) => createChatAssistant({ ...deps, market: { ...market, status: async () => status,
-    calendar: async () => ({ days: ['2026-11-24'], names: {} }) } });
+  const bot = (status, ranges = [{ from: '2026-01-01', to: '2026-12-31' }]) => createChatAssistant({ ...deps, market: { ...market, status: async () => status,
+    calendar: async () => ({ days: ['2026-11-24'], names: {}, ranges, version: 'test' }) } });
   const live = { state: 'experimental', dataDate: '2026-11-27', modelVersion: 'rangecast-v2', forecastStatus: 'ok' };
 
   for (const question of ['Hiện tại hệ thống đang có dự báo tới ngày bao nhiêu ?', 'Dự báo mới nhất là ngày nào', 'dự báo T+5 đến hôm nào']) {
@@ -369,6 +371,12 @@ describe('chat answers forecast questions without a symbol (bug 2026-11-28: "d�
       expect(reply.citations.length).toBeGreaterThan(0);
     });
   }
+
+  it('does not give a due date past the confirmed calendar', async () => {
+    const reply = await bot(live, [{ from: '2026-01-01', to: '2026-11-30' }]).answer({ user: trader, question: 'Dự báo mới nhất là ngày nào' });
+    expect(reply.content).toContain('T+2 đến chưa xác nhận');
+    expect(reply.content).not.toContain('1/12/2026');
+  });
 
   it('says when the newest forecast is stale', async () => {
     const reply = await bot({ ...live, dataDate: '2026-11-25', forecastStatus: 'stale' }).answer({ user: trader, question: 'Dự báo mới nhất là ngày nào' });

@@ -1,8 +1,8 @@
 // "What day is it, can I trade today?" answered from the exchange calendar the app already holds. The system has no
 // table of session hours, so it never says whether orders are matching right now; the only clock rule it applies is its
 // own 14:45 order cut-off (BR-M16-02).
-import { addTradingDays } from '@stocksense/core/calendar';
-import { ORDER_CUTOFF_MINUTES, calendarComplete, vnDate } from '@stocksense/core/settlement';
+import { addTradingSessions, dayStatus } from '@stocksense/core/calendar';
+import { ORDER_CUTOFF_MINUTES, vnDate } from '@stocksense/core/settlement';
 import { vnMinutes } from '@stocksense/core/session-band';
 
 const ASKS_WEEKDAY = /\bthu may\b|\bhom nay (la )?ngay (may|bao nhieu|gi)\b|\bngay may roi\b|\bhom nay la (ngay )?\d{1,2}\/\d{1,2}\b/;
@@ -28,16 +28,22 @@ const weekdayOf = (iso) => new Date(`${iso}T00:00:00Z`).getUTCDay();
 const named = (iso) => `${WEEKDAYS[weekdayOf(iso)]}, ${new Date(`${iso}T00:00:00Z`).toLocaleDateString('vi-VN', { timeZone: 'UTC' })}`;
 const shift = (iso, days) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
-function describeDay(offset, now, { days, names = {} }) {
+export const UNKNOWN_DAY = 'StockSenseVN chưa có lịch giao dịch đã xác nhận cho ngày này, nên chưa thể kết luận có phiên.';
+
+// Market-level answer: a symbol of its own may still be halted (symbol_session_exceptions).
+function describeDay(offset, now, calendar) {
   const date = shift(vnDate(now), offset);
   const head = `${offset ? 'Ngày mai' : 'Hôm nay'} là ${named(date)}.`;
-  const after = addTradingDays(date, 1, days);
-  const next = calendarComplete(after, days) ? after : null;
+  const after = addTradingSessions(date, 1, calendar);
+  const next = after.status === 'ok' ? after.date : null;
   const nextLine = next ? ` Phiên giao dịch tiếp theo: ${named(next)}.` : '';
-  if ([0, 6].includes(weekdayOf(date))) return `${head} Sàn không giao dịch vì là cuối tuần.${nextLine}`;
-  if (days.includes(date)) return `${head} Sàn không giao dịch: ${names[date] ?? 'ngày nghỉ theo lịch trong hệ thống'}.${nextLine}`;
-  if (!calendarComplete(date, days)) return `${head} Hệ thống chưa có lịch nghỉ của năm ${date.slice(0, 4)} nên không xác nhận được đây có phải ngày giao dịch.`;
-  const open = `${head} Theo lịch trong hệ thống, đây là ngày giao dịch.`;
+  const status = dayStatus(date, calendar);
+  if (status === 'closed') {
+    return [0, 6].includes(weekdayOf(date)) ? `${head} Sàn không giao dịch vì là cuối tuần.${nextLine}`
+      : `${head} Sàn không giao dịch: ${calendar.names?.[date] ?? 'ngày nghỉ theo lịch trong hệ thống'}.${nextLine}`;
+  }
+  if (status === 'unknown') return `${head} ${UNKNOWN_DAY}`;
+  const open = `${head} Theo lịch thị trường đã xác nhận, đây là ngày có phiên giao dịch. Từng mã vẫn có thể bị tạm ngừng giao dịch riêng.`;
   if (offset) return open;
   if (vnMinutes(now) < ORDER_CUTOFF_MINUTES) {
     return `${open} Hiện chưa qua mốc 14:45 mà hệ thống dùng để tính lệnh cho phiên trong ngày. Hệ thống không có bảng giờ từng phiên nên không xác nhận được sàn có đang khớp lệnh ngay lúc này.`;

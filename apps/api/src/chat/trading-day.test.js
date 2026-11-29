@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { createChatAssistant, normalize } from './assistant.js';
 import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
 
-const CALENDAR = { days: ['2026-09-02', '2026-11-24', '2027-01-01'], names: { '2026-11-24': 'Ngày Văn hóa Việt Nam' } };
+const CALENDAR = { days: ['2026-09-02', '2026-11-24', '2027-01-01'], names: { '2026-11-24': 'Ngày Văn hóa Việt Nam' },
+  inferred: [], ranges: [{ from: '2026-01-01', to: '2026-12-31' }], version: 'test', exceptions: {} };
+const UNKNOWN = 'StockSenseVN chưa có lịch giao dịch đã xác nhận cho ngày này, nên chưa thể kết luận có phiên.';
 // `at` is Vietnam time.
 const answer = (question, at, calendar = CALENDAR) => answerTradingDay({ norm: normalize(question), now: new Date(`${at}+07:00`), calendar });
 const USER_QUESTION = 'Hôm nay là thứ mấy & tôi có thể giao dịch trong hôm nay không ?';
@@ -25,7 +27,7 @@ describe('today / tomorrow on the exchange calendar', () => {
   it('on a trading day, applies the 14:45 rule and never claims the market is open right now', () => {
     const before = answer(USER_QUESTION, '2026-11-30T10:00:00');
     expect(before).toContain('Thứ Hai, 30/11/2026');
-    expect(before).toContain('là ngày giao dịch');
+    expect(before).toContain('Theo lịch thị trường đã xác nhận, đây là ngày có phiên giao dịch. Từng mã vẫn có thể bị tạm ngừng giao dịch riêng.');
     expect(before).toContain('chưa qua mốc 14:45');
     expect(before).toContain('không xác nhận được sàn có đang khớp lệnh');
     const after = answer(USER_QUESTION, '2026-11-30T15:00:00');
@@ -37,8 +39,8 @@ describe('today / tomorrow on the exchange calendar', () => {
   });
   it('does not confirm a trading day for a year without a holiday list', () => {
     const text = answer(USER_QUESTION, '2028-03-06T10:00:00');
-    expect(text).toContain('chưa có lịch nghỉ của năm 2028');
-    expect(text).not.toContain('là ngày giao dịch');
+    expect(text).toContain(UNKNOWN);
+    expect(text).not.toContain('ngày có phiên giao dịch');
     expect(answer(USER_QUESTION, '2028-03-04T10:00:00')).toContain('không giao dịch');
   });
   it.each(['Ngày 2/12 có giao dịch không?', 'Thứ hai tuần sau sàn có mở cửa không?', 'Hôm qua có giao dịch không?', 'Tết có nghỉ giao dịch không?', 'Thứ sáu có giao dịch không?'])(
@@ -72,5 +74,15 @@ describe('the chat routes calendar questions', () => {
   it('keeps advice refused and symbol questions on their symbol', async () => {
     expect((await ask('Hôm nay có nên giao dịch không?')).intent).toBe('advice_request');
     expect((await ask('Hôm nay FPT có giao dịch không?')).intent).toBe('price');
+  });
+});
+
+describe('a day outside the confirmed calendar', () => {
+  const only2027Holiday = { days: ['2027-01-01'], names: { '2027-01-01': 'Tết Dương lịch' }, inferred: [], ranges: [{ from: '2026-01-01', to: '2026-12-31' }], version: 'test', exceptions: {} };
+  it('is not confirmed as a session, though a listed holiday stays closed', () => {
+    const open = answer('Hôm nay có giao dịch không?', '2027-01-04T10:00:00', only2027Holiday);
+    expect(open).toContain(UNKNOWN);
+    expect(open).not.toContain('ngày có phiên giao dịch');
+    expect(answer('Hôm nay có giao dịch không?', '2027-01-01T10:00:00', only2027Holiday)).toContain('Sàn không giao dịch');
   });
 });

@@ -5,8 +5,8 @@ import { getVolatilityLabel } from '@stocksense/core/labels';
 import { EXPERIMENTAL_FORECAST_NOTE } from '@stocksense/core/disclaimer';
 import { buildBoardQuote } from '@stocksense/core/price-board';
 import { changeOver, sma, rsi, macd } from '@stocksense/core/indicators';
-import { addTradingDays } from '@stocksense/core/calendar';
-import { isTradingDay, vnDate } from '@stocksense/core/settlement';
+import { addTradingSessions, dayStatus } from '@stocksense/core/calendar';
+import { vnDate } from '@stocksense/core/settlement';
 import { BAND_NOTE, buildCards, cardCitation, compareCards, renderCard } from './forecast-cards.js';
 import { parseHorizons, resolveSymbols } from './question.js';
 import { answerFaq, findFaq } from './faq.js';
@@ -136,14 +136,14 @@ export function createChatAssistant(deps) {
   async function today() {
     const calendar = (await deps.market.calendar?.()) ?? { days: [], names: {} };
     const date = vnDate(now());
-    const open = isTradingDay(date, calendar.days);
+    const status = dayStatus(date, calendar);
     const why = calendar.names?.[date] ?? (calendar.days.includes(date) ? 'ngày nghỉ lễ' : 'cuối tuần');
-    return { date, open, why, next: addTradingDays(date, 1, calendar.days) };
+    return { date, status, open: status === 'scheduled_session', why };
   }
-  // Prefix for answers built on the session of `dataDate` when that is not today.
+  // Prefix for answers built on the session of `dataDate` when that is not today; nothing when today is not confirmed.
   async function todayNote(dataDate) {
     const t = await today();
-    if (!dataDate || dataDate >= t.date) return '';
+    if (!dataDate || dataDate >= t.date || t.status === 'unknown') return '';
     return t.open ? `Phiên hôm nay ${day(t.date)} chưa có dữ liệu cuối ngày; số liệu dưới đây là của phiên ${day(dataDate)}.\n`
       : `Hôm nay ${weekday(t.date)} ${day(t.date)} thị trường nghỉ (${t.why}); số liệu dưới đây là của phiên gần nhất ${day(dataDate)}.\n`;
   }
@@ -297,8 +297,8 @@ export function createChatAssistant(deps) {
     const { horizons, unsupported } = parseHorizons(norm);
     let cards = [];
     if (horizons.length) {
-      const [details, calendar] = await Promise.all([Promise.all(asked.map((symbol) => deps.market.symbol(symbol))), deps.market.calendar()]);
-      cards = buildCards({ symbols: asked, horizons, details: new Map(asked.map((symbol, i) => [symbol, details[i]])), holidays: calendar.days });
+      const details = await Promise.all(asked.map((symbol) => deps.market.symbol(symbol)));
+      cards = buildCards({ symbols: asked, horizons, details: new Map(asked.map((symbol, i) => [symbol, details[i]])) });
     }
     const comparisons = [];
     if (cards.length && /\bso sanh\b/.test(norm)) {
@@ -330,7 +330,7 @@ export function createChatAssistant(deps) {
   async function forecastStatus(result) {
     const [status, calendar] = await Promise.all([deps.market.status(), deps.market.calendar?.() ?? { days: [] }]);
     if (!status?.dataDate) return result('forecast_status', `${NO_DATA} Chưa có dự báo nào.`);
-    const due = (n) => { const d = addTradingDays(status.dataDate, n, calendar.days); return `phiên ${weekday(d)} ${day(d)}`; };
+    const due = (n) => { const d = addTradingSessions(status.dataDate, n, calendar); return d.status === 'ok' ? `phiên ${weekday(d.date)} ${day(d.date)}` : 'chưa xác nhận'; };
     const note = status.forecastStatus === 'stale' ? ' Lưu ý: chưa có dự báo cho phiên gần nhất, đây là dự báo cũ.'
       : status.state === 'experimental' ? ` Lưu ý: ${EXPERIMENTAL_FORECAST_NOTE}.` : status.state === 'demo' ? ' Lưu ý: đây là dữ liệu dự báo mẫu.' : '';
     const content = `Dự báo mới nhất có ngày dữ liệu ${day(status.dataDate)}${status.modelVersion ? ` (mô hình ${status.modelVersion})` : ''}: `
