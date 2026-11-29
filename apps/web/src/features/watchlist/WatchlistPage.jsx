@@ -6,8 +6,8 @@ import { Icon } from '../../app/icons.jsx';
 import { Modal } from '../../app/Modal.jsx';
 import { MiniLab } from '../../components/forecast.jsx';
 import { AlertInbox } from '../alerts/AlertsPage.jsx';
+import { priceK, readBack, toVnd } from '../../components/boardFormat.js';
 
-const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const formatChange = (value) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toFixed(2).replace('.', ',')}%`;
 const changeClass = (value) => (value > 0 ? 'c-up' : value < 0 ? 'c-down' : 'c-hold');
 const LIMIT = 10;
@@ -57,7 +57,7 @@ export function WatchlistPage() {
   }
   async function createRule(event) {
     event.preventDefault();
-    const price = Number(ruleForm.target_price);
+    const price = toVnd(ruleForm.target_price);
     if (!ruleForm.symbol || !Number.isFinite(price) || price <= 0) { setError('Chọn mã và nhập giá mục tiêu lớn hơn 0.'); return; }
     if (await perform(() => api.alerts.createRule({ symbol: ruleForm.symbol, condition: ruleForm.condition, target_price: price }), 'Đã thêm quy tắc cảnh báo giá.')) setRuleForm(null);
   }
@@ -71,10 +71,10 @@ export function WatchlistPage() {
 
     <section className="card"><div className="card-h"><h2>Mã đang theo dõi <span className="tag num">{watchlist.length}/{LIMIT}</span></h2>
       <button className="btn sm" type="button" disabled={busy || watchlist.length >= LIMIT} onClick={() => setAdding({ symbol: availableSymbols[0]?.symbol ?? '', note: '' })}><Icon name="plus" />Thêm mã</button></div>
-      <div className="tw"><table><thead><tr><th>Mã</th><th className="r">Giá</th><th className="r">%</th><th>T+2</th><th>T+5</th><th>Ghi chú</th><th /></tr></thead>
+      <div className="tw"><table><thead><tr><th>Mã</th><th className="r">Giá (nghìn)</th><th className="r">%</th><th>T+2</th><th>T+5</th><th>Ghi chú</th><th /></tr></thead>
         <tbody>{watchlist.map((item) => { const market = bySymbol[item.symbol]; return <tr key={item.symbol}>
           <td className="sym" style={{ cursor: 'pointer' }} onClick={() => openSymbol(item.symbol)}>{item.symbol}<small>{item.name}</small></td>
-          <td className="r num">{item.close == null ? '—' : money.format(Number(item.close))}</td>
+          <td className="r num">{item.close == null ? '—' : priceK(Number(item.close))}</td>
           <td className={`r num ${changeClass(market?.changePercent ?? 0)}`}>{market ? formatChange(market.changePercent) : '—'}</td>
           <td><MiniLab forecast={market?.forecasts?.t2} /></td><td><MiniLab forecast={market?.forecasts?.t5} /></td>
           <td><input className="note-input" maxLength="500" aria-label={`Ghi chú ${item.symbol}`} placeholder="Thêm ghi chú" value={noteDrafts[item.symbol] ?? ''} onChange={(event) => setNoteDrafts({ ...noteDrafts, [item.symbol]: event.target.value })} onBlur={() => saveNote(item.symbol)} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} /></td>
@@ -86,7 +86,7 @@ export function WatchlistPage() {
     <div className="grid g2">
       <section className="card"><div className="card-h"><h2>Quy tắc cảnh báo giá</h2><button className="btn sm pri" type="button" onClick={() => setRuleForm({ symbol: watchlist[0]?.symbol ?? symbols[0]?.symbol ?? '', condition: 'price_above', target_price: '' })}><Icon name="plus" />Thêm quy tắc</button></div>
         <div className="tw"><table><thead><tr><th>Mã</th><th>Điều kiện</th><th>Bật</th><th /></tr></thead><tbody>
-          {rules.map((rule) => <tr key={rule.id}><td><b>{rule.symbol}</b></td><td className="muted" style={{ whiteSpace: 'normal' }}>Giá đóng cửa {rule.condition === 'price_above' ? 'vượt lên trên' : 'giảm xuống dưới'} <span className="num">{money.format(rule.target_price)}</span></td>
+          {rules.map((rule) => <tr key={rule.id}><td><b>{rule.symbol}</b></td><td className="muted" style={{ whiteSpace: 'normal' }}>Giá đóng cửa {rule.condition === 'price_above' ? 'vượt lên trên' : 'giảm xuống dưới'} <span className="num">{priceK(rule.target_price)}</span> nghìn</td>
             <td><label className="toggle"><input type="checkbox" checked={rule.is_active} disabled={busy} aria-label={`Bật quy tắc ${rule.symbol}`} onChange={() => perform(() => api.alerts.updateRule(rule.id, { is_active: !rule.is_active }), rule.is_active ? 'Đã tắt quy tắc.' : 'Đã bật quy tắc.')} /></label></td>
             <td><button className="btn sm" type="button" disabled={busy} onClick={() => perform(() => api.alerts.deleteRule(rule.id), 'Đã xóa quy tắc.')}>Xóa</button></td></tr>)}
           {!rules.length && <tr><td colSpan="4" className="muted">Chưa có quy tắc cảnh báo giá.</td></tr>}
@@ -108,7 +108,7 @@ export function WatchlistPage() {
         <div className="frow">
           <div className="field"><label htmlFor="r-s">Mã</label><select id="r-s" value={ruleForm.symbol} onChange={(event) => setRuleForm({ ...ruleForm, symbol: event.target.value })}>{symbols.map((item) => <option key={item.symbol} value={item.symbol}>{item.symbol}</option>)}</select></div>
           <div className="field"><label htmlFor="r-k">Điều kiện</label><select id="r-k" value={ruleForm.condition} onChange={(event) => setRuleForm({ ...ruleForm, condition: event.target.value })}><option value="price_above">Giá vượt lên trên</option><option value="price_below">Giá giảm xuống dưới</option></select></div>
-          <div className="field"><label htmlFor="r-t">Giá mục tiêu</label><input id="r-t" type="number" min="0.0001" step="0.0001" required value={ruleForm.target_price} onChange={(event) => setRuleForm({ ...ruleForm, target_price: event.target.value })} /><span className="hint">đồng</span></div>
+          <div className="field"><label htmlFor="r-t">Giá mục tiêu (nghìn đồng)</label><input id="r-t" type="number" min="0.001" step="any" required value={ruleForm.target_price} onChange={(event) => setRuleForm({ ...ruleForm, target_price: event.target.value })} /><span className="hint">{readBack(ruleForm.target_price)}</span></div>
         </div>
         <div className="small muted">Gửi qua: trong ứng dụng, cùng Email/Telegram nếu đã bật trong Cài đặt.</div>
         <div className="actions"><button className="btn pri" type="submit" disabled={busy}>Lưu quy tắc</button><button className="btn" type="button" onClick={() => setRuleForm(null)}>Hủy</button></div>

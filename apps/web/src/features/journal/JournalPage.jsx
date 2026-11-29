@@ -5,8 +5,8 @@ import { hasCapability } from '@stocksense/core/access';
 import { Icon } from '../../app/icons.jsx';
 import { Modal } from '../../app/Modal.jsx';
 import { HabitsPanel } from '../session-band/HabitsPanel.jsx';
+import { fullMoney, priceK } from '../../components/boardFormat.js';
 
-const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const decimal = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 const blankManual = { symbol: '', title: '', decision_date: today, body: '', tags: '', lesson: '' };
@@ -14,7 +14,6 @@ const blankFilters = { symbol: '', from: '', to: '', tag: '', result: '', q: '' 
 const PERIOD_LABELS = { week: 'Tuần', month: 'Tháng', quarter: 'Quý' };
 const RESULT_LABELS = { '': 'Mọi kết quả', win: 'Có lãi', loss: 'Thua lỗ', breakeven: 'Hòa vốn', none: 'Chưa có kết quả' };
 const CLOSE_REASONS = { target_hit: 'Chạm mục tiêu', stop_hit: 'Chạm cắt lỗ', expired: 'Hết hạn', manual: 'Đóng thủ công' };
-const signed = (value) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${money.format(Math.abs(value))}`;
 const dateOf = (entry) => new Date(entry.decision_date ? `${entry.decision_date}T00:00:00` : entry.created_at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
 
 function formatPeriod(start, period) {
@@ -99,7 +98,7 @@ export function JournalPage() {
       <div className="grid g4">
         <div className="card stat"><div className="k">Tỷ lệ có lãi</div><div className="v num">{stats.closed_plans ? `${Math.round(stats.wins / stats.closed_plans * 100)}%` : '—'}</div><div className="s muted">n = {stats.closed_plans} lệnh đã đóng</div></div>
         <div className="card stat"><div className="k">Thắng / hòa / thua</div><div className="v num">{stats.wins} / {stats.breakeven} / {stats.losses}</div><div className="s muted">{stats.entries} bản ghi</div></div>
-        <div className="card stat"><div className="k">Lãi/lỗ đã thực hiện</div><div className={`v num ${stats.realized_pnl >= 0 ? 'c-up' : 'c-down'}`}>{signed(stats.realized_pnl)}</div><div className="s muted">đồng</div></div>
+        <div className="card stat"><div className="k">Lãi/lỗ đã thực hiện</div><div className={`v num ${stats.realized_pnl >= 0 ? 'c-up' : 'c-down'}`}>{fullMoney(stats.realized_pnl, { signed: true })}</div></div>
         <div className="card stat"><div className="k">R thực tế TB · {PERIOD_LABELS[period].toLowerCase()} gần nhất</div><div className="v num">{lastPeriods[0]?.average_realized_r == null ? '—' : `${decimal.format(lastPeriods[0].average_realized_r)}R`}</div><div className="s muted">R:R kế hoạch {lastPeriods[0]?.average_planned_r == null ? '—' : decimal.format(lastPeriods[0].average_planned_r)}</div></div>
       </div>
       {stats.closed_plans > 0 && stats.closed_plans < 30 && <div className="note warn"><b>Mẫu nhỏ.</b> Thống kê dựa trên dưới 30 lệnh, chỉ nên dùng để tự nhìn lại.</div>}
@@ -119,17 +118,17 @@ export function JournalPage() {
         <div className="tw"><table><thead><tr><th>Mã</th><th>Ngày</th><th>Nguồn</th><th className="r">Lãi/lỗ</th><th>Kết quả</th></tr></thead>
           <tbody>{entries.map((item) => <tr key={item.id} className="click" onClick={() => select(item)} style={item.id === selectedId ? { background: 'var(--accent-soft)' } : undefined}>
             <td className="sym">{item.symbol}</td><td className="num">{dateOf(item)}</td><td className="muted">{item.kind === 'plan_close' ? 'Trade Plan' : 'Ghi thủ công'}</td>
-            <td className={`r num ${item.realized_pnl == null ? '' : item.realized_pnl >= 0 ? 'c-up' : 'c-down'}`}>{item.realized_pnl == null ? '—' : signed(item.realized_pnl)}</td><td>{resultChip(item)}</td></tr>)}
+            <td className={`r num ${item.realized_pnl == null ? '' : item.realized_pnl >= 0 ? 'c-up' : 'c-down'}`}>{fullMoney(item.realized_pnl, { signed: true })}</td><td>{resultChip(item)}</td></tr>)}
           {!entries.length && <tr><td colSpan="5" className="muted">{Object.values(filters).some(Boolean) ? 'Không có bản ghi khớp bộ lọc.' : 'Chưa có bản ghi. Đóng một Trade Plan để tạo bản ghi đầu tiên.'}</td></tr>}</tbody></table></div>
       </section>
       <section className="card">{entry ? <>
         <div className="card-h"><h2>{entry.symbol} · {entry.title}</h2></div>
         <dl className="kv">
           <dt>Ngày</dt><dd className="num">{dateOf(entry)}</dd>
-          {plan && <><dt>Kế hoạch gốc</dt><dd className="num">{plan.side === 'long' ? 'Mua' : 'Bán'} · vào {money.format(plan.entry_price)}{plan.entry_price_max ? `–${money.format(plan.entry_price_max)}` : ''} · CL {money.format(plan.stop_price)} · MT {money.format(plan.target_price)}</dd></>}
-          {snapshot.exit_price != null && <><dt>Thoát</dt><dd className="num">{money.format(snapshot.exit_price)} · {CLOSE_REASONS[snapshot.close_reason] ?? 'Đóng thủ công'}</dd></>}
-          {entry.realized_pnl != null && <><dt>Kết quả</dt><dd className={`num ${entry.realized_pnl >= 0 ? 'c-up' : 'c-down'}`}>{signed(entry.realized_pnl)} đ{snapshot.realized_r != null ? ` · ${decimal.format(snapshot.realized_r)}R` : ''}</dd></>}
-          {snapshot.plan_snapshot && <><dt>Giá lúc lập</dt><dd className="num">{snapshot.plan_snapshot.market_price == null ? '—' : `${money.format(snapshot.plan_snapshot.market_price)} (${snapshot.plan_snapshot.price_date})`}</dd></>}
+          {plan && <><dt>Kế hoạch gốc (nghìn)</dt><dd className="num">{plan.side === 'long' ? 'Mua' : 'Bán'} · vào {priceK(plan.entry_price)}{plan.entry_price_max ? `–${priceK(plan.entry_price_max)}` : ''} · CL {priceK(plan.stop_price)} · MT {priceK(plan.target_price)}</dd></>}
+          {snapshot.exit_price != null && <><dt>Thoát (nghìn)</dt><dd className="num">{priceK(snapshot.exit_price)} · {CLOSE_REASONS[snapshot.close_reason] ?? 'Đóng thủ công'}</dd></>}
+          {entry.realized_pnl != null && <><dt>Kết quả</dt><dd className={`num ${entry.realized_pnl >= 0 ? 'c-up' : 'c-down'}`}>{fullMoney(entry.realized_pnl, { signed: true })}{snapshot.realized_r != null ? ` · ${decimal.format(snapshot.realized_r)}R` : ''}</dd></>}
+          {snapshot.plan_snapshot && <><dt>Giá lúc lập (nghìn)</dt><dd className="num">{snapshot.plan_snapshot.market_price == null ? '—' : `${priceK(snapshot.plan_snapshot.market_price)} (${snapshot.plan_snapshot.price_date})`}</dd></>}
           {snapshot.revisions?.length > 0 && <><dt>Chỉnh sửa trước khi đóng</dt><dd>{snapshot.revisions.length} lần</dd></>}
           <dt>Dự báo lúc quyết định</dt><dd className="muted">Chưa khả dụng</dd>
         </dl>
@@ -146,7 +145,7 @@ export function JournalPage() {
     {stats && <section className="card"><div className="card-h"><h2>Thống kê nhìn lại</h2><div className="seg">{Object.entries(PERIOD_LABELS).map(([value, label]) => <button key={value} type="button" className={period === value ? 'on' : ''} onClick={() => changePeriod(value)}>{label}</button>)}</div></div>
       <div className="tw"><table><thead><tr><th>Kỳ</th><th className="r">Kế hoạch đóng</th><th className="r">Chạm mục tiêu</th><th className="r">Chạm cắt lỗ</th><th className="r">Thắng / thua</th><th className="r">R:R kế hoạch</th><th className="r">R thực tế</th><th className="r">Lãi/lỗ</th></tr></thead><tbody>
         {lastPeriods.map((item) => <tr key={item.period_start}><td>{formatPeriod(item.period_start, period)}</td><td className="r num">{item.closed_plans}</td><td className="r num">{item.target_hit_rate ?? 0}%</td><td className="r num">{item.stop_hit_rate ?? 0}%</td><td className="r num">{item.wins} / {item.losses}</td>
-          <td className="r num">{item.average_planned_r == null ? '—' : decimal.format(item.average_planned_r)}</td><td className="r num">{item.average_realized_r == null ? '—' : decimal.format(item.average_realized_r)}</td><td className={`r num ${item.realized_pnl >= 0 ? 'c-up' : 'c-down'}`}>{signed(item.realized_pnl)}</td></tr>)}
+          <td className="r num">{item.average_planned_r == null ? '—' : decimal.format(item.average_planned_r)}</td><td className="r num">{item.average_realized_r == null ? '—' : decimal.format(item.average_realized_r)}</td><td className={`r num ${item.realized_pnl >= 0 ? 'c-up' : 'c-down'}`}>{fullMoney(item.realized_pnl, { signed: true })}</td></tr>)}
         {!lastPeriods.length && <tr><td colSpan="8" className="muted">Chưa có kế hoạch nào được đóng.</td></tr>}
       </tbody></table></div>
       <div className="small muted" style={{ marginTop: 8 }}>Theo ngày đóng kế hoạch. Tỷ lệ làm theo tín hiệu sẽ có khi mô hình dự báo sẵn sàng.</div>

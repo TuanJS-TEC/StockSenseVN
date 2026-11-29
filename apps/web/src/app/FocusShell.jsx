@@ -10,7 +10,7 @@ import { currentTheme, setTheme } from './uiTheme.js';
 import { Disclaimer, Icon } from './icons.jsx';
 import { AlertBell, DataStatus, NAV, NoticeToast, SymbolSearch, isActive, prefetchBoard } from './shellParts.jsx';
 import { ForecastCard } from '../components/forecast.jsx';
-import { limitPosition, lots, px, signedPct, signedPx, toneOf } from '../components/boardFormat.js';
+import { limitPosition, lots, px, readBack, signedPct, signedPx, toneOf } from '../components/boardFormat.js';
 import { liveBoard, useLiveBoard } from '../features/price-board/liveBoardStore.js';
 import { BandFan, bandPositionOf, bandTitle, FanChart } from '../features/session-band/BandFan.jsx';
 import { SessionPulse } from '../features/session-band/SessionPulse.jsx';
@@ -241,7 +241,7 @@ function ContextPanel({ canWatch, canChat }) {
         <input inputMode="decimal" value={alertForm.target} onChange={(event) => setAlertForm({ ...alertForm, target: event.target.value })} placeholder={px(price)} aria-label="Giá mục tiêu, nghìn đồng" />
         <button className="btn" type="submit" disabled={busy}>Đặt</button>
       </form>
-      <p className="small muted">Giá nghìn đồng, so với giá đóng cửa.</p>
+      <p className="small muted">Giá nghìn đồng, so với giá đóng cửa. {readBack(String(alertForm.target).replace(',', '.'))}</p>
     </section>}
 
     {canChat && <section className="fx-ctx-sec"><h3>Hỏi đáp</h3>
