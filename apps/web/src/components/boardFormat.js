@@ -25,7 +25,7 @@ const shareFmt = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maxi
 export const priceK = (vnd) => (vnd == null ? '—' : shareFmt.format(vnd / 1000));
 
 // Full reading of an amount, e.g. "1 tỉ 253 triệu 400 nghìn đồng". Non-breaking spaces keep each number with its
-// unit, so a long amount only wraps between groups.
+// unit, so a long amount only wraps between groups (or before a trailing "đồng").
 const NBSP = ' ';
 export function fullMoney(vnd, { signed = false } = {}) {
   if (vnd == null) return '—';
@@ -33,7 +33,9 @@ export function fullMoney(vnd, { signed = false } = {}) {
   const groups = [[Math.floor(total / 1e9), 'tỉ'], [Math.floor(total / 1e6) % 1000, 'triệu'], [Math.floor(total / 1e3) % 1000, 'nghìn'], [total % 1000, '']];
   const parts = groups.filter(([count]) => count > 0).map(([count, unit]) => (unit ? `${intFmt.format(count)}${NBSP}${unit}` : String(count)));
   const prefix = !total ? '' : vnd < 0 ? '−' : signed ? '+' : '';
-  return `${prefix}${parts.join(' ') || '0'}${NBSP}đồng`;
+  // "đồng" sticks to a bare number ("550 đồng") but may wrap after a unit, which keeps half-width cards from overflowing.
+  const glue = total % 1000 || !total ? NBSP : ' ';
+  return `${prefix}${parts.join(' ') || '0'}${glue}đồng`;
 }
 export const readBack = (input) => (toVnd(input) == null ? '' : `= ${fullMoney(toVnd(input))}`);
 

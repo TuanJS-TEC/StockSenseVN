@@ -37,7 +37,11 @@ describe('fullMoney', () => {
     expect(plain(fullMoney(-500000, { signed: true }))).toBe('−500 nghìn đồng');
   });
   it('shows a dash when there is no value', () => expect(fullMoney(null)).toBe('—'));
-  it('keeps each number with its unit', () => expect(fullMoney(1500000)).toBe('1 triệu 500 nghìn đồng'));
+  it('keeps each number with its unit and lets "đồng" wrap, so long amounts fit narrow cards', () => {
+    expect(fullMoney(1500000)).toBe('1\u00a0triệu 500\u00a0nghìn đồng');
+    expect(fullMoney(25550)).toBe('25\u00a0nghìn 550\u00a0đồng');
+    expect(fullMoney(0)).toBe('0\u00a0đồng');
+  });
 });
 
 describe('readBack / priceK', () => {
