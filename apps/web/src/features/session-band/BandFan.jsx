@@ -6,6 +6,8 @@ import './session-band.css';
 
 const vnd = new Intl.NumberFormat('vi-VN');
 const dm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '');
+// A band's due date is null until the calendar confirms it; then only the horizon is named.
+const dueText = (band) => (band.due ? dm(band.due) : `T+${band.sessions} (lịch chưa xác nhận)`);
 
 // What to say about the live price against the band of `horizon`.
 export function bandPositionOf(entry, quote, horizon = 't2') {
@@ -24,7 +26,7 @@ export function bandTitle(entry, quote, horizon = 't2') {
   if (!band) return entry?.forecastReason ?? '';
   const pos = bandPositionOf(entry, quote, horizon);
   return [`Dải ${horizon === 't2' ? 'T+2' : 'T+5'} · ${band.modelVersion ?? ''}`,
-    `Theo mô hình, trong khoảng 8/10 trường hợp tương tự, giá đóng cửa phiên ${dm(band.due)} nằm trong ${vnd.format(band.low)} – ${vnd.format(band.high)}.`,
+    `Theo mô hình, trong khoảng 8/10 trường hợp tương tự, giá đóng cửa phiên ${dueText(band)} nằm trong ${vnd.format(band.low)} – ${vnd.format(band.high)}.`,
     quote?.price > 0 ? `Giá khớp ${vnd.format(quote.price)}: ${pos.text}.` : '',
     band.stale ? `Dải ngày ${dm(band.dataDate)} — chưa cập nhật.` : '',
     band.adjusted ? `Đã điều chỉnh do GDKHQ (tham chiếu ${vnd.format(band.adjusted.to)} so với đóng cửa ${vnd.format(band.adjusted.from)}).` : '',
@@ -112,7 +114,7 @@ export function FanChart({ entry, quote, closes = [], horizon = 't2', plan = nul
     placed.push(px);
     return <text key={`x${x}`} x={px} y={height - 6} textAnchor="middle" className={strong ? 'nv-strong' : undefined}>{text}</text>;
   };
-  const labels = [xLabel(0, dm(t2.dataDate), true), xLabel(2, dm(t2.due), true), xLabel(5, dm(t5.due), true),
+  const labels = [xLabel(0, dm(t2.dataDate), true), xLabel(2, t2.due ? dm(t2.due) : 'T+2', true), xLabel(5, t5.due ? dm(t5.due) : 'T+5', true),
     sell != null && settlement ? xLabel(sell, dm(settlement.sell), true) : null,
     ...past.filter((p) => p.x < 0 && p.x % 5 === 0).map((p) => xLabel(p.x, dm(p.date)))];
   const right = [[Y(t5.high), compact ? fmtPrice(t5.high) : `T+5 trên ${fmtPrice(t5.high)}`, 'var(--accent)'],
@@ -142,7 +144,7 @@ export function FanChart({ entry, quote, closes = [], horizon = 't2', plan = nul
   const hatch = `nv-hatch-${entry.symbol}-${width}`;
   return (
     <svg className={`nv-fanbig${t2.stale ? ' is-stale' : ''}`} viewBox={`0 0 ${width} ${height}`} role="img"
-      aria-label={`${entry.symbol}: dải T+2 ${fmtPrice(t2.low)} – ${fmtPrice(t2.high)} đến ${dm(t2.due)}, dải T+5 ${fmtPrice(t5.low)} – ${fmtPrice(t5.high)} đến ${dm(t5.due)}${price ? `, giá khớp ${fmtPrice(price)}` : ''}`}>
+      aria-label={`${entry.symbol}: dải T+2 ${fmtPrice(t2.low)} – ${fmtPrice(t2.high)} đến ${dueText(t2)}, dải T+5 ${fmtPrice(t5.low)} – ${fmtPrice(t5.high)} đến ${dueText(t5)}${price ? `, giá khớp ${fmtPrice(price)}` : ''}`}>
       <defs><pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" className="nv-hatch" /></pattern></defs>
       <rect x={X(0)} y={T} width={Math.max(0, xr - X(0))} height={height - T - B} className="nv-future" />
       {grid.map((v) => <g key={v}><line x1={L} x2={xr} y1={Y(v)} y2={Y(v)} className="nv-grid" /><text x={L - 6} y={Y(v) + 3.5} textAnchor="end">{fmtPrice(v)}</text></g>)}

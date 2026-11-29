@@ -58,11 +58,13 @@ export function settlementSentences(context, { compact = false } = {}) {
   const { settlement, bands, relations, limit, reference } = context;
   const out = [];
   const rel = (h) => {
-    const n = relations?.[h]; const label = h === 't2' ? 'T+2' : 'T+5'; const due = dm(bands[h].due);
+    const n = relations?.[h]; const label = h === 't2' ? 'T+2' : 'T+5';
+    if (!bands[h].due) return `so với dải ${label}: phiên đích chưa xác nhận lịch`;
+    const due = dm(bands[h].due);
     return n === 0 ? `trùng phiên đích của dải ${label}` : n > 0 ? `nằm sau dải ${label} (${due}) ${n} phiên` : `nằm trước dải ${label} (${due}) ${-n} phiên — dải ${label} bao trùm phiên này`;
   };
   const tradeWord = settlement.trade === context.today ? 'hôm nay' : 'phiên';
-  out.push(['', <>Nếu khớp lệnh mua {tradeWord} ({WDL[weekday(settlement.trade)]} {dm(settlement.trade)}), cổ phiếu về tài khoản trước phiên chiều <b>{WDL[weekday(settlement.sell)]} {full(settlement.sell)}</b> — phiên sớm nhất bán được.
+  out.push(['', <>Nếu khớp lệnh mua {tradeWord} ({WDL[weekday(settlement.trade)]} {dm(settlement.trade)}), cổ phiếu về tài khoản trước phiên chiều <b>{WDL[weekday(settlement.sell)]} {full(settlement.sell)}</b>{context.settlementStatus && context.settlementStatus !== 'ok' ? ' (ước tính, chưa xác nhận)' : ''} — phiên sớm nhất bán được.
     {bands?.t2 && bands?.t5 ? <> Phiên này {rel('t2')}; {rel('t5')}.</> : null}</>]);
   if (settlement.trade !== context.today) out.push(['warn', <>Lệnh đặt sau {context.cutoffTime} hoặc ngoài giờ không khớp hôm nay → ngày khớp dự kiến là phiên kế tiếp.</>]);
   if (!bands) out.push(['', <>{context.forecastReason ?? 'Không có dải dự báo.'} Lịch thanh toán và biên độ vẫn tính đầy đủ.</>]);

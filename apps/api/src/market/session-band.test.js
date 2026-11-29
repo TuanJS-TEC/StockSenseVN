@@ -38,7 +38,7 @@ describe('forecast state of a symbol (plan.md §4.3)', () => {
 
 describe('bands in VND on their target sessions (UC-32)', () => {
   it('converts the batch row and places T+2 / T+5 on sessions counted from the data date', () => {
-    const item = applyForecastState(symbol(), { hasRangeBatch: true, cutoff: '2026-11-18' });
+    const item = applyForecastState(symbol(), { hasRangeBatch: true, cutoff: '2026-11-18', calendar });
     const bands = priceBands(item, { calendar, today: '2026-11-19' });
     expect(bands.t2).toMatchObject({ low: 44_400, high: 47_100, base: 45_700, due: '2026-11-20', dataDate: '2026-11-18', riskLevel: 'normal', batchId: 7, todayOffset: 1 });
     expect(bands.t5).toMatchObject({ due: '2026-11-25' });
@@ -111,8 +111,24 @@ describe('settlement and plan context (UC-34, UC-35)', () => {
     const item = applyForecastState(symbol(), { hasRangeBatch: true, cutoff: '2026-11-18', calendar: halted });
     const context = planContext({ item, calendar: halted, now: NOW });
     expect(context.bands.t5.targetStatus).toBe('symbol_exception');
-    expect(context.bands.t5.due).toBe('2026-11-25');
+    expect(context.bands.t5.due).toBeNull();
+    expect(context.bands.t5.placeAt).toBe('2026-11-25');
     expect(context.settlementStatus).toBe('symbol_exception');
     expect(context.calendarComplete).toBe(false);
+  });
+});
+
+describe('an unconfirmed band target is never shown as a date (final review)', () => {
+  const plan = { side: 'long', entry_price: 45_500, entry_price_max: 45_700, stop_price: 44_800, target_price: 48_750, expires_on: null };
+  const uncovered = { ...calendar, ranges: [], confirmedThrough: null };
+  it('keeps the chart position apart from the due date and says so in the statements and the snapshot', () => {
+    const item = applyForecastState(symbol(), { hasRangeBatch: true, cutoff: '2026-11-18', calendar: uncovered });
+    const context = planContext({ item, calendar: uncovered, now: NOW, plan });
+    expect(context.bands.t2).toMatchObject({ due: null, placeAt: '2026-11-20', targetStatus: 'calendar_incomplete' });
+    expect(context.relations).toEqual({ t2: 1, t5: -2 });
+    const out = context.statements.find((st) => st.code === 'target_out_t5');
+    expect(out.text).toContain('giá đóng cửa phiên T+5');
+    expect(out.text).not.toMatch(/\d{2}\/\d{2} vượt/);
+    expect(bandSnapshot(context, plan).band.t5).toMatchObject({ due: null, targetStatus: 'calendar_incomplete' });
   });
 });

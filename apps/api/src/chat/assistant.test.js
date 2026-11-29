@@ -410,3 +410,12 @@ describe('chat explains the forecast terms (bug 2026-11-28: "mức biến độn
     expect(reply.content).toContain('dải giá');
   });
 });
+
+describe('today outside the confirmed calendar (final review)', () => {
+  const uncovered = createChatAssistant({ ...deps, market: { ...market, calendar: async () => ({ days: [], ranges: [], version: 'test' }) },
+    now: () => new Date('2026-11-27T03:00:00Z').getTime() });
+  it('still says which session the numbers are from', async () => {
+    const reply = await uncovered.answer({ user: trader, question: 'Giá FPT hôm nay' });
+    expect(reply.content).toMatch(/^Số liệu dưới đây là của phiên gần nhất 1\/10\/2026 \(lịch hôm nay chưa được xác nhận\)\./);
+  });
+});

@@ -50,6 +50,8 @@ for FPT (one calendar version), the SHS settlement status (SHS has no forecast),
 `market_holidays`, and that chat answers come from `rule-based-1`.
 
 ```bash
+# every psql line below reads the staging .env and refuses any other database
+set -a; . ./.env; set +a; case "$DATABASE_URL" in *_staging) ;; *) echo 'refusing: not a _staging database'; exit 1 ;; esac
 npm run db:migrate
 # staging only: placeholder sources; on a real database the owner supplies both URLs
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v hose_2026_url='staging test only' -v vnx_halt_url='staging test only' -f db/calendar/2026-sources.sql
@@ -59,7 +61,7 @@ CHAT_EMAIL=trader@stocksense.vn CHAT_PASSWORD=… CASE=A node --env-file=.env ap
 Cases (restart the API after each data change: the calendar is cached for 10 minutes):
 
 - **A** coverage 2026-01-01..2026-12-31 for HOSE and HNX.
-- **B** `UPDATE market_calendar_coverage SET covers_to = '2026-11-30'`: every target and the SHS settlement are
+- **B** (after the guard line above) `UPDATE market_calendar_coverage SET covers_to = '2026-11-30' WHERE covers_from = '2026-01-01'`: every target and the SHS settlement are
   `calendar_incomplete`, first unknown day 01/12/2026. Set `covers_to` back to `2026-12-31` afterwards.
 - **C** add a halt on 30/11/2026 for FPT and SHS (`reason = 'staging case C'`): FPT targets and the SHS settlement are
   `symbol_exception`. Delete those rows afterwards and rerun A.

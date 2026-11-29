@@ -90,7 +90,7 @@ export function planStatements({ side = 'long', stop, target, reference, exchang
     }
     if (target > 0) {
       if (target >= t5.low && target <= t5.high) add('target_in_t5', 'info', `Mục tiêu ${fmtVnd(target)} nằm trong dải 80% T+5 (${fmtVnd(t5.low)} – ${fmtVnd(t5.high)}).`);
-      else add('target_out_t5', 'info', `Mục tiêu ${fmtVnd(target)} nằm ngoài dải 80% T+5 (${fmtVnd(t5.low)} – ${fmtVnd(t5.high)}): theo mô hình, khoảng 1/10 trường hợp tương tự giá đóng cửa ${fmtDm(t5.due)} vượt ra phía này.`);
+      else add('target_out_t5', 'info', `Mục tiêu ${fmtVnd(target)} nằm ngoài dải 80% T+5 (${fmtVnd(t5.low)} – ${fmtVnd(t5.high)}): theo mô hình, khoảng 1/10 trường hợp tương tự giá đóng cửa ${t5.due ? fmtDm(t5.due) : 'phiên T+5'} vượt ra phía này.`);
     }
     if (t2.stale) add('band_stale', 'warn', `Dải đang dùng là của ngày ${fmtDm(t2.dataDate ?? t2.due)} — chưa cập nhật.`);
   }

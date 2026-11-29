@@ -140,10 +140,11 @@ export function createChatAssistant(deps) {
     const why = calendar.names?.[date] ?? (calendar.days.includes(date) ? 'ngày nghỉ lễ' : 'cuối tuần');
     return { date, status, open: status === 'scheduled_session', why };
   }
-  // Prefix for answers built on the session of `dataDate` when that is not today; nothing when today is not confirmed.
+  // Prefix for answers built on the session of `dataDate` when that is not today.
   async function todayNote(dataDate) {
     const t = await today();
-    if (!dataDate || dataDate >= t.date || t.status === 'unknown') return '';
+    if (!dataDate || dataDate >= t.date) return '';
+    if (t.status === 'unknown') return `Số liệu dưới đây là của phiên gần nhất ${day(dataDate)} (lịch hôm nay chưa được xác nhận).\n`;
     return t.open ? `Phiên hôm nay ${day(t.date)} chưa có dữ liệu cuối ngày; số liệu dưới đây là của phiên ${day(dataDate)}.\n`
       : `Hôm nay ${weekday(t.date)} ${day(t.date)} thị trường nghỉ (${t.why}); số liệu dưới đây là của phiên gần nhất ${day(dataDate)}.\n`;
   }

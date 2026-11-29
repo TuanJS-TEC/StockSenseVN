@@ -25,6 +25,8 @@ async function main() {
   if (!CHAT_EMAIL || !CHAT_PASSWORD || !DATABASE_URL) throw new Error('CHAT_EMAIL, CHAT_PASSWORD and DATABASE_URL are required');
   if (!new URL(DATABASE_URL).pathname.endsWith('_staging')) throw new Error('refusing: DATABASE_URL is not a _staging database');
   if (!EXPECT[CASE]) throw new Error(`unknown case ${CASE}`);
+  // The staging .env names the staging API port; anything else may be the live API (3100).
+  if (new URL(BASE).port !== String(process.env.API_PORT)) throw new Error(`refusing: BASE ${BASE} is not the staging API port ${process.env.API_PORT}`);
   let cookie = '';
   const call = async (path, body) => {
     const response = await fetch(`${BASE}/api/v1${path}`, { method: body ? 'POST' : 'GET',

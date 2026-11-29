@@ -51,8 +51,8 @@ function liveFirstLimit(quote) {
 const closedDays = (calendar) => [...(calendar?.days ?? []), ...(calendar?.inferred ?? [])];
 
 // UC-32 step 2: the T+2 / T+5 bands of a symbol in VND, placed on their target sessions. null without a usable band.
-// `due` is the served target; when the calendar cannot confirm it, a counted date still places the band on the chart and
-// `targetStatus` says it is not confirmed.
+// `due` is the served target date, null unless confirmed; `placeAt` is the counted session that places the band on the
+// chart and is never shown as a date.
 export function priceBands(item, { quote = null, calendar = null, today }) {
   if (!['ok', 'stale'].includes(item.forecastStatus)) return null;
   const holidays = closedDays(calendar);
@@ -65,7 +65,8 @@ export function priceBands(item, { quote = null, calendar = null, today }) {
     const band = bandPrices({ lowPct: f.range.lowPct, highPct: f.range.highPct, baseClose: f.baseClose, exchange: item.exchange, sessions,
       reference: previousSession ? quote?.reference ?? null : null, previousSession, first: previousSession ? liveFirstLimit(quote) : null });
     if (!band) continue;
-    out[h] = { ...band, horizon: h, sessions, dataDate: f.dataDate, due: f.target?.date ?? addTradingDays(f.dataDate, sessions, holidays),
+    out[h] = { ...band, horizon: h, sessions, dataDate: f.dataDate, due: f.target?.status === 'confirmed' ? f.target.date : null,
+      placeAt: f.target?.date ?? addTradingDays(f.dataDate, sessions, holidays),
       targetStatus: f.target?.status ?? 'calendar_incomplete', firstUnknownDate: f.target?.firstUnknownDate ?? null,
       todayOffset: today > f.dataDate ? sessionsBetween(f.dataDate, today, holidays) : 0,
       coverage: f.range.coverage, riskLevel: f.riskLevel, stale: Boolean(f.stale), batchId: f.batchId ?? null, modelVersion: f.modelVersion ?? null };
@@ -95,12 +96,12 @@ export function planContext({ item, quote = null, calendar, now = Date.now(), se
   const settlementStatus = settlementStatusOf(item.symbol, settlement, calendar, settlementDays);
   const reference = quote?.reference > 0 ? quote.reference : item.closePrice ?? null;
   const start = bands ? [bands.t2?.dataDate, bands.t5?.dataDate].filter(Boolean).sort()[0] : today;
-  const end = [settlement.sell, bands?.t5?.due, bands?.t2?.due].filter(Boolean).sort().at(-1);
+  const end = [settlement.sell, bands?.t5?.placeAt, bands?.t2?.placeAt].filter(Boolean).sort().at(-1);
   const context = {
     symbol: item.symbol, exchange: item.exchange, today, forecastStatus: item.forecastStatus, forecastReason: item.forecastReason,
     cutoffTime: '14:45', reference, settlement, bands,
     limit: { sessions: settlement.sessions.length, ...cumulativeLimit(item.exchange, settlement.sessions.length) },
-    relations: bands ? Object.fromEntries(Object.entries(bands).map(([h, b]) => [h, relation(b.due, settlement.sell, holidays)])) : null,
+    relations: bands ? Object.fromEntries(Object.entries(bands).map(([h, b]) => [h, relation(b.placeAt, settlement.sell, holidays)])) : null,
     longBreaks: longBreaks(start < settlement.trade ? start : settlement.trade, end, holidays, calendar.names),
     settlementStatus,
     calendarComplete: settlementStatus === 'ok' && Object.values(bands ?? {}).every((b) => b.targetStatus === 'confirmed'),
@@ -121,7 +122,7 @@ export function planContext({ item, quote = null, calendar, now = Date.now(), se
 
 // BR-M16-06: what a plan stores about the band it was checked against.
 export function bandSnapshot(context, plan) {
-  const pick = (b) => b && { low: b.low, high: b.high, rawLow: b.rawLow, rawHigh: b.rawHigh, base: b.base, due: b.due, dataDate: b.dataDate,
+  const pick = (b) => b && { low: b.low, high: b.high, rawLow: b.rawLow, rawHigh: b.rawHigh, base: b.base, due: b.due, targetStatus: b.targetStatus, dataDate: b.dataDate,
     riskLevel: b.riskLevel, coverage: b.coverage, clippedLow: b.clippedLow, clippedHigh: b.clippedHigh, adjusted: b.adjusted };
   const t2 = context.bands?.t2 ?? null;
   return {
