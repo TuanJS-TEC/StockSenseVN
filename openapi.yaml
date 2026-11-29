@@ -1383,7 +1383,7 @@ paths:
       parameters:
         - { in: query, name: symbol, required: true, schema: { type: string } }
       responses:
-        '200': { description: 'symbol, exchange, today, forecastStatus, forecastReason, cutoffTime, reference, settlement {trade, sell, days, sessions[]}, bands, limit {sessions, up, down}, relations {t2, t5} (sessions from target session to sell session), longBreaks[], calendarComplete, statements[]' }
+        '200': { description: 'symbol, exchange, today, forecastStatus, forecastReason, cutoffTime, reference, settlement {trade, sell, days, sessions[]}, bands, limit {sessions, up, down}, relations {t2, t5} (sessions from target session to sell session), longBreaks[], settlementStatus (ok | calendar_incomplete | symbol_exception), calendarComplete (settlement and every band target confirmed), calendarConfirmedThrough, calendarVersion, statements[]; each band also has targetStatus and firstUnknownDate' }
         '404': { description: Unknown symbol or feature disabled }
   /symbols/{symbol}/pulse-profile:
     parameters:
@@ -1769,6 +1769,17 @@ components:
             lowPct: { type: number, exclusiveMaximum: 0, description: 'Lower bound as a return on the close of dataDate' }
             highPct: { type: number, exclusiveMinimum: 0, description: 'Upper bound as a return on the close of dataDate' }
             coverage: { type: number, description: 'Share of outcomes the band is meant to hold (0.8)' }
+        target:
+          type: object
+          description: >-
+            Due date of the band, the n-th session after dataDate, counted on the confirmed calendar (every channel shows
+            this one). date is null unless status is confirmed.
+          required: [date, status, firstUnknownDate, calendarVersion]
+          properties:
+            date: { type: string, format: date, nullable: true }
+            status: { type: string, enum: [confirmed, calendar_incomplete, symbol_exception] }
+            firstUnknownDate: { type: string, format: date, nullable: true, description: 'First weekday the confirmed calendar does not cover' }
+            calendarVersion: { type: string }
         news:
           type: object
           description: News snapshot of the forecast session; context only, not an input of the band
@@ -1823,6 +1834,8 @@ components:
         modelVersion: { type: string }
         state: { type: string }
         sourceStatus: { type: string }
+        calendarConfirmedThrough: { type: string, format: date, nullable: true, description: 'End of the confirmed calendar range holding today; display only' }
+        calendarVersion: { type: string }
     MarketSummary:
       type: object
       required: [indices, breadth, labelDistribution]

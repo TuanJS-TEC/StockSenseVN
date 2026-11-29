@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { bandPosition, bandPrices, cumulativeLimit, excessMove, pulseLevel, pulseVersusModel, relativeVolume, volumeMark } from './sessionBand.js';
-import { calendarComplete, expectedTradeDate, habitStats, lastClosedSession, longBreaks, planStatements, sessionsBetween, settlementDates } from './settlement.js';
+import { expectedTradeDate, habitStats, lastClosedSession, longBreaks, planStatements, sessionsBetween, settlementDates } from './settlement.js';
 
 // 2026-11-19 (Thursday) at the given Vietnam time, as epoch ms.
 const at = (hhmm, day = '2026-11-19') => Date.parse(`${day}T${hhmm}:00+07:00`);
@@ -106,8 +106,6 @@ describe('NV2 settlement calendar (BR-M16-01..03)', () => {
     expect(lastClosedSession(at('09:00', '2026-11-23'), HOLIDAYS)).toBe('2026-11-20');
     expect(longBreaks('2026-04-24', '2026-05-06', [...HOLIDAYS, '2026-04-28', '2026-04-29'], { '2026-04-30': 'Giải phóng miền Nam' })).toEqual([{ from: '2026-04-25', to: '2026-05-03', days: 9, names: ['Giải phóng miền Nam'] }]);
     expect(longBreaks('2026-11-19', '2026-11-25', HOLIDAYS)).toEqual([]);
-    expect(calendarComplete('2027-03-01', HOLIDAYS)).toBe(true);
-    expect(calendarComplete('2028-03-01', HOLIDAYS)).toBe(false);
   });
 });
 

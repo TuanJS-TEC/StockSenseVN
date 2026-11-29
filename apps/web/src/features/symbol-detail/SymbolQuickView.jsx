@@ -6,7 +6,7 @@ import { closeSymbolModal } from '../../app/symbolFocus.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { hasCapability } from '@stocksense/core/access';
 import { adjustedBars, quoteStats } from '@stocksense/core/quote';
-import { addTradingDays, newsSession } from '@stocksense/core/calendar';
+import { newsSession } from '@stocksense/core/calendar';
 import { forecastStateNote } from '@stocksense/core/disclaimer';
 import { RANGE_CAPTION } from '@stocksense/core/labels';
 import { Disclaimer, Icon } from '../../app/icons.jsx';
@@ -232,8 +232,8 @@ export function SymbolQuickView({ symbol }) {
         <div className="sqv-bottom">
           {tab === 'fc' && (modelled ? <>
             {NV1 && <BandForecast entry={band} row={row ?? live} closes={data.prices.items} />}
-            <div className="fcs"><ForecastCard horizon="t2" forecast={t2} dueDate={addTradingDays(t2?.dataDate ?? status?.dataDate, 2, status?.holidays)} changePercent={live.changePercent} />
-              <ForecastCard horizon="t5" forecast={t5} dueDate={addTradingDays(t5?.dataDate ?? status?.dataDate, 5, status?.holidays)} changePercent={live.changePercent} /></div>
+            <div className="fcs"><ForecastCard horizon="t2" forecast={t2} target={t2?.target} changePercent={live.changePercent} />
+              <ForecastCard horizon="t5" forecast={t5} target={t5?.target} changePercent={live.changePercent} /></div>
             {forecastStateNote(status?.state) && <div className="small muted">{forecastStateNote(status?.state)}.</div>}
             <div className="small muted">{RANGE_CAPTION}</div>
             <Disclaimer />

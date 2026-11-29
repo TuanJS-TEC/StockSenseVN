@@ -2,7 +2,6 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react
 import { useAuth } from '../auth/AuthContext.jsx';
 import { api } from '../api/index.js';
 import { ROLE_LABELS, hasCapability } from '@stocksense/core/access';
-import { addTradingDays } from '@stocksense/core/calendar';
 import { RANGE_CAPTION } from '@stocksense/core/labels';
 import { navigate } from './navigation.js';
 import { NON_MODEL_CHART, NOT_ANALYSED, openSymbol, pickSymbol, rememberSymbols, showNotice } from './symbolAccess.js';
@@ -224,8 +223,8 @@ function ContextPanel({ canWatch, canChat }) {
     <section className="fx-ctx-sec"><h3>Dự báo biến động</h3>
       {NV1 && modelled && detail && <ContextBand entry={bands.items.get(selected)} row={row} />}
       {!detail ? <p className="small muted">Đang tải…</p> : !modelled ? <p className="small muted"><b>{NOT_ANALYSED}.</b> Mã này không có dự báo T+2/T+5; giá và biểu đồ vẫn đầy đủ trong "Mở chi tiết".</p> : <>
-        <ForecastCard horizon="t2" forecast={t2} dueDate={addTradingDays(t2?.dataDate ?? status?.dataDate, 2, status?.holidays)} changePercent={detail.changePercent} />
-        <ForecastCard horizon="t5" forecast={t5} dueDate={addTradingDays(t5?.dataDate ?? status?.dataDate, 5, status?.holidays)} changePercent={detail.changePercent} />
+        <ForecastCard horizon="t2" forecast={t2} target={t2?.target} changePercent={detail.changePercent} />
+        <ForecastCard horizon="t5" forecast={t5} target={t5?.target} changePercent={detail.changePercent} />
         <h3 className="fx-why-h">Vì sao có dự báo này?</h3>
         <ul className="fx-why">
           <li><span>Mô hình chỉ ước lượng <b>biên độ</b> giá có thể dao động tới ngày đáo hạn, không cho biết giá lên hay xuống.</span></li>

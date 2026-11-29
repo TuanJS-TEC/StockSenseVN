@@ -63,3 +63,4 @@ export function stopFromRange(side, close, forecast) {
   const band = rangePrices(close, forecast?.range);
   return band ? Math.round(side === 'long' ? band.low : band.high) : null;
 }
+export { dueLabel } from './due.js';

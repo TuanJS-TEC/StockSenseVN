@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowDown, ArrowUp, Info, Minus, TrendingDown, TrendingUp } from 'lucide-react-native';
-import { getForecastLabel } from '@stocksense/core/labels';
+import { dueLabel, getForecastLabel } from '@stocksense/core/labels';
 import { DISCLAIMER, forecastStateNote } from '@stocksense/core/disclaimer';
 import { useTheme } from './theme';
 import { formatChange, formatDay, formatPercent } from './format';
@@ -49,7 +49,7 @@ export function Confidence({ level }) {
 }
 
 // Same content as the web ForecastCard: horizon, due date, top label, probability bar, confidence.
-export function ForecastCard({ horizon, forecast, dueDate }) {
+export function ForecastCard({ horizon, forecast, target }) {
   const { c } = useTheme();
   const p = forecast?.probabilities ?? {};
   const top = forecast?.label ? p[forecast.label] : null;
@@ -57,7 +57,7 @@ export function ForecastCard({ horizon, forecast, dueDate }) {
     <View style={[styles.card, styles.fc, { backgroundColor: c.surface, borderColor: c.line }]}>
       <View style={[styles.row, { justifyContent: 'space-between' }]}>
         <Text style={[styles.horizon, { color: c.accent, backgroundColor: c.accentSoft }]} numberOfLines={1}>{horizon === 't2' ? 'T+2' : 'T+5'}</Text>
-        <Text style={{ color: c.muted, fontSize: 12, flexShrink: 1, marginLeft: 8, textAlign: 'right' }}>Đáo hạn {formatDay(dueDate)}</Text>
+        <Text style={{ color: c.muted, fontSize: 12, flexShrink: 1, marginLeft: 8, textAlign: 'right' }}>{dueLabel(target)}</Text>
       </View>
       <View style={{ marginTop: 10 }}><ForecastLabel forecast={forecast} size={18} /></View>
       <View style={[styles.pbar, { backgroundColor: c.surface2 }]}
