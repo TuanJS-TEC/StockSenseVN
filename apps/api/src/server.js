@@ -947,7 +947,7 @@ app.get('/api/v1/market/bands', { preHandler: [requireCapability('forecast.read'
     symbol: item.symbol, exchange: item.exchange, analysisEnabled: item.analysisEnabled,
     forecastStatus: item.forecastStatus, forecastReason: item.forecastReason,
     news: item.forecasts?.t2?.news ?? item.forecasts?.t5?.news ?? null,
-    bands: priceBands(item, { quote: liveBoard?.quote(item.symbol) ?? null, holidays: calendar.days, today }),
+    bands: priceBands(item, { quote: liveBoard?.quote(item.symbol) ?? null, calendar, today }),
   })) });
 });
 // UC-33: pulse profile of a symbol (σ250, β, 20-session liquidity, volume by 15-minute mark).

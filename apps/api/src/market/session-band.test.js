@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { applyForecastState, bandCutoff, bandSnapshot, forecastState, planContext, priceBands } from './session-band.js';
 
 const HOLIDAYS = ['2026-09-01', '2026-09-02', '2027-01-01'];
-const calendar = { days: HOLIDAYS, names: { '2027-01-01': 'Tết Dương lịch' } };
+const calendar = { days: HOLIDAYS, names: { '2027-01-01': 'Tết Dương lịch' }, inferred: [], ranges: [{ from: '2026-01-01', to: '2026-12-31' }],
+  confirmedThrough: '2026-12-31', version: 'test', exceptions: {} };
 // 2026-11-19 13:45 Vietnam time (Thursday).
 const NOW = Date.parse('2026-11-19T13:45:00+07:00');
 
@@ -38,7 +39,7 @@ describe('forecast state of a symbol (plan.md §4.3)', () => {
 describe('bands in VND on their target sessions (UC-32)', () => {
   it('converts the batch row and places T+2 / T+5 on sessions counted from the data date', () => {
     const item = applyForecastState(symbol(), { hasRangeBatch: true, cutoff: '2026-11-18' });
-    const bands = priceBands(item, { holidays: HOLIDAYS, today: '2026-11-19' });
+    const bands = priceBands(item, { calendar, today: '2026-11-19' });
     expect(bands.t2).toMatchObject({ low: 44_400, high: 47_100, base: 45_700, due: '2026-11-20', dataDate: '2026-11-18', riskLevel: 'normal', batchId: 7, todayOffset: 1 });
     expect(bands.t5).toMatchObject({ due: '2026-11-25' });
   });
@@ -46,7 +47,7 @@ describe('bands in VND on their target sessions (UC-32)', () => {
   it('restates the band on an ex-rights day from the live reference', () => {
     const item = applyForecastState(symbol(), { hasRangeBatch: true, cutoff: '2026-11-18' });
     const quote = { reference: 44_200, ceiling: 47_250, floor: 41_150 };
-    const bands = priceBands(item, { quote, holidays: HOLIDAYS, today: '2026-11-19' });
+    const bands = priceBands(item, { quote, calendar, today: '2026-11-19' });
     expect(bands.t2.adjusted).toMatchObject({ from: 45_700, to: 44_200 });
     expect(bands.t2.base).toBe(44_200);
   });
@@ -54,7 +55,7 @@ describe('bands in VND on their target sessions (UC-32)', () => {
   it('returns no band at all without model data (no fallback band)', () => {
     const item = applyForecastState(symbol({ forecasts: null }), { hasRangeBatch: false, cutoff: '2026-11-18' });
     expect(item.forecastStatus).toBe('no_model_data');
-    expect(priceBands(item, { holidays: HOLIDAYS, today: '2026-11-19' })).toBeNull();
+    expect(priceBands(item, { calendar, today: '2026-11-19' })).toBeNull();
   });
 });
 
@@ -90,6 +91,28 @@ describe('settlement and plan context (UC-34, UC-35)', () => {
     expect(context.forecastStatus).toBe('not_modelled');
     expect(context.settlement).toMatchObject({ trade: '2026-12-31', sell: '2027-01-05' });
     expect(context.longBreaks).toEqual([{ from: '2027-01-01', to: '2027-01-03', days: 3, names: ['Tết Dương lịch'] }]);
+    expect(context.settlementStatus).toBe('calendar_incomplete');
+    expect(context.calendarComplete).toBe(false);
+    expect(context.calendarConfirmedThrough).toBe('2026-12-31');
+    expect(context.calendarVersion).toBe('test');
+  });
+
+  it('counts the settlement over 24/11/2026 on the confirmed calendar', () => {
+    const withCultureDay = { ...calendar, days: [...HOLIDAYS, '2026-11-24'] };
+    const item = applyForecastState(symbol({ analysisEnabled: false, forecasts: null }), { hasRangeBatch: true, cutoff: '2026-11-20' });
+    const context = planContext({ item, calendar: withCultureDay, now: Date.parse('2026-11-23T10:00:00+07:00') });
+    expect(context.settlement).toMatchObject({ trade: '2026-11-23', sell: '2026-11-26' });
+    expect(context.settlementStatus).toBe('ok');
     expect(context.calendarComplete).toBe(true);
+  });
+
+  it('flags the bands of a halted symbol and its settlement', () => {
+    const halted = { ...calendar, exceptions: { FPT: [{ from: '2026-11-20', to: '2026-11-20', reason: 'Tạm ngừng giao dịch' }] } };
+    const item = applyForecastState(symbol(), { hasRangeBatch: true, cutoff: '2026-11-18', calendar: halted });
+    const context = planContext({ item, calendar: halted, now: NOW });
+    expect(context.bands.t5.targetStatus).toBe('symbol_exception');
+    expect(context.bands.t5.due).toBe('2026-11-25');
+    expect(context.settlementStatus).toBe('symbol_exception');
+    expect(context.calendarComplete).toBe(false);
   });
 });

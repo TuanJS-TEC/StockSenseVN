@@ -1,9 +1,9 @@
 // NV1 / NV2 (new_usecase.md M15, M16): forecast state of a symbol, its band in VND, and the settlement context of a plan.
 // Bands only ever come from forecast_ranges (AI-Core). Without them the state says why, and the calendar, cumulative
 // limit and pulse parts keep working (BR-M15-06).
-import { addTradingDays, forecastTarget } from '@stocksense/core/calendar';
+import { addTradingDays, addTradingSessions, dayStatus, forecastTarget } from '@stocksense/core/calendar';
 import { bandPrices, cumulativeLimit } from '@stocksense/core/session-band';
-import { BAND_READY_MINUTES, calendarComplete, expectedTradeDate, lastClosedSession, longBreaks, planStatements, sessionsBetween,
+import { BAND_READY_MINUTES, expectedTradeDate, lastClosedSession, longBreaks, planStatements, sessionsBetween,
   settlementDates, vnDate } from '@stocksense/core/settlement';
 
 const HORIZON_SESSIONS = { t2: 2, t5: 5 };
@@ -47,9 +47,15 @@ function liveFirstLimit(quote) {
   return { up: quote.ceiling / quote.reference - 1, down: 1 - quote.floor / quote.reference };
 }
 
+// Closed days for counting positions: noticed closures plus weekdays without a VN-Index session (past only).
+const closedDays = (calendar) => [...(calendar?.days ?? []), ...(calendar?.inferred ?? [])];
+
 // UC-32 step 2: the T+2 / T+5 bands of a symbol in VND, placed on their target sessions. null without a usable band.
-export function priceBands(item, { quote = null, holidays = [], today }) {
+// `due` is the served target; when the calendar cannot confirm it, a counted date still places the band on the chart and
+// `targetStatus` says it is not confirmed.
+export function priceBands(item, { quote = null, calendar = null, today }) {
   if (!['ok', 'stale'].includes(item.forecastStatus)) return null;
+  const holidays = closedDays(calendar);
   const out = {};
   for (const h of ['t2', 't5']) {
     const f = item.forecasts?.[h];
@@ -59,7 +65,8 @@ export function priceBands(item, { quote = null, holidays = [], today }) {
     const band = bandPrices({ lowPct: f.range.lowPct, highPct: f.range.highPct, baseClose: f.baseClose, exchange: item.exchange, sessions,
       reference: previousSession ? quote?.reference ?? null : null, previousSession, first: previousSession ? liveFirstLimit(quote) : null });
     if (!band) continue;
-    out[h] = { ...band, horizon: h, sessions, dataDate: f.dataDate, due: addTradingDays(f.dataDate, sessions, holidays),
+    out[h] = { ...band, horizon: h, sessions, dataDate: f.dataDate, due: f.target?.date ?? addTradingDays(f.dataDate, sessions, holidays),
+      targetStatus: f.target?.status ?? 'calendar_incomplete', firstUnknownDate: f.target?.firstUnknownDate ?? null,
       todayOffset: today > f.dataDate ? sessionsBetween(f.dataDate, today, holidays) : 0,
       coverage: f.range.coverage, riskLevel: f.riskLevel, stale: Boolean(f.stale), batchId: f.batchId ?? null, modelVersion: f.modelVersion ?? null };
   }
@@ -73,11 +80,19 @@ function relation(due, sell, holidays) {
 }
 
 // UC-34 / UC-35: everything the settlement calendar and the "đặt cạnh dải" panel show, computed on the server.
+// Whether the sell session of a buy on `trade` is confirmed: every day up to it on the confirmed calendar, no halt of the symbol.
+function settlementStatusOf(symbol, settlement, calendar, days) {
+  if (dayStatus(settlement.trade, calendar) === 'unknown' || addTradingSessions(settlement.trade, days, calendar).status !== 'ok') return 'calendar_incomplete';
+  const halts = calendar.exceptions?.[symbol] ?? [];
+  return halts.some((e) => e.from <= settlement.sell && e.to >= settlement.trade) ? 'symbol_exception' : 'ok';
+}
+
 export function planContext({ item, quote = null, calendar, now = Date.now(), settlementDays = 2, plan = null }) {
-  const holidays = calendar.days;
+  const holidays = closedDays(calendar);
   const today = vnDate(now);
-  const bands = priceBands(item, { quote, holidays, today });
+  const bands = priceBands(item, { quote, calendar, today });
   const settlement = settlementDates(expectedTradeDate(now, holidays), holidays, settlementDays);
+  const settlementStatus = settlementStatusOf(item.symbol, settlement, calendar, settlementDays);
   const reference = quote?.reference > 0 ? quote.reference : item.closePrice ?? null;
   const start = bands ? [bands.t2?.dataDate, bands.t5?.dataDate].filter(Boolean).sort()[0] : today;
   const end = [settlement.sell, bands?.t5?.due, bands?.t2?.due].filter(Boolean).sort().at(-1);
@@ -87,7 +102,9 @@ export function planContext({ item, quote = null, calendar, now = Date.now(), se
     limit: { sessions: settlement.sessions.length, ...cumulativeLimit(item.exchange, settlement.sessions.length) },
     relations: bands ? Object.fromEntries(Object.entries(bands).map(([h, b]) => [h, relation(b.due, settlement.sell, holidays)])) : null,
     longBreaks: longBreaks(start < settlement.trade ? start : settlement.trade, end, holidays, calendar.names),
-    calendarComplete: calendarComplete(end, holidays),
+    settlementStatus,
+    calendarComplete: settlementStatus === 'ok' && Object.values(bands ?? {}).every((b) => b.targetStatus === 'confirmed'),
+    calendarConfirmedThrough: calendar.confirmedThrough ?? null, calendarVersion: calendar.version ?? null,
     holidays: holidays.filter((day) => day >= start && day <= end).map((day) => ({ date: day, name: calendar.names?.[day] ?? null })),
     range: { from: start < settlement.trade ? start : settlement.trade, to: end },
     statements: [],

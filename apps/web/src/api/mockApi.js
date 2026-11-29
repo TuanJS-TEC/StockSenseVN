@@ -2,7 +2,7 @@ import { marketMock } from '../../../../mocks/market.js';
 import { calculateRiskReward } from '@stocksense/core/calc';
 import { buildBoardQuote } from '@stocksense/core/price-board';
 import { cumulativeLimit } from '@stocksense/core/session-band';
-import { calendarComplete, expectedTradeDate, longBreaks, planStatements, settlementDates, vnDate } from '@stocksense/core/settlement';
+import { expectedTradeDate, longBreaks, planStatements, settlementDates, vnDate } from '@stocksense/core/settlement';
 
 const SESSION_KEY = 'stocksense.mock.session.v1';
 const validRoles = new Set(['retail', 'trader', 'analyst', 'admin']);
@@ -128,7 +128,7 @@ function mockSettlement(symbol, plan = null) {
   const reference = item.closePrice;
   return { symbol: item.symbol, exchange: item.exchange, today: vnDate(now), ...mockForecastState(item), cutoffTime: '14:45', reference, settlement, bands: null,
     limit: { sessions: settlement.sessions.length, ...cumulativeLimit(item.exchange, settlement.sessions.length) }, relations: null,
-    longBreaks: longBreaks(settlement.trade, settlement.sell, holidays), calendarComplete: calendarComplete(settlement.sell, holidays),
+    longBreaks: longBreaks(settlement.trade, settlement.sell, holidays), settlementStatus: 'calendar_incomplete', calendarComplete: false, calendarConfirmedThrough: null, calendarVersion: null,
     holidays: [], range: { from: settlement.trade, to: settlement.sell }, offsets: null,
     statements: plan ? planStatements({ side: plan.side, stop: Number(plan.stop_price), target: Number(plan.target_price), reference, exchange: item.exchange, settlement, bands: null }) : [] };
 }

@@ -68,7 +68,11 @@ export function settlementSentences(context, { compact = false } = {}) {
   if (!bands) out.push(['', <>{context.forecastReason ?? 'Không có dải dự báo.'} Lịch thanh toán và biên độ vẫn tính đầy đủ.</>]);
   if (reference > 0) out.push(['', <>Từ giá tham chiếu {px(reference)}, qua {limit.sessions} phiên ({dm(settlement.trade)} → {dm(settlement.sell)}) giá chỉ có thể đi trong biên độ tích lũy <b>{signed(limit.up)} / {signed(limit.down)}</b>: <b>{px(reference * (1 + limit.down))} – {px(reference * (1 + limit.up))}</b>.</>]);
   for (const b of context.longBreaks ?? []) out.push(['warn', <>Trục tính theo phiên: {dm(b.from)} → {dm(b.to)} nghỉ {b.days} ngày{b.names.length ? ` (${b.names.join(', ')})` : ''}. Tin trong kỳ nghỉ chưa phản ánh vào dải.</>]);
-  if (!context.calendarComplete) out.push(['warn', <>Lịch nghỉ của năm {context.range.to.slice(0, 4)} chưa được nhập: lịch có thể chưa đầy đủ.</>]);
+  if (context.settlementStatus === 'symbol_exception') out.push(['warn', <>Mã có ngày tạm ngừng giao dịch trong kỳ: ngày cổ phiếu về chưa xác định.</>]);
+  else if (!context.calendarComplete) out.push(['warn', context.calendarConfirmedThrough
+    ? <>Lịch giao dịch sau {dm(context.calendarConfirmedThrough)} chưa được xác nhận: các ngày phía sau có thể thay đổi.</>
+    : <>Lịch giao dịch chưa được xác nhận.</>]);
+  out.push(['', <>Ngày cổ phiếu về được ước tính theo lịch phiên giao dịch, chưa đối chiếu lịch thanh toán VSDC.</>]);
   if (!compact) out.push(['', <>Ứng trước tiền bán không làm cổ phiếu về sớm hơn; hệ thống không nối với tài khoản chứng khoán nên không biết tình trạng tài khoản của bạn.</>]);
   return out;
 }
