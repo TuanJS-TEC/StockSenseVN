@@ -25,6 +25,9 @@ export function getVolatilityLabel(level) {
 
 export const RANGE_CAPTION = 'Dải giá: 8/10 lần giá đóng cửa sau h phiên được kỳ vọng nằm trong dải. Không phải giá mục tiêu.';
 
+// A band bound as the web writes it: signed percent of a fraction, one decimal, Vietnamese comma.
+export const signedPct = (pct) => `${pct < 0 ? '−' : '+'}${Math.abs(pct * 100).toFixed(1).replace('.', ',')}%`;
+
 // The band is stored as returns on the close of the forecast session; the caller supplies its own close (same unit out).
 export function rangePrices(close, range) {
   if (close == null || !range || range.lowPct == null || range.highPct == null) return null;

@@ -1575,6 +1575,13 @@ components:
       additionalProperties: false
       properties:
         content: { type: string, minLength: 1, maxLength: 8000 }
+        context:
+          type: object
+          description: Symbol of the page the question was asked from; used only when the question names no symbol.
+          required: [symbol]
+          additionalProperties: false
+          properties:
+            symbol: { type: string, pattern: '^[A-Z0-9]{3,5}$' }
     InvestmentProfileInput:
       type: object
       required: [capital_vnd, risk_pct]

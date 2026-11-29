@@ -1,12 +1,11 @@
-import { getVolatilityLabel, newsContext, rangePrices } from '@stocksense/core/labels';
+import { getVolatilityLabel, newsContext, rangePrices, signedPct } from '@stocksense/core/labels';
 import { RISK_TEXT } from '@stocksense/core/news';
 
 // Forecast display pieces. A forecast is the model's volatility level and 80% price range (AI_Core rangecast): it says
 // how far the price may move, never which way.
 const formatDay = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('vi-VN') : '—');
-const signed = (pct) => `${pct < 0 ? '−' : '+'}${Math.abs(pct * 100).toFixed(1).replace('.', ',')}%`;
 const price = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
-export const rangeText = (range) => (range ? `${signed(range.lowPct)} / ${signed(range.highPct)}` : '—');
+export const rangeText = (range) => (range ? `${signedPct(range.lowPct)} / ${signedPct(range.highPct)}` : '—');
 
 export function MiniLab({ forecast }) {
   if (!forecast?.riskLevel) return <span className="muted">—</span>;

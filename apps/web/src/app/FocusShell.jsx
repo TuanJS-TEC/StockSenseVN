@@ -247,7 +247,7 @@ function ContextPanel({ canWatch, canChat }) {
 
     {canChat && <section className="fx-ctx-sec"><h3>Hỏi đáp</h3>
       <p className="small muted">Hỏi trợ lý về {selected}: tin tức gần đây, ý nghĩa mức biến động, dải giá…</p>
-      <button type="button" className="btn" onClick={() => navigate('/chat')}><Icon name="chat" />Mở Chat hỏi đáp</button>
+      <button type="button" className="btn" onClick={() => navigate(`/chat?symbol=${encodeURIComponent(selected)}`)}><Icon name="chat" />Mở Chat hỏi đáp</button>
     </section>}
     <div className="fx-ctx-sec"><Disclaimer /></div>
   </aside>;

@@ -20,7 +20,7 @@ import { CLOSE_REASON_LABELS, createPlansRepository, validatePlan, validatePlanC
 import { createJournalRepository, validateJournalUpdate, validateManualJournal } from './journal/repository.js';
 import { createInvestmentProfileRepository, validateInvestmentProfile } from './profile/repository.js';
 import { createAccountRepository } from './profile/account-repository.js';
-import { createChatRepository, validateChatSession } from './chat/repository.js';
+import { createChatRepository, validateChatMessage, validateChatSession } from './chat/repository.js';
 import { createChatAssistant } from './chat/assistant.js';
 import { createNotificationPreferencesRepository, createNotificationChannelsRepository, validateNotificationPreferences, hashVerificationCode } from './notifications/repository.js';
 import { emailProviderConfigured, telegramProviderConfigured, sendVerificationEmail, sendPasswordResetEmail, sendRegistrationVerificationEmail, sendAccountAlreadyExistsEmail, sendTestEmail, sendTelegramMessage } from './notifications/providers.js';
@@ -94,7 +94,8 @@ const journal = databaseEnabled ? createJournalRepository(pool) : null;
 const investmentProfiles = databaseEnabled ? createInvestmentProfileRepository(pool) : null;
 const account = databaseEnabled ? createAccountRepository(pool) : null;
 const chat = databaseEnabled ? createChatRepository(pool) : null;
-const chatAssistant = createChatAssistant({ market, portfolios, plans, journal, watchlist: personalMarketTools });
+// CHAT_FAQ_DRAFTS=on (staging only) also serves FAQ entries nobody has approved yet, labelled as drafts.
+const chatAssistant = createChatAssistant({ market, portfolios, plans, journal, watchlist: personalMarketTools, faqDrafts: process.env.CHAT_FAQ_DRAFTS === 'on' });
 const notificationPreferences = databaseEnabled ? createNotificationPreferencesRepository(pool) : null;
 const notificationChannels = databaseEnabled ? createNotificationChannelsRepository(pool) : null;
 const sessions = new Map();
@@ -586,11 +587,9 @@ app.get('/api/v1/chat/sessions/:sessionId/messages', { preHandler: [requireCapab
 });
 app.post('/api/v1/chat/sessions/:sessionId/messages', { preHandler: [requireCapability('chat.use.self'), requireChatStore] }, async (request, reply) => {
   if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(request.params.sessionId)) return fail(reply, request, 422, 'VALIDATION_ERROR', 'Invalid chat session id.');
-  const content = request.body?.content;
-  if (typeof content !== 'string' || !content.trim() || content.trim().length > 8000) return fail(reply, request, 422, 'VALIDATION_ERROR', 'Message must contain 1 to 8000 characters.');
+  const { content: question, contextSymbol } = validateChatMessage(request.body);
   await chat.assertSession(request.user.id, request.params.sessionId);
-  const question = content.trim();
-  const answer = await chatAssistant.answer({ user: request.user, question });
+  const answer = await chatAssistant.answer({ user: request.user, question, contextSymbol });
   return envelope(await chat.addExchange(request.user.id, request.params.sessionId, question, answer));
 });
 // FR-M12-07: chat log for analysts and admins, personal content masked.
