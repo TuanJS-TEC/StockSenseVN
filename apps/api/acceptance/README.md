@@ -42,3 +42,36 @@ Log in at `http://localhost:5273` as `trader@stocksense.vn` (password in `db/see
 4. While on the chat page select HPG and press the button again: the chip changes to HPG.
 
 `staging-data.sh` truncates with CASCADE: watchlists, plans and portfolio rows of the staging accounts are removed on reload.
+
+## Calendar coverage (plan 2026-11-29-market-calendar-coverage)
+
+`calendar.mjs` checks that the symbol page target, the chat card and the Trade Plan band give the same due date and status
+for FPT (one calendar version), the SHS settlement status (SHS has no forecast), that 24–25/12/2026 are not in
+`market_holidays`, and that chat answers come from `rule-based-1`.
+
+```bash
+npm run db:migrate
+# staging only: placeholder sources; on a real database the owner supplies both URLs
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v hose_2026_url='staging test only' -v vnx_halt_url='staging test only' -f db/calendar/2026-sources.sql
+CHAT_EMAIL=trader@stocksense.vn CHAT_PASSWORD=… CASE=A node --env-file=.env apps/api/acceptance/calendar.mjs
+```
+
+Cases (restart the API after each data change: the calendar is cached for 10 minutes):
+
+- **A** coverage 2026-01-01..2026-12-31 for HOSE and HNX.
+- **B** `UPDATE market_calendar_coverage SET covers_to = '2026-11-30'`: every target and the SHS settlement are
+  `calendar_incomplete`, first unknown day 01/12/2026. Set `covers_to` back to `2026-12-31` afterwards.
+- **C** add a halt on 30/11/2026 for FPT and SHS (`reason = 'staging case C'`): FPT targets and the SHS settlement are
+  `symbol_exception`. Delete those rows afterwards and rerun A.
+
+| Date | Check | Result |
+|---|---|---|
+| 2026-11-29 | Cases A, B, C, then A again, over HTTP on `stocksense_staging` (data date 27/11/2026, rangecast-v2) | all passed. A: FPT T+2 01/12/2026, T+5 04/12/2026 confirmed on every channel |
+| 2026-11-29 | No model call path (`grep -rnE "1883\|chat/completions\|v1/responses\|bonsai"` over apps, packages, mobile) | no match; the shared LM Studio was left running |
+| 2026-11-29 | Live instance (port 3100) | not touched: no migration, no restart |
+
+The plan's case C used a copied batch dated 22/12/2026 for SHS; SHS, PVS and IDC are display-only (no forecast), so case C
+uses a staging halt on 30/11 instead, which runs the same code path.
+
+**Deploying to the live instance:** run `npm run db:migrate`, then `db/calendar/2026-sources.sql` with the owner's HOSE 2026
+and VNX halt URLs, then restart the API on port 3100. Without the coverage rows every due date shows "chưa xác nhận".
