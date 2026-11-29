@@ -1,4 +1,4 @@
-import { getVolatilityLabel, newsContext, rangePrices, signedPct } from '@stocksense/core/labels';
+import { dueLabel, getVolatilityLabel, newsContext, rangePrices, signedPct } from '@stocksense/core/labels';
 import { RISK_TEXT } from '@stocksense/core/news';
 
 // Forecast display pieces. A forecast is the model's volatility level and 80% price range (AI_Core rangecast): it says
@@ -15,12 +15,12 @@ export function MiniLab({ forecast }) {
 
 // changePercent is the page's day change (news context). The band is stored as returns on the close of the forecast's
 // own session (forecast.baseClose), never on the page's latest price, which may be a later session or intraday.
-export function ForecastCard({ horizon, forecast, dueDate, changePercent }) {
+export function ForecastCard({ horizon, forecast, target, changePercent }) {
   const level = getVolatilityLabel(forecast?.riskLevel);
   const band = rangePrices(forecast?.baseClose, forecast?.range);
   const flags = forecast?.news?.riskFlags ?? [];
   return <div className="fc">
-    <div className="fc-h"><span className="hz">{horizon === 't2' ? 'T+2' : 'T+5'}</span><span className="small muted">Đáo hạn <span className="num">{formatDay(dueDate)}</span></span></div>
+    <div className="fc-h"><span className="hz">{horizon === 't2' ? 'T+2' : 'T+5'}</span><span className="small muted">{dueLabel(target)}</span></div>
     <div className="fc-label c-hold">{level.symbol} {level.text}</div>
     {forecast?.range ? <>
       <div className="num">Dải giá {Math.round(forecast.range.coverage * 100)}%: {band ? <b>{price.format(band.low)} – {price.format(band.high)}</b> : '—'} <span className="muted small">({rangeText(forecast.range)})</span></div>

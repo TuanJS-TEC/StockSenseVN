@@ -71,12 +71,6 @@ export function longBreaks(from, to, holidays = [], names = {}) {
   return out;
 }
 
-// UC-34 exception: the holiday table has nothing for the year of `iso` → the calendar may be incomplete.
-export function calendarComplete(iso, holidays = []) {
-  const year = iso.slice(0, 4);
-  return holidays.some((h) => h.startsWith(year));
-}
-
 const fmtVnd = (value) => new Intl.NumberFormat('vi-VN').format(Math.round(value));
 const fmtDm = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 

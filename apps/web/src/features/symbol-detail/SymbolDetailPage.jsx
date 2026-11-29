@@ -6,7 +6,7 @@ import { CandleChart } from './CandleChart.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { hasCapability } from '@stocksense/core/access';
 import { adjustedBars, quoteStats } from '@stocksense/core/quote';
-import { addTradingDays, newsSession } from '@stocksense/core/calendar';
+import { newsSession } from '@stocksense/core/calendar';
 import { EXPERIMENTAL_FORECAST_NOTE, forecastStateNote } from '@stocksense/core/disclaimer';
 import { defaultRange } from '@stocksense/core/news';
 import { Disclaimer, Icon } from '../../app/icons.jsx';
@@ -180,8 +180,8 @@ export function SymbolDetailPage({ symbol }) {
       <section className="card chart"><div className="card-h"><h2>Biểu đồ giá</h2><span className="small muted">{prices.items.length} phiên · đến {formatDate(prices.latestDate)} · giá điều chỉnh</span></div>
         <CandleChart bars={chartBars} newsDays={newsDays} symbol={symbol} /></section>
       {modelled && <section className="card quote-forecast"><div className="card-h"><h2>Dự báo biến động</h2></div>
-        <ForecastCard horizon="t2" forecast={t2} dueDate={addTradingDays(t2?.dataDate ?? status?.dataDate, 2, status?.holidays)} {...fcPrice} />
-        <ForecastCard horizon="t5" forecast={t5} dueDate={addTradingDays(t5?.dataDate ?? status?.dataDate, 5, status?.holidays)} {...fcPrice} />
+        <ForecastCard horizon="t2" forecast={t2} target={t2?.target} {...fcPrice} />
+        <ForecastCard horizon="t5" forecast={t5} target={t5?.target} {...fcPrice} />
         {forecastStateNote(status?.state) && <div className="small muted">{forecastStateNote(status?.state)}.</div>}
         <div className="small muted">{RANGE_CAPTION}</div>
         <Disclaimer />
@@ -193,7 +193,7 @@ export function SymbolDetailPage({ symbol }) {
         <BandForecast entry={band} row={liveRow ?? { price: quote.close, ceiling: quote.ceiling, floor: quote.floor }} closes={prices.items} /></section>}
       {status?.state === 'experimental' && <div className="note warn"><b>{EXPERIMENTAL_FORECAST_NOTE}.</b> {RANGE_CAPTION}</div>}
       {status?.state === 'demo' && <div className="note info">Dự báo hiển thị là <b>dữ liệu mẫu</b> trong khi mô hình AI chưa triển khai; giá thị trường {prices.sourceStatus === 'live' ? 'lấy từ SSI' : 'là dữ liệu minh họa'}.</div>}
-      <div className="fcs"><ForecastCard horizon="t2" forecast={t2} dueDate={addTradingDays(t2?.dataDate ?? status?.dataDate, 2, status?.holidays)} {...fcPrice} /><ForecastCard horizon="t5" forecast={t5} dueDate={addTradingDays(t5?.dataDate ?? status?.dataDate, 5, status?.holidays)} {...fcPrice} /></div>
+      <div className="fcs"><ForecastCard horizon="t2" forecast={t2} target={t2?.target} {...fcPrice} /><ForecastCard horizon="t5" forecast={t5} target={t5?.target} {...fcPrice} /></div>
       <div className="grid g2">
         <section className="card"><div className="card-h"><h2>Tin mới nhất</h2><button className="btn sm" type="button" onClick={() => setTab('news')}>Xem tất cả</button></div>
           <div className="news">{nlp.recent?.items.slice(0, 3).map(newsItem)}{!nlp.recent && <p className="muted">Đang tải tin…</p>}{nlp.recent && !nlp.recent.items.length && <p className="muted">{newsUntracked(detail) ? untrackedNewsText(symbol) : `Chưa có tin nào của mã ${symbol} trong 7 ngày gần nhất.`}</p>}</div></section>

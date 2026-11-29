@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { addTradingDays } from '@stocksense/core/calendar';
 import { NOT_ANALYSED } from '@stocksense/core/symbol-groups';
 import { cachedGet } from '../../api/client';
 import { Card, Change, Chip, DataStamp, Disclaimer, ErrorNote, ForecastCard, Loading } from '../../ui/components';
@@ -86,8 +85,8 @@ export default function SymbolScreen() {
             {conflict && <Chip tone="hold">T+2 và T+5 ngược chiều</Chip>}
           </View>
           <View style={styles.cards}>
-            <ForecastCard horizon="t2" forecast={t2} dueDate={addTradingDays(status.dataDate, 2, status.holidays)} />
-            <ForecastCard horizon="t5" forecast={t5} dueDate={addTradingDays(status.dataDate, 5, status.holidays)} />
+            <ForecastCard horizon="t2" forecast={t2} target={t2?.target} />
+            <ForecastCard horizon="t5" forecast={t5} target={t5?.target} />
           </View>
           <DataStamp status={status} />
 
