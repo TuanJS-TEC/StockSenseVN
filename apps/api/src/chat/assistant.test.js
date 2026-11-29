@@ -402,3 +402,16 @@ describe('chat explains the forecast terms (bug 2026-11-28: "mức biến độn
     expect(reply.content).toContain('dải giá');
   });
 });
+
+describe('questions about what the chat can answer (bug 2026-11-29: "Bạn có khả năng trả lời những thông tin gì ?" got NO_DATA)', () => {
+  it.each(['Bạn có khả năng trả lời những thông tin gì ?', 'Bạn trả lời được những gì?', 'Bạn hỗ trợ được gì', 'Mình có thể hỏi gì?',
+    'Tôi hỏi được những gì', 'Hệ thống trả lời được những câu hỏi gì', 'ban biet nhung gi'])('"%s" → help', async (question) => {
+    const reply = await ask(question);
+    expect(reply.intent).toBe('help');
+    expect(reply.content).toContain('Dữ liệu của bạn');
+  });
+  it.each([['Bạn có biết RSI là gì?', 'glossary'], ['Bạn biết giá FPT hôm nay không?', 'price'], ['Tin gì mới về FPT', 'news']])(
+    'keeps "%s" on %s', async (question, intent) => {
+      expect((await ask(question)).intent).toBe(intent);
+    });
+});

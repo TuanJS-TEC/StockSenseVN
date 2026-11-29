@@ -113,6 +113,8 @@ function asksForecastBesideDefinition(norm) {
   const clauses = norm.split(/\bva\b|[,;?.]/);
   return clauses.some((clause) => DEFINITION.test(clause)) && clauses.some((clause) => !DEFINITION.test(clause) && /\bdu bao\b/.test(clause));
 }
+// "What can you answer / what can I ask?" in its many wordings; only without a symbol and not "X là gì" (a definition).
+const CAPABILITY = /\b(ban|he thong|chatbot|tro ly)\b.*\b(kha nang|tra loi|ho tro|giup|lam|biet)\b.*\bgi\b|\b(toi|minh)\b.*\bhoi( duoc)?( nhung)?( cau)?( gi)\b/;
 const WHY = /\b(vi sao|tai sao|ly do|giai thich|nguyen nhan)\b/;
 const WHY_ABOUT = /\b(du bao|nhan|tang|giam|di ngang)\b/;
 const HISTORY = /\b(hit rate|lich su du bao|do chinh xac|dung sai|ty le dung)\b/;
@@ -188,7 +190,8 @@ export function createChatAssistant(deps) {
     };
 
     let outcome;
-    if (has(/\b(ban (la ai|lam duoc gi|co the lam gi|giup duoc gi)|huong dan|tro giup|help)\b/)) outcome = result('help', HELP);
+    if (has(/\b(ban (la ai|lam duoc gi|co the lam gi|giup duoc gi)|huong dan|tro giup|help)\b/)
+      || (!found.length && !named.unknown.length && !asksDefinition && has(CAPABILITY))) outcome = result('help', HELP);
     else if (named.unknown.length && !found.length) outcome = unknownSymbol(named.unknown[0]);
     else if (has(/\b(danh muc|portfolio|vi the|lai lo|loi lo|tai san cua toi)\b/)) outcome = await portfolio(user, result);
     else if (has(/\b(trade plan|ke hoach)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await planList(user, result);
