@@ -9,7 +9,7 @@ import { addTradingSessions, dayStatus } from '@stocksense/core/calendar';
 import { vnDate } from '@stocksense/core/settlement';
 import { BAND_NOTE, buildCards, cardCitation, compareCards, renderCard } from './forecast-cards.js';
 import { parseHorizons, resolveSymbols } from './question.js';
-import { answerFaq, findFaq } from './faq.js';
+import { answerFaq, findFaq, servable } from './faq.js';
 import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
 import { newsLink } from './news-links.js';
 import { NOT_SYMBOL_DATA, splitClauses } from './clauses.js';
@@ -120,6 +120,11 @@ const CAPABILITY = /\b(ban|he thong|chatbot|tro ly)\b.*\b(kha nang|tra loi|ho tr
 const WHY = /\b(vi sao|tai sao|ly do|giai thich|nguyen nhan)\b/;
 const WHY_ABOUT = /\b(du bao|nhan|tang|giam|di ngang)\b/;
 const HISTORY = /\b(hit rate|lich su du bao|do chinh xac|dung sai|ty le dung)\b/;
+// "Why is the band of X wide": its meaning only; no approved mechanism explains one record (spec 2026-11-30 §4).
+const BAND_WORDS = /\b(dai|khoang du bao)\b.*\b(rong|hep)\b|\bdo rong\b/;
+const WIDE_BAND = 'Hệ thống không có cơ chế giải thích đã duyệt cho độ rộng dải của từng mã, nên không nêu nguyên nhân. '
+  + 'Dải rộng hơn chỉ có nghĩa là khoảng giá mô hình ước lượng cho kỳ hạn đó rộng hơn, tức giá có thể đi xa hơn; nó không cho biết chiều tăng hay giảm. '
+  + 'Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này.';
 const MARKET = /\b(thi truong|vn-?index|vnindex|hnx|vn30|chi so)\b/;
 const MAX_SYMBOLS = 3;
 const DIRECTION_NOTE = 'Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm. Dự báo chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.';
@@ -207,6 +212,7 @@ export function createChatAssistant(deps) {
     else if (has(/\b(nhat ky|journal)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await journalSummary(user, result);
     else if (has(/\b(watchlist|danh sach theo doi|dang theo doi)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await watchlistList(user, result);
     else if (!found.length && isTradingDayQuestion(norm)) outcome = await tradingDay(norm, board, result);
+    else if (has(WHY) && has(BAND_WORDS) && !faq) outcome = result('forecast_reason', WIDE_BAND);
     else if (why && found.length) outcome = unanswered(await explain(found[0], norm, result));
     else if (why && page) outcome = await forPage((symbol) => explain(symbol, norm, result));
     else if (found.length) outcome = await clauseReply({ found, unknown: named.unknown, norm, faq }, result);
@@ -296,7 +302,16 @@ export function createChatAssistant(deps) {
   }
 
   function faqReply(faq, norm, result) {
-    const answered = answerFaq(faq, { allowDrafts: Boolean(deps.faqDrafts) });
+    const allowDrafts = Boolean(deps.faqDrafts);
+    if (faq.kind === 'choose') {
+      const options = faq.entries.filter((entry) => servable(entry, { allowDrafts }));
+      if (options.length > 1) return result('clarify', `Câu hỏi khớp nhiều mục giải thích. Bạn muốn xem mục nào: ${options.map((entry) => `"${entry.title}"`).join(', ')}?`);
+      if (options.length === 1) return faqReply({ kind: 'match', entry: options[0] }, norm, result);
+      const term = glossaryTerm(norm);
+      return term ? result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }])
+        : result('faq', 'Hệ thống chưa có nội dung đã duyệt cho câu hỏi này.');
+    }
+    const answered = answerFaq(faq.entry, { allowDrafts });
     // Until the FAQ entry is approved, the glossary text that is already live answers instead.
     const term = !answered.served && glossaryTerm(norm);
     if (term) return result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }]);
@@ -364,7 +379,7 @@ export function createChatAssistant(deps) {
         for (const horizon of shared) comparisons.push(compareCards(...asked.map((symbol) => cards.find((card) => card.symbol === symbol && card.horizon === horizon))).text);
       } else comparisons.push(asked.length < 2 ? 'Cần hai mã để so sánh.' : 'Mình chỉ so sánh được hai mã mỗi lần.');
     }
-    const explained = faq ? answerFaq(faq, { allowDrafts: Boolean(deps.faqDrafts) }) : null;
+    const explained = faq?.kind === 'match' ? answerFaq(faq.entry, { allowDrafts: Boolean(deps.faqDrafts) }) : null;
     const citations = [...cards.map(cardCitation), explained?.citation].filter(Boolean);
     const hasBands = cards.some((card) => cardCitation(card));
     const status = cards.length ? await deps.market.status() : null;

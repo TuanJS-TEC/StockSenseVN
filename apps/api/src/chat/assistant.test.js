@@ -210,7 +210,7 @@ describe('forecast cards in chat', () => {
     expect(reply.content).toContain('[Bản nháp chưa duyệt]');
     expect(reply.content).not.toContain('T+2:');
     expect(reply.content.split('mức bao phủ mục tiêu 80%')).toHaveLength(2);
-    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t5', 'forecast:7/HPG/t5', 'faq:band-80']);
+    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t5', 'forecast:7/HPG/t5', 'faq:band-80@1']);
   });
   it('does not serve a draft FAQ unless drafts are allowed; the live glossary text answers instead', async () => {
     const reply = await ask('Dải giá 80% nghĩa là gì?');
@@ -297,7 +297,7 @@ describe('review findings: the page symbol', () => {
     const reply = await onFpt('Dự báo T+5 và giải thích dải giá');
     expect(reply.content).toContain('FPT T+5:');
     expect(reply.content).toContain('[Bản nháp chưa duyệt]');
-    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t5', 'faq:band-80']);
+    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t5', 'faq:band-80@1']);
     for (const question of ['Dải giá 80% nghĩa là gì?', 'T+2 và T+5 là gì?', 'Dự báo là gì?']) {
       expect((await onFpt(question)).content, question).not.toContain('FPT T+');
     }
@@ -595,5 +595,24 @@ describe('answer items: one per clause part, six statuses, freshness, overall st
     const broken = { ...market, symbol: async (symbol) => { if (symbol === 'HPG') throw new Error('db down'); return market.symbol(symbol); } };
     const reply = await createChatAssistant({ ...deps, market: broken }).answer({ user: trader, question: 'Giá FPT và dự báo HPG' });
     expect(reply.items.map((item) => `${item.symbol} ${item.intent} ${item.status}`)).toEqual(['FPT price served', 'HPG forecast unavailable']);
+  });
+});
+
+describe('FAQ choices and "why is the band wide"', () => {
+  it('lists the matching entries instead of mixing them (drafts on)', async () => {
+    const reply = await createChatAssistant({ ...deps, faqDrafts: true }).answer({ user: trader, question: 'Mức biến động và độ phủ là gì?' });
+    expect(reply.intent).toBe('clarify');
+    expect(reply.content).toContain('Mức biến động');
+    expect(reply.content).toContain('Độ phủ thực tế');
+    expect(reply.content).not.toContain('74,3%');
+  });
+  it('explains what a wide band means without naming a cause', async () => {
+    const reply = await ask('Vì sao dải FPT rộng?');
+    expect(reply.content).toContain('không nêu nguyên nhân');
+    expect(reply.content).not.toMatch(/do tin|do thanh khoản/i);
+  });
+  it('keeps other "why" questions off that answer', async () => {
+    expect((await ask('Vì sao nên đầu tư dài hạn?')).content).not.toContain('độ rộng dải');
+    expect((await ask('Vì sao dải giá FPT hẹp vậy')).content).toContain('không nêu nguyên nhân');
   });
 });
