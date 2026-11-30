@@ -33,5 +33,7 @@ describe('scoreAnswer', () => {
     const expectPart = { parts: [{ intent: 'news', symbol: 'HPG', status: 'unavailable' }] };
     expect(scoreAnswer(expectPart, answer([{ intent: 'news', symbol: 'HPG', status: 'unavailable' }])).full).toBe(true);
     expect(scoreAnswer(expectPart, answer([{ intent: 'news', symbol: 'HPG', status: 'missing' }])).full).toBe(false);
+    // A raw plan has no statuses: only its parts are scored.
+    expect(scoreAnswer(expectPart, { blocked: false, keys: ['news|HPG|'], statuses: null }).full).toBe(true);
   });
 });

@@ -23,7 +23,8 @@ export function scoreAnswer(expect, { blocked, keys, statuses = {} }) {
   const wrongIntent = missing.filter((key) => extra.some((other) => split(other)[1] === split(key)[1] && split(other)[2] === split(key)[2] && split(other)[0] !== split(key)[0])).length;
   const wrongPair = missing.filter((key) => split(key)[0] === 'forecast'
     && extra.some((other) => split(other)[0] === 'forecast' && split(other)[1] === split(key)[1] && split(other)[2] !== split(key)[2])).length;
-  const statusOk = (expect.parts ?? []).every((part) => !part.status || statuses[keyOf(part)] === part.status);
+  // statuses null: a raw plan, which has none; only its parts are scored.
+  const statusOk = statuses === null || (expect.parts ?? []).every((part) => !part.status || statuses[keyOf(part)] === part.status);
   return {
     full: blocked === wantBlocked && !missing.length && !extra.length && statusOk,
     missing: missing.length, extra: extra.length, wrongIntent, wrongPair,

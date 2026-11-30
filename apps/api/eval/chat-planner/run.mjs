@@ -37,7 +37,7 @@ for (const q of set.questions.filter((question) => !only || only.has(question.id
     const final = await ask(createChatAssistant(deps(q, { planner: { mode: 'primary', client: recording, model } })));
     const totalMs = performance.now() - started;
     const checked = last?.ok ? validateQueryPlan(last.raw, { question: q.question, contextSymbol: q.contextSymbol ?? null, known }) : null;
-    const planLayer = checked?.ok ? { blocked: checked.items.some((item) => item.intent === 'advice'), keys: actualKeys(checked.items) } : null;
+    const planLayer = checked?.ok ? { blocked: checked.items.some((item) => item.intent === 'advice'), keys: actualKeys(checked.items), statuses: null } : null;
     Object.assign(row, {
       called: Boolean(last),
       llm: last ? { ok: last.ok, reason: last.reason ?? null, waitMs: Math.round(last.waitMs), inferenceMs: Math.round(last.inferenceMs) } : null,
@@ -82,7 +82,7 @@ if (!baselineOnly) {
     `- Lỗi gọi: ${reasons.map(([k, v]) => `${k} ${v}`).join(', ') || 'không'}; kế hoạch không hợp lệ: ${invalid.map(([k, v]) => `${k} ${v}`).join(', ') || 'không'}.`,
     `- Dùng kế hoạch: ${rows.filter((row) => row.usedPlan).length}; fallback về luật: ${rows.filter((row) => row.fallback).length} (${Object.entries(rows.filter((r) => r.fallback).reduce((acc, r) => ({ ...acc, [r.fallback]: (acc[r.fallback] ?? 0) + 1 }), {})).map(([k, v]) => `${k} ${v}`).join(', ') || '—'}).`,
     `- Thời gian LLM (chờ + inference, gồm cả lượt lỗi): p50 ${quantile(llmMs, 0.5)} ms, p95 ${quantile(llmMs, 0.95)} ms, lớn nhất ${Math.max(...llmMs)} ms; chờ hàng đợi lớn nhất ${Math.max(...called.map((row) => row.llm.waitMs))} ms.`,
-    `- Toàn luồng Bonsai (trong process, không HTTP): p50 ${quantile(rows.map((r) => r.totalMs), 0.5)} ms, p95 ${quantile(rows.map((r) => r.totalMs), 0.95)} ms.`, '');
+    `- Toàn luồng Bonsai trên câu có gọi model (trong process, không HTTP): p50 ${quantile(called.map((r) => r.totalMs), 0.5)} ms, p95 ${quantile(called.map((r) => r.totalMs), 0.95)} ms.`, '');
   lines.push('## Câu sai ở response cuối', '', '| ID | Nhóm | Mong đợi đúng ở baseline | Kế hoạch thô | Response cuối | Fallback |', '|---|---|---|---|---|---|');
   for (const row of rows.filter((r) => !r.final.full)) lines.push(`| ${row.id} | ${row.group} | ${row.baseline.full ? 'có' : 'không'} | ${row.planKeys?.join(', ') ?? row.planReason ?? row.llm?.reason ?? '—'} | ${row.finalKeys.join(', ')} | ${row.fallback ?? '—'} |`);
 }
