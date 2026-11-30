@@ -686,3 +686,50 @@ describe('planner, primary mode: the model plans, the backend checks and answers
     expect(calls).toHaveLength(0);
   });
 });
+
+describe('planner, shadow mode: the rules answer, the plan is only scored', () => {
+  const row = (intent, symbol = null, horizon = null, extra = {}) => ({ intent, symbol, horizon, targets: [], topic: null, ...extra });
+  const LOG_KEYS = ['group', 'inferenceMs', 'mode', 'model', 'planVersion', 'promptVersion', 'reason', 'requestId', 'waitMs'];
+  const shadowBot = (plan) => {
+    const calls = [];
+    let logged;
+    const done = new Promise((resolve) => { logged = resolve; });
+    const client = { plan: (input) => { calls.push(input); return typeof plan === 'function' ? plan(input) : Promise.resolve({ ok: true, raw: JSON.stringify({ items: plan }), waitMs: 1, inferenceMs: 3 }); } };
+    const bot = createChatAssistant({ ...deps, planner: { mode: 'shadow', client, model: 'bonsai-test' }, plannerLog: logged });
+    return { bot, calls, done };
+  };
+  it('answers with the rules without waiting for the model', async () => {
+    const { bot, calls } = shadowBot(() => new Promise(() => {}));
+    const baseline = await ask('Dự báo FPT T+2');
+    const reply = await bot.answer({ user: trader, question: 'Dự báo FPT T+2', requestId: 'r1' });
+    expect(reply.content).toBe(baseline.content);
+    expect(reply.engine).toBe(baseline.engine);
+    expect(calls).toEqual([{ question: 'Dự báo FPT T+2', contextSymbol: null, priority: 'shadow' }]);
+  });
+  it.each([
+    ['same', [row('forecast', 'FPT', 'T+2')], 'Dự báo FPT T+2'],
+    ['pair', [row('forecast', 'FPT', 'T+5'), row('forecast', 'HPG', 'T+2')], 'FPT T+2, HPG T+5'],
+    ['intent', [row('indicator', 'FPT')], 'Giá FPT'],
+    ['extra_part', [row('forecast', 'FPT', 'T+2'), row('forecast_explanation', null, null, { targets: [0] })], 'Dự báo FPT T+2'],
+    ['missing_part', [row('forecast', 'FPT', 'T+2')], 'Dự báo FPT T+2 và tin mới FPT'],
+    ['invalid_plan', [row('forecast', 'VCB', 'T+2')], 'Dự báo FPT T+2'],
+  ])('scores %s and logs metadata only', async (group, plan, question) => {
+    const { bot, done } = shadowBot(plan);
+    await bot.answer({ user: trader, question, requestId: 'r2' });
+    const entry = await done;
+    expect(entry.group).toBe(group);
+    expect(Object.keys(entry).sort()).toEqual(LOG_KEYS);
+    expect(JSON.stringify(entry)).not.toContain(question);
+    expect(entry).toMatchObject({ mode: 'shadow', model: 'bonsai-test', requestId: 'r2' });
+  });
+  it.each([['timeout', 'timeout'], ['busy', 'skipped_busy'], ['network', 'error']])('records a %s as %s', async (reason, group) => {
+    const { bot, done } = shadowBot(() => Promise.resolve({ ok: false, reason, waitMs: 0, inferenceMs: 0 }));
+    await bot.answer({ user: trader, question: 'Dự báo FPT T+2' });
+    expect(await done).toMatchObject({ group, reason });
+  });
+  it('sends no personal question to the model', async () => {
+    const { bot, calls } = shadowBot([row('price', 'FPT')]);
+    await bot.answer({ user: trader, question: 'Danh mục của tôi' });
+    expect(calls).toHaveLength(0);
+  });
+});

@@ -28,7 +28,7 @@ export async function handleChatMessage({ chat, quota, assistant, user, sessionI
     return { message };
   }
   try {
-    const answer = await assistant.answer({ user, question, contextSymbol });
+    const answer = await assistant.answer({ user, question, contextSymbol, requestId });
     const { message } = await chat.addExchange(user.id, sessionId, question, answer, { requestId, latencyMs: elapsed() });
     await quota.complete(admission.admissionId, message.id);
     return { message: { ...message, requestId, overallStatus: answer.overallStatus, items: answer.items } };

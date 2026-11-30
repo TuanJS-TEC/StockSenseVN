@@ -14,7 +14,7 @@ import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
 import { newsLink } from './news-links.js';
 import { NOT_SYMBOL_DATA, splitClauses } from './clauses.js';
 import { withBudget } from './budget.js';
-import { PROMPT_VERSION, validateQueryPlan } from './planner/plan.js';
+import { PLAN_VERSION, PROMPT_VERSION, validateQueryPlan } from './planner/plan.js';
 import { FAQ } from './faq.js';
 import { defaultRange } from '../market/nlp-news.js';
 
@@ -143,6 +143,31 @@ const usefulPlan = (items) => items.some((item) => (PLAN_DATA.has(item.intent) &
 const EXPLAIN_WIDTH = 'Độ rộng dải cho biết khoảng giá mô hình ước lượng cho kỳ hạn đó: dải rộng hơn nghĩa là giá có thể đi xa hơn, không cho biết chiều tăng hay giảm.';
 const EXPLAIN_HORIZONS = 'Hai dải ở hai kỳ hạn khác nhau nên không so trực tiếp với nhau.';
 const EXPLAIN_CAUSE = 'Hệ thống không có căn cứ để kết luận nguyên nhân cụ thể khiến một dải rộng hay hẹp.';
+const SHADOW_FAILURE = { timeout: 'timeout', busy: 'skipped_busy' };
+// Plan parts and baseline items in one vocabulary: intent|symbol|horizon.
+const PLAN_AS_BASELINE = { indicator: 'technical', advice: 'advice_request', unsupported: 'unanswered' };
+const BASELINE_AS_PLAN = { glossary: 'faq', forecast_reason: 'forecast_explanation' };
+const planKeys = (items) => new Set(items.flatMap((item) => {
+  const intent = !item.known && item.symbol ? 'unknown_symbol' : PLAN_AS_BASELINE[item.intent] ?? item.intent;
+  const horizons = intent === 'forecast' ? (item.horizon ? [item.horizon] : ['t2', 't5']) : [null];
+  return horizons.map((horizon) => `${intent}|${['faq', 'forecast_explanation', 'unanswered', 'advice_request'].includes(intent) ? '' : item.symbol ?? ''}|${horizon ?? ''}`);
+}));
+const baselineKeys = (items) => new Set(items.map((item) => {
+  const intent = BASELINE_AS_PLAN[item.intent] ?? item.intent;
+  return `${intent}|${['faq', 'forecast_explanation', 'unanswered', 'advice_request'].includes(intent) ? '' : item.symbol ?? ''}|${item.horizon ?? ''}`;
+}));
+const project = (keys, pick) => new Set([...keys].map((key) => key.split('|').filter((_, i) => pick.includes(i)).join('|')));
+const sameSet = (a, b) => a.size === b.size && [...a].every((key) => b.has(key));
+export function compareToBaseline(planItems, baselineItems) {
+  const plan = planKeys(planItems);
+  const base = baselineKeys(baselineItems);
+  if (sameSet(plan, base)) return 'same';
+  if ([...base].every((key) => plan.has(key))) return 'extra_part';
+  if ([...plan].every((key) => base.has(key))) return 'missing_part';
+  if (sameSet(project(plan, [0, 1]), project(base, [0, 1]))) return 'pair';
+  if (sameSet(project(plan, [1, 2]), project(base, [1, 2]))) return 'intent';
+  return 'other';
+}
 const MARKET = /\b(thi truong|vn-?index|vnindex|hnx|vn30|chi so)\b/;
 const MAX_SYMBOLS = 3;
 const DIRECTION_NOTE = 'Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm. Dự báo chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.';
@@ -184,7 +209,7 @@ export function createChatAssistant(deps) {
     return t.open ? `Phiên hôm nay ${day(t.date)} chưa có dữ liệu cuối ngày; số liệu dưới đây là của phiên ${day(dataDate)}.\n`
       : `Hôm nay ${weekday(t.date)} ${day(t.date)} thị trường nghỉ (${t.why}); số liệu dưới đây là của phiên gần nhất ${day(dataDate)}.\n`;
   }
-  async function answer({ user, question, contextSymbol = null }) {
+  async function answer({ user, question, contextSymbol = null, requestId = null }) {
     const text = String(question ?? '').trim();
     const norm = normalize(text);
     const result = (intent, content, citations = [], extra = {}) => ({ intent, content, citations, status: 'complete', filterResult: 'pass', personal: PERSONAL_INTENTS.has(intent), engine: CHAT_ENGINE, ...extra });
@@ -264,7 +289,20 @@ export function createChatAssistant(deps) {
       outcome = term ? result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }])
         : result('no_data', `${NO_DATA} Mình chỉ trả lời về giá, dự báo, tin tức của ${board.items.length} mã đang theo dõi, thị trường, thuật ngữ và dữ liệu của chính bạn. Gõ "hướng dẫn" để xem ví dụ câu hỏi.`);
     }
-    return withItems(filterOutput(plannerFallback ? { ...outcome, plannerFallback } : outcome));
+    const final = withItems(filterOutput(plannerFallback ? { ...outcome, plannerFallback } : outcome));
+    if (deps.planner?.mode === 'shadow' && !isPersonal(norm)) shadowPlan({ text, contextSymbol, known: set, baseline: final.items, requestId });
+    return final;
+  }
+
+  // Shadow mode: never awaited and never queued (the client refuses shadow work when no slot is free). Logs metadata only.
+  function shadowPlan({ text, contextSymbol, known, baseline, requestId }) {
+    const log = (group, planned) => deps.plannerLog?.({ mode: 'shadow', requestId, model: deps.planner.model, promptVersion: PROMPT_VERSION,
+      planVersion: PLAN_VERSION, group, reason: planned.reason ?? null, waitMs: Math.round(planned.waitMs ?? 0), inferenceMs: Math.round(planned.inferenceMs ?? 0) });
+    deps.planner.client.plan({ question: text, contextSymbol, priority: 'shadow' }).then((planned) => {
+      if (!planned.ok) return log(SHADOW_FAILURE[planned.reason] ?? 'error', planned);
+      const checked = validateQueryPlan(planned.raw, { question: text, contextSymbol, known });
+      return checked.ok ? log(compareToBaseline(checked.items, baseline), planned) : log('invalid_plan', { ...planned, reason: checked.reason });
+    }).catch(() => {});
   }
 
   // Runs a checked QueryPlan through the same handlers as the rules (spec 2026-11-30-chat-llm-planner-design §6). Nothing the
