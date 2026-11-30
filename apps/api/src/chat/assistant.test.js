@@ -24,7 +24,7 @@ const FORECASTS = {
   HPG: { t2: band('normal', -0.031, 0.028, 24_000), t5: band('low', -0.051, 0.043, 24_000, '2026-10-14') },
   GAS: { t2: null, t5: null },
 };
-const NEWS = { FPT: [{ title: 'FPT ký hợp đồng mới', source: 'CafeF', publishedAt: '2026-10-29T08:00:00.000Z', url: 'https://cafef.vn/fpt-1' }], HUT: [] };
+const NEWS = { FPT: [{ title: 'FPT ký hợp đồng mới', source: 'cafef', publishedAt: '2026-10-29T08:00:00.000Z', url: 'https://cafef.vn/fpt-1' }], HUT: [] };
 
 const market = {
   board: async () => BOARD,
@@ -34,7 +34,8 @@ const market = {
     : FORECASTS[symbol] ? { symbol, analysisEnabled: true, forecasts: FORECASTS[symbol] } : null),
   status: async () => ({ state: 'demo', dataDate: '2026-10-07', modelVersion: 'demo-0.0.1' }),
   calendar: async () => ({ days: ['2026-09-02'], ranges: [{ from: '2026-01-01', to: '2026-12-31' }], version: 'test' }),
-  news: async (symbol) => ({ items: NEWS[symbol] ?? [] }),
+  news: async () => { throw new Error('chat must read news through nlpNews like the symbol page'); },
+  nlpNews: async (symbol, { from, to }) => ({ from, to, items: NEWS[symbol] ?? [] }),
   summary: async () => ({
     indices: [{ code: 'VNINDEX', label: 'VN-Index', value: 1741.62, changePoints: -13.99, changePercent: -0.8, date: '2026-10-30', source: 'ssi' }],
     breadth: { advances: 1, nochanges: 3, declines: 13, scope: 'tracked', total: 17, date: '2026-10-30' },
@@ -68,7 +69,7 @@ describe('chat factual answers quote stored data', () => {
     ['Giá BSR', 'price', ['UPCOM']],
     ['Dự báo T+5 của FPT', 'forecast', ['FPT T+5: Biến động cao', '−5,6% đến +5,7%', 'mức bao phủ mục tiêu 80%', 'không dự báo chiều tăng giảm', 'dữ liệu dự báo mẫu']],
     ['FPT xu hướng thế nào', 'forecast', ['FPT T+2: Biến động thấp', '−2,1% đến +2,0%']],
-    ['Tin mới về FPT', 'news', ['FPT ký hợp đồng mới', 'CafeF']],
+    ['Tin mới về FPT', 'news', ['FPT ký hợp đồng mới', 'cafef']],
     ['RSI của FPT', 'technical', ['RSI(14)', 'MA20']],
     ['VN-Index hôm nay thế nào?', 'market', ['1.741,62', '13 mã giảm']],
     ['Thị trường hôm nay', 'market', ['VN-Index']],
@@ -448,4 +449,50 @@ describe('glossary describes the range model, not the old direction labels (H4)'
     expect(reply.intent).toBe('glossary');
     expect(reply.content).toContain('chưa có');
   });
+});
+
+describe('news uses the symbol page read path (H5): nlpNews, its default range, at most 3 per symbol', () => {
+  const item = (n, extra = {}) => ({ id: `d${n}`, title: `Tin ${n}`, source: 'cafef', publishedAt: `2026-11-2${n}T02:00:00.000Z`, url: `https://cafef.vn/${n}.chn`, passage: `SECRET PASSAGE ${n}`, ...extra });
+  const at = '2026-11-27T03:00:00Z';
+  const withNews = (nlpNews) => createChatAssistant({ ...deps, market: { ...market, nlpNews }, now: () => Date.parse(at) });
+  const askNews = (nlpNews, question = 'Tin mới về FPT') => withNews(nlpNews).answer({ user: trader, question });
+
+  it('asks for the same 7-day range as the symbol page and keeps the first 3 in order', async () => {
+    const ranges = [];
+    const reply = await askNews(async (symbol, range) => { ranges.push(range); return { ...range, items: [1, 2, 3, 4, 5].map((n) => item(n)) }; });
+    expect(ranges).toEqual([{ from: '2026-11-20', to: '2026-11-27' }]);
+    expect(reply.intent).toBe('news');
+    expect(reply.content).toContain('Tối đa 3 tin mỗi mã, từ 20/11/2026 đến 27/11/2026; không phải toàn bộ tin.');
+    expect(reply.content).toMatch(/Tin 1[\s\S]*Tin 2[\s\S]*Tin 3/);
+    expect(reply.content).not.toContain('Tin 4');
+    expect(reply.content).not.toContain('SECRET PASSAGE');
+    expect(reply.citations.map((c) => c.url)).toEqual(['https://cafef.vn/1.chn', 'https://cafef.vn/2.chn', 'https://cafef.vn/3.chn']);
+  });
+
+  it('keeps title, source and date of an article whose link fails the host rule, without the link', async () => {
+    const reply = await askNews(async (symbol, range) => ({ ...range, items: [item(1, { url: 'http://cafef.vn/1.chn' })] }));
+    expect(reply.content).toContain('Tin 1 (cafef, 21/11/2026)');
+    expect(reply.citations).toEqual([expect.objectContaining({ type: 'news', url: null, path: '/symbols/FPT' })]);
+  });
+
+  it('shows only the articles there are, without reaching outside the range', async () => {
+    const reply = await askNews(async (symbol, range) => ({ ...range, items: [item(1)] }));
+    expect(reply.citations).toHaveLength(1);
+    expect(reply.content).toContain('Tin 1');
+  });
+
+  it('says there is no article in the checked range when the read succeeds empty', async () => {
+    const reply = await askNews(async (symbol, range) => ({ ...range, items: [] }));
+    expect(reply.content.startsWith(NO_DATA)).toBe(true);
+    expect(reply.content).toContain('từ 20/11/2026 đến 27/11/2026');
+  });
+
+  for (const [label, nlpNews] of [['throws', async () => { throw new Error('db down'); }], ['returns null', async () => null]]) {
+    it(`says the news could not be read when nlpNews ${label}, never that there is none`, async () => {
+      const reply = await askNews(nlpNews);
+      expect(reply.intent).toBe('news');
+      expect(reply.content).toContain('Chưa truy xuất được tin tức của FPT lúc này.');
+      expect(reply.content).not.toMatch(/không có/i);
+    });
+  }
 });

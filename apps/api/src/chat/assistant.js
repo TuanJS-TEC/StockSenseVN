@@ -11,9 +11,12 @@ import { BAND_NOTE, buildCards, cardCitation, compareCards, renderCard } from '.
 import { parseHorizons, resolveSymbols } from './question.js';
 import { answerFaq, findFaq } from './faq.js';
 import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
+import { newsLink } from './news-links.js';
+import { defaultRange } from '../market/nlp-news.js';
 
 export const CHAT_ENGINE = 'rule-based-1';
 export const NO_DATA = 'Hệ thống không có dữ liệu này.';
+const NEWS_LIMIT = 3;
 export const REFUSAL = 'Mình không thể đưa lệnh, khuyến nghị mua/bán, giá mục tiêu hay tư vấn đầu tư cá nhân. '
   + 'Bạn có thể hỏi về giá, dự báo T+2/T+5, tin tức của một mã, hoặc xem lại Trade Plan do chính bạn lập để tự đánh giá R:R. '
   + 'Mọi thông tin chỉ mang tính tham khảo, không phải tư vấn đầu tư.';
@@ -341,12 +344,18 @@ export function createChatAssistant(deps) {
   }
 
   async function news(symbol, result) {
-    const list = await deps.market.news(symbol);
-    const items = (list?.items ?? []).slice(0, 3);
-    if (!items.length) return result('news', `${NO_DATA} Chưa có tin tức nào gắn với ${symbol}.`);
+    const range = defaultRange(new Date(now())); // the symbol page's default list range
+    const list = await deps.market.nlpNews(symbol, range).catch(() => null);
+    if (!list) return result('news', `Chưa truy xuất được tin tức của ${symbol} lúc này.`);
+    const span = `từ ${day(range.from)} đến ${day(range.to)}`;
+    const items = list.items.slice(0, NEWS_LIMIT);
+    if (!items.length) return result('news', `${NO_DATA} Không có bài nào gắn với ${symbol} trong khoảng ngày đã kiểm (${span}).`);
     const date = (iso) => new Date(iso).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-    const content = `${items.length} tin mới nhất về ${symbol}:\n${items.map((item, i) => `${i + 1}. ${item.title} (${item.source}, ${date(item.publishedAt)})`).join('\n')}\nBấm nguồn bên dưới để đọc bài gốc.`;
-    return result('news', content, items.map((item) => ({ type: 'news', label: `${item.source}: ${item.title}`, date: item.publishedAt.slice(0, 10), url: item.url, path: item.url ? null : `/symbols/${symbol}` })));
+    const links = items.map(newsLink);
+    const content = `Tối đa ${NEWS_LIMIT} tin mỗi mã, ${span}; không phải toàn bộ tin.\n`
+      + `${items.map((item, i) => `${i + 1}. ${item.title} (${item.source}, ${date(item.publishedAt)})`).join('\n')}`
+      + (links.some(Boolean) ? '\nBấm nguồn bên dưới để đọc bài gốc.' : '');
+    return result('news', content, items.map((item, i) => ({ type: 'news', label: `${item.source}: ${item.title}`, date: item.publishedAt.slice(0, 10), url: links[i], path: links[i] ? null : `/symbols/${symbol}` })));
   }
 
   async function marketSummary(result) {
