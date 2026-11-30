@@ -103,9 +103,11 @@ synthetic holdings of `chat-access.mjs`) it creates. `chat-access.mjs` exits 2 w
 ### Putting 1b live (not done; for the project owner)
 
 1. `npm run db:migrate` on the live database (029 parts, 030 request id and latency, 031 admissions, 032 retention job).
-2. Create the read-only role on the live database:
-   `sudo -u postgres psql -d stocksense -v password=… -f db/roles/chat-market-readonly.sql`, then set
-   `CHAT_MARKET_DATABASE_URL=postgresql://stocksense_chat_market_ro:…@127.0.0.1:5432/stocksense` in the live `.env`
-   (`chmod 600`).
+2. Read-only role: **done 2026-11-30** on `stocksense` (grants checked: reads the 15 market tables, denied `users`,
+   `chat_messages`, `portfolio_transactions`, `journal_entries` and writes). The role is shared with staging (same
+   cluster, same password), so at deploy only set
+   `CHAT_MARKET_DATABASE_URL=postgresql://stocksense_chat_market_ro:<staging password>@127.0.0.1:5432/stocksense` in the
+   live `.env` (`chmod 600`). To redo the grants: `sudo -u postgres psql -d stocksense -v ON_ERROR_STOP=1 -v password="$PW"
+   < db/roles/chat-market-readonly.sql` (stdin, not `-f`).
 3. Restart the API on 3100 and the admin job worker (`npm --workspace @stocksense/worker run admin-jobs:watch`).
 4. Check that `chat.retention` is listed on the Jobs page and is queued on a non-trading day as well.
