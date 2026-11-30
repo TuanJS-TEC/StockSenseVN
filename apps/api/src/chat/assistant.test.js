@@ -242,9 +242,13 @@ describe('forecast cards in chat', () => {
       expect(reply.content, question).not.toContain('lấy từ trang đang xem');
     }
   });
-  it('still blocks a mixed data and advice question whole', async () => {
+  it('still blocks a mixed data and advice question whole, and says the lookup was not done', async () => {
     const reply = await ask('FPT T+5 bao nhiêu, có nên bán không?');
-    expect(reply).toMatchObject({ status: 'blocked', filterResult: 'input_blocked', content: REFUSAL });
+    expect(reply).toMatchObject({ status: 'blocked', filterResult: 'input_blocked' });
+    expect(reply.content.startsWith(REFUSAL)).toBe(true);
+    expect(reply.content).toContain('Phần tra cứu dữ liệu trong câu này chưa được thực hiện');
+    expect(reply.citations).toHaveLength(0);
+    expect(reply.items).toEqual([expect.objectContaining({ intent: 'advice_request', status: 'refused', reasonCode: 'mixed_with_advice' })]);
   });
   it('names what it did not answer', async () => {
     expect((await ask('So sánh dự báo của FPT')).content).toContain('Cần hai mã để so sánh.');

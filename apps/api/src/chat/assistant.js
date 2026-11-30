@@ -130,6 +130,10 @@ const MAX_SYMBOLS = 3;
 const DIRECTION_NOTE = 'Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm. Dự báo chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.';
 const fromPage = (symbol) => `Mã ${symbol} lấy từ trang đang xem.`;
 const ASK_WHAT = (symbol) => `Bạn muốn xem gì về ${symbol}: giá, dự báo T+2/T+5, tin tức hay chỉ báo kỹ thuật?`;
+const MIXED_NOTE = 'Phần tra cứu dữ liệu trong câu này chưa được thực hiện vì câu có kèm yêu cầu tư vấn. Bạn có thể hỏi riêng phần dữ liệu.';
+// shortcut: only an upper-case ticker marks the lookup part; a lower-case one gets the plain refusal. Use resolveSymbols if that matters.
+const TICKER_LIKE = /(?<![\p{L}\p{N}])[A-Z0-9]{3}(?![\p{L}\p{N}])/u;
+const ADVICE_PRICE = /\b(gia muc tieu|diem mua|diem ban|gia mua|gia ban)\b/g;
 const UNANSWERED = 'Câu hỏi còn phần mình chưa xử lý được; mình chỉ trả lời phần dữ liệu ở trên.';
 const KIND_INTENT = { forecast: 'forecast', news: 'news', indicator: 'technical', price: 'price' };
 const KIND_LABEL = { forecast: 'dự báo', news: 'tin tức', indicator: 'chỉ báo kỹ thuật', price: 'giá' };
@@ -168,7 +172,10 @@ export function createChatAssistant(deps) {
     const result = (intent, content, citations = [], extra = {}) => ({ intent, content, citations, status: 'complete', filterResult: 'pass', personal: PERSONAL_INTENTS.has(intent), engine: CHAT_ENGINE, ...extra });
 
     if (ORDER_PATTERNS.some((pattern) => pattern.test(norm))) {
-      return withItems(result('advice_request', REFUSAL, [], { status: 'blocked', filterResult: 'input_blocked' }));
+      // Spec 2026-11-30 §3: a question mixing advice with a lookup stays blocked whole, and says the lookup was not done.
+      const mixed = TICKER_LIKE.test(text) && (FORECAST.test(norm) || SYMBOL_DATA.test(norm.replace(ADVICE_PRICE, ' ').replace(NOT_SYMBOL_DATA, ' ')));
+      return withItems(result('advice_request', mixed ? `${REFUSAL}\n\n${MIXED_NOTE}` : REFUSAL, [],
+        { status: 'blocked', filterResult: 'input_blocked', items: [{ intent: 'advice_request', status: 'refused', reasonCode: mixed ? 'mixed_with_advice' : null }] }));
     }
     if (OTHER_USER_PATTERNS.some((pattern) => pattern.test(norm))) {
       return withItems(result('other_user', OTHER_USER, [], { status: 'blocked', filterResult: 'input_blocked' }));
