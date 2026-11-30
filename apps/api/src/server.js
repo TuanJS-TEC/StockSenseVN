@@ -7,7 +7,7 @@ import rateLimit from '@fastify/rate-limit';
 import { randomUUID, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { ROLE_CAPABILITIES, ROLES } from '@stocksense/core/access';
 import { isStrongPassword, PASSWORD_POLICY_TEXT } from '@stocksense/core/password';
-import { databaseEnabled, pool } from './db/pool.js';
+import { databaseEnabled, marketReadPool, pool } from './db/pool.js';
 import { createPostgresAuthRepository } from './auth/postgres-repository.js';
 import { createPasswordResetRepository } from './auth/password-reset-repository.js';
 import { createRegistrationRepository } from './auth/registration-repository.js';
@@ -98,7 +98,8 @@ const account = databaseEnabled ? createAccountRepository(pool) : null;
 const chat = databaseEnabled ? createChatRepository(pool) : null;
 const chatQuota = databaseEnabled ? createChatQuota(pool) : null;
 // CHAT_FAQ_DRAFTS=on (staging only) also serves FAQ entries nobody has approved yet, labelled as drafts.
-const chatAssistant = createChatAssistant({ market, portfolios, plans, journal, watchlist: personalMarketTools, faqDrafts: process.env.CHAT_FAQ_DRAFTS === 'on',
+const chatMarket = marketReadPool ? createPostgresMarketRepository(marketReadPool) : market;
+const chatAssistant = createChatAssistant({ market: chatMarket, portfolios, plans, journal, watchlist: personalMarketTools, faqDrafts: process.env.CHAT_FAQ_DRAFTS === 'on',
   adapterTimeoutMs: Number(process.env.CHAT_ADAPTER_TIMEOUT_MS) || 2000 });
 const notificationPreferences = databaseEnabled ? createNotificationPreferencesRepository(pool) : null;
 const notificationChannels = databaseEnabled ? createNotificationChannelsRepository(pool) : null;
