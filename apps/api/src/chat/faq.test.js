@@ -20,10 +20,10 @@ describe('FAQ store: keyword search, versioned entries', () => {
     expect(hit.kind).toBe('choose');
     expect(hit.entries.map((entry) => entry.id).sort()).toEqual(['coverage-v1', 'volatility-level']);
   });
-  it('every entry carries its metadata, and none is approved yet', () => {
+  it('every entry carries its metadata and is approved by the owner', () => {
     for (const entry of FAQ) {
       expect(Object.keys(entry).sort()).toEqual(['approvedBy', 'id', 'keywords', 'sources', 'text', 'title', 'topic', 'updatedAt', 'version']);
-      expect(entry.approvedBy).toBeNull();
+      expect(entry.approvedBy).toBe('owner');
       expect(entry.keywords.every((k) => k === normalize(k))).toBe(true);
     }
   });
@@ -32,7 +32,8 @@ describe('FAQ store: keyword search, versioned entries', () => {
     for (const part of ['74,3%', '78/105', '56,7%', '34/60', '12–25/11/2026', '27/11', 'rangecast-v1', 'Không dùng để mô tả rangecast-v2']) expect(text).toContain(part);
   });
   it('serves an unapproved entry only on staging, labelled', () => {
-    const { entry } = findFaq(normalize('khoảng dự báo là gì'));
+    const { entry: approved } = findFaq(normalize('khoảng dự báo là gì'));
+    const entry = { ...approved, approvedBy: null };
     expect(entry.text).toContain(BAND_NOTE);
     expect(answerFaq(entry, { allowDrafts: false })).toEqual({ served: false, text: 'Hệ thống chưa có nội dung đã duyệt cho câu hỏi này.', citation: null });
     const draft = answerFaq(entry, { allowDrafts: true });

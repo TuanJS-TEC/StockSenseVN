@@ -12,7 +12,7 @@ export const FAQ = [{
     + 'Mức biến động (thấp, bình thường, cao) được xếp theo lịch sử của chính mã, nên không dùng để so giữa hai mã.',
   version: 1,
   sources: [], // public pages the entry may link to; set when it is approved
-  approvedBy: null, // draft: the project owner approves it
+  approvedBy: 'owner', // approved by the project owner 2026-11-30; a text change needs a new version and approval
   updatedAt: '2026-11-28',
 }, {
   id: 'volatility-level',
@@ -24,7 +24,7 @@ export const FAQ = [{
     + 'muốn so hai mã thì xem độ rộng dải giá.',
   version: 1,
   sources: [],
-  approvedBy: null,
+  approvedBy: 'owner',
   updatedAt: '2026-11-30',
 }, {
   id: 'coverage-v1',
@@ -37,7 +37,7 @@ export const FAQ = [{
     + 'Không dùng để mô tả rangecast-v2.',
   version: 1,
   sources: [],
-  approvedBy: null,
+  approvedBy: 'owner',
   updatedAt: '2026-11-30',
 }, {
   id: 'no-direction',
@@ -48,7 +48,7 @@ export const FAQ = [{
     + 'Vì vậy hệ thống không hiện nhãn Tăng/Đi ngang/Giảm hay xác suất, độ tin cậy cho từng hướng.',
   version: 1,
   sources: [],
-  approvedBy: null,
+  approvedBy: 'owner',
   updatedAt: '2026-11-30',
   answersWhy: true,
 }];

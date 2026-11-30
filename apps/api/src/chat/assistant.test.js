@@ -208,16 +208,15 @@ describe('forecast cards in chat', () => {
     const reply = await createChatAssistant({ ...deps, faqDrafts: true })
       .answer({ user: trader, question: 'So sánh FPT với HPG ở T+5 và giải thích khoảng dự báo' });
     expect(reply.content).toContain('dải của FPT rộng hơn dải của HPG');
-    expect(reply.content).toContain('[Bản nháp chưa duyệt]');
+    expect(reply.content).not.toContain('Bản nháp');
     expect(reply.content).not.toContain('T+2:');
     expect(reply.content.split('mức bao phủ mục tiêu 80%')).toHaveLength(2);
     expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t5', 'forecast:7/HPG/t5', 'faq:band-80@1']);
   });
-  it('does not serve a draft FAQ unless drafts are allowed; the live glossary text answers instead', async () => {
+  it('serves the approved FAQ without a draft label when drafts are off', async () => {
     const reply = await ask('Dải giá 80% nghĩa là gì?');
-    expect(reply.intent).toBe('glossary');
     expect(reply.content).not.toContain('Bản nháp');
-    expect(reply.citations.some((c) => c.type === 'faq')).toBe(false);
+    expect(reply.citations.map((c) => c.ref)).toEqual(['faq:band-80@1']);
   });
   it('uses the page symbol and says so', async () => {
     const reply = await withContext('Dự báo T+5?');
@@ -301,7 +300,7 @@ describe('review findings: the page symbol', () => {
   it('keeps the forecast when the same question also asks for an explanation', async () => {
     const reply = await onFpt('Dự báo T+5 và giải thích dải giá');
     expect(reply.content).toContain('FPT T+5:');
-    expect(reply.content).toContain('[Bản nháp chưa duyệt]');
+    expect(reply.content).not.toContain('Bản nháp');
     expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t5', 'faq:band-80@1']);
     for (const question of ['Dải giá 80% nghĩa là gì?', 'T+2 và T+5 là gì?', 'Dự báo là gì?']) {
       expect((await onFpt(question)).content, question).not.toContain('FPT T+');
@@ -404,7 +403,15 @@ describe('chat answers forecast questions without a symbol (bug 2026-11-28: "d�
 });
 
 describe('chat explains the forecast terms (bug 2026-11-28: "mức biến động & dải giá là sao" got NO_DATA)', () => {
-  for (const question of ['mức biến động & dải giá là sao ? tôi không hiểu', 'Dải giá 80% là gì', 'Biến động cao nghĩa là gì', 'mức biến động là sao']) {
+  for (const [question, ref] of [['Dải giá 80% là gì', 'faq:band-80@1'], ['Biến động cao nghĩa là gì', 'faq:volatility-level@1']]) {
+    it(`"${question}" → the approved FAQ entry`, async () => {
+      const reply = await ask(question);
+      expect(reply.intent).toBe('faq');
+      expect(reply.citations.map((c) => c.ref)).toEqual([ref]);
+      expect(reply.content).not.toContain('Bản nháp');
+    });
+  }
+  for (const question of ['mức biến động & dải giá là sao ? tôi không hiểu', 'mức biến động là sao']) {
     it(`"${question}" → glossary`, async () => {
       const reply = await ask(question);
       expect(reply.intent).toBe('glossary');
