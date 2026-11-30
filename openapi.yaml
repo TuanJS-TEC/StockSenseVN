@@ -1234,16 +1234,16 @@ paths:
   /admin/chat-log:
     get:
       tags: [Admin]
-      summary: Redacted Chat log for moderation
+      summary: Chat log metadata for moderation
       x-required-capability: admin.chat-log.read.redacted
       security: [{ SessionCookie: [] }, { BearerAuth: [] }]
-      description: User emails are masked and messages that touch personal data are replaced with a placeholder.
+      description: One row per answer with approved metadata only (spec 2026-11-30 §10.2). No message content, user e-mail or session id.
       parameters:
         - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
         - { in: query, name: status, schema: { type: string, enum: [complete, blocked] } }
       responses:
         '200':
-          description: Latest messages first
+          description: Latest answers first
           content:
             application/json:
               schema:
@@ -1256,19 +1256,20 @@ paths:
                         type: array
                         items:
                           type: object
+                          additionalProperties: false
                           properties:
-                            id: { type: string }
+                            request_id: { type: [string, 'null'] }
                             created_at: { type: string, format: date-time }
-                            role: { type: string, enum: [user, assistant] }
-                            status: { type: string }
+                            user_role: { type: string, enum: [retail, trader, analyst, admin] }
                             intent: { type: [string, 'null'] }
                             engine: { type: [string, 'null'] }
+                            status: { type: string }
                             filter_result: { type: [string, 'null'] }
                             personal: { type: boolean }
-                            session_id: { type: string }
-                            user: { type: string, description: 'Masked email, e.g. tr***@stocksense.vn' }
-                            user_role: { type: string, enum: [retail, trader, analyst, admin] }
-                            content: { type: string }
+                            latency_ms: { type: [integer, 'null'] }
+                            parts:
+                              type: array
+                              items: { type: object, properties: { intent: { type: string }, status: { type: string }, reason_code: { type: [string, 'null'] } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '422': { $ref: '#/components/responses/InvalidRequest' }

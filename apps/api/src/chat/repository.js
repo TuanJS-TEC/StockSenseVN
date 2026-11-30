@@ -27,7 +27,7 @@ export function createChatRepository(pool) {
       return { items: rows };
     },
     // FR-M12-07: store the question and the answer together with how the answer was produced.
-    async addExchange(userId, sessionId, question, reply) {
+    async addExchange(userId, sessionId, question, reply, meta = {}) {
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
@@ -36,10 +36,11 @@ export function createChatRepository(pool) {
         await client.query(`INSERT INTO chat_messages(session_id,user_id,role,content,status,engine,intent,filter_result,personal)
           VALUES ($1,$2,'user',$3,'complete',$4,$5,$6,$7)`,
         [sessionId, userId, question, reply.engine, reply.intent, reply.filterResult, reply.personal]);
-        const { rows } = await client.query(`INSERT INTO chat_messages(session_id,user_id,role,content,status,citations,engine,intent,filter_result,personal)
-          VALUES ($1,$2,'assistant',$3,$4,$5::jsonb,$6,$7,$8,$9)
+        const { rows } = await client.query(`INSERT INTO chat_messages(session_id,user_id,role,content,status,citations,engine,intent,filter_result,personal,request_id,latency_ms)
+          VALUES ($1,$2,'assistant',$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11)
           RETURNING id::text,role,content,status,citations,created_at`,
-        [sessionId, userId, reply.content, reply.status, JSON.stringify(reply.citations), reply.engine, reply.intent, reply.filterResult, reply.personal]);
+        [sessionId, userId, reply.content, reply.status, JSON.stringify(reply.citations), reply.engine, reply.intent, reply.filterResult, reply.personal,
+          meta.requestId ?? null, meta.latencyMs ?? null]);
         for (const [position, item] of (reply.items ?? []).entries()) {
           await client.query(`INSERT INTO chat_message_parts(message_id,position,intent,symbol,horizon,status,reason_code,freshness,ref)
             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
@@ -57,18 +58,18 @@ export function createChatRepository(pool) {
         client.release();
       }
     },
-    // Staff view of the chat log: personal questions and their answers are masked.
+    // Staff view of the chat log (spec 2026-11-30 §10.2): approved metadata of each answer, never its content.
     async listLog({ limit = 100, status = '' } = {}) {
-      const { rows } = await pool.query(`SELECT m.id::text, m.created_at, m.role, m.status, m.intent, m.engine, m.filter_result,
-          m.personal, m.content, m.session_id::text, u.email, u.role AS user_role
+      const { rows } = await pool.query(`SELECT m.request_id, m.created_at, u.role AS user_role, m.intent, m.engine, m.status,
+          m.filter_result, m.personal, m.latency_ms,
+          COALESCE((SELECT json_agg(json_build_object('intent', p.intent, 'status', p.status, 'reason_code', p.reason_code) ORDER BY p.position)
+            FROM chat_message_parts p WHERE p.message_id = m.id), '[]'::json) AS parts
         FROM chat_messages m JOIN users u ON u.id = m.user_id
-        WHERE ($2 = '' OR m.status = $2)
-        ORDER BY m.created_at DESC, (m.role='assistant') DESC, m.id DESC LIMIT $1`, [limit, status]);
+        WHERE m.role = 'assistant' AND ($2 = '' OR m.status = $2)
+        ORDER BY m.created_at DESC, m.id DESC LIMIT $1`, [limit, status]);
       return { items: rows.map((row) => ({
-        id: row.id, created_at: row.created_at, role: row.role, status: row.status, intent: row.intent,
-        engine: row.engine, filter_result: row.filter_result, personal: row.personal, session_id: row.session_id,
-        user: maskEmail(row.email), user_role: row.user_role,
-        content: row.personal ? '[Nội dung liên quan dữ liệu cá nhân đã được che]' : row.content,
+        request_id: row.request_id, created_at: row.created_at, user_role: row.user_role, intent: row.intent, engine: row.engine,
+        status: row.status, filter_result: row.filter_result, personal: row.personal, latency_ms: row.latency_ms, parts: row.parts,
       })) };
     },
     async deleteSession(userId, sessionId) {
@@ -79,10 +80,6 @@ export function createChatRepository(pool) {
   };
 }
 
-function maskEmail(email) {
-  const [name, domain] = String(email).split('@');
-  return `${name.slice(0, 2)}***@${domain ?? ''}`;
-}
 
 // A question, and optionally the symbol of the page it was asked from. The symbol only has to look like one here:
 // the assistant checks it against the tracked symbols.

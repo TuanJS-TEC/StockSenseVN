@@ -591,10 +591,11 @@ app.post('/api/v1/chat/sessions/:sessionId/messages', { preHandler: [requireCapa
   const { content: question, contextSymbol } = validateChatMessage(request.body);
   await chat.assertSession(request.user.id, request.params.sessionId);
   const answer = await chatAssistant.answer({ user: request.user, question, contextSymbol });
-  const { message } = await chat.addExchange(request.user.id, request.params.sessionId, question, answer);
+  const { message } = await chat.addExchange(request.user.id, request.params.sessionId, question, answer,
+    { requestId: request.id, latencyMs: Math.round(reply.elapsedTime) }); // since the request arrived
   return envelope({ message: { ...message, requestId: request.id, overallStatus: answer.overallStatus, items: answer.items } });
 });
-// FR-M12-07: chat log for analysts and admins, personal content masked.
+// FR-M12-07: chat log for analysts and admins, approved metadata only (spec 2026-11-30 §10.2).
 app.get('/api/v1/admin/chat-log', { preHandler: [requireCapability('admin.chat-log.read.redacted'), requireChatStore] }, async (request, reply) => {
   const limit = Number(request.query.limit ?? 100);
   const status = request.query.status ?? '';
