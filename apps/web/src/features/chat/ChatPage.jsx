@@ -16,6 +16,7 @@ export function ChatPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const pending = useRef(null);
   const [contextSymbol, setContextSymbol] = useState(() => contextFromSearch(window.location.search));
   const endRef = useRef(null);
 
@@ -70,7 +71,11 @@ export function ChatPage() {
     setBusy(true); setError('');
     try {
       const sessionId = selectedId || (await api.chat.createSession()).session.id;
-      await api.chat.sendMessage(sessionId, question, contextSymbol);
+      // The same question sent again after a failure keeps its id, so the server counts and answers it once.
+      const same = pending.current?.sessionId === sessionId && pending.current.question === question && pending.current.contextSymbol === contextSymbol;
+      if (!same) pending.current = { sessionId, question, contextSymbol, id: crypto.randomUUID() };
+      await api.chat.sendMessage(sessionId, question, contextSymbol, pending.current.id);
+      pending.current = null;
       setDraft('');
       const [history] = await Promise.all([api.chat.messages(sessionId), refreshSessions(sessionId)]);
       setMessages(history.items);

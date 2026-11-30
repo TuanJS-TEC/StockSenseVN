@@ -230,6 +230,8 @@ paths:
                       message: { $ref: '#/components/schemas/ChatAnswer' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: 'CHAT_CLIENT_ID_CONFLICT, CHAT_IN_PROGRESS or CHAT_CLIENT_ID_USED; not counted', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
+        '429': { description: 'CHAT_QUOTA_EXCEEDED: 30 questions a Vietnam day (reset 00:00 Asia/Ho_Chi_Minh) or 10 in any 60 seconds; not counted', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
         '422': { $ref: '#/components/responses/InvalidRequest' }
         '503': { description: Model or safety pipeline unavailable; request is not stored, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
   /chat/sessions/{sessionId}:
@@ -1613,6 +1615,10 @@ components:
       additionalProperties: false
       properties:
         content: { type: string, minLength: 1, maxLength: 8000 }
+        clientMessageId:
+          type: string
+          format: uuid
+          description: One per press of Send, reused on retry. A resend with the same id in the same session is not counted again and returns the stored answer; another payload under the same id gets 409.
         context:
           type: object
           description: Symbol of the page the question was asked from; used only when the question names no symbol.

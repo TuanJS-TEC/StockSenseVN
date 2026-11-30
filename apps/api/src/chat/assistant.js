@@ -492,8 +492,11 @@ const itemsOf = (reply) => (reply.filterResult === 'output_blocked' ? [{ intent:
 function withItems(reply) {
   const items = itemsOf(reply).map((item, i) => ({ itemId: `i${i + 1}`, intent: item.intent, symbol: item.symbol ?? null, horizon: item.horizon ?? null,
     requestedPeriod: item.requestedPeriod ?? null, status: item.status, reasonCode: item.reasonCode ?? null, freshness: item.freshness ?? null, sources: item.sources ?? [] }));
+  return { ...reply, items, overallStatus: overallStatus(items) };
+}
+export function overallStatus(items) {
   const served = items.filter((item) => item.status === 'served').length;
-  return { ...reply, items, overallStatus: served === items.length ? 'complete' : served ? 'partial' : 'none' };
+  return served === items.length ? 'complete' : served ? 'partial' : 'none';
 }
 
 export function filterOutput(outcome) {

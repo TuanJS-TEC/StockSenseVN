@@ -20,8 +20,10 @@ import { CLOSE_REASON_LABELS, createPlansRepository, validatePlan, validatePlanC
 import { createJournalRepository, validateJournalUpdate, validateManualJournal } from './journal/repository.js';
 import { createInvestmentProfileRepository, validateInvestmentProfile } from './profile/repository.js';
 import { createAccountRepository } from './profile/account-repository.js';
-import { createChatRepository, validateChatMessage, validateChatSession } from './chat/repository.js';
+import { createChatRepository, validateChatSession } from './chat/repository.js';
 import { createChatAssistant } from './chat/assistant.js';
+import { createChatQuota } from './chat/quota.js';
+import { handleChatMessage } from './chat/send.js';
 import { createNotificationPreferencesRepository, createNotificationChannelsRepository, validateNotificationPreferences, hashVerificationCode } from './notifications/repository.js';
 import { emailProviderConfigured, telegramProviderConfigured, sendVerificationEmail, sendPasswordResetEmail, sendRegistrationVerificationEmail, sendAccountAlreadyExistsEmail, sendTestEmail, sendTelegramMessage } from './notifications/providers.js';
 import { ApiError } from './errors.js';
@@ -94,6 +96,7 @@ const journal = databaseEnabled ? createJournalRepository(pool) : null;
 const investmentProfiles = databaseEnabled ? createInvestmentProfileRepository(pool) : null;
 const account = databaseEnabled ? createAccountRepository(pool) : null;
 const chat = databaseEnabled ? createChatRepository(pool) : null;
+const chatQuota = databaseEnabled ? createChatQuota(pool) : null;
 // CHAT_FAQ_DRAFTS=on (staging only) also serves FAQ entries nobody has approved yet, labelled as drafts.
 const chatAssistant = createChatAssistant({ market, portfolios, plans, journal, watchlist: personalMarketTools, faqDrafts: process.env.CHAT_FAQ_DRAFTS === 'on',
   adapterTimeoutMs: Number(process.env.CHAT_ADAPTER_TIMEOUT_MS) || 2000 });
@@ -588,12 +591,8 @@ app.get('/api/v1/chat/sessions/:sessionId/messages', { preHandler: [requireCapab
 });
 app.post('/api/v1/chat/sessions/:sessionId/messages', { preHandler: [requireCapability('chat.use.self'), requireChatStore] }, async (request, reply) => {
   if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(request.params.sessionId)) return fail(reply, request, 422, 'VALIDATION_ERROR', 'Invalid chat session id.');
-  const { content: question, contextSymbol } = validateChatMessage(request.body);
-  await chat.assertSession(request.user.id, request.params.sessionId);
-  const answer = await chatAssistant.answer({ user: request.user, question, contextSymbol });
-  const { message } = await chat.addExchange(request.user.id, request.params.sessionId, question, answer,
-    { requestId: request.id, latencyMs: Math.round(reply.elapsedTime) }); // since the request arrived
-  return envelope({ message: { ...message, requestId: request.id, overallStatus: answer.overallStatus, items: answer.items } });
+  return envelope(await handleChatMessage({ chat, quota: chatQuota, assistant: chatAssistant, user: request.user, sessionId: request.params.sessionId,
+    body: request.body, now: Date.now(), requestId: request.id, elapsed: () => Math.round(reply.elapsedTime) }));
 });
 // FR-M12-07: chat log for analysts and admins, approved metadata only (spec 2026-11-30 §10.2).
 app.get('/api/v1/admin/chat-log', { preHandler: [requireCapability('admin.chat-log.read.redacted'), requireChatStore] }, async (request, reply) => {

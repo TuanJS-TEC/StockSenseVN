@@ -1,4 +1,5 @@
 import { ApiError } from '../errors.js';
+import { overallStatus } from './assistant.js';
 
 export function createChatRepository(pool) {
   return {
@@ -58,6 +59,19 @@ export function createChatRepository(pool) {
         client.release();
       }
     },
+    // The stored answer of an earlier send, for a resent clientMessageId; null once deleted or past the 90-day TTL.
+    async getAnswer(userId, messageId) {
+      const { rows } = await pool.query(`SELECT m.id::text, m.role, m.content, m.status, m.citations, m.created_at, m.request_id,
+          COALESCE((SELECT json_agg(json_build_object('intent', p.intent, 'symbol', p.symbol, 'horizon', p.horizon, 'status', p.status,
+            'reason_code', p.reason_code, 'freshness', p.freshness, 'ref', p.ref) ORDER BY p.position)
+            FROM chat_message_parts p WHERE p.message_id = m.id), '[]'::json) AS parts
+        FROM chat_messages m WHERE m.id = $1 AND m.user_id = $2 AND m.role = 'assistant' AND m.created_at > now() - interval '90 days'`, [messageId, userId]);
+      if (!rows[0]) return null;
+      const { parts, request_id: requestId, ...message } = rows[0];
+      const items = parts.map((part, i) => ({ itemId: `i${i + 1}`, intent: part.intent, symbol: part.symbol, horizon: part.horizon, requestedPeriod: null,
+        status: part.status, reasonCode: part.reason_code, freshness: part.freshness, sources: part.ref ? [part.ref] : [] }));
+      return { ...message, requestId, overallStatus: overallStatus(items), items };
+    },
     // Staff view of the chat log (spec 2026-11-30 §10.2): approved metadata of each answer, never its content.
     async listLog({ limit = 100, status = '' } = {}) {
       const { rows } = await pool.query(`SELECT m.request_id, m.created_at, u.role AS user_role, m.intent, m.engine, m.status,
@@ -83,17 +97,21 @@ export function createChatRepository(pool) {
 
 // A question, and optionally the symbol of the page it was asked from. The symbol only has to look like one here:
 // the assistant checks it against the tracked symbols.
+const UUID = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
+
 export function validateChatMessage(input) {
   const invalid = (message) => new ApiError(422, 'VALIDATION_ERROR', message);
   const content = input?.content;
   if (typeof content !== 'string' || !content.trim() || content.trim().length > 8000) throw invalid('Message must contain 1 to 8000 characters.');
+  const clientMessageId = input.clientMessageId ?? null;
+  if (clientMessageId !== null && (typeof clientMessageId !== 'string' || !UUID.test(clientMessageId))) throw invalid('clientMessageId must be a UUID.');
   const context = input.context;
-  if (context === undefined) return { content: content.trim(), contextSymbol: null };
+  if (context === undefined) return { content: content.trim(), contextSymbol: null, clientMessageId };
   if (typeof context !== 'object' || context === null || Object.keys(context).join() !== 'symbol'
       || typeof context.symbol !== 'string' || !/^[A-Z0-9]{3,5}$/.test(context.symbol)) {
     throw invalid('context must be { symbol } with an upper-case symbol.');
   }
-  return { content: content.trim(), contextSymbol: context.symbol };
+  return { content: content.trim(), contextSymbol: context.symbol, clientMessageId };
 }
 
 export function validateChatSession(input) {
