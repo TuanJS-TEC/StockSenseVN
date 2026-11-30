@@ -14,6 +14,8 @@ import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
 import { newsLink } from './news-links.js';
 import { NOT_SYMBOL_DATA, splitClauses } from './clauses.js';
 import { withBudget } from './budget.js';
+import { PROMPT_VERSION, validateQueryPlan } from './planner/plan.js';
+import { FAQ } from './faq.js';
 import { defaultRange } from '../market/nlp-news.js';
 
 export const CHAT_ENGINE = 'rule-based-1';
@@ -125,6 +127,22 @@ const BAND_WORDS = /\b(dai|khoang du bao)\b.*\b(rong|hep)\b|\bdo rong\b/;
 const WIDE_BAND = 'Hệ thống không có cơ chế giải thích đã duyệt cho độ rộng dải của từng mã, nên không nêu nguyên nhân. '
   + 'Dải rộng hơn chỉ có nghĩa là khoảng giá mô hình ước lượng cho kỳ hạn đó rộng hơn, tức giá có thể đi xa hơn; nó không cho biết chiều tăng hay giảm. '
   + 'Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này.';
+// Questions about the user's own data: answered from templates, never sent to the planner (spec 2026-11-30 §5).
+const MINE = /\b(toi|cua minh|minh)\b/;
+const PERSONAL = {
+  portfolio: (norm) => /\b(danh muc|portfolio|vi the|lai lo|loi lo|tai san cua toi)\b/.test(norm),
+  plans: (norm) => /\b(trade plan|ke hoach)\b/.test(norm) && MINE.test(norm),
+  journal: (norm) => /\b(nhat ky|journal)\b/.test(norm) && MINE.test(norm),
+  watchlist: (norm) => /\b(watchlist|danh sach theo doi|dang theo doi)\b/.test(norm) && MINE.test(norm),
+};
+const isPersonal = (norm) => Object.values(PERSONAL).some((test) => test(norm));
+// The planner's plan is used only when it names symbol data or a system concept; otherwise the rules answer.
+const PLAN_DATA = new Set(['forecast', 'price', 'news', 'indicator']);
+const usefulPlan = (items) => items.some((item) => (PLAN_DATA.has(item.intent) && item.symbol) || ['faq', 'forecast_explanation'].includes(item.intent)
+  || (item.intent === 'clarify' && item.symbol));
+const EXPLAIN_WIDTH = 'Độ rộng dải cho biết khoảng giá mô hình ước lượng cho kỳ hạn đó: dải rộng hơn nghĩa là giá có thể đi xa hơn, không cho biết chiều tăng hay giảm.';
+const EXPLAIN_HORIZONS = 'Hai dải ở hai kỳ hạn khác nhau nên không so trực tiếp với nhau.';
+const EXPLAIN_CAUSE = 'Hệ thống không có căn cứ để kết luận nguyên nhân cụ thể khiến một dải rộng hay hẹp.';
 const MARKET = /\b(thi truong|vn-?index|vnindex|hnx|vn30|chi so)\b/;
 const MAX_SYMBOLS = 3;
 const DIRECTION_NOTE = 'Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm. Dự báo chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.';
@@ -182,6 +200,16 @@ export function createChatAssistant(deps) {
     }
 
     const { board, set } = await symbols();
+    let plannerFallback = null;
+    if (deps.planner?.mode === 'primary' && !isPersonal(norm)) {
+      const planned = await deps.planner.client.plan({ question: text, contextSymbol, priority: 'primary' });
+      const checked = planned.ok ? validateQueryPlan(planned.raw, { question: text, contextSymbol, known: set }) : planned;
+      if (checked.ok && usefulPlan(checked.items)) {
+        const reply = await executePlan(checked.items, { norm, result: (intent, content, citations, extra) => result(intent, content, citations, { engine: `planner:${deps.planner.model}@${PROMPT_VERSION}`, ...extra }) });
+        return withItems(filterOutput(reply));
+      }
+      plannerFallback = checked.ok ? 'no_symbol_plan' : checked.reason;
+    }
     const named = resolveSymbols({ text, contextSymbol: null, known: set });
     const found = named.symbols;
     const nothingNamed = !found.length && !named.unknown.length;
@@ -214,10 +242,10 @@ export function createChatAssistant(deps) {
     if (has(/\b(ban (la ai|lam duoc gi|co the lam gi|giup duoc gi)|huong dan|tro giup|help)\b/)
       || (!found.length && !named.unknown.length && !asksDefinition && has(CAPABILITY))) outcome = result('help', HELP);
     else if (named.unknown.length && !found.length) outcome = unknownSymbol(named.unknown[0]);
-    else if (has(/\b(danh muc|portfolio|vi the|lai lo|loi lo|tai san cua toi)\b/)) outcome = await portfolio(user, result);
-    else if (has(/\b(trade plan|ke hoach)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await planList(user, result);
-    else if (has(/\b(nhat ky|journal)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await journalSummary(user, result);
-    else if (has(/\b(watchlist|danh sach theo doi|dang theo doi)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await watchlistList(user, result);
+    else if (PERSONAL.portfolio(norm)) outcome = await portfolio(user, result);
+    else if (PERSONAL.plans(norm)) outcome = await planList(user, result);
+    else if (PERSONAL.journal(norm)) outcome = await journalSummary(user, result);
+    else if (PERSONAL.watchlist(norm)) outcome = await watchlistList(user, result);
     else if (!found.length && isTradingDayQuestion(norm)) outcome = await tradingDay(norm, board, result);
     else if (has(WHY) && has(BAND_WORDS) && !faq) outcome = result('forecast_reason', WIDE_BAND);
     else if (why && found.length) outcome = unanswered(await explain(found[0], norm, result));
@@ -236,7 +264,63 @@ export function createChatAssistant(deps) {
       outcome = term ? result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }])
         : result('no_data', `${NO_DATA} Mình chỉ trả lời về giá, dự báo, tin tức của ${board.items.length} mã đang theo dõi, thị trường, thuật ngữ và dữ liệu của chính bạn. Gõ "hướng dẫn" để xem ví dụ câu hỏi.`);
     }
-    return withItems(filterOutput(outcome));
+    return withItems(filterOutput(plannerFallback ? { ...outcome, plannerFallback } : outcome));
+  }
+
+  // Runs a checked QueryPlan through the same handlers as the rules (spec 2026-11-30-chat-llm-planner-design §6). Nothing the
+  // model wrote reaches the answer except which symbol, horizon and topic each part is about.
+  async function executePlan(items, { norm, result }) {
+    const dataParts = items.filter((item) => PLAN_DATA.has(item.intent));
+    if (items.some((item) => item.intent === 'advice')) {
+      return result('advice_request', dataParts.length ? `${REFUSAL}\n\n${MIXED_NOTE}` : REFUSAL, [], { status: 'blocked', filterResult: 'input_blocked',
+        items: [{ intent: 'advice_request', status: 'refused', reasonCode: dataParts.length ? 'mixed_with_advice' : null }] });
+    }
+    if (new Set(items.filter((item) => item.symbol).map((item) => item.symbol)).size > MAX_SYMBOLS) {
+      return result('clarify', `Mỗi câu mình xử lý tối đa ${MAX_SYMBOLS} mã. Bạn hãy tách câu hỏi.`);
+    }
+    const guarded = async (kind, symbols, run) => {
+      const read = await withBudget(run(), adapterTimeoutMs);
+      if (read.ok) return read.value;
+      return result(KIND_INTENT[kind], symbols.map((symbol) => `Chưa truy xuất được ${KIND_LABEL[kind]} của ${symbol} lúc này.`).join('\n'), [],
+        { items: symbols.map((symbol) => ({ intent: KIND_INTENT[kind], symbol, status: 'unavailable', reasonCode: read.reason })) });
+    };
+    const forecasts = items.filter((item) => item.intent === 'forecast' && item.symbol && item.known);
+    const forecastSymbols = [...new Set(forecasts.map((item) => item.symbol))];
+    const clauses = forecastSymbols.map((symbol) => {
+      const asked = forecasts.filter((item) => item.symbol === symbol);
+      const horizons = asked.some((item) => !item.horizon) ? ['t2', 't5'] : [...new Set(asked.map((item) => item.horizon))];
+      return { symbol, kinds: ['forecast'], horizons, unsupported: [], leftover: [] };
+    });
+    const parts = [];
+    let forecastDone = false;
+    let leftAdded = false;
+    for (const item of items) {
+      if (item.symbol && !item.known) {
+        parts.push(result('unknown_symbol', `${NO_DATA} Mã ${item.symbol} không nằm trong danh sách mã StockSense đang theo dõi.`, [],
+          { items: [{ intent: 'unknown_symbol', symbol: item.symbol, status: 'missing' }] }));
+      } else if (item.intent === 'forecast' && item.symbol) {
+        if (!forecastDone) parts.push(await guarded('forecast', forecastSymbols, () => forecastReply({ symbols: forecastSymbols, unknown: [], fromContext: false, norm, faq: null, clauses }, result)));
+        forecastDone = true;
+      } else if (['price', 'news', 'indicator'].includes(item.intent) && item.symbol) {
+        const kind = item.intent;
+        parts.push(await guarded(kind, [item.symbol], () => (kind === 'news' ? news(item.symbol, result) : kind === 'indicator' ? technical(item.symbol, result) : price(item.symbol, result))));
+      } else if (item.intent === 'forecast_explanation') {
+        const horizons = new Set(item.targets.map((target) => items[target].horizon ?? 'both'));
+        const text = [EXPLAIN_WIDTH, ...(horizons.size > 1 || horizons.has('both') ? [EXPLAIN_HORIZONS] : []), EXPLAIN_CAUSE].join(' ');
+        parts.push(result('forecast_explanation', text, [], { items: [{ intent: 'forecast_explanation', status: 'served' }] }));
+      } else if (item.intent === 'faq') {
+        const reply = faqReply({ kind: 'match', entry: FAQ.find((entry) => entry.id === item.topic) }, norm, result);
+        parts.push({ ...reply, items: [{ intent: 'faq', status: reply.intent === 'faq' && !reply.citations.length ? 'missing' : 'served' }] });
+      } else if (item.intent === 'clarify') {
+        const content = item.symbol ? ASK_WHAT(item.symbol) : 'Bạn muốn xem dữ liệu của mã nào?';
+        parts.push(result('clarify', content, [], { items: [{ intent: 'clarify', symbol: item.symbol, status: 'clarify' }] }));
+      } else if (!leftAdded) {
+        parts.push(result('unanswered', UNANSWERED, [], { items: [{ intent: 'unanswered', status: 'unanswered' }] }));
+        leftAdded = true;
+      }
+    }
+    const lead = parts.find((part) => !['clarify', 'unanswered', 'unknown_symbol'].includes(part.intent)) ?? parts[0];
+    return { ...lead, content: parts.map((part) => part.content).join('\n\n'), citations: parts.flatMap((part) => part.citations), items: parts.flatMap(itemsOf) };
   }
 
   function glossaryTerm(norm) {

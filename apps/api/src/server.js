@@ -24,6 +24,7 @@ import { createChatRepository, validateChatSession } from './chat/repository.js'
 import { createChatAssistant } from './chat/assistant.js';
 import { createChatQuota } from './chat/quota.js';
 import { handleChatMessage } from './chat/send.js';
+import { createPlannerClient } from './chat/planner/client.js';
 import { createNotificationPreferencesRepository, createNotificationChannelsRepository, validateNotificationPreferences, hashVerificationCode } from './notifications/repository.js';
 import { emailProviderConfigured, telegramProviderConfigured, sendVerificationEmail, sendPasswordResetEmail, sendRegistrationVerificationEmail, sendAccountAlreadyExistsEmail, sendTestEmail, sendTelegramMessage } from './notifications/providers.js';
 import { ApiError } from './errors.js';
@@ -99,8 +100,18 @@ const chat = databaseEnabled ? createChatRepository(pool) : null;
 const chatQuota = databaseEnabled ? createChatQuota(pool) : null;
 // CHAT_FAQ_DRAFTS=on (staging only) also serves FAQ entries nobody has approved yet, labelled as drafts.
 const chatMarket = marketReadPool ? createPostgresMarketRepository(marketReadPool) : market;
+// Phase 2a (spec 2026-11-30-chat-llm-planner-design §8): Bonsai plans the query in shadow or primary mode, staging only.
+const plannerMode = process.env.CHAT_PLANNER || 'off';
+if (!['off', 'shadow', 'primary'].includes(plannerMode)) throw new Error(`CHAT_PLANNER must be off, shadow or primary (got ${plannerMode})`);
+if (plannerMode !== 'off' && !(process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname.endsWith('_staging'))) {
+  throw new Error('CHAT_PLANNER=shadow|primary is only allowed on a _staging database: questions must stay synthetic.');
+}
+const plannerModel = process.env.LMSTUDIO_MODEL || 'prism-ml/bonsai-27b';
+const planner = plannerMode === 'off' ? null : { mode: plannerMode, model: plannerModel,
+  client: createPlannerClient({ baseUrl: process.env.LMSTUDIO_URL || 'http://127.0.0.1:1883', model: plannerModel, apiKey: process.env.LMSTUDIO_API_KEY || null,
+    budgetMs: Number(process.env.CHAT_LLM_BUDGET_MS) || 6000 }) };
 const chatAssistant = createChatAssistant({ market: chatMarket, portfolios, plans, journal, watchlist: personalMarketTools, faqDrafts: process.env.CHAT_FAQ_DRAFTS === 'on',
-  adapterTimeoutMs: Number(process.env.CHAT_ADAPTER_TIMEOUT_MS) || 2000 });
+  adapterTimeoutMs: Number(process.env.CHAT_ADAPTER_TIMEOUT_MS) || 2000, planner, plannerLog: (entry) => app.log.info({ chatPlanner: entry }, 'chat planner') });
 const notificationPreferences = databaseEnabled ? createNotificationPreferencesRepository(pool) : null;
 const notificationChannels = databaseEnabled ? createNotificationChannelsRepository(pool) : null;
 const sessions = new Map();

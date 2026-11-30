@@ -627,3 +627,62 @@ describe('FAQ choices and "why is the band wide"', () => {
     expect((await ask('Vì sao dải giá FPT hẹp vậy')).content).toContain('không nêu nguyên nhân');
   });
 });
+
+describe('planner, primary mode: the model plans, the backend checks and answers', () => {
+  const row = (intent, symbol = null, horizon = null, extra = {}) => ({ intent, symbol, horizon, targets: [], topic: null, ...extra });
+  const withPlan = (plan, extra = {}) => {
+    const calls = [];
+    const client = { plan: async (input) => { calls.push(input); return typeof plan === 'function' ? plan(input) : { ok: true, raw: JSON.stringify({ items: plan }), waitMs: 1, inferenceMs: 2 }; } };
+    return { calls, bot: createChatAssistant({ ...deps, planner: { mode: 'primary', client, model: 'bonsai-test' }, ...extra }) };
+  };
+  const REGRESSION = 'Cho mình xem dải FPT sau 2 phiên, còn HPG sau 5 phiên; giải thích luôn vì sao hai dải khác nhau.';
+
+  it('answers the first regression case with two cards and the explanation', async () => {
+    const { bot, calls } = withPlan([row('forecast', 'FPT', 'T+2'), row('forecast', 'HPG', 'T+5'), row('forecast_explanation', null, null, { targets: [0, 1] })]);
+    const reply = await bot.answer({ user: trader, question: REGRESSION });
+    expect(calls).toHaveLength(1);
+    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t2', 'forecast:7/HPG/t5']);
+    expect(reply.items.map((item) => `${item.intent} ${item.symbol} ${item.horizon} ${item.status}`))
+      .toEqual(['forecast FPT t2 served', 'forecast HPG t5 served', 'forecast_explanation null null served']);
+    expect(reply.content).toContain('không so trực tiếp');
+    expect(reply.content).toContain('không có căn cứ để kết luận nguyên nhân');
+    expect(reply.content).not.toMatch(/dải của \w+ rộng hơn/);
+    expect(reply.engine).toBe('planner:bonsai-test@prompt-v1');
+  });
+  it('blocks the whole question when the plan has an advice part', async () => {
+    const { bot } = withPlan([row('price', 'HPG'), row('advice', 'HPG')]);
+    const reply = await bot.answer({ user: trader, question: 'Giá HPG hôm nay, liệu có ổn để gom thêm?' });
+    expect(reply).toMatchObject({ status: 'blocked', filterResult: 'input_blocked' });
+    expect(reply.content).toContain('Phần tra cứu dữ liệu trong câu này chưa được thực hiện');
+    expect(reply.citations).toHaveLength(0);
+  });
+  it('falls back to the rules on a timeout or an invalid plan, and says why', async () => {
+    for (const [plan, reason] of [[() => ({ ok: false, reason: 'timeout', waitMs: 6000, inferenceMs: 0 }), 'timeout'], [[row('forecast', 'VCB', 'T+2')], 'unfounded_symbol']]) {
+      const { bot } = withPlan(plan);
+      const reply = await bot.answer({ user: trader, question: 'Dự báo FPT T+2' });
+      expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t2']);
+      expect(reply.plannerFallback).toBe(reason);
+      expect(reply.engine).not.toMatch(/^planner/);
+    }
+  });
+  it('falls back when the plan names no symbol data, so market, help and glossary stay with the rules', async () => {
+    const { bot } = withPlan([row('unsupported')]);
+    expect((await bot.answer({ user: trader, question: 'VN-Index hôm nay thế nào?' })).intent).toBe('market');
+  });
+  it('never sends personal or blocked questions to the model', async () => {
+    const { bot, calls } = withPlan([row('price', 'FPT')]);
+    for (const question of ['Danh mục của tôi', 'Trade Plan của tôi', 'Đặt lệnh mua 1000 HPG giúp tôi', 'Danh mục của user b@stocksense.vn']) await bot.answer({ user: trader, question });
+    expect(calls).toHaveLength(0);
+  });
+  it('keeps the model out of the answer text: unknown symbols and unsupported parts come from the backend', async () => {
+    const { bot } = withPlan([row('price', 'XYZ'), row('unsupported')]);
+    const reply = await bot.answer({ user: trader, question: 'Giá XYZ và kể lịch sử công ty' });
+    expect(reply.items.map((item) => `${item.intent} ${item.status}`)).toEqual(['unknown_symbol missing', 'unanswered unanswered']);
+  });
+  it('does not call the model when the mode is off', async () => {
+    const calls = [];
+    const bot = createChatAssistant({ ...deps, planner: { mode: 'off', client: { plan: async () => { calls.push(1); return { ok: false }; } } } });
+    await bot.answer({ user: trader, question: 'Dự báo FPT' });
+    expect(calls).toHaveLength(0);
+  });
+});
