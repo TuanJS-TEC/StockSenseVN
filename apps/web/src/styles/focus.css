@@ -181,6 +181,15 @@
 .fx-tape tr.side-down td:first-child { box-shadow: inset 3px 0 var(--down); }
 .sqv-tabs { margin-top: 4px; }
 .sqv-bottom { display: flex; flex-direction: column; gap: 12px; min-height: 120px; }
+/* Forecast tab: fan on the left, T+2 / T+5 cards stacked on the right; wraps to one column when narrow. */
+.sqv-fc { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; }
+.sqv-fc > .nv-bandforecast { flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
+.sqv-fc > .nv-reason { flex: 1 1 100%; margin: 0; }
+.sqv-fc-cards { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+/* Compact cards, sharing the row height, so both columns start and end on the same lines. */
+.sqv-fc .fc { flex: 1; justify-content: center; gap: 6px; padding: 12px 14px; }
+.sqv-fc .fc-label { font-size: 19px; }
+.sqv-fc .fc-f:empty { display: none; }
 .sqv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 28px; }
 .sqv-hist { max-height: 380px; overflow-y: auto; }
 

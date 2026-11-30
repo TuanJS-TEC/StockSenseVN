@@ -120,6 +120,9 @@ export function SymbolQuickView({ symbol }) {
   useEffect(() => {
     let active = true;
     setData(null); setError(''); setSide('book'); setTab('fc'); setActionError('');
+    if (!symbol) {
+      setError('Not found Stock'); return undefined;
+    }
     api.symbols.detail(symbol)
       .then((detail) => Promise.all([api.symbols.prices(symbol, 'all'), api.market.status().catch(() => null)]).then(([prices, status]) => ({ detail, prices, status })))
       .then((result) => { if (active) setData(result); })
@@ -231,9 +234,13 @@ export function SymbolQuickView({ symbol }) {
         <div className="tabs sqv-tabs" role="tablist">{tabs.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>)}</div>
         <div className="sqv-bottom">
           {tab === 'fc' && (modelled ? <>
-            {NV1 && <BandForecast entry={band} row={row ?? live} closes={data.prices.items} />}
-            <div className="fcs"><ForecastCard horizon="t2" forecast={t2} target={t2?.target} changePercent={live.changePercent} />
-              <ForecastCard horizon="t5" forecast={t5} target={t5?.target} changePercent={live.changePercent} /></div>
+            <div className="sqv-fc">
+              {NV1 && <BandForecast entry={band} row={row ?? live} closes={data.prices.items} />}
+              <div className="sqv-fc-cards">
+                <ForecastCard horizon="t2" forecast={t2} target={t2?.target} changePercent={live.changePercent} />
+                <ForecastCard horizon="t5" forecast={t5} target={t5?.target} changePercent={live.changePercent} />
+              </div>
+            </div>
             {forecastStateNote(status?.state) && <div className="small muted">{forecastStateNote(status?.state)}.</div>}
             <div className="small muted">{RANGE_CAPTION}</div>
             <Disclaimer />
