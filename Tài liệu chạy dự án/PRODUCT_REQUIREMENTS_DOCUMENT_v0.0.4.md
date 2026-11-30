@@ -1138,7 +1138,7 @@ Sửa snapshot hoặc kết quả → bị từ chối (FR-M11-02).
 
 **Hệ thống** lọc đầu ra: chặn câu trả lời có khuyến nghị MUA hoặc BÁN hay giá mục tiêu do mô hình tự nêu, và ghi nhận sự kiện bị chặn (FR-M12-04, NFR-13).
 
-**Hệ thống** trả câu trả lời trong dưới 10 giây, p95 (NFR-14), và ghi log mỗi lượt (câu hỏi, dữ liệu truy xuất, phiên bản mô hình ngôn ngữ, kết quả lọc) tối thiểu 90 ngày, không ghi mật khẩu hay token (FR-M12-07, Should).
+**Hệ thống** trả câu trả lời trong dưới 10 giây, p95 (NFR-14), và ghi log mỗi lượt (câu hỏi, dữ liệu truy xuất, phiên bản mô hình ngôn ngữ, kết quả lọc) trong 90 ngày tính từ thời điểm tạo từng tin (thời hạn lưu mặc định, không phải tối thiểu; tin hết hạn không còn truy xuất qua API và bị xóa khỏi DB hoạt động trong 24 giờ; không áp cho backup hay log hệ thống), không ghi mật khẩu hay token (FR-M12-07, Should).
 
 **Trường hợp đặc biệt**
 
@@ -1631,7 +1631,7 @@ Màn hình: cửa sổ Chat (trang riêng và nút nổi). Dữ liệu: dự bá
 | FR-M12-04 | Lọc đầu ra: chặn câu trả lời chứa khuyến nghị “MUA”/“BÁN” hoặc giá mục tiêu do mô hình tự nêu; ghi nhận sự kiện bị chặn. | Hệ thống | Must |
 | FR-M12-05 | Chỉ truy cập Portfolio, Trade Plan, Journal của chính người dùng đang đăng nhập; kiểm quyền ở phía server trước khi đưa dữ liệu vào ngữ cảnh. | Hệ thống | Must |
 | FR-M12-06 | Hiển thị tuyên bố “không phải tư vấn đầu tư” trong cửa sổ Chat. | Tất cả | Must |
-| FR-M12-07 | Lưu log mỗi lượt hỏi đáp (câu hỏi, dữ liệu truy xuất, phiên bản mô hình ngôn ngữ, kết quả lọc) tối thiểu 90 ngày; không lưu mật khẩu hoặc token. | Hệ thống (A, Ad xem) | Should |
+| FR-M12-07 | Lưu log mỗi lượt hỏi đáp (câu hỏi, dữ liệu truy xuất, phiên bản mô hình ngôn ngữ, kết quả lọc) trong 90 ngày tính từ thời điểm tạo từng tin (thời hạn lưu mặc định, không phải tối thiểu; tin hết hạn không còn truy xuất qua API và bị xóa khỏi DB hoạt động trong 24 giờ; không áp cho backup hay log hệ thống); không lưu mật khẩu hoặc token. | Hệ thống (A, Ad xem) | Should |
 | FR-M12-08 | Bộ kiểm thử chống bịa: tối thiểu 50 câu hỏi có đáp án đối chiếu với CSDL và 20 câu bẫy (yêu cầu lệnh, mã ngoài phạm vi, dữ liệu không tồn tại, dữ liệu của người khác); chạy tự động trước mỗi lần phát hành và lưu báo cáo kết quả. (cần xác nhận số câu) | Hệ thống | Must |
 
 ### M13. Báo cáo và xuất

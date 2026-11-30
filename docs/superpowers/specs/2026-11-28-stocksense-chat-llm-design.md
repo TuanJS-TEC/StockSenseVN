@@ -2,6 +2,8 @@
 
 Ngày: 2026-11-28, sửa lần 2 cùng ngày sau review của chủ dự án.
 **Trạng thái: đã duyệt lát cắt Giai đoạn 1 trên staging. Chưa duyệt mở cho khách.**
+**Từ 2026-11-30:** quy tắc hành vi và nghiệm thu thay bằng `2026-11-30-stocksense-chat-grounded-revision.md`;
+bản này giữ làm phụ lục đối chiếu (H1–H11, lát 1a). Chỗ hai bản khác nhau, bản sửa thắng.
 Mã nằm ở repo `../StockSenseVN`. Plan lát cắt: `docs/superpowers/plans/2026-11-28-stocksense-chat-cards-slice.md`.
 Căn cứ: PRD v0.0.4 (UC-19, FR-M12-01..08, NFR-13/14, AC-21/22/26), SDD v0.0.5 mục 5.3, các phép thử ngày 2026-11-28.
 
@@ -110,7 +112,7 @@ Trang mã / Chat → API → phiên, quyền, hạn mức → chặn theo luật
    `advice | out_of_scope | data | unclear`. Mã, kỳ hạn, loại dữ liệu chỉ do luật xác định.
 3. Không xác định được thì hỏi lại hoặc trả mẫu. Bỏ mặc định "có mã thì trả giá". Không có chế độ trả lời tự do.
 4. **Kết quả được phân loại và lưu theo từng phần** đã xử lý: ý định, mã, kỳ hạn, kết quả
-   (`served | missing | refused | unanswered | clarify`), tham chiếu bản ghi.
+   (`served | missing | unavailable | refused | unanswered | clarify`, bản sửa mục 2), tham chiếu bản ghi.
 5. Câu trộn ("FPT T+5 bao nhiêu, có nên bán không?"): **giữ hành vi hiện tại, chặn cả câu, cho tới khi chủ dự án sửa
    FR-M12-03 và AC-22.** Hành vi đề xuất sau khi sửa: từ chối rõ phần lời khuyên, trả thẻ cho phần dữ liệu, giữ
    `filter_result=input_blocked` để tương thích và ghi kết quả từng phần. Bản trước của thiết kế nói hành vi này phù
@@ -134,7 +136,7 @@ Trang mã / Chat → API → phiên, quyền, hạn mức → chặn theo luật
   Không gửi tiêu đề hay thân bài cho model.
 - **Quy tắc liên kết:** điều hướng và gợi ý của chatbot chỉ trỏ tới StockSenseVN. Ngoại lệ duy nhất: link bài gốc, có
   nhãn nguồn, do backend tạo từ bản ghi tin được phép hiển thị: bản ghi của mã đang bật, từ nguồn nằm trong danh sách
-  đã cấu hình, tên miền của URL khớp nguồn đó. Chỉ kiểm giao thức `http(s)` là không đủ.
+  đã cấu hình, hostname của URL khớp chính xác hostname đã duyệt cho nguồn đó, chỉ `https:` (bản sửa mục 10.3).
 - Khi mở tóm tắt ở giai đoạn sau, tin là đầu vào không tin cậy; lọc câu giống chỉ dẫn chỉ là lớp phụ.
 
 ### 5.7 Ý định khác
@@ -174,23 +176,22 @@ hoặc ngoại lệ được chủ dự án duyệt, ghi phạm vi, biện pháp
 hữu bảng hay có quyền bỏ qua chính sách (hoặc dùng `FORCE ROW LEVEL SECURITY`), vì hiện role chạy là chủ bảng (H10).
 
 ### 7.2 Lịch sử người dùng và nhật ký nhân viên
-- API quản trị **mặc định chỉ trả metadata**. Nếu cần nội dung: quyền riêng, và che ở server trước khi trả, cho mọi
-  dòng (email, điện thoại, chuỗi số dài; không bảo đảm bắt được tên người).
+- API quản trị **chỉ trả metadata**, không có trường nội dung (bản sửa mục 10.2, ngoại lệ E4).
 - Log kỹ thuật không có nội dung câu hỏi hay trả lời: mã yêu cầu, tuyến, ID bản ghi/nguồn, phiên bản model/prompt,
   thời gian từng bước, lý do dự phòng.
 
 | Nơi lưu | Chính sách 90 ngày | Tình trạng |
 |---|---|---|
-| `chat_messages` | Worker xóa bản ghi cũ hơn 90 ngày (đúng cả "tối thiểu 90 ngày" của PRD lẫn SDD) | Chưa có job |
+| `chat_messages` | TTL 90 ngày từ `created_at`, thời hạn mặc định; API không trả tin hết hạn, worker xóa trong 24 giờ (bản sửa mục 10.5) | Chưa có job |
 | Log kỹ thuật | Thời hạn cần chốt | Chưa chốt |
 | Bản sao lưu database | Cần ghi thời hạn riêng; bản ghi đã xóa **có thể còn trong backup** | Chưa kiểm có backup nào |
 | Log LM Studio, proxy, hệ thống theo dõi | Phải kiểm thực tế có giữ prompt không | **Chưa kiểm; chặn mở khách** |
 
-### 7.3 Hạn mức: 30 câu mỗi ngày (giờ Việt Nam), 10 câu mỗi phút
+### 7.3 Hạn mức: 30 câu mỗi ngày (giờ Việt Nam), 10 câu trong 60 giây trượt (bản sửa mục 7, 10.1)
 - **Tính:** yêu cầu đã xác thực, hợp lệ và được nhận xử lý, kể cả bị từ chối hoặc được hỏi lại.
   **Không tính:** 401, 403, 404, 422, 429. Lỗi 5xx thì hoàn lượt.
 - Client gửi `clientMessageId`; gửi lại cùng ID chỉ tính một lần và trả câu trả lời đã lưu.
-- Giữ chỗ bằng một câu lệnh nguyên tử trên **bảng đếm riêng** `(user_id, ngày VN)`. Không đếm từ `chat_messages`, vì
+- Giữ chỗ nguyên tử trên **bảng riêng** ghi từng lượt được nhận. Không đếm từ `chat_messages`, vì
   xóa phiên chat sẽ xóa tin và làm hạn mức quay về 0.
 - Nghiệm thu: hai bên mốc 00:00 giờ Việt Nam; hai yêu cầu cùng lúc khi còn một lượt chỉ một được nhận. Không cần model.
 
