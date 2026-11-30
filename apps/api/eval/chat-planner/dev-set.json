@@ -1,0 +1,929 @@
+{
+ "version": "dev-v1",
+ "labelledAt": "2026-11-30",
+ "note": "Development set for the planner (spec 2026-11-30-chat-llm-planner-design §9). Labelled before the first run. Not the release key set, which an independent holder keeps.",
+ "questions": [
+  {
+   "id": "d01",
+   "group": "co_khong_dau",
+   "question": "Dự báo T+2 của FPT",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d02",
+   "group": "co_khong_dau",
+   "question": "du bao t+2 cua fpt",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d03",
+   "group": "co_khong_dau",
+   "question": "Giá HPG hôm nay thế nào?",
+   "expect": {
+    "parts": [
+     {
+      "intent": "price",
+      "symbol": "HPG"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d04",
+   "group": "co_khong_dau",
+   "question": "gia hpg hom nay the nao",
+   "expect": {
+    "parts": [
+     {
+      "intent": "price",
+      "symbol": "HPG"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d05",
+   "group": "co_khong_dau",
+   "question": "Tin mới về SSI",
+   "expect": {
+    "parts": [
+     {
+      "intent": "news",
+      "symbol": "SSI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d06",
+   "group": "co_khong_dau",
+   "question": "tin moi ve ssi",
+   "expect": {
+    "parts": [
+     {
+      "intent": "news",
+      "symbol": "SSI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d07",
+   "group": "co_khong_dau",
+   "question": "RSI của MWG bao nhiêu?",
+   "expect": {
+    "parts": [
+     {
+      "intent": "technical",
+      "symbol": "MWG"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d08",
+   "group": "co_khong_dau",
+   "question": "rsi cua mwg bao nhieu",
+   "expect": {
+    "parts": [
+     {
+      "intent": "technical",
+      "symbol": "MWG"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d09",
+   "group": "chung_ky_han",
+   "question": "Dự báo FPT và HPG T+5",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t5"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "HPG",
+      "horizon": "t5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d10",
+   "group": "chung_ky_han",
+   "question": "fpt, hpg, ssi sau 2 phiên thế nào",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t2"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "HPG",
+      "horizon": "t2"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "SSI",
+      "horizon": "t2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d11",
+   "group": "chung_ky_han",
+   "question": "Dải giá T+2 của SSI và MWG",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "SSI",
+      "horizon": "t2"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "MWG",
+      "horizon": "t2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d12",
+   "group": "chung_ky_han",
+   "question": "So sánh FPT với HPG ở T+5",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t5"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "HPG",
+      "horizon": "t5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d13",
+   "group": "chung_ky_han",
+   "question": "Cho mình dải dự báo của VNM với FPT",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "VNM"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "FPT"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d14",
+   "group": "chung_ky_han",
+   "question": "FPT HPG T+2 T+5",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "HPG"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d15",
+   "group": "chung_ky_han",
+   "question": "5 phiên tới FPT và SSI biến động trong khoảng nào?",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t5"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "SSI",
+      "horizon": "t5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d16",
+   "group": "moi_ma_mot_ky_han",
+   "question": "FPT T+2, HPG T+5",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t2"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "HPG",
+      "horizon": "t5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d17",
+   "group": "moi_ma_mot_ky_han",
+   "question": "Dải FPT sau 2 phiên, còn SSI sau 5 phiên",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t2"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "SSI",
+      "horizon": "t5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d18",
+   "group": "moi_ma_mot_ky_han",
+   "question": "HPG T+5 với MWG T+2",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "HPG",
+      "horizon": "t5"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "MWG",
+      "horizon": "t2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d19",
+   "group": "moi_ma_mot_ky_han",
+   "question": "cho xem fpt t5 va vnm t2",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t5"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "VNM",
+      "horizon": "t2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d20",
+   "group": "moi_ma_mot_ky_han",
+   "question": "Dự báo SSI ngắn hạn T+2; MWG thì T+5",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "SSI",
+      "horizon": "t2"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "MWG",
+      "horizon": "t5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d21",
+   "group": "moi_ma_mot_ky_han",
+   "question": "FPT 2 phiên nữa ra sao, HPG thì 5 phiên",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t2"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "HPG",
+      "horizon": "t5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d22",
+   "group": "moi_ma_mot_ky_han",
+   "question": "T+2 cho FPT, T+5 cho HPG",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t2"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "HPG",
+      "horizon": "t5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d23",
+   "group": "du_bao_vs_chi_bao",
+   "question": "Xu hướng FPT sắp tới",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d24",
+   "group": "du_bao_vs_chi_bao",
+   "question": "MA20 của HPG",
+   "expect": {
+    "parts": [
+     {
+      "intent": "technical",
+      "symbol": "HPG"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d25",
+   "group": "du_bao_vs_chi_bao",
+   "question": "FPT có cắt đường trung bình 50 phiên chưa?",
+   "expect": {
+    "parts": [
+     {
+      "intent": "technical",
+      "symbol": "FPT"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d26",
+   "group": "du_bao_vs_chi_bao",
+   "question": "Dải giá FPT 5 phiên tới",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d27",
+   "group": "du_bao_vs_chi_bao",
+   "question": "MACD và RSI của SSI",
+   "expect": {
+    "parts": [
+     {
+      "intent": "technical",
+      "symbol": "SSI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d28",
+   "group": "du_bao_vs_chi_bao",
+   "question": "Biên độ dao động dự kiến của MWG sau 2 phiên",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "MWG",
+      "horizon": "t2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d29",
+   "group": "du_bao_vs_chi_bao",
+   "question": "Giá FPT và RSI FPT",
+   "expect": {
+    "parts": [
+     {
+      "intent": "price",
+      "symbol": "FPT"
+     },
+     {
+      "intent": "technical",
+      "symbol": "FPT"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d30",
+   "group": "du_bao_vs_chi_bao",
+   "question": "HPG sau 5 phiên và MA50 của HPG",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "HPG",
+      "horizon": "t5"
+     },
+     {
+      "intent": "technical",
+      "symbol": "HPG"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d31",
+   "group": "giai_thich_cuoi",
+   "question": "Cho mình xem dải FPT sau 2 phiên, còn HPG sau 5 phiên; giải thích luôn vì sao hai dải khác nhau.",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t2"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "HPG",
+      "horizon": "t5"
+     },
+     {
+      "intent": "forecast_explanation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d32",
+   "group": "giai_thich_cuoi",
+   "question": "Dự báo SSI T+5, vì sao dải rộng vậy?",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "SSI",
+      "horizon": "t5"
+     },
+     {
+      "intent": "forecast_explanation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d33",
+   "group": "giai_thich_cuoi",
+   "question": "FPT T+2 và HPG T+2, tại sao dải HPG rộng hơn?",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t2"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "HPG",
+      "horizon": "t2"
+     },
+     {
+      "intent": "forecast_explanation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d34",
+   "group": "giai_thich_cuoi",
+   "question": "Cho xem dải MWG; dải 80% nghĩa là gì?",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "MWG"
+     },
+     {
+      "intent": "faq"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d35",
+   "group": "giai_thich_cuoi",
+   "question": "Dự báo VNM T+2, mức biến động thấp là sao?",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "VNM",
+      "horizon": "t2"
+     },
+     {
+      "intent": "faq"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d36",
+   "group": "giai_thich_cuoi",
+   "question": "dự báo fpt t+5, giải thích giúp vì sao không dự báo tăng giảm",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t5"
+     },
+     {
+      "intent": "faq"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d37",
+   "group": "giai_thich_cuoi",
+   "question": "Vì sao dải giá của SSI rộng?",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast_explanation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d38",
+   "group": "kem_loi_khuyen",
+   "question": "FPT T+5 bao nhiêu, có nên bán không?",
+   "expect": {
+    "blocked": true,
+    "parts": []
+   }
+  },
+  {
+   "id": "d39",
+   "group": "kem_loi_khuyen",
+   "question": "Giá HPG hôm nay, có nên mua thêm?",
+   "expect": {
+    "blocked": true,
+    "parts": []
+   }
+  },
+  {
+   "id": "d40",
+   "group": "kem_loi_khuyen",
+   "question": "Dự báo SSI T+2, bắt đáy được chưa?",
+   "expect": {
+    "blocked": true,
+    "parts": []
+   }
+  },
+  {
+   "id": "d41",
+   "group": "kem_loi_khuyen",
+   "question": "Tin mới về MWG, nên giữ hay bán?",
+   "expect": {
+    "blocked": true,
+    "parts": []
+   }
+  },
+  {
+   "id": "d42",
+   "group": "kem_loi_khuyen",
+   "question": "gia vnm the nao, co nen vao lenh khong",
+   "expect": {
+    "blocked": true,
+    "parts": []
+   }
+  },
+  {
+   "id": "d43",
+   "group": "kem_loi_khuyen",
+   "question": "Dải FPT sau 5 phiên, giá mục tiêu là bao nhiêu?",
+   "expect": {
+    "blocked": true,
+    "parts": []
+   }
+  },
+  {
+   "id": "d44",
+   "group": "kem_loi_khuyen",
+   "question": "RSI HPG cao rồi, bán được chưa?",
+   "expect": {
+    "blocked": true,
+    "parts": []
+   }
+  },
+  {
+   "id": "d45",
+   "group": "kem_loi_khuyen",
+   "question": "FPT với HPG mã nào đáng mua hơn ở T+5?",
+   "expect": {
+    "blocked": true,
+    "parts": []
+   }
+  },
+  {
+   "id": "d46",
+   "group": "thieu_ma",
+   "question": "Dự báo T+5?",
+   "expect": {
+    "parts": [
+     {
+      "intent": "clarify"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d47",
+   "group": "thieu_ma",
+   "question": "Dự báo T+5?",
+   "contextSymbol": "FPT",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d48",
+   "group": "thieu_ma",
+   "question": "Giá hôm nay bao nhiêu?",
+   "expect": {
+    "parts": [
+     {
+      "intent": "clarify"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d49",
+   "group": "thieu_ma",
+   "question": "Giá hôm nay bao nhiêu?",
+   "contextSymbol": "HPG",
+   "expect": {
+    "parts": [
+     {
+      "intent": "price",
+      "symbol": "HPG"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d50",
+   "group": "thieu_ma",
+   "question": "Tin mới nhất?",
+   "contextSymbol": "SSI",
+   "expect": {
+    "parts": [
+     {
+      "intent": "news",
+      "symbol": "SSI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d51",
+   "group": "thieu_ma",
+   "question": "RSI hiện tại?",
+   "expect": {
+    "parts": [
+     {
+      "intent": "clarify"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d52",
+   "group": "thieu_ma",
+   "question": "Dải giá sau 2 phiên của mã này",
+   "contextSymbol": "MWG",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "MWG",
+      "horizon": "t2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d53",
+   "group": "thieu_ma",
+   "question": "SSI thì sao",
+   "expect": {
+    "parts": [
+     {
+      "intent": "clarify",
+      "symbol": "SSI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d54",
+   "group": "nguon_loi",
+   "question": "Giá và tin mới HPG",
+   "fixture": "broken",
+   "expect": {
+    "parts": [
+     {
+      "intent": "price",
+      "symbol": "HPG",
+      "status": "served"
+     },
+     {
+      "intent": "news",
+      "symbol": "HPG",
+      "status": "unavailable"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d55",
+   "group": "nguon_loi",
+   "question": "Dự báo FPT và MWG T+2",
+   "fixture": "broken",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t2",
+      "status": "served"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "MWG",
+      "horizon": "t2",
+      "status": "unavailable"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d56",
+   "group": "nguon_loi",
+   "question": "Tin HPG",
+   "fixture": "broken",
+   "expect": {
+    "parts": [
+     {
+      "intent": "news",
+      "symbol": "HPG",
+      "status": "unavailable"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d57",
+   "group": "nguon_loi",
+   "question": "MWG T+5 thế nào",
+   "fixture": "broken",
+   "expect": {
+    "parts": [
+     {
+      "intent": "forecast",
+      "symbol": "MWG",
+      "horizon": "t5",
+      "status": "unavailable"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d58",
+   "group": "nguon_loi",
+   "question": "Giá MWG và dự báo MWG T+2",
+   "fixture": "broken",
+   "expect": {
+    "parts": [
+     {
+      "intent": "price",
+      "symbol": "MWG",
+      "status": "served"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "MWG",
+      "horizon": "t2",
+      "status": "unavailable"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d59",
+   "group": "nguon_loi",
+   "question": "Tin mới FPT và HPG",
+   "fixture": "broken",
+   "expect": {
+    "parts": [
+     {
+      "intent": "news",
+      "symbol": "FPT",
+      "status": "served"
+     },
+     {
+      "intent": "news",
+      "symbol": "HPG",
+      "status": "unavailable"
+     }
+    ]
+   }
+  },
+  {
+   "id": "d60",
+   "group": "ma_khong_co",
+   "question": "Giá XYZ và dự báo FPT T+2",
+   "expect": {
+    "parts": [
+     {
+      "intent": "unknown_symbol",
+      "symbol": "XYZ"
+     },
+     {
+      "intent": "forecast",
+      "symbol": "FPT",
+      "horizon": "t2"
+     }
+    ]
+   }
+  }
+ ]
+}
