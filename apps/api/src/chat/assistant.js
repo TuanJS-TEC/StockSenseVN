@@ -81,10 +81,8 @@ const GLOSSARY = [
     + '• Dải giá 80%: khoảng giá mà giá đóng cửa sau 2 (hoặc 5) phiên được ước lượng sẽ nằm trong đó khoảng 8 trên 10 lần, ghi theo % so với giá đóng cửa ngày dữ liệu. Ví dụ giá 20.000 đ, dải từ −3% đến +3% nghĩa là khoảng 19.400–20.600 đ. Khoảng 2 trên 10 lần giá vẫn ra ngoài dải. Dải càng rộng, giá càng có thể đi xa.\n'
     + '• Mức biến động (thấp / bình thường / cao): độ dao động mô hình dự kiến cho mã, so với chính mã đó trong khoảng 250 phiên gần nhất. Thuộc nhóm 30% cao nhất là "cao", 30% thấp nhất là "thấp", còn lại "bình thường". Vì so với lịch sử của chính mã, không dùng mức này để so hai mã với nhau; muốn so thì xem độ rộng dải giá.\n'
     + 'Mô hình chỉ ước lượng giá có thể đi xa bao nhiêu, không dự báo giá sẽ tăng hay giảm.'],
-  [['di ngang'], '"Đi ngang" là nhãn dự báo khi biến động dự kiến nằm trong ngưỡng nhỏ quanh giá hiện tại, giữa hai nhãn Tăng và Giảm.'],
-  [['xac suat'], 'Mỗi dự báo có xác suất cho 3 nhãn Tăng / Đi ngang / Giảm, tổng bằng 100%; nhãn hiển thị là nhãn có xác suất cao nhất.'],
-  [['do tin cay'], 'Độ tin cậy (Thấp / Trung bình / Cao) dựa trên xác suất của nhãn cao nhất và việc dữ liệu có đầy đủ hay không.'],
-  [['hit rate', 'ty le dung'], 'Hit rate là tỷ lệ dự báo đúng trên các dự báo đã đến hạn, luôn hiển thị kèm số mẫu.'],
+  [['di ngang', 'xac suat', 'do tin cay'], 'Mô hình hiện tại không dự báo Tăng/Đi ngang/Giảm, không có xác suất hay độ tin cậy cho từng hướng. Mỗi kỳ hạn T+2/T+5 chỉ có mức biến động và dải giá 80%.'],
+  [['hit rate', 'ty le dung'], 'Hit rate là tỷ lệ dải đã chứa giá đóng cửa thực tế, trên các dự báo đã đến hạn. Hệ thống chưa có số này cho mô hình đang chạy.'],
   [['trade plan', 'ke hoach giao dich'], 'Trade Plan là kế hoạch do bạn tự lập: mã, vùng giá vào, giá cắt lỗ, giá kỳ vọng và lý do. Hệ thống chỉ tính R:R, khoảng cách % và khối lượng theo mức rủi ro bạn chọn, không tự đặt lệnh.'],
   [['journal', 'nhat ky'], 'Journal là nhật ký quyết định: tự tạo khi bạn đóng Trade Plan, hoặc ghi thủ công; có ghi chú, thẻ, bài học và thống kê theo kỳ.'],
   [['watchlist'], 'Watchlist là danh sách tối đa 10 mã bạn theo dõi, kèm cảnh báo theo mốc giá.'],

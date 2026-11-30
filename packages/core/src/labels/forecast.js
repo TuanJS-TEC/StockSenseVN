@@ -23,7 +23,7 @@ export function getVolatilityLabel(level) {
   return VOLATILITY_LABELS[level] ?? { text: 'Chưa có dự báo', short: '—', symbol: '—', tone: 'neutral' };
 }
 
-export const RANGE_CAPTION = 'Dải giá: 8/10 lần giá đóng cửa sau h phiên được kỳ vọng nằm trong dải. Không phải giá mục tiêu.';
+export const RANGE_CAPTION = 'Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này.';
 
 // A band bound as the web writes it: signed percent of a fraction, one decimal, Vietnamese comma.
 export const signedPct = (pct) => `${pct < 0 ? '−' : '+'}${Math.abs(pct * 100).toFixed(1).replace('.', ',')}%`;

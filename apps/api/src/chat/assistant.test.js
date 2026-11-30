@@ -432,3 +432,20 @@ describe('today outside the confirmed calendar (final review)', () => {
     expect(reply.content).toMatch(/^Số liệu dưới đây là của phiên gần nhất 1\/10\/2026 \(lịch hôm nay chưa được xác nhận\)\./);
   });
 });
+
+describe('glossary describes the range model, not the old direction labels (H4)', () => {
+  for (const question of ['Đi ngang là gì', 'Xác suất dự báo là gì', 'Độ tin cậy là gì']) {
+    it(`"${question}" says there is no direction forecast`, async () => {
+      const reply = await ask(question);
+      expect(reply.intent).toBe('glossary');
+      expect(reply.content).toContain('không dự báo Tăng/Đi ngang/Giảm');
+      expect(reply.content).not.toContain('nhãn có xác suất cao nhất');
+      expect(reply.content).not.toContain('tổng bằng 100%');
+    });
+  }
+  it('says hit rate is not available yet', async () => {
+    const reply = await ask('Hit rate là gì');
+    expect(reply.intent).toBe('glossary');
+    expect(reply.content).toContain('chưa có');
+  });
+});
