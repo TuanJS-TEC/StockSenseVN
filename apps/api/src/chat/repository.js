@@ -40,6 +40,11 @@ export function createChatRepository(pool) {
           VALUES ($1,$2,'assistant',$3,$4,$5::jsonb,$6,$7,$8,$9)
           RETURNING id::text,role,content,status,citations,created_at`,
         [sessionId, userId, reply.content, reply.status, JSON.stringify(reply.citations), reply.engine, reply.intent, reply.filterResult, reply.personal]);
+        for (const [position, item] of (reply.items ?? []).entries()) {
+          await client.query(`INSERT INTO chat_message_parts(message_id,position,intent,symbol,horizon,status,reason_code,freshness,ref)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [rows[0].id, position, item.intent, item.symbol, item.horizon, item.status, item.reasonCode, item.freshness, item.sources?.[0] ?? null]);
+        }
         // The first question names a session that still has the default title.
         const title = owned[0].title === 'Cuộc trò chuyện mới' ? question.slice(0, 80) : owned[0].title;
         await client.query('UPDATE chat_sessions SET updated_at=now(), title=$3 WHERE id=$1 AND user_id=$2', [sessionId, userId, title]);

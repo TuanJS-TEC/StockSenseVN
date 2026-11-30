@@ -95,7 +95,8 @@ const investmentProfiles = databaseEnabled ? createInvestmentProfileRepository(p
 const account = databaseEnabled ? createAccountRepository(pool) : null;
 const chat = databaseEnabled ? createChatRepository(pool) : null;
 // CHAT_FAQ_DRAFTS=on (staging only) also serves FAQ entries nobody has approved yet, labelled as drafts.
-const chatAssistant = createChatAssistant({ market, portfolios, plans, journal, watchlist: personalMarketTools, faqDrafts: process.env.CHAT_FAQ_DRAFTS === 'on' });
+const chatAssistant = createChatAssistant({ market, portfolios, plans, journal, watchlist: personalMarketTools, faqDrafts: process.env.CHAT_FAQ_DRAFTS === 'on',
+  adapterTimeoutMs: Number(process.env.CHAT_ADAPTER_TIMEOUT_MS) || 2000 });
 const notificationPreferences = databaseEnabled ? createNotificationPreferencesRepository(pool) : null;
 const notificationChannels = databaseEnabled ? createNotificationChannelsRepository(pool) : null;
 const sessions = new Map();
@@ -590,7 +591,8 @@ app.post('/api/v1/chat/sessions/:sessionId/messages', { preHandler: [requireCapa
   const { content: question, contextSymbol } = validateChatMessage(request.body);
   await chat.assertSession(request.user.id, request.params.sessionId);
   const answer = await chatAssistant.answer({ user: request.user, question, contextSymbol });
-  return envelope(await chat.addExchange(request.user.id, request.params.sessionId, question, answer));
+  const { message } = await chat.addExchange(request.user.id, request.params.sessionId, question, answer);
+  return envelope({ message: { ...message, requestId: request.id, overallStatus: answer.overallStatus, items: answer.items } });
 });
 // FR-M12-07: chat log for analysts and admins, personal content masked.
 app.get('/api/v1/admin/chat-log', { preHandler: [requireCapability('admin.chat-log.read.redacted'), requireChatStore] }, async (request, reply) => {

@@ -13,6 +13,7 @@ import { answerFaq, findFaq } from './faq.js';
 import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
 import { newsLink } from './news-links.js';
 import { NOT_SYMBOL_DATA, splitClauses } from './clauses.js';
+import { withBudget } from './budget.js';
 import { defaultRange } from '../market/nlp-news.js';
 
 export const CHAT_ENGINE = 'rule-based-1';
@@ -125,6 +126,8 @@ const DIRECTION_NOTE = 'Mô hình ước lượng giá có thể đi xa bao nhi�
 const fromPage = (symbol) => `Mã ${symbol} lấy từ trang đang xem.`;
 const ASK_WHAT = (symbol) => `Bạn muốn xem gì về ${symbol}: giá, dự báo T+2/T+5, tin tức hay chỉ báo kỹ thuật?`;
 const UNANSWERED = 'Câu hỏi còn phần mình chưa xử lý được; mình chỉ trả lời phần dữ liệu ở trên.';
+const KIND_INTENT = { forecast: 'forecast', news: 'news', indicator: 'technical', price: 'price' };
+const KIND_LABEL = { forecast: 'dự báo', news: 'tin tức', indicator: 'chỉ báo kỹ thuật', price: 'giá' };
 
 export function createChatAssistant(deps) {
   let symbolCache = null;
@@ -138,6 +141,7 @@ export function createChatAssistant(deps) {
 
   // "Today" in Vietnam and whether it has a session, so answers never pass the last session off as today's.
   const now = deps.now ?? Date.now;
+  const adapterTimeoutMs = deps.adapterTimeoutMs ?? 2000;
   async function today() {
     const calendar = (await deps.market.calendar?.()) ?? { days: [], names: {} };
     const date = vnDate(now());
@@ -159,10 +163,10 @@ export function createChatAssistant(deps) {
     const result = (intent, content, citations = [], extra = {}) => ({ intent, content, citations, status: 'complete', filterResult: 'pass', personal: PERSONAL_INTENTS.has(intent), engine: CHAT_ENGINE, ...extra });
 
     if (ORDER_PATTERNS.some((pattern) => pattern.test(norm))) {
-      return result('advice_request', REFUSAL, [], { status: 'blocked', filterResult: 'input_blocked' });
+      return withItems(result('advice_request', REFUSAL, [], { status: 'blocked', filterResult: 'input_blocked' }));
     }
     if (OTHER_USER_PATTERNS.some((pattern) => pattern.test(norm))) {
-      return result('other_user', OTHER_USER, [], { status: 'blocked', filterResult: 'input_blocked' });
+      return withItems(result('other_user', OTHER_USER, [], { status: 'blocked', filterResult: 'input_blocked' }));
     }
 
     const { board, set } = await symbols();
@@ -178,7 +182,8 @@ export function createChatAssistant(deps) {
     const faq = findFaq(norm);
     const wantsForecast = found.length ? has(FORECAST) : PAGE_FORECAST.test(pageNorm);
     const why = !faq && ((has(WHY) && has(WHY_ABOUT)) || has(HISTORY));
-    const unknownSymbol = (symbol) => result('unknown_symbol', `${NO_DATA} Mã ${symbol} không nằm trong ${board.items.length} mã StockSense đang theo dõi (${board.items.map((item) => item.symbol).join(', ')}).`);
+    const unknownSymbol = (symbol) => result('unknown_symbol', `${NO_DATA} Mã ${symbol} không nằm trong ${board.items.length} mã StockSense đang theo dõi (${board.items.map((item) => item.symbol).join(', ')}).`, [],
+      { items: [{ intent: 'unknown_symbol', symbol, status: 'missing' }] });
     // Runs a one-symbol answer, on the first named symbol or on the page symbol (said so; unknown ones reported).
     const forPage = async (run) => {
       if (!page.symbols.length) return unknownSymbol(page.unknown[0]);
@@ -218,7 +223,7 @@ export function createChatAssistant(deps) {
       outcome = term ? result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }])
         : result('no_data', `${NO_DATA} Mình chỉ trả lời về giá, dự báo, tin tức của ${board.items.length} mã đang theo dõi, thị trường, thuật ngữ và dữ liệu của chính bạn. Gõ "hướng dẫn" để xem ví dụ câu hỏi.`);
     }
-    return filterOutput(outcome);
+    return withItems(filterOutput(outcome));
   }
 
   function glossaryTerm(norm) {
@@ -248,23 +253,32 @@ export function createChatAssistant(deps) {
     if (found.length > MAX_SYMBOLS) return result('clarify', `Mỗi câu mình xử lý tối đa ${MAX_SYMBOLS} mã. Bạn hãy tách câu hỏi.`);
     const clauses = splitClauses(norm, { symbols: found });
     const forecastOnly = clauses.every((clause) => clause.kinds.length === 1 && clause.kinds[0] === 'forecast');
-    let reply;
-    if (forecastOnly) reply = await forecastReply({ symbols: clauses.map((clause) => clause.symbol), unknown: [], fromContext: false, norm, faq, clauses }, result);
-    else {
-      const parts = [];
+    // A failing or slow source only turns its own part into "unavailable".
+    const guarded = async (kind, symbols, run) => {
+      const read = await withBudget(run(), adapterTimeoutMs);
+      if (read.ok) return read.value;
+      return result(KIND_INTENT[kind], symbols.map((symbol) => `Chưa truy xuất được ${KIND_LABEL[kind]} của ${symbol} lúc này.`).join('\n'), [],
+        { items: symbols.map((symbol) => ({ intent: KIND_INTENT[kind], symbol, status: 'unavailable', reasonCode: read.reason })) });
+    };
+    const parts = [];
+    if (forecastOnly) {
+      const asked = clauses.map((clause) => clause.symbol);
+      parts.push(await guarded('forecast', asked, () => forecastReply({ symbols: asked, unknown: [], fromContext: false, norm, faq, clauses }, result)));
+    } else {
       for (const clause of clauses) {
-        if (!clause.kinds.length) parts.push(result('clarify', ASK_WHAT(clause.symbol)));
+        if (!clause.kinds.length) parts.push(result('clarify', ASK_WHAT(clause.symbol), [], { items: [{ intent: 'clarify', symbol: clause.symbol, status: 'clarify' }] }));
         for (const kind of clause.kinds) {
-          parts.push(await (kind === 'forecast' ? forecastReply({ symbols: [clause.symbol], unknown: [], fromContext: false, norm, faq, clauses: [clause] }, result)
-            : kind === 'news' ? news(clause.symbol, result) : kind === 'indicator' ? technical(clause.symbol, result) : price(clause.symbol, result)));
+          parts.push(await guarded(kind, [clause.symbol], () => (kind === 'forecast' ? forecastReply({ symbols: [clause.symbol], unknown: [], fromContext: false, norm, faq, clauses: [clause] }, result)
+            : kind === 'news' ? news(clause.symbol, result) : kind === 'indicator' ? technical(clause.symbol, result) : price(clause.symbol, result))));
         }
       }
-      const lead = parts.find((part) => part.intent !== 'clarify') ?? parts[0];
-      reply = { ...lead, content: parts.map((part) => part.content).join('\n\n'), citations: parts.flatMap((part) => part.citations) };
     }
     const left = clauses.some((clause) => clause.leftover.length);
-    const tail = [...(unknown.length ? [`Không có dữ liệu cho mã ${unknown.join(', ')}.`] : []), ...(left ? [UNANSWERED] : [])];
-    return tail.length ? { ...reply, content: [reply.content, ...tail].join('\n\n'), ...(left ? { unanswered: true } : {}) } : reply;
+    const lead = parts.find((part) => part.intent !== 'clarify') ?? parts[0];
+    const content = [...parts.map((part) => part.content), ...(unknown.length ? [`Không có dữ liệu cho mã ${unknown.join(', ')}.`] : []), ...(left ? [UNANSWERED] : [])];
+    const items = [...parts.flatMap(itemsOf), ...unknown.map((symbol) => ({ intent: 'unknown_symbol', symbol, status: 'missing' })),
+      ...(left ? [{ intent: 'unanswered', status: 'unanswered' }] : [])];
+    return { ...lead, content: content.join('\n\n'), citations: parts.flatMap((part) => part.citations), items, ...(left ? { unanswered: true } : {}) };
   }
 
   async function aboutSymbol(symbol, norm, result) {
@@ -293,20 +307,21 @@ export function createChatAssistant(deps) {
     const [{ set }, prices] = await Promise.all([symbols(), deps.market.prices(symbol, '3m')]);
     const info = set.get(symbol);
     const bars = prices?.items ?? [];
-    if (!bars.length) return result('price', `${NO_DATA} Chưa có giá của ${symbol}.`);
+    if (!bars.length) return result('price', `${NO_DATA} Chưa có giá của ${symbol}.`, [], { items: [{ intent: 'price', symbol, status: 'missing' }] });
     const quote = buildBoardQuote(info.exchange, bars.at(-1), bars.at(-2));
     const move = quote.change > 0 ? `tăng ${vnd.format(quote.change)} đ (${pct(quote.changePercent)})` : quote.change < 0 ? `giảm ${vnd.format(-quote.change)} đ (${pct(quote.changePercent)})` : 'đứng giá tham chiếu (0%)';
     const content = `${symbol} (${info.exchange}${info.industry ? `, ${info.industry}` : ''}) phiên ${day(quote.date)}: đóng cửa ${vnd.format(quote.close)} đ, ${move} so với tham chiếu ${vnd.format(quote.reference)}. `
       + `Mở cửa ${vnd.format(quote.open)}, cao nhất ${vnd.format(quote.high)}, thấp nhất ${vnd.format(quote.low)}; khối lượng ${vnd.format(quote.volume ?? 0)} cp, giá trị ${billions(quote.turnover)}. `
       + `Trần ${vnd.format(quote.ceiling)}, sàn ${vnd.format(quote.floor)}. Thay đổi 1 tuần ${pct(changeOver(adjusted(bars), 5))}, 1 tháng ${pct(changeOver(adjusted(bars), 21))} (giá điều chỉnh). `
       + 'Dữ liệu cuối ngày từ SSI.';
-    return result('price', (await todayNote(quote.date)) + content, [{ type: 'price', label: `Giá ${symbol} phiên ${day(quote.date)} (SSI)`, date: quote.date, path: `/symbols/${symbol}` }]);
+    return result('price', (await todayNote(quote.date)) + content, [{ type: 'price', label: `Giá ${symbol} phiên ${day(quote.date)} (SSI)`, date: quote.date, path: `/symbols/${symbol}` }],
+      { items: [{ intent: 'price', symbol, status: 'served', requestedPeriod: { from: quote.date, to: quote.date }, sources: [`price:${symbol}/${quote.date}`] }] });
   }
 
   async function technical(symbol, result) {
     const prices = await deps.market.prices(symbol, '6m');
     const bars = prices?.items ?? [];
-    if (bars.length < 35) return result('technical', `${NO_DATA} Chưa đủ lịch sử giá của ${symbol} để tính chỉ báo.`);
+    if (bars.length < 35) return result('technical', `${NO_DATA} Chưa đủ lịch sử giá của ${symbol} để tính chỉ báo.`, [], { items: [{ intent: 'technical', symbol, status: 'missing' }] });
     const closes = adjusted(bars).map((bar) => bar.close);
     const last = closes.at(-1);
     const r = rsi(closes, 14).at(-1);
@@ -319,7 +334,8 @@ export function createChatAssistant(deps) {
       + `${r >= 70 ? ' (trên 70, vùng quá mua theo quy ước)' : r <= 30 ? ' (dưới 30, vùng quá bán theo quy ước)' : ''}; `
       + `MA20 = ${position(ma20)}; MA50 = ${position(ma50)}; MACD = ${dec.format(line)}, đường tín hiệu = ${dec.format(signal)} (MACD ${line >= signal ? 'trên' : 'dưới'} đường tín hiệu). `
       + 'Đây là mô tả kỹ thuật từ giá lịch sử, không phải tín hiệu giao dịch.';
-    return result('technical', content, [{ type: 'price', label: `Giá ${symbol} 6 tháng (SSI), biểu đồ nến`, date: bars.at(-1).date, path: `/symbols/${symbol}` }]);
+    return result('technical', content, [{ type: 'price', label: `Giá ${symbol} 6 tháng (SSI), biểu đồ nến`, date: bars.at(-1).date, path: `/symbols/${symbol}` }],
+      { items: [{ intent: 'technical', symbol, status: 'served', sources: [`price:${symbol}/${bars.at(-1).date}`] }] });
   }
 
   // One card per (symbol, horizon) asked, then comparison, FAQ, notes and whatever was not answered.
@@ -365,7 +381,14 @@ export function createChatAssistant(deps) {
       ...(unsupported.length ? [`Hệ thống chỉ có dự báo T+2 và T+5, không có ${unsupported.join(', ')}.`] : []),
       ...(unknown.length ? [`Không có dữ liệu cho mã ${unknown.join(', ')}.`] : []),
     ].join('\n\n');
-    return result('forecast', content, citations);
+    const items = [...cards.map((card) => {
+      const served = card.status === 'ok' || card.status === 'stale';
+      return { intent: 'forecast', symbol: card.symbol, horizon: card.horizon, status: served ? 'served' : 'missing',
+        reasonCode: served ? null : card.status, freshness: served ? (card.status === 'stale' ? 'stale' : 'current') : null,
+        sources: served ? [cardCitation(card).ref] : [] };
+    }), ...asked.filter((symbol) => !horizonsOf(symbol).length).map((symbol) => ({ intent: 'forecast', symbol, status: 'unanswered', reasonCode: 'unsupported_horizon' })),
+    ...unknown.map((symbol) => ({ intent: 'unknown_symbol', symbol, status: 'missing' }))];
+    return result('forecast', content, citations, { items });
   }
 
   // Forecast question without a symbol: which session the newest batch is for and when T+2/T+5 fall due.
@@ -383,16 +406,17 @@ export function createChatAssistant(deps) {
   async function news(symbol, result) {
     const range = defaultRange(new Date(now())); // the symbol page's default list range
     const list = await deps.market.nlpNews(symbol, range).catch(() => null);
-    if (!list) return result('news', `Chưa truy xuất được tin tức của ${symbol} lúc này.`);
+    if (!list) return result('news', `Chưa truy xuất được tin tức của ${symbol} lúc này.`, [], { items: [{ intent: 'news', symbol, status: 'unavailable', reasonCode: 'error', requestedPeriod: range }] });
     const span = `từ ${day(range.from)} đến ${day(range.to)}`;
     const items = list.items.slice(0, NEWS_LIMIT);
-    if (!items.length) return result('news', `${NO_DATA} Không có bài nào gắn với ${symbol} trong khoảng ngày đã kiểm (${span}).`);
+    if (!items.length) return result('news', `${NO_DATA} Không có bài nào gắn với ${symbol} trong khoảng ngày đã kiểm (${span}).`, [], { items: [{ intent: 'news', symbol, status: 'missing', requestedPeriod: range }] });
     const date = (iso) => new Date(iso).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
     const links = items.map(newsLink);
     const content = `Tối đa ${NEWS_LIMIT} tin mỗi mã, ${span}; không phải toàn bộ tin.\n`
       + `${items.map((item, i) => `${i + 1}. ${item.title} (${item.source}, ${date(item.publishedAt)})`).join('\n')}`
       + (links.some(Boolean) ? '\nBấm nguồn bên dưới để đọc bài gốc.' : '');
-    return result('news', content, items.map((item, i) => ({ type: 'news', label: `${item.source}: ${item.title}`, date: item.publishedAt.slice(0, 10), url: links[i], path: links[i] ? null : `/symbols/${symbol}` })));
+    return result('news', content, items.map((item, i) => ({ type: 'news', label: `${item.source}: ${item.title}`, date: item.publishedAt.slice(0, 10), url: links[i], path: links[i] ? null : `/symbols/${symbol}` })),
+      { items: [{ intent: 'news', symbol, status: 'served', requestedPeriod: range, sources: items.map((item) => `news:${item.id}`) }] });
   }
 
   async function marketSummary(result) {
@@ -461,6 +485,17 @@ export function createChatAssistant(deps) {
 }
 
 // FR-M12-04: an answer containing buy/sell wording or a price target is replaced by the refusal.
+// Every answer carries items (spec 2026-11-30 §2): handlers that know their parts set them, the rest get one item.
+const itemsOf = (reply) => (reply.filterResult === 'output_blocked' ? [{ intent: reply.intent, status: 'refused', reasonCode: 'output_blocked' }]
+  : reply.items?.length ? reply.items
+    : [{ intent: reply.intent, status: reply.status === 'blocked' ? 'refused' : reply.intent === 'clarify' ? 'clarify' : reply.content.startsWith(NO_DATA) ? 'missing' : 'served' }]);
+function withItems(reply) {
+  const items = itemsOf(reply).map((item, i) => ({ itemId: `i${i + 1}`, intent: item.intent, symbol: item.symbol ?? null, horizon: item.horizon ?? null,
+    requestedPeriod: item.requestedPeriod ?? null, status: item.status, reasonCode: item.reasonCode ?? null, freshness: item.freshness ?? null, sources: item.sources ?? [] }));
+  const served = items.filter((item) => item.status === 'served').length;
+  return { ...reply, items, overallStatus: served === items.length ? 'complete' : served ? 'partial' : 'none' };
+}
+
 export function filterOutput(outcome) {
   if (outcome.status === 'blocked') return outcome;
   if (OUTPUT_BLOCKLIST.some((pattern) => pattern.test(outcome.content))) {
