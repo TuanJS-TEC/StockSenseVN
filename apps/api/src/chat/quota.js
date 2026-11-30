@@ -1,5 +1,7 @@
 // Chat quota and idempotency (spec 2026-11-30 §7, §10.1): 30 questions a Vietnam day, 10 in any 60 seconds, checked and
 // reserved in one transaction under a lock on the account row; a resent clientMessageId never counts twice.
+import { KEPT } from './repository.js';
+
 export const DAY_LIMIT = 30;
 export const MINUTE_LIMIT = 10;
 export const WINDOW_MS = 60_000;
@@ -20,7 +22,7 @@ export function createChatQuota(pool) {
         let reuse = null;
         if (clientMessageId) {
           const { rows } = await client.query(`SELECT a.id, a.status, a.payload_hash, a.accepted_at, a.message_id::text,
-              (m.id IS NOT NULL AND m.created_at > now() - interval '90 days') AS kept
+              (m.id IS NOT NULL AND m.${KEPT}) AS kept
             FROM chat_admissions a LEFT JOIN chat_messages m ON m.id = a.message_id
             WHERE a.user_id = $1 AND a.session_id = $2 AND a.client_message_id = $3`, [userId, sessionId, clientMessageId]);
           const row = rows[0];

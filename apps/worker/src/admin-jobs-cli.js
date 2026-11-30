@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import pg from 'pg';
+import { dailyJobs } from './daily-schedule.js';
 
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required to run the admin job worker.');
 
@@ -14,6 +15,7 @@ const scripts = {
   'news.sync': './news-cli.js',
   'notifications.deliver': './notification-cli.js',
   'session.profile': './session-profile-cli.js',
+  'chat.retention': './chat-retention-cli.js',
 };
 const MAX_ATTEMPTS = 3;
 const LEASE_MINUTES = 45;
@@ -21,9 +23,6 @@ const RUN_TIMEOUT_MS = 40 * 60_000;
 const IDLE_POLL_MS = 10_000;
 const HEARTBEAT_INTERVAL_MS = 15_000;
 const WATCH_MODE = process.argv.includes('--watch');
-// FR-M7-07: in watch mode the daily pipeline is queued after the close (15:30 ICT) on trading days.
-// session.profile (NV1) runs after market.sync so σ/β use the day's close.
-const DAILY_PIPELINE = ['market.sync', 'session.profile', 'news.sync', 'notifications.deliver'];
 const SCHEDULE_ENABLED = process.env.ADMIN_JOBS_SCHEDULE !== 'off';
 const SCHEDULE_TIME = /^\d{2}:\d{2}$/.test(process.env.ADMIN_JOBS_SCHEDULE_TIME ?? '') ? process.env.ADMIN_JOBS_SCHEDULE_TIME : '15:30';
 const RETRY_DELAY_MINUTES = 2;
@@ -120,9 +119,8 @@ async function enqueueDailyPipeline() {
     extract(isodow FROM now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::integer AS weekday,
     EXISTS (SELECT 1 FROM market_holidays WHERE holiday = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date) AS holiday`);
   const { today, clock, weekday, holiday } = rows[0];
-  // No session on weekends or exchange holidays, so there is nothing to sync.
-  if (weekday > 5 || holiday || clock < SCHEDULE_TIME) return;
-  for (const [index, jobKey] of DAILY_PIPELINE.entries()) {
+  // No market session on weekends or exchange holidays; chat.retention still runs (daily-schedule.js).
+  for (const [index, jobKey] of dailyJobs({ weekday, holiday, clock, scheduleTime: SCHEDULE_TIME }).entries()) {
     // ON CONFLICT also skips a day already scheduled and a job that an admin started manually.
     const inserted = await pool.query(`INSERT INTO admin_job_runs(job_key, scheduled_for, queued_at, payload)
       VALUES ($1, $2::date, now() + ($3 * interval '1 second'), jsonb_build_object('trigger', 'schedule'))

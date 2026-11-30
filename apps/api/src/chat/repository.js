@@ -1,6 +1,11 @@
 import { ApiError } from '../errors.js';
 import { overallStatus } from './assistant.js';
 
+// Spec 2026-11-30 §10.5: chat history is kept 90 days from each message's created_at (a default, not a minimum). Past it a
+// message is no longer shown or returned here; the worker job chat.retention deletes it within a day.
+export const CHAT_TTL_DAYS = 90;
+export const KEPT = `created_at > now() - interval '${CHAT_TTL_DAYS} days'`;
+
 export function createChatRepository(pool) {
   return {
     async assertSession(userId, sessionId) {
@@ -10,8 +15,8 @@ export function createChatRepository(pool) {
     async listSessions(userId) {
       const { rows } = await pool.query(`SELECT s.id::text, s.title, s.created_at, s.updated_at,
         count(m.id)::integer AS message_count
-        FROM chat_sessions s LEFT JOIN chat_messages m ON m.session_id=s.id AND m.user_id=s.user_id
-        WHERE s.user_id=$1 GROUP BY s.id ORDER BY s.updated_at DESC, s.id DESC`, [userId]);
+        FROM chat_sessions s LEFT JOIN chat_messages m ON m.session_id=s.id AND m.user_id=s.user_id AND m.${KEPT}
+        WHERE s.user_id=$1 AND s.updated_at > now() - interval '${CHAT_TTL_DAYS} days' GROUP BY s.id ORDER BY s.updated_at DESC, s.id DESC`, [userId]);
       return { items: rows };
     },
     async createSession(userId, title = 'Cuộc trò chuyện mới') {
@@ -24,7 +29,7 @@ export function createChatRepository(pool) {
     async listMessages(userId, sessionId, limit = 100) {
       await this.assertSession(userId, sessionId);
       const { rows } = await pool.query(`SELECT id::text,role,content,status,citations,created_at FROM chat_messages
-        WHERE session_id=$1 AND user_id=$2 ORDER BY created_at, role='assistant', id LIMIT $3`, [sessionId, userId, limit]);
+        WHERE session_id=$1 AND user_id=$2 AND ${KEPT} ORDER BY created_at, role='assistant', id LIMIT $3`, [sessionId, userId, limit]);
       return { items: rows };
     },
     // FR-M12-07: store the question and the answer together with how the answer was produced.
@@ -65,7 +70,7 @@ export function createChatRepository(pool) {
           COALESCE((SELECT json_agg(json_build_object('intent', p.intent, 'symbol', p.symbol, 'horizon', p.horizon, 'status', p.status,
             'reason_code', p.reason_code, 'freshness', p.freshness, 'ref', p.ref) ORDER BY p.position)
             FROM chat_message_parts p WHERE p.message_id = m.id), '[]'::json) AS parts
-        FROM chat_messages m WHERE m.id = $1 AND m.user_id = $2 AND m.role = 'assistant' AND m.created_at > now() - interval '90 days'`, [messageId, userId]);
+        FROM chat_messages m WHERE m.id = $1 AND m.user_id = $2 AND m.role = 'assistant' AND m.${KEPT}`, [messageId, userId]);
       if (!rows[0]) return null;
       const { parts, request_id: requestId, ...message } = rows[0];
       const items = parts.map((part, i) => ({ itemId: `i${i + 1}`, intent: part.intent, symbol: part.symbol, horizon: part.horizon, requestedPeriod: null,
@@ -79,7 +84,7 @@ export function createChatRepository(pool) {
           COALESCE((SELECT json_agg(json_build_object('intent', p.intent, 'status', p.status, 'reason_code', p.reason_code) ORDER BY p.position)
             FROM chat_message_parts p WHERE p.message_id = m.id), '[]'::json) AS parts
         FROM chat_messages m JOIN users u ON u.id = m.user_id
-        WHERE m.role = 'assistant' AND ($2 = '' OR m.status = $2)
+        WHERE m.role = 'assistant' AND m.${KEPT} AND ($2 = '' OR m.status = $2)
         ORDER BY m.created_at DESC, m.id DESC LIMIT $1`, [limit, status]);
       return { items: rows.map((row) => ({
         request_id: row.request_id, created_at: row.created_at, user_role: row.user_role, intent: row.intent, engine: row.engine,
