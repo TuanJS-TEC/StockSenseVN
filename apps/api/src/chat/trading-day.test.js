@@ -73,7 +73,7 @@ describe('the chat routes calendar questions', () => {
   });
   it('keeps advice refused and symbol questions on their symbol', async () => {
     expect((await ask('Hôm nay có nên giao dịch không?')).intent).toBe('advice_request');
-    expect((await ask('Hôm nay FPT có giao dịch không?')).intent).toBe('price');
+    expect((await ask('Hôm nay FPT có giao dịch không?')).intent).toBe('clarify');
   });
 });
 

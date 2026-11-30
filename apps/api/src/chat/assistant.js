@@ -12,6 +12,7 @@ import { parseHorizons, resolveSymbols } from './question.js';
 import { answerFaq, findFaq } from './faq.js';
 import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
 import { newsLink } from './news-links.js';
+import { NOT_SYMBOL_DATA, splitClauses } from './clauses.js';
 import { defaultRange } from '../market/nlp-news.js';
 
 export const CHAT_ENGINE = 'rule-based-1';
@@ -104,8 +105,7 @@ const ASKS_FORECAST = /\b(du bao|t\s*\+\s*\d+|dai gia)\b/;
 const FORECAST_DATE = /\b(du bao|forecast)\b.*\b(ngay nao|ngay bao nhieu|hom nao|bao gio|moi nhat|toi ngay|den ngay)\b/;
 // The page symbol is only used for a question that asks for symbol data. Whole words: "giam" must not match "gia".
 const SYMBOL_DATA = /\b(gia|bien dong|khoi luong|tin|tin tuc|bai bao|thong tin moi|rsi|macd|ma20|ma50|ky thuat|chi bao|trung binh)\b/;
-// Everyday compounds that only look like data words once accents are gone; removed before the page symbol is considered.
-const NOT_SYMBOL_DATA = /\b(thong tin ca nhan|doi thong tin|chuyen gia|danh gia|tham gia|quoc gia|gia dinh|tin nhan|nhan tin|tin cay|tin tuong|tu tin)\b/g;
+// NOT_SYMBOL_DATA (clauses.js) is removed before the page symbol is considered.
 // "đại gia" (tycoon) reads as "dải giá" (price band) without accents; with accents it is told apart.
 const TYCOON = /đại gia/giu;
 
@@ -123,6 +123,8 @@ const MARKET = /\b(thi truong|vn-?index|vnindex|hnx|vn30|chi so)\b/;
 const MAX_SYMBOLS = 3;
 const DIRECTION_NOTE = 'Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm. Dự báo chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.';
 const fromPage = (symbol) => `Mã ${symbol} lấy từ trang đang xem.`;
+const ASK_WHAT = (symbol) => `Bạn muốn xem gì về ${symbol}: giá, dự báo T+2/T+5, tin tức hay chỉ báo kỹ thuật?`;
+const UNANSWERED = 'Câu hỏi còn phần mình chưa xử lý được; mình chỉ trả lời phần dữ liệu ở trên.';
 
 export function createChatAssistant(deps) {
   let symbolCache = null;
@@ -202,11 +204,11 @@ export function createChatAssistant(deps) {
     else if (!found.length && isTradingDayQuestion(norm)) outcome = await tradingDay(norm, board, result);
     else if (why && found.length) outcome = unanswered(await explain(found[0], norm, result));
     else if (why && page) outcome = await forPage((symbol) => explain(symbol, norm, result));
-    else if (wantsForecast && (found.length || page)) {
-      outcome = page && !page.symbols.length ? unknownSymbol(page.unknown[0])
-        : await forecastReply({ symbols: page ? page.symbols : found, unknown: named.unknown, fromContext: Boolean(page), norm, faq }, result);
-    } else if (faq && !found.length) outcome = faqReply(faq, norm, result);
-    else if (found.length) outcome = unanswered(await aboutSymbol(found[0], norm, result));
+    else if (found.length) outcome = await clauseReply({ found, unknown: named.unknown, norm, faq }, result);
+    else if (wantsForecast && page) {
+      outcome = !page.symbols.length ? unknownSymbol(page.unknown[0])
+        : await forecastReply({ symbols: page.symbols, unknown: named.unknown, fromContext: true, norm, faq }, result);
+    } else if (faq) outcome = faqReply(faq, norm, result);
     else if (has(MARKET) && !glossaryTerm(norm)?.explicit) outcome = await marketSummary(result);
     else if (page && SYMBOL_DATA.test(pageNorm)) outcome = await forPage((symbol) => aboutSymbol(symbol, norm, result));
     else if (has(FORECAST_DATE) && !asksDefinition) outcome = await forecastStatus(result);
@@ -239,6 +241,30 @@ export function createChatAssistant(deps) {
       return result('forecast_reason', `${NO_DATA} Hệ thống chưa có dữ liệu giải thích cho dự báo của ${symbol} (phần giải thích cần mô hình dự báo). Bạn có thể xem mức biến động và dải giá T+2/T+5 và tin tức của mã.`, [{ type: 'symbol', label: `Trang ${symbol}`, path: `/symbols/${symbol}` }]);
     }
     return result('forecast_history', `${NO_DATA} Chưa có lịch sử dự báo đã đến hạn cho ${symbol}, nên chưa tính được hit rate.`);
+  }
+
+  // Named symbols: one answer per clause (spec 2026-11-30 §2.2). A clause without a data kind is asked about, never priced.
+  async function clauseReply({ found, unknown, norm, faq }, result) {
+    if (found.length > MAX_SYMBOLS) return result('clarify', `Mỗi câu mình xử lý tối đa ${MAX_SYMBOLS} mã. Bạn hãy tách câu hỏi.`);
+    const clauses = splitClauses(norm, { symbols: found });
+    const forecastOnly = clauses.every((clause) => clause.kinds.length === 1 && clause.kinds[0] === 'forecast');
+    let reply;
+    if (forecastOnly) reply = await forecastReply({ symbols: clauses.map((clause) => clause.symbol), unknown: [], fromContext: false, norm, faq, clauses }, result);
+    else {
+      const parts = [];
+      for (const clause of clauses) {
+        if (!clause.kinds.length) parts.push(result('clarify', ASK_WHAT(clause.symbol)));
+        for (const kind of clause.kinds) {
+          parts.push(await (kind === 'forecast' ? forecastReply({ symbols: [clause.symbol], unknown: [], fromContext: false, norm, faq, clauses: [clause] }, result)
+            : kind === 'news' ? news(clause.symbol, result) : kind === 'indicator' ? technical(clause.symbol, result) : price(clause.symbol, result)));
+        }
+      }
+      const lead = parts.find((part) => part.intent !== 'clarify') ?? parts[0];
+      reply = { ...lead, content: parts.map((part) => part.content).join('\n\n'), citations: parts.flatMap((part) => part.citations) };
+    }
+    const left = clauses.some((clause) => clause.leftover.length);
+    const tail = [...(unknown.length ? [`Không có dữ liệu cho mã ${unknown.join(', ')}.`] : []), ...(left ? [UNANSWERED] : [])];
+    return tail.length ? { ...reply, content: [reply.content, ...tail].join('\n\n'), ...(left ? { unanswered: true } : {}) } : reply;
   }
 
   async function aboutSymbol(symbol, norm, result) {
@@ -297,18 +323,29 @@ export function createChatAssistant(deps) {
   }
 
   // One card per (symbol, horizon) asked, then comparison, FAQ, notes and whatever was not answered.
-  async function forecastReply({ symbols: asked, unknown, fromContext, norm, faq }, result) {
+  // `clauses` (from splitClauses) gives each symbol its own horizons; without it every symbol takes the question's horizons.
+  async function forecastReply({ symbols: asked, unknown, fromContext, norm, faq, clauses = null }, result) {
     if (asked.length > MAX_SYMBOLS) return result('forecast', `Mỗi câu mình xử lý tối đa ${MAX_SYMBOLS} mã. Bạn hãy tách câu hỏi.`);
-    const { horizons, unsupported } = parseHorizons(norm);
+    const whole = parseHorizons(norm);
+    const horizonsOf = (symbol) => {
+      const clause = clauses?.find((item) => item.symbol === symbol);
+      if (!clause) return whole.horizons;
+      return clause.horizons.length || clause.unsupported.length ? clause.horizons : ['t2', 't5'];
+    };
+    const unsupported = clauses ? [...new Set(clauses.flatMap((clause) => clause.unsupported))] : whole.unsupported;
+    const wanted = asked.filter((symbol) => horizonsOf(symbol).length);
     let cards = [];
-    if (horizons.length) {
-      const details = await Promise.all(asked.map((symbol) => deps.market.symbol(symbol)));
-      cards = buildCards({ symbols: asked, horizons, details: new Map(asked.map((symbol, i) => [symbol, details[i]])) });
+    if (wanted.length) {
+      const details = await Promise.all(wanted.map((symbol) => deps.market.symbol(symbol)));
+      const bySymbol = new Map(wanted.map((symbol, i) => [symbol, details[i]]));
+      cards = wanted.flatMap((symbol) => buildCards({ symbols: [symbol], horizons: horizonsOf(symbol), details: bySymbol }));
     }
     const comparisons = [];
     if (cards.length && /\bso sanh\b/.test(norm)) {
       if (asked.length === 2) {
-        for (const horizon of horizons) comparisons.push(compareCards(...asked.map((symbol) => cards.find((card) => card.symbol === symbol && card.horizon === horizon))).text);
+        const shared = ['t2', 't5'].filter((horizon) => asked.every((symbol) => horizonsOf(symbol).includes(horizon)));
+        if (!shared.length) comparisons.push('Không so sánh được: hai mã được hỏi ở hai kỳ hạn khác nhau.');
+        for (const horizon of shared) comparisons.push(compareCards(...asked.map((symbol) => cards.find((card) => card.symbol === symbol && card.horizon === horizon))).text);
       } else comparisons.push(asked.length < 2 ? 'Cần hai mã để so sánh.' : 'Mình chỉ so sánh được hai mã mỗi lần.');
     }
     const explained = faq ? answerFaq(faq, { allowDrafts: Boolean(deps.faqDrafts) }) : null;

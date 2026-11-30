@@ -64,7 +64,7 @@ const ask = (question, user = trader) => assistant.answer({ user, question });
 describe('chat factual answers quote stored data', () => {
   const factual = [
     ['Giá FPT hôm nay?', 'price', ['52.700', 'Trần 56.300', 'sàn 49.050', 'HOSE']],
-    ['fpt', 'price', ['52.700']],
+    ['giá fpt', 'price', ['52.700']],
     ['HUT biến động thế nào', 'price', ['HNX', '12.500']],
     ['Giá BSR', 'price', ['UPCOM']],
     ['Dự báo T+5 của FPT', 'forecast', ['FPT T+5: Biến động cao', '−5,6% đến +5,7%', 'mức bao phủ mục tiêu 80%', 'không dự báo chiều tăng giảm', 'dữ liệu dự báo mẫu']],
@@ -91,6 +91,7 @@ describe('chat factual answers quote stored data', () => {
       expect(reply.status).toBe('complete');
       for (const fragment of expected) expect(reply.content).toContain(fragment);
       expect(reply.content).not.toMatch(/\b(MUA|BÁN)\b/);
+      expect(reply.content).not.toContain('phần mình chưa xử lý'); // Review Focus 1
       if (!['glossary', 'help'].includes(intent)) expect(reply.citations.length).toBeGreaterThan(0);
     });
   }
@@ -251,7 +252,10 @@ describe('forecast cards in chat', () => {
     expect((await ask('Dự báo FPT T+3')).content).toContain('không có T+3');
     expect((await ask('Dự báo FPT T+3')).citations).toHaveLength(0);
     expect((await ask('Dự báo FPT và XYZ')).content).toContain('Không có dữ liệu cho mã XYZ.');
-    expect((await ask('Giá FPT và HPG hôm nay')).content).toContain('Chưa trả lời cho: HPG');
+    const both = await ask('Giá FPT và HPG hôm nay');
+    expect(both.content).toContain('FPT');
+    expect(both.content).toContain('HPG');
+    expect(both.content).not.toContain('Chưa trả lời cho');
     expect((await ask('Dự báo T+5?')).intent).toBe('clarify');
   });
   it('asks to split more than three symbols without reading them', async () => {
@@ -495,4 +499,48 @@ describe('news uses the symbol page read path (H5): nlpNews, its default range, 
       expect(reply.content).not.toMatch(/không có/i);
     });
   }
+});
+
+describe('one answer per clause, no default price answer, the part left unanswered is named (H6)', () => {
+  const ASK_WHAT = (symbol) => `Bạn muốn xem gì về ${symbol}: giá, dự báo T+2/T+5, tin tức hay chỉ báo kỹ thuật?`;
+  const LEFT = 'Câu hỏi còn phần mình chưa xử lý được; mình chỉ trả lời phần dữ liệu ở trên.';
+
+  it.each(['FPT', 'FPT hôm nay thế nào?'])('asks what is wanted for "%s"', async (question) => {
+    const reply = await ask(question);
+    expect(reply.intent).toBe('clarify');
+    expect(reply.content).toBe(ASK_WHAT('FPT'));
+    expect(reply.citations).toHaveLength(0);
+  });
+  it('gives each symbol its own horizon', async () => {
+    const reply = await ask('FPT T+2, HPG T+5');
+    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t2', 'forecast:7/HPG/t5']);
+    expect(reply.content).not.toContain('rộng hơn');
+  });
+  it('answers the clause it understands and asks only about the other', async () => {
+    const reply = await ask('FPT giá đóng cửa và HPG thế nào?');
+    expect(reply.intent).toBe('price');
+    expect(reply.content).toContain('52.700');
+    expect(reply.content).toContain(ASK_WHAT('HPG'));
+  });
+  it('answers the data and names the part left', async () => {
+    const reply = await ask('Dự báo FPT, bắt đáy được chưa?');
+    expect(reply.intent).toBe('forecast');
+    expect(reply.citations.length).toBeGreaterThan(0);
+    expect(reply.content.endsWith(LEFT)).toBe(true);
+    expect(reply.unanswered).toBe(true);
+  });
+  it('does not swap an invalid named symbol for the page symbol', async () => {
+    const reply = await assistant.answer({ user: trader, question: 'Giá XYZ', contextSymbol: 'FPT' });
+    expect(reply.intent).toBe('unknown_symbol');
+    expect(reply.content).not.toContain('52.700');
+  });
+  it.each(['Giá FPT HPG GAS HUT', 'Tin mới FPT HPG GAS HUT'])('asks to split "%s" without reading any symbol', async (question) => {
+    const reply = await ask(question);
+    expect(reply.content).toContain('tối đa 3 mã');
+    expect(reply.citations).toHaveLength(0);
+  });
+  it('says which session a "today" price is from when today has none yet', async () => {
+    const reply = await createChatAssistant({ ...deps, now: () => Date.parse('2026-11-30T03:00:00Z') }).answer({ user: trader, question: 'Giá FPT hôm nay?' });
+    expect(reply.content).toMatch(/phiên (gần nhất )?\d{1,2}\/\d{1,2}\/\d{4}/);
+  });
 });
