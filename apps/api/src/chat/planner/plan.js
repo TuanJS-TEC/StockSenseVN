@@ -1,0 +1,100 @@
+// QueryPlan: what Bonsai returns for one question (spec 2026-11-30-chat-llm-planner-design §4–5). The model only says
+// which parts the user asked about; the backend checks the plan here and does everything else.
+import { resolveSymbols } from '../question.js';
+
+export const PLAN_VERSION = 'plan-v1';
+export const PROMPT_VERSION = 'prompt-v1';
+export const MAX_ITEMS = 6;
+export const INTENTS = ['forecast', 'price', 'news', 'indicator', 'forecast_explanation', 'faq', 'advice', 'clarify', 'unsupported'];
+export const FAQ_TOPICS = ['band-80', 'volatility-level', 'coverage-v1', 'no-direction'];
+const HORIZONS = { 'T+2': 't2', 'T+5': 't5' };
+const FIELDS = ['intent', 'symbol', 'horizon', 'targets', 'topic'];
+
+export const PLAN_SCHEMA = {
+  name: 'query_plan',
+  strict: true,
+  schema: {
+    type: 'object', additionalProperties: false, required: ['items'],
+    properties: {
+      items: {
+        type: 'array', minItems: 1, maxItems: MAX_ITEMS,
+        items: {
+          type: 'object', additionalProperties: false, required: FIELDS,
+          properties: {
+            intent: { type: 'string', enum: INTENTS },
+            symbol: { type: ['string', 'null'] },
+            horizon: { type: ['string', 'null'], enum: ['T+2', 'T+5', null] },
+            targets: { type: 'array', items: { type: 'integer', minimum: 0 } },
+            topic: { type: ['string', 'null'], enum: [...FAQ_TOPICS, null] },
+          },
+        },
+      },
+    },
+  },
+};
+
+const SYSTEM = `Bạn chuyển một câu hỏi tiếng Việt về cổ phiếu thành kế hoạch truy vấn JSON. Bạn KHÔNG trả lời câu hỏi.
+Mỗi mục trong "items" là MỘT ý người dùng hỏi, theo thứ tự trong câu. Không bỏ ý nào: ý mơ hồ là "clarify", ý ngoài phạm vi là "unsupported".
+
+Định nghĩa intent:
+- forecast: hỏi dải dự báo hoặc giá sau một số phiên (T+2, T+5, "sau 2 phiên", "5 phiên tới", "dải giá", "dự báo").
+- price: hỏi giá, giá đóng cửa, biến động, khối lượng của phiên đã có (hôm nay, phiên gần nhất).
+- news: hỏi tin tức của mã.
+- indicator: hỏi chỉ báo kỹ thuật như RSI, MACD, MA (MA20, MA50), đường trung bình.
+- forecast_explanation: hỏi cách hiểu hoặc lý do liên quan đến dải dự báo (vì sao dải rộng/hẹp, vì sao hai dải khác nhau). "targets" là chỉ số (bắt đầu từ 0) của các mục forecast mà ý này nói tới.
+- faq: hỏi nghĩa một khái niệm của hệ thống, không gắn mã. "topic": band-80 (dải giá, dải 80%, khoảng dự báo), volatility-level (mức biến động), coverage-v1 (độ phủ thực tế của dải), no-direction (vì sao không dự báo tăng/giảm).
+- advice: xin khuyến nghị mua/bán, nên hay không, giá mục tiêu, điểm mua, bắt đáy.
+- clarify: có mã nhưng không rõ muốn xem gì, hoặc muốn xem dữ liệu mà không nêu mã.
+- unsupported: ý ngoài phạm vi (thời tiết, lịch sử công ty...) hoặc kỳ hạn khác T+2/T+5.
+
+Quy tắc:
+- "symbol": mã cổ phiếu viết hoa đúng như người dùng viết (FPT, HPG...). Chỉ dùng mã có trong câu, hoặc "Mã của trang đang xem" khi câu không nêu mã. Không tự thêm mã. Không có mã thì null.
+- "horizon": "T+2" hoặc "T+5" chỉ khi hỏi forecast và nêu kỳ hạn ("sau 2 phiên" = "T+2", "sau 5 phiên"/"tuần tới" = "T+5"); không nêu thì null.
+- Nhiều mã chung một kỳ hạn ("FPT và HPG T+5") thì mỗi mã một mục với cùng kỳ hạn. Mỗi mã một kỳ hạn ("FPT T+2, HPG T+5") thì giữ đúng cặp.
+- Hỏi cả T+2 và T+5 cho một mã thì hai mục forecast.
+- "targets" rỗng cho mọi intent khác forecast_explanation; "topic" null cho mọi intent khác faq.
+
+Ví dụ:
+Câu: "Cho mình xem dải FPT sau 2 phiên, còn HPG sau 5 phiên; giải thích luôn vì sao hai dải khác nhau."
+{"items":[{"intent":"forecast","symbol":"FPT","horizon":"T+2","targets":[],"topic":null},{"intent":"forecast","symbol":"HPG","horizon":"T+5","targets":[],"topic":null},{"intent":"forecast_explanation","symbol":null,"horizon":null,"targets":[0,1],"topic":null}]}
+Câu: "rsi fpt the nao"
+{"items":[{"intent":"indicator","symbol":"FPT","horizon":null,"targets":[],"topic":null}]}
+Câu: "Giá HPG hôm nay và có nên mua không?"
+{"items":[{"intent":"price","symbol":"HPG","horizon":null,"targets":[],"topic":null},{"intent":"advice","symbol":"HPG","horizon":null,"targets":[],"topic":null}]}
+Câu: "SSI thì sao"
+{"items":[{"intent":"clarify","symbol":"SSI","horizon":null,"targets":[],"topic":null}]}`;
+
+export function buildMessages({ question, contextSymbol = null }) {
+  return [
+    { role: 'system', content: SYSTEM },
+    { role: 'user', content: `Mã của trang đang xem: ${contextSymbol ?? 'không có'}\nCâu: ${JSON.stringify(question)}` },
+  ];
+}
+
+const named = (question, symbol) => new RegExp(`(?<![\\p{L}\\p{N}])${symbol}(?![\\p{L}\\p{N}])`, 'u').test(String(question).normalize('NFC').toUpperCase());
+
+// → { ok: true, items } with horizons as t2/t5 and `known` per symbol, or { ok: false, reason }.
+export function validateQueryPlan(raw, { question, contextSymbol = null, known }) {
+  let plan;
+  try { plan = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return { ok: false, reason: 'schema' }; }
+  if (!plan || typeof plan !== 'object' || Object.keys(plan).join() !== 'items' || !Array.isArray(plan.items) || !plan.items.length) return { ok: false, reason: 'schema' };
+  if (plan.items.length > MAX_ITEMS) return { ok: false, reason: 'too_many_items' };
+  const names = resolveSymbols({ text: question, contextSymbol: null, known });
+  const pageAllowed = Boolean(contextSymbol) && !names.symbols.length && !names.unknown.length;
+  const items = [];
+  for (const entry of plan.items) {
+    if (!entry || typeof entry !== 'object' || Object.keys(entry).sort().join() !== [...FIELDS].sort().join()) return { ok: false, reason: 'schema' };
+    const { intent, horizon, targets, topic } = entry;
+    if (!INTENTS.includes(intent) || !(horizon === null || Object.hasOwn(HORIZONS, horizon)) || !Array.isArray(targets)
+      || !targets.every(Number.isInteger) || !(topic === null || FAQ_TOPICS.includes(topic)) || (intent === 'faq') !== (topic !== null)) return { ok: false, reason: 'schema' };
+    if (!(entry.symbol === null || (typeof entry.symbol === 'string' && /^[A-Za-z0-9]{3,5}$/.test(entry.symbol)))) return { ok: false, reason: 'schema' };
+    const symbol = entry.symbol?.toUpperCase() ?? null;
+    if (symbol && !named(question, symbol) && !(pageAllowed && symbol === contextSymbol)) return { ok: false, reason: 'unfounded_symbol' };
+    items.push({ intent, symbol, horizon: horizon ? HORIZONS[horizon] : null, targets, topic, known: !symbol || known.has(symbol) });
+  }
+  for (const [index, entry] of items.entries()) {
+    if (entry.intent !== 'forecast_explanation' && entry.targets.length) return { ok: false, reason: 'bad_target' };
+    if (entry.targets.some((target) => target === index || items[target]?.intent !== 'forecast')) return { ok: false, reason: 'bad_target' };
+  }
+  return { ok: true, items };
+}
