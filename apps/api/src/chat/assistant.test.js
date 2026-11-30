@@ -2,6 +2,7 @@
 // trap questions (orders, unknown symbols, missing data, other users' data) must be refused or answered with NO_DATA.
 import { describe, it, expect } from 'vitest';
 import { createChatAssistant, filterOutput, NO_DATA, REFUSAL } from './assistant.js';
+import { PROMPT_VERSION } from './planner/plan.js';
 
 const bars = (base, count = 60) => Array.from({ length: count }, (_, i) => {
   const close = base + (i % 7) * 100 - 300;
@@ -647,7 +648,7 @@ describe('planner, primary mode: the model plans, the backend checks and answers
     expect(reply.content).toContain('không so trực tiếp');
     expect(reply.content).toContain('không có căn cứ để kết luận nguyên nhân');
     expect(reply.content).not.toMatch(/dải của \w+ rộng hơn/);
-    expect(reply.engine).toBe('planner:bonsai-test@prompt-v1');
+    expect(reply.engine).toBe(`planner:bonsai-test@${PROMPT_VERSION}`);
   });
   it('blocks the whole question when the plan has an advice part', async () => {
     const { bot } = withPlan([row('price', 'HPG'), row('advice', 'HPG')]);
