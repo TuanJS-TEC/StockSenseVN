@@ -371,13 +371,13 @@ export function createChatAssistant(deps) {
       return clause.horizons.length || clause.unsupported.length ? clause.horizons : ['t2', 't5'];
     };
     const unsupported = clauses ? [...new Set(clauses.flatMap((clause) => clause.unsupported))] : whole.unsupported;
-    const wanted = asked.filter((symbol) => horizonsOf(symbol).length);
-    let cards = [];
-    if (wanted.length) {
-      const details = await Promise.all(wanted.map((symbol) => deps.market.symbol(symbol)));
-      const bySymbol = new Map(wanted.map((symbol, i) => [symbol, details[i]]));
-      cards = wanted.flatMap((symbol) => buildCards({ symbols: [symbol], horizons: horizonsOf(symbol), details: bySymbol }));
-    }
+    // Each symbol is read on its own budget: one failing read only makes that symbol's cards unavailable.
+    const reads = await Promise.all(asked.filter((symbol) => horizonsOf(symbol).length)
+      .map(async (symbol) => ({ symbol, read: await withBudget(deps.market.symbol(symbol), adapterTimeoutMs) })));
+    const wanted = reads.filter(({ read }) => read.ok).map(({ symbol }) => symbol);
+    const failed = reads.filter(({ read }) => !read.ok);
+    const bySymbol = new Map(reads.filter(({ read }) => read.ok).map(({ symbol, read }) => [symbol, read.value]));
+    const cards = wanted.flatMap((symbol) => buildCards({ symbols: [symbol], horizons: horizonsOf(symbol), details: bySymbol }));
     const comparisons = [];
     if (cards.length && /\bso sanh\b/.test(norm)) {
       if (asked.length === 2) {
@@ -389,13 +389,14 @@ export function createChatAssistant(deps) {
     const explained = faq?.kind === 'match' ? answerFaq(faq.entry, { allowDrafts: Boolean(deps.faqDrafts) }) : null;
     const citations = [...cards.map(cardCitation), explained?.citation].filter(Boolean);
     const hasBands = cards.some((card) => cardCitation(card));
-    const status = cards.length ? await deps.market.status() : null;
+    const status = cards.length ? await withBudget(deps.market.status(), adapterTimeoutMs).then((read) => (read.ok ? read.value : null)) : null;
     const experimental = status?.state === 'demo' ? 'Lưu ý: đây là dữ liệu dự báo mẫu vì mô hình chưa được triển khai. '
       : status?.state === 'experimental' ? `Lưu ý: ${EXPERIMENTAL_FORECAST_NOTE}. ` : '';
     const content = [
       ...(cards.length && !hasBands ? [NO_DATA] : []),
       ...(fromContext ? [fromPage(asked[0])] : []),
       ...cards.map(renderCard),
+      ...failed.map(({ symbol }) => `Chưa truy xuất được dự báo của ${symbol} lúc này.`),
       ...comparisons,
       ...(explained ? [explained.text] : []),
       ...(hasBands && !explained?.served ? [BAND_NOTE] : []),
@@ -408,7 +409,9 @@ export function createChatAssistant(deps) {
       return { intent: 'forecast', symbol: card.symbol, horizon: card.horizon, status: served ? 'served' : 'missing',
         reasonCode: served ? null : card.status, freshness: served ? (card.status === 'stale' ? 'stale' : 'current') : null,
         sources: served ? [cardCitation(card).ref] : [] };
-    }), ...asked.filter((symbol) => !horizonsOf(symbol).length).map((symbol) => ({ intent: 'forecast', symbol, status: 'unanswered', reasonCode: 'unsupported_horizon' })),
+    }), ...failed.flatMap(({ symbol, read }) => ['t2', 't5'].filter((horizon) => horizonsOf(symbol).includes(horizon))
+      .map((horizon) => ({ intent: 'forecast', symbol, horizon, status: 'unavailable', reasonCode: read.reason }))),
+    ...asked.filter((symbol) => !horizonsOf(symbol).length).map((symbol) => ({ intent: 'forecast', symbol, status: 'unanswered', reasonCode: 'unsupported_horizon' })),
     ...unknown.map((symbol) => ({ intent: 'unknown_symbol', symbol, status: 'missing' }))];
     return result('forecast', content, citations, { items });
   }

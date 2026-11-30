@@ -595,10 +595,17 @@ describe('answer items: one per clause part, six statuses, freshness, overall st
     expect(reply.content).not.toMatch(/không có bài/i);
     expect(reply.overallStatus).toBe('partial');
   });
+  it('keeps the other symbol when one of two forecast reads fails (final review)', async () => {
+    const broken = { ...market, symbol: async (symbol) => { if (symbol === 'HPG') throw new Error('db down'); return market.symbol(symbol); } };
+    const reply = await createChatAssistant({ ...deps, market: broken }).answer({ user: trader, question: 'Dự báo FPT và HPG' });
+    expect(reply.items.map((item) => `${item.symbol} ${item.horizon} ${item.status}`)).toEqual(['FPT t2 served', 'FPT t5 served', 'HPG t2 unavailable', 'HPG t5 unavailable']);
+    expect(reply.content).toContain('Chưa truy xuất được dự báo của HPG lúc này.');
+    expect(reply.overallStatus).toBe('partial');
+  });
   it('keeps the other symbol when one forecast read fails', async () => {
     const broken = { ...market, symbol: async (symbol) => { if (symbol === 'HPG') throw new Error('db down'); return market.symbol(symbol); } };
     const reply = await createChatAssistant({ ...deps, market: broken }).answer({ user: trader, question: 'Giá FPT và dự báo HPG' });
-    expect(reply.items.map((item) => `${item.symbol} ${item.intent} ${item.status}`)).toEqual(['FPT price served', 'HPG forecast unavailable']);
+    expect(reply.items.map((item) => `${item.symbol} ${item.intent} ${item.status}`)).toEqual(['FPT price served', 'HPG forecast unavailable', 'HPG forecast unavailable']);
   });
 });
 
