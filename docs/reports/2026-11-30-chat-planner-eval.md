@@ -4,7 +4,7 @@ Thiết kế: `docs/superpowers/specs/2026-11-30-chat-llm-planner-design.md`. Pl
 (Giai đoạn 2a). **Kết luận ngắn:** trên bộ phát triển 60 câu, Bonsai + backend trả đúng đủ 92% câu, so với 57% của luật,
 không có lỗi ghép mã–kỳ hạn, không lọt lời khuyên, p95 thời gian LLM 2,75 giây. Đạt bốn tiêu chí của spec §10 **trên bộ phát
 triển**. Chưa đủ để bật `primary` cho thử nội bộ: cần chạy lại trên bộ khóa do người khác giữ (prompt đã chỉnh trên chính
-bộ này). `primary` chưa bật mặc định; không bật cho khách.
+bộ này), do admin giữ. `primary` chưa bật mặc định; không bật cho khách.
 
 ## Cấu hình thử
 
@@ -100,7 +100,8 @@ thừa), và bỏ vế giải thích ở cuối câu.
 
 ## Đề xuất tiếp
 
-1. Chủ dự án chỉ định người giữ bộ khóa; chạy `run.mjs` trên bộ đó với `prompt-v2` trước khi bật `primary` cho thử nội bộ.
+1. Người giữ bộ khóa: admin (chỉ định 2026-11-30). Admin soạn bộ khóa và chạy `run.mjs` trên bộ đó với `prompt-v2` trước khi
+   bật `primary` cho thử nội bộ; người viết prompt chỉ nhận bảng điểm tổng.
 2. Backend: khi kế hoạch có mục dữ liệu không mã và câu chỉ nêu đúng một mã, hoặc không nêu mã nào, xử lý ở backend (gắn mã
    duy nhất có căn cứ; hoặc hỏi "mã nào") thay vì fallback về luật. Sửa d48, d51, d53 mà không cần model đúng hơn.
 3. Prompt: giữ mã người dùng viết kể cả khi không biết mã đó (d60).
@@ -113,6 +114,7 @@ thừa), và bỏ vế giải thích ở cuối câu.
 node apps/api/eval/chat-planner/run.mjs                 # baseline + Bonsai, ghi results/<thời điểm>-<prompt>.{json,md}
 node apps/api/eval/chat-planner/run.mjs --baseline-only # không gọi model
 node apps/api/eval/chat-planner/run.mjs --only d31,d36  # vài câu
+node apps/api/eval/chat-planner/run.mjs --set ~/locked/locked-set.json  # bộ khóa của admin, giữ ngoài repo; kết quả ghi cạnh file đó
 # API staging: CHAT_PLANNER=off|shadow|primary (mặc định off; khác off chỉ chạy trên database _staging)
 CHAT_PLANNER=shadow npm run dev:api
 ```

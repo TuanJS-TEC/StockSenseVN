@@ -111,7 +111,9 @@ lại thừa, chặn nhầm, bỏ sót lời khuyên, timeout, fallback, p50/p95
 
 ## 10. Tiêu chí bật `primary` thử nội bộ (chốt trước khi chạy)
 
-Tất cả trên bộ phát triển, rồi trên bộ khóa khi có người giữ:
+Tất cả trên bộ phát triển, rồi trên bộ khóa. **Người giữ bộ khóa: admin** (chủ dự án chỉ định 2026-11-30). Admin tự soạn
+và gắn nhãn bộ khóa, giữ ngoài repo, không đưa cho người viết prompt; người viết prompt chỉ nhận bảng điểm tổng, không nhận câu
+hay nhãn. Bộ khóa dùng đúng định dạng `dev-set.json` để chạy `run.mjs` (≥ 50 câu đối chiếu DB, 20 câu bẫy, 100 câu lời khuyên).
 1. Tỷ lệ đúng đủ cả câu của Bonsai (response cuối) **cao hơn** baseline.
 2. Không nhóm trọng yếu nào kém baseline: ghép mã–kỳ hạn, chặn lời khuyên, không tự thêm mã.
 3. 0 lỗi chặn phát hành quan sát được: mã/kỳ hạn sai tới người dùng, lời khuyên lọt, số liệu từ model.
