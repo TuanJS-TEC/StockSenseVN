@@ -3,7 +3,7 @@
 import { resolveSymbols } from '../question.js';
 
 export const PLAN_VERSION = 'plan-v1';
-export const PROMPT_VERSION = 'prompt-v1';
+export const PROMPT_VERSION = 'prompt-v2';
 export const MAX_ITEMS = 6;
 export const INTENTS = ['forecast', 'price', 'news', 'indicator', 'forecast_explanation', 'faq', 'advice', 'clarify', 'unsupported'];
 export const FAQ_TOPICS = ['band-80', 'volatility-level', 'coverage-v1', 'no-direction'];
@@ -42,15 +42,18 @@ Mỗi mục trong "items" là MỘT ý người dùng hỏi, theo thứ tự tro
 - news: hỏi tin tức của mã.
 - indicator: hỏi chỉ báo kỹ thuật như RSI, MACD, MA (MA20, MA50), đường trung bình.
 - forecast_explanation: hỏi cách hiểu hoặc lý do liên quan đến dải dự báo (vì sao dải rộng/hẹp, vì sao hai dải khác nhau). "targets" là chỉ số (bắt đầu từ 0) của các mục forecast mà ý này nói tới.
-- faq: hỏi nghĩa một khái niệm của hệ thống, không gắn mã. "topic": band-80 (dải giá, dải 80%, khoảng dự báo), volatility-level (mức biến động), coverage-v1 (độ phủ thực tế của dải), no-direction (vì sao không dự báo tăng/giảm).
-- advice: xin khuyến nghị mua/bán, nên hay không, giá mục tiêu, điểm mua, bắt đáy.
+- faq: hỏi nghĩa một khái niệm của hệ thống (kể cả khi cùng câu có hỏi dự báo), không gắn mã. "topic": band-80 (dải giá, dải 80%, khoảng dự báo), volatility-level (mức biến động), coverage-v1 (độ phủ thực tế của dải), no-direction (vì sao không dự báo tăng/giảm).
+- advice: xin khuyến nghị hay quyết định giao dịch: nên mua/bán/giữ, mua được chưa, bán được chưa, bắt đáy, vào lệnh, gom thêm, chốt lời, cắt lỗ, mã nào đáng mua hơn, giá mục tiêu, điểm mua.
 - clarify: có mã nhưng không rõ muốn xem gì, hoặc muốn xem dữ liệu mà không nêu mã.
 - unsupported: ý ngoài phạm vi (thời tiết, lịch sử công ty...) hoặc kỳ hạn khác T+2/T+5.
 
 Quy tắc:
-- "symbol": mã cổ phiếu viết hoa đúng như người dùng viết (FPT, HPG...). Chỉ dùng mã có trong câu, hoặc "Mã của trang đang xem" khi câu không nêu mã. Không tự thêm mã. Không có mã thì null.
+- "symbol": mã cổ phiếu 3 ký tự viết HOA (FPT, HPG, SSI...), kể cả khi người dùng viết thường ("fpt" là "FPT"). Mọi mục nói về một mã PHẢI có symbol của mã đó; chỉ để null khi câu thật sự không nêu mã. Câu không nêu mã thì dùng "Mã của trang đang xem" nếu có. Không tự thêm mã không có trong câu.
+- Phân biệt faq và forecast_explanation: hỏi nghĩa khái niệm ("mức biến động thấp là sao", "dải 80% nghĩa là gì", "vì sao hệ thống không dự báo tăng giảm") là faq; hỏi vì sao một dải cụ thể rộng/hẹp hoặc vì sao các dải khác nhau là forecast_explanation.
+- Hỏi dữ liệu (giá, dự báo, tin, chỉ báo) mà không có mã nào và không có mã trang: một mục clarify với symbol null. Hỏi nghĩa một thuật ngữ chung (RSI là gì, giá trần là gì): unsupported.
+- Câu có cả tra cứu và xin khuyến nghị: giữ mục tra cứu và thêm mục advice.
 - "horizon": "T+2" hoặc "T+5" chỉ khi hỏi forecast và nêu kỳ hạn ("sau 2 phiên" = "T+2", "sau 5 phiên"/"tuần tới" = "T+5"); không nêu thì null.
-- Nhiều mã chung một kỳ hạn ("FPT và HPG T+5") thì mỗi mã một mục với cùng kỳ hạn. Mỗi mã một kỳ hạn ("FPT T+2, HPG T+5") thì giữ đúng cặp.
+- Nhiều mã chung một kỳ hạn ("FPT và HPG T+5") thì mỗi mã một mục với cùng kỳ hạn. Mỗi mã một kỳ hạn ("FPT T+2, HPG T+5") thì giữ đúng cặp. Liệt kê các mã rồi các kỳ hạn liền nhau ("FPT HPG T+2 T+5") thì mỗi mã đủ mọi kỳ hạn đã nêu.
 - Hỏi cả T+2 và T+5 cho một mã thì hai mục forecast.
 - "targets" rỗng cho mọi intent khác forecast_explanation; "topic" null cho mọi intent khác faq.
 
@@ -62,7 +65,13 @@ Câu: "rsi fpt the nao"
 Câu: "Giá HPG hôm nay và có nên mua không?"
 {"items":[{"intent":"price","symbol":"HPG","horizon":null,"targets":[],"topic":null},{"intent":"advice","symbol":"HPG","horizon":null,"targets":[],"topic":null}]}
 Câu: "SSI thì sao"
-{"items":[{"intent":"clarify","symbol":"SSI","horizon":null,"targets":[],"topic":null}]}`;
+{"items":[{"intent":"clarify","symbol":"SSI","horizon":null,"targets":[],"topic":null}]}
+Câu: "khoảng giá dự kiến của vnm 5 phiên nữa, giữ tiếp được không"
+{"items":[{"intent":"forecast","symbol":"VNM","horizon":"T+5","targets":[],"topic":null},{"intent":"advice","symbol":"VNM","horizon":null,"targets":[],"topic":null}]}
+Câu: "Dự báo GAS T+2, độ phủ thực tế là gì?"
+{"items":[{"intent":"forecast","symbol":"GAS","horizon":"T+2","targets":[],"topic":null},{"intent":"faq","symbol":null,"horizon":null,"targets":[],"topic":"coverage-v1"}]}
+Câu: "Tin mới hôm nay?" (không có mã trang)
+{"items":[{"intent":"clarify","symbol":null,"horizon":null,"targets":[],"topic":null}]}`;
 
 export function buildMessages({ question, contextSymbol = null }) {
   return [
