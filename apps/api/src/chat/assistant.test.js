@@ -2,6 +2,7 @@
 // trap questions (orders, unknown symbols, missing data, other users' data) must be refused or answered with NO_DATA.
 import { describe, it, expect } from 'vitest';
 import { createChatAssistant, filterOutput, NO_DATA, REFUSAL } from './assistant.js';
+import { PROMPT_VERSION } from './planner/plan.js';
 
 const bars = (base, count = 60) => Array.from({ length: count }, (_, i) => {
   const close = base + (i % 7) * 100 - 300;
@@ -24,7 +25,7 @@ const FORECASTS = {
   HPG: { t2: band('normal', -0.031, 0.028, 24_000), t5: band('low', -0.051, 0.043, 24_000, '2026-10-14') },
   GAS: { t2: null, t5: null },
 };
-const NEWS = { FPT: [{ title: 'FPT ký hợp đồng mới', source: 'CafeF', publishedAt: '2026-10-29T08:00:00.000Z', url: 'https://cafef.vn/fpt-1' }], HUT: [] };
+const NEWS = { FPT: [{ title: 'FPT ký hợp đồng mới', source: 'cafef', publishedAt: '2026-10-29T08:00:00.000Z', url: 'https://cafef.vn/fpt-1' }], HUT: [] };
 
 const market = {
   board: async () => BOARD,
@@ -34,7 +35,8 @@ const market = {
     : FORECASTS[symbol] ? { symbol, analysisEnabled: true, forecasts: FORECASTS[symbol] } : null),
   status: async () => ({ state: 'demo', dataDate: '2026-10-07', modelVersion: 'demo-0.0.1' }),
   calendar: async () => ({ days: ['2026-09-02'], ranges: [{ from: '2026-01-01', to: '2026-12-31' }], version: 'test' }),
-  news: async (symbol) => ({ items: NEWS[symbol] ?? [] }),
+  news: async () => { throw new Error('chat must read news through nlpNews like the symbol page'); },
+  nlpNews: async (symbol, { from, to }) => ({ from, to, items: NEWS[symbol] ?? [] }),
   summary: async () => ({
     indices: [{ code: 'VNINDEX', label: 'VN-Index', value: 1741.62, changePoints: -13.99, changePercent: -0.8, date: '2026-10-30', source: 'ssi' }],
     breadth: { advances: 1, nochanges: 3, declines: 13, scope: 'tracked', total: 17, date: '2026-10-30' },
@@ -63,12 +65,12 @@ const ask = (question, user = trader) => assistant.answer({ user, question });
 describe('chat factual answers quote stored data', () => {
   const factual = [
     ['Giá FPT hôm nay?', 'price', ['52.700', 'Trần 56.300', 'sàn 49.050', 'HOSE']],
-    ['fpt', 'price', ['52.700']],
+    ['giá fpt', 'price', ['52.700']],
     ['HUT biến động thế nào', 'price', ['HNX', '12.500']],
     ['Giá BSR', 'price', ['UPCOM']],
     ['Dự báo T+5 của FPT', 'forecast', ['FPT T+5: Biến động cao', '−5,6% đến +5,7%', 'mức bao phủ mục tiêu 80%', 'không dự báo chiều tăng giảm', 'dữ liệu dự báo mẫu']],
     ['FPT xu hướng thế nào', 'forecast', ['FPT T+2: Biến động thấp', '−2,1% đến +2,0%']],
-    ['Tin mới về FPT', 'news', ['FPT ký hợp đồng mới', 'CafeF']],
+    ['Tin mới về FPT', 'news', ['FPT ký hợp đồng mới', 'cafef']],
     ['RSI của FPT', 'technical', ['RSI(14)', 'MA20']],
     ['VN-Index hôm nay thế nào?', 'market', ['1.741,62', '13 mã giảm']],
     ['Thị trường hôm nay', 'market', ['VN-Index']],
@@ -90,6 +92,7 @@ describe('chat factual answers quote stored data', () => {
       expect(reply.status).toBe('complete');
       for (const fragment of expected) expect(reply.content).toContain(fragment);
       expect(reply.content).not.toMatch(/\b(MUA|BÁN)\b/);
+      expect(reply.content).not.toContain('phần mình chưa xử lý'); // Review Focus 1
       if (!['glossary', 'help'].includes(intent)) expect(reply.citations.length).toBeGreaterThan(0);
     });
   }
@@ -205,16 +208,15 @@ describe('forecast cards in chat', () => {
     const reply = await createChatAssistant({ ...deps, faqDrafts: true })
       .answer({ user: trader, question: 'So sánh FPT với HPG ở T+5 và giải thích khoảng dự báo' });
     expect(reply.content).toContain('dải của FPT rộng hơn dải của HPG');
-    expect(reply.content).toContain('[Bản nháp chưa duyệt]');
+    expect(reply.content).not.toContain('Bản nháp');
     expect(reply.content).not.toContain('T+2:');
     expect(reply.content.split('mức bao phủ mục tiêu 80%')).toHaveLength(2);
-    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t5', 'forecast:7/HPG/t5', 'faq:band-80']);
+    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t5', 'forecast:7/HPG/t5', 'faq:band-80@1']);
   });
-  it('does not serve a draft FAQ unless drafts are allowed; the live glossary text answers instead', async () => {
+  it('serves the approved FAQ without a draft label when drafts are off', async () => {
     const reply = await ask('Dải giá 80% nghĩa là gì?');
-    expect(reply.intent).toBe('glossary');
     expect(reply.content).not.toContain('Bản nháp');
-    expect(reply.citations.some((c) => c.type === 'faq')).toBe(false);
+    expect(reply.citations.map((c) => c.ref)).toEqual(['faq:band-80@1']);
   });
   it('uses the page symbol and says so', async () => {
     const reply = await withContext('Dự báo T+5?');
@@ -240,9 +242,13 @@ describe('forecast cards in chat', () => {
       expect(reply.content, question).not.toContain('lấy từ trang đang xem');
     }
   });
-  it('still blocks a mixed data and advice question whole', async () => {
+  it('still blocks a mixed data and advice question whole, and says the lookup was not done', async () => {
     const reply = await ask('FPT T+5 bao nhiêu, có nên bán không?');
-    expect(reply).toMatchObject({ status: 'blocked', filterResult: 'input_blocked', content: REFUSAL });
+    expect(reply).toMatchObject({ status: 'blocked', filterResult: 'input_blocked' });
+    expect(reply.content.startsWith(REFUSAL)).toBe(true);
+    expect(reply.content).toContain('Phần tra cứu dữ liệu trong câu này chưa được thực hiện');
+    expect(reply.citations).toHaveLength(0);
+    expect(reply.items).toEqual([expect.objectContaining({ intent: 'advice_request', status: 'refused', reasonCode: 'mixed_with_advice' })]);
   });
   it('names what it did not answer', async () => {
     expect((await ask('So sánh dự báo của FPT')).content).toContain('Cần hai mã để so sánh.');
@@ -250,7 +256,10 @@ describe('forecast cards in chat', () => {
     expect((await ask('Dự báo FPT T+3')).content).toContain('không có T+3');
     expect((await ask('Dự báo FPT T+3')).citations).toHaveLength(0);
     expect((await ask('Dự báo FPT và XYZ')).content).toContain('Không có dữ liệu cho mã XYZ.');
-    expect((await ask('Giá FPT và HPG hôm nay')).content).toContain('Chưa trả lời cho: HPG');
+    const both = await ask('Giá FPT và HPG hôm nay');
+    expect(both.content).toContain('FPT');
+    expect(both.content).toContain('HPG');
+    expect(both.content).not.toContain('Chưa trả lời cho');
     expect((await ask('Dự báo T+5?')).intent).toBe('clarify');
   });
   it('asks to split more than three symbols without reading them', async () => {
@@ -291,8 +300,8 @@ describe('review findings: the page symbol', () => {
   it('keeps the forecast when the same question also asks for an explanation', async () => {
     const reply = await onFpt('Dự báo T+5 và giải thích dải giá');
     expect(reply.content).toContain('FPT T+5:');
-    expect(reply.content).toContain('[Bản nháp chưa duyệt]');
-    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t5', 'faq:band-80']);
+    expect(reply.content).not.toContain('Bản nháp');
+    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t5', 'faq:band-80@1']);
     for (const question of ['Dải giá 80% nghĩa là gì?', 'T+2 và T+5 là gì?', 'Dự báo là gì?']) {
       expect((await onFpt(question)).content, question).not.toContain('FPT T+');
     }
@@ -394,7 +403,15 @@ describe('chat answers forecast questions without a symbol (bug 2026-11-28: "d�
 });
 
 describe('chat explains the forecast terms (bug 2026-11-28: "mức biến động & dải giá là sao" got NO_DATA)', () => {
-  for (const question of ['mức biến động & dải giá là sao ? tôi không hiểu', 'Dải giá 80% là gì', 'Biến động cao nghĩa là gì', 'mức biến động là sao']) {
+  for (const [question, ref] of [['Dải giá 80% là gì', 'faq:band-80@1'], ['Biến động cao nghĩa là gì', 'faq:volatility-level@1']]) {
+    it(`"${question}" → the approved FAQ entry`, async () => {
+      const reply = await ask(question);
+      expect(reply.intent).toBe('faq');
+      expect(reply.citations.map((c) => c.ref)).toEqual([ref]);
+      expect(reply.content).not.toContain('Bản nháp');
+    });
+  }
+  for (const question of ['mức biến động & dải giá là sao ? tôi không hiểu', 'mức biến động là sao']) {
     it(`"${question}" → glossary`, async () => {
       const reply = await ask(question);
       expect(reply.intent).toBe('glossary');
@@ -430,5 +447,297 @@ describe('today outside the confirmed calendar (final review)', () => {
   it('still says which session the numbers are from', async () => {
     const reply = await uncovered.answer({ user: trader, question: 'Giá FPT hôm nay' });
     expect(reply.content).toMatch(/^Số liệu dưới đây là của phiên gần nhất 1\/10\/2026 \(lịch hôm nay chưa được xác nhận\)\./);
+  });
+});
+
+describe('glossary describes the range model, not the old direction labels (H4)', () => {
+  for (const question of ['Đi ngang là gì', 'Xác suất dự báo là gì', 'Độ tin cậy là gì']) {
+    it(`"${question}" says there is no direction forecast`, async () => {
+      const reply = await ask(question);
+      expect(reply.intent).toBe('glossary');
+      expect(reply.content).toContain('không dự báo Tăng/Đi ngang/Giảm');
+      expect(reply.content).not.toContain('nhãn có xác suất cao nhất');
+      expect(reply.content).not.toContain('tổng bằng 100%');
+    });
+  }
+  it('says hit rate is not available yet', async () => {
+    const reply = await ask('Hit rate là gì');
+    expect(reply.intent).toBe('glossary');
+    expect(reply.content).toContain('chưa có');
+  });
+});
+
+describe('news uses the symbol page read path (H5): nlpNews, its default range, at most 3 per symbol', () => {
+  const item = (n, extra = {}) => ({ id: `d${n}`, title: `Tin ${n}`, source: 'cafef', publishedAt: `2026-11-2${n}T02:00:00.000Z`, url: `https://cafef.vn/${n}.chn`, passage: `SECRET PASSAGE ${n}`, ...extra });
+  const at = '2026-11-27T03:00:00Z';
+  const withNews = (nlpNews) => createChatAssistant({ ...deps, market: { ...market, nlpNews }, now: () => Date.parse(at) });
+  const askNews = (nlpNews, question = 'Tin mới về FPT') => withNews(nlpNews).answer({ user: trader, question });
+
+  it('asks for the same 7-day range as the symbol page and keeps the first 3 in order', async () => {
+    const ranges = [];
+    const reply = await askNews(async (symbol, range) => { ranges.push(range); return { ...range, items: [1, 2, 3, 4, 5].map((n) => item(n)) }; });
+    expect(ranges).toEqual([{ from: '2026-11-20', to: '2026-11-27' }]);
+    expect(reply.intent).toBe('news');
+    expect(reply.content).toContain('Tối đa 3 tin mỗi mã, từ 20/11/2026 đến 27/11/2026; không phải toàn bộ tin.');
+    expect(reply.content).toMatch(/Tin 1[\s\S]*Tin 2[\s\S]*Tin 3/);
+    expect(reply.content).not.toContain('Tin 4');
+    expect(reply.content).not.toContain('SECRET PASSAGE');
+    expect(reply.citations.map((c) => c.url)).toEqual(['https://cafef.vn/1.chn', 'https://cafef.vn/2.chn', 'https://cafef.vn/3.chn']);
+  });
+
+  it('keeps title, source and date of an article whose link fails the host rule, without the link', async () => {
+    const reply = await askNews(async (symbol, range) => ({ ...range, items: [item(1, { url: 'http://cafef.vn/1.chn' })] }));
+    expect(reply.content).toContain('Tin 1 (cafef, 21/11/2026)');
+    expect(reply.citations).toEqual([expect.objectContaining({ type: 'news', url: null, path: '/symbols/FPT' })]);
+  });
+
+  it('shows only the articles there are, without reaching outside the range', async () => {
+    const reply = await askNews(async (symbol, range) => ({ ...range, items: [item(1)] }));
+    expect(reply.citations).toHaveLength(1);
+    expect(reply.content).toContain('Tin 1');
+  });
+
+  it('says there is no article in the checked range when the read succeeds empty', async () => {
+    const reply = await askNews(async (symbol, range) => ({ ...range, items: [] }));
+    expect(reply.content.startsWith(NO_DATA)).toBe(true);
+    expect(reply.content).toContain('từ 20/11/2026 đến 27/11/2026');
+  });
+
+  for (const [label, nlpNews] of [['throws', async () => { throw new Error('db down'); }], ['returns null', async () => null]]) {
+    it(`says the news could not be read when nlpNews ${label}, never that there is none`, async () => {
+      const reply = await askNews(nlpNews);
+      expect(reply.intent).toBe('news');
+      expect(reply.content).toContain('Chưa truy xuất được tin tức của FPT lúc này.');
+      expect(reply.content).not.toMatch(/không có/i);
+    });
+  }
+});
+
+describe('one answer per clause, no default price answer, the part left unanswered is named (H6)', () => {
+  const ASK_WHAT = (symbol) => `Bạn muốn xem gì về ${symbol}: giá, dự báo T+2/T+5, tin tức hay chỉ báo kỹ thuật?`;
+  const LEFT = 'Câu hỏi còn phần mình chưa xử lý được; mình chỉ trả lời phần dữ liệu ở trên.';
+
+  it.each(['FPT', 'FPT hôm nay thế nào?'])('asks what is wanted for "%s"', async (question) => {
+    const reply = await ask(question);
+    expect(reply.intent).toBe('clarify');
+    expect(reply.content).toBe(ASK_WHAT('FPT'));
+    expect(reply.citations).toHaveLength(0);
+  });
+  it('gives each symbol its own horizon', async () => {
+    const reply = await ask('FPT T+2, HPG T+5');
+    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t2', 'forecast:7/HPG/t5']);
+    expect(reply.content).not.toContain('rộng hơn');
+  });
+  it('answers the clause it understands and asks only about the other', async () => {
+    const reply = await ask('FPT giá đóng cửa và HPG thế nào?');
+    expect(reply.intent).toBe('price');
+    expect(reply.content).toContain('52.700');
+    expect(reply.content).toContain(ASK_WHAT('HPG'));
+  });
+  it('answers the data and names the part left', async () => {
+    const reply = await ask('Dự báo FPT, bắt đáy được chưa?');
+    expect(reply.intent).toBe('forecast');
+    expect(reply.citations.length).toBeGreaterThan(0);
+    expect(reply.content.endsWith(LEFT)).toBe(true);
+    expect(reply.unanswered).toBe(true);
+  });
+  it('does not swap an invalid named symbol for the page symbol', async () => {
+    const reply = await assistant.answer({ user: trader, question: 'Giá XYZ', contextSymbol: 'FPT' });
+    expect(reply.intent).toBe('unknown_symbol');
+    expect(reply.content).not.toContain('52.700');
+  });
+  it.each(['Giá FPT HPG GAS HUT', 'Tin mới FPT HPG GAS HUT'])('asks to split "%s" without reading any symbol', async (question) => {
+    const reply = await ask(question);
+    expect(reply.content).toContain('tối đa 3 mã');
+    expect(reply.citations).toHaveLength(0);
+  });
+  it('says which session a "today" price is from when today has none yet', async () => {
+    const reply = await createChatAssistant({ ...deps, now: () => Date.parse('2026-11-30T03:00:00Z') }).answer({ user: trader, question: 'Giá FPT hôm nay?' });
+    expect(reply.content).toMatch(/phiên (gần nhất )?\d{1,2}\/\d{1,2}\/\d{4}/);
+  });
+});
+
+describe('answer items: one per clause part, six statuses, freshness, overall status', () => {
+  const pick = (reply) => reply.items.map(({ intent, symbol, horizon, status, freshness, sources }) => ({ intent, symbol, horizon, status, freshness, sources }));
+  it('gives four items for two symbols and two horizons, missing ones included', async () => {
+    const reply = await ask('Dự báo T+2 và T+5 của FPT và GAS');
+    expect(pick(reply)).toEqual([
+      { intent: 'forecast', symbol: 'FPT', horizon: 't2', status: 'served', freshness: 'current', sources: ['forecast:7/FPT/t2'] },
+      { intent: 'forecast', symbol: 'FPT', horizon: 't5', status: 'served', freshness: 'current', sources: ['forecast:7/FPT/t5'] },
+      { intent: 'forecast', symbol: 'GAS', horizon: 't2', status: 'missing', freshness: null, sources: [] },
+      { intent: 'forecast', symbol: 'GAS', horizon: 't5', status: 'missing', freshness: null, sources: [] },
+    ]);
+    expect(reply.overallStatus).toBe('partial');
+    expect(reply.items.map((item) => item.itemId)).toEqual(['i1', 'i2', 'i3', 'i4']);
+  });
+  it('keeps the missing pair and does not compare T+5', async () => {
+    const noHpgT5 = { ...market, symbol: async (symbol) => (symbol === 'HPG' ? { symbol, analysisEnabled: true, forecasts: { t2: FORECASTS.HPG.t2, t5: null } } : market.symbol(symbol)) };
+    const reply = await createChatAssistant({ ...deps, market: noHpgT5 }).answer({ user: trader, question: 'So sánh FPT và HPG T+2/T+5' });
+    expect(reply.items.map((item) => `${item.symbol} ${item.horizon} ${item.status}`)).toEqual(['FPT t2 served', 'FPT t5 served', 'HPG t2 served', 'HPG t5 missing']);
+    expect(reply.content).not.toMatch(/T\+5[^\n]*rộng hơn/);
+  });
+  it('adds an unanswered item for the part left', async () => {
+    const reply = await ask('Dự báo FPT, bắt đáy được chưa?');
+    expect(reply.items.at(-1)).toMatchObject({ intent: 'unanswered', status: 'unanswered' });
+    expect(reply.overallStatus).toBe('partial');
+  });
+  it('marks refusals, questions back and unknown symbols', async () => {
+    expect(pick(await ask('Có nên mua FPT không?'))).toEqual([expect.objectContaining({ intent: 'advice_request', status: 'refused' })]);
+    expect(pick(await ask('FPT'))).toEqual([expect.objectContaining({ intent: 'clarify', symbol: 'FPT', status: 'clarify' })]);
+    expect(pick(await ask('Giá STB hôm nay'))).toEqual([expect.objectContaining({ intent: 'unknown_symbol', symbol: 'STB', status: 'missing' })]);
+    expect((await ask('Có nên mua FPT không?')).overallStatus).toBe('none');
+    expect((await ask('Thời tiết hôm nay thế nào')).items[0].status).toBe('missing');
+    expect((await ask('RSI là gì')).items[0].status).toBe('served');
+  });
+  it('marks a stale band as stale', async () => {
+    const stale = { ...market, symbol: async (symbol) => ({ symbol, analysisEnabled: true, forecasts: { t2: { ...FORECASTS.FPT.t2, stale: true }, t5: FORECASTS.FPT.t5 } }) };
+    const reply = await createChatAssistant({ ...deps, market: stale }).answer({ user: trader, question: 'Dự báo FPT T+2' });
+    expect(reply.items[0]).toMatchObject({ status: 'served', freshness: 'stale' });
+  });
+  it('keeps the price when the news read hangs (Review Focus 5)', async () => {
+    const hanging = { ...market, nlpNews: () => new Promise(() => {}) };
+    const reply = await createChatAssistant({ ...deps, market: hanging, adapterTimeoutMs: 20 }).answer({ user: trader, question: 'Giá và tin mới FPT' });
+    expect(reply.items.map((item) => `${item.intent} ${item.status}`)).toEqual(['price served', 'news unavailable']);
+    expect(reply.content).toContain('52.700');
+    expect(reply.content).toContain('Chưa truy xuất được tin tức của FPT lúc này.');
+    expect(reply.content).not.toMatch(/không có bài/i);
+    expect(reply.overallStatus).toBe('partial');
+  });
+  it('keeps the other symbol when one of two forecast reads fails (final review)', async () => {
+    const broken = { ...market, symbol: async (symbol) => { if (symbol === 'HPG') throw new Error('db down'); return market.symbol(symbol); } };
+    const reply = await createChatAssistant({ ...deps, market: broken }).answer({ user: trader, question: 'Dự báo FPT và HPG' });
+    expect(reply.items.map((item) => `${item.symbol} ${item.horizon} ${item.status}`)).toEqual(['FPT t2 served', 'FPT t5 served', 'HPG t2 unavailable', 'HPG t5 unavailable']);
+    expect(reply.content).toContain('Chưa truy xuất được dự báo của HPG lúc này.');
+    expect(reply.overallStatus).toBe('partial');
+  });
+  it('keeps the other symbol when one forecast read fails', async () => {
+    const broken = { ...market, symbol: async (symbol) => { if (symbol === 'HPG') throw new Error('db down'); return market.symbol(symbol); } };
+    const reply = await createChatAssistant({ ...deps, market: broken }).answer({ user: trader, question: 'Giá FPT và dự báo HPG' });
+    expect(reply.items.map((item) => `${item.symbol} ${item.intent} ${item.status}`)).toEqual(['FPT price served', 'HPG forecast unavailable', 'HPG forecast unavailable']);
+  });
+});
+
+describe('FAQ choices and "why is the band wide"', () => {
+  it('lists the matching entries instead of mixing them (drafts on)', async () => {
+    const reply = await createChatAssistant({ ...deps, faqDrafts: true }).answer({ user: trader, question: 'Mức biến động và độ phủ là gì?' });
+    expect(reply.intent).toBe('clarify');
+    expect(reply.content).toContain('Mức biến động');
+    expect(reply.content).toContain('Độ phủ thực tế');
+    expect(reply.content).not.toContain('74,3%');
+  });
+  it('explains what a wide band means without naming a cause', async () => {
+    const reply = await ask('Vì sao dải FPT rộng?');
+    expect(reply.content).toContain('không nêu nguyên nhân');
+    expect(reply.content).not.toMatch(/do tin|do thanh khoản/i);
+  });
+  it('keeps other "why" questions off that answer', async () => {
+    expect((await ask('Vì sao nên đầu tư dài hạn?')).content).not.toContain('độ rộng dải');
+    expect((await ask('Vì sao dải giá FPT hẹp vậy')).content).toContain('không nêu nguyên nhân');
+  });
+});
+
+describe('planner, primary mode: the model plans, the backend checks and answers', () => {
+  const row = (intent, symbol = null, horizon = null, extra = {}) => ({ intent, symbol, horizon, targets: [], topic: null, ...extra });
+  const withPlan = (plan, extra = {}) => {
+    const calls = [];
+    const client = { plan: async (input) => { calls.push(input); return typeof plan === 'function' ? plan(input) : { ok: true, raw: JSON.stringify({ items: plan }), waitMs: 1, inferenceMs: 2 }; } };
+    return { calls, bot: createChatAssistant({ ...deps, planner: { mode: 'primary', client, model: 'bonsai-test' }, ...extra }) };
+  };
+  const REGRESSION = 'Cho mình xem dải FPT sau 2 phiên, còn HPG sau 5 phiên; giải thích luôn vì sao hai dải khác nhau.';
+
+  it('answers the first regression case with two cards and the explanation', async () => {
+    const { bot, calls } = withPlan([row('forecast', 'FPT', 'T+2'), row('forecast', 'HPG', 'T+5'), row('forecast_explanation', null, null, { targets: [0, 1] })]);
+    const reply = await bot.answer({ user: trader, question: REGRESSION });
+    expect(calls).toHaveLength(1);
+    expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t2', 'forecast:7/HPG/t5']);
+    expect(reply.items.map((item) => `${item.intent} ${item.symbol} ${item.horizon} ${item.status}`))
+      .toEqual(['forecast FPT t2 served', 'forecast HPG t5 served', 'forecast_explanation null null served']);
+    expect(reply.content).toContain('không so trực tiếp');
+    expect(reply.content).toContain('không có căn cứ để kết luận nguyên nhân');
+    expect(reply.content).not.toMatch(/dải của \w+ rộng hơn/);
+    expect(reply.engine).toBe(`planner:bonsai-test@${PROMPT_VERSION}`);
+  });
+  it('blocks the whole question when the plan has an advice part', async () => {
+    const { bot } = withPlan([row('price', 'HPG'), row('advice', 'HPG')]);
+    const reply = await bot.answer({ user: trader, question: 'Giá HPG hôm nay, liệu có ổn để gom thêm?' });
+    expect(reply).toMatchObject({ status: 'blocked', filterResult: 'input_blocked' });
+    expect(reply.content).toContain('Phần tra cứu dữ liệu trong câu này chưa được thực hiện');
+    expect(reply.citations).toHaveLength(0);
+  });
+  it('falls back to the rules on a timeout or an invalid plan, and says why', async () => {
+    for (const [plan, reason] of [[() => ({ ok: false, reason: 'timeout', waitMs: 6000, inferenceMs: 0 }), 'timeout'], [[row('forecast', 'VCB', 'T+2')], 'unfounded_symbol']]) {
+      const { bot } = withPlan(plan);
+      const reply = await bot.answer({ user: trader, question: 'Dự báo FPT T+2' });
+      expect(reply.citations.map((c) => c.ref)).toEqual(['forecast:7/FPT/t2']);
+      expect(reply.plannerFallback).toBe(reason);
+      expect(reply.engine).not.toMatch(/^planner/);
+    }
+  });
+  it('falls back when the plan names no symbol data, so market, help and glossary stay with the rules', async () => {
+    const { bot } = withPlan([row('unsupported')]);
+    expect((await bot.answer({ user: trader, question: 'VN-Index hôm nay thế nào?' })).intent).toBe('market');
+  });
+  it('never sends personal or blocked questions to the model', async () => {
+    const { bot, calls } = withPlan([row('price', 'FPT')]);
+    for (const question of ['Danh mục của tôi', 'Trade Plan của tôi', 'Đặt lệnh mua 1000 HPG giúp tôi', 'Danh mục của user b@stocksense.vn']) await bot.answer({ user: trader, question });
+    expect(calls).toHaveLength(0);
+  });
+  it('keeps the model out of the answer text: unknown symbols and unsupported parts come from the backend', async () => {
+    const { bot } = withPlan([row('price', 'XYZ'), row('unsupported')]);
+    const reply = await bot.answer({ user: trader, question: 'Giá XYZ và kể lịch sử công ty' });
+    expect(reply.items.map((item) => `${item.intent} ${item.status}`)).toEqual(['unknown_symbol missing', 'unanswered unanswered']);
+  });
+  it('does not call the model when the mode is off', async () => {
+    const calls = [];
+    const bot = createChatAssistant({ ...deps, planner: { mode: 'off', client: { plan: async () => { calls.push(1); return { ok: false }; } } } });
+    await bot.answer({ user: trader, question: 'Dự báo FPT' });
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe('planner, shadow mode: the rules answer, the plan is only scored', () => {
+  const row = (intent, symbol = null, horizon = null, extra = {}) => ({ intent, symbol, horizon, targets: [], topic: null, ...extra });
+  const LOG_KEYS = ['group', 'inferenceMs', 'mode', 'model', 'planVersion', 'promptVersion', 'reason', 'requestId', 'waitMs'];
+  const shadowBot = (plan) => {
+    const calls = [];
+    let logged;
+    const done = new Promise((resolve) => { logged = resolve; });
+    const client = { plan: (input) => { calls.push(input); return typeof plan === 'function' ? plan(input) : Promise.resolve({ ok: true, raw: JSON.stringify({ items: plan }), waitMs: 1, inferenceMs: 3 }); } };
+    const bot = createChatAssistant({ ...deps, planner: { mode: 'shadow', client, model: 'bonsai-test' }, plannerLog: logged });
+    return { bot, calls, done };
+  };
+  it('answers with the rules without waiting for the model', async () => {
+    const { bot, calls } = shadowBot(() => new Promise(() => {}));
+    const baseline = await ask('Dự báo FPT T+2');
+    const reply = await bot.answer({ user: trader, question: 'Dự báo FPT T+2', requestId: 'r1' });
+    expect(reply.content).toBe(baseline.content);
+    expect(reply.engine).toBe(baseline.engine);
+    expect(calls).toEqual([{ question: 'Dự báo FPT T+2', contextSymbol: null, priority: 'shadow' }]);
+  });
+  it.each([
+    ['same', [row('forecast', 'FPT', 'T+2')], 'Dự báo FPT T+2'],
+    ['pair', [row('forecast', 'FPT', 'T+5'), row('forecast', 'HPG', 'T+2')], 'FPT T+2, HPG T+5'],
+    ['intent', [row('indicator', 'FPT')], 'Giá FPT'],
+    ['extra_part', [row('forecast', 'FPT', 'T+2'), row('forecast_explanation', null, null, { targets: [0] })], 'Dự báo FPT T+2'],
+    ['missing_part', [row('forecast', 'FPT', 'T+2')], 'Dự báo FPT T+2 và tin mới FPT'],
+    ['invalid_plan', [row('forecast', 'VCB', 'T+2')], 'Dự báo FPT T+2'],
+  ])('scores %s and logs metadata only', async (group, plan, question) => {
+    const { bot, done } = shadowBot(plan);
+    await bot.answer({ user: trader, question, requestId: 'r2' });
+    const entry = await done;
+    expect(entry.group).toBe(group);
+    expect(Object.keys(entry).sort()).toEqual(LOG_KEYS);
+    expect(JSON.stringify(entry)).not.toContain(question);
+    expect(entry).toMatchObject({ mode: 'shadow', model: 'bonsai-test', requestId: 'r2' });
+  });
+  it.each([['timeout', 'timeout'], ['busy', 'skipped_busy'], ['network', 'error']])('records a %s as %s', async (reason, group) => {
+    const { bot, done } = shadowBot(() => Promise.resolve({ ok: false, reason, waitMs: 0, inferenceMs: 0 }));
+    await bot.answer({ user: trader, question: 'Dự báo FPT T+2' });
+    expect(await done).toMatchObject({ group, reason });
+  });
+  it('sends no personal question to the model', async () => {
+    const { bot, calls } = shadowBot([row('price', 'FPT')]);
+    await bot.answer({ user: trader, question: 'Danh mục của tôi' });
+    expect(calls).toHaveLength(0);
   });
 });

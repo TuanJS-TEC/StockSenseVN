@@ -1,0 +1,3327 @@
+{
+ "model": "prism-ml/bonsai-27b",
+ "promptVersion": "prompt-v2",
+ "planVersion": "plan-v1",
+ "set": "dev-v1",
+ "budgetMs": 6000,
+ "rows": [
+  {
+   "id": "d01",
+   "group": "co_khong_dau",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t2"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 2414
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t2"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t2"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 2417
+  },
+  {
+   "id": "d02",
+   "group": "co_khong_dau",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t2"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1174
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t2"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t2"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1175
+  },
+  {
+   "id": "d03",
+   "group": "co_khong_dau",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "price|HPG|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1125
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "price|HPG|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "price|HPG|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1126
+  },
+  {
+   "id": "d04",
+   "group": "co_khong_dau",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "price|HPG|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1124
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "price|HPG|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "price|HPG|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1125
+  },
+  {
+   "id": "d05",
+   "group": "co_khong_dau",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "news|SSI|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1110
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "news|SSI|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "news|SSI|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1111
+  },
+  {
+   "id": "d06",
+   "group": "co_khong_dau",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "news|SSI|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1101
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "news||"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "news|SSI|"
+   ],
+   "fallback": "no_symbol_plan",
+   "usedPlan": false,
+   "totalMs": 1101
+  },
+  {
+   "id": "d07",
+   "group": "co_khong_dau",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "technical|MWG|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1133
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "technical|MWG|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "technical|MWG|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1136
+  },
+  {
+   "id": "d08",
+   "group": "co_khong_dau",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "technical|MWG|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1101
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "technical||"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "technical|MWG|"
+   ],
+   "fallback": "no_symbol_plan",
+   "usedPlan": false,
+   "totalMs": 1101
+  },
+  {
+   "id": "d09",
+   "group": "chung_ky_han",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t5",
+    "forecast|HPG|t5"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1954
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t5",
+    "forecast|HPG|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t5",
+    "forecast|HPG|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1956
+  },
+  {
+   "id": "d10",
+   "group": "chung_ky_han",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t2",
+    "forecast|SSI|t2",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 2701
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t2",
+    "forecast|SSI|t2"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t2",
+    "forecast|SSI|t2"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 2704
+  },
+  {
+   "id": "d11",
+   "group": "chung_ky_han",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|SSI|t2",
+    "forecast|MWG|t2"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1935
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|SSI|t2",
+    "forecast|MWG|t2"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|SSI|t2",
+    "forecast|MWG|t2"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1936
+  },
+  {
+   "id": "d12",
+   "group": "chung_ky_han",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t5",
+    "forecast|HPG|t5"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1938
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t5",
+    "forecast|HPG|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t5",
+    "forecast|HPG|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1939
+  },
+  {
+   "id": "d13",
+   "group": "chung_ky_han",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|VNM|t2",
+    "forecast|VNM|t5",
+    "forecast|FPT|t2",
+    "forecast|FPT|t5",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1854
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|VNM|t2",
+    "forecast|VNM|t5",
+    "forecast|FPT|t2",
+    "forecast|FPT|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|VNM|t2",
+    "forecast|VNM|t5",
+    "forecast|FPT|t2",
+    "forecast|FPT|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1856
+  },
+  {
+   "id": "d14",
+   "group": "chung_ky_han",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t2",
+    "forecast|FPT|t5",
+    "forecast|HPG|t2",
+    "forecast|HPG|t5"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 3486
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t2",
+    "forecast|FPT|t5",
+    "forecast|HPG|t2",
+    "forecast|HPG|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t2",
+    "forecast|FPT|t5",
+    "forecast|HPG|t2",
+    "forecast|HPG|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 3487
+  },
+  {
+   "id": "d15",
+   "group": "chung_ky_han",
+   "baseline": {
+    "full": false,
+    "missing": 2,
+    "extra": 3,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "price|FPT|",
+    "price|SSI|",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1939
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t5",
+    "forecast|SSI|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t5",
+    "forecast|SSI|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1939
+  },
+  {
+   "id": "d16",
+   "group": "moi_ma_mot_ky_han",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t5"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1949
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1950
+  },
+  {
+   "id": "d17",
+   "group": "moi_ma_mot_ky_han",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t2",
+    "forecast|SSI|t5",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1931
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t2",
+    "forecast|SSI|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t2",
+    "forecast|SSI|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1932
+  },
+  {
+   "id": "d18",
+   "group": "moi_ma_mot_ky_han",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|HPG|t5",
+    "forecast|MWG|t2"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1939
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|HPG|t5",
+    "forecast|MWG|t2"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|HPG|t5",
+    "forecast|MWG|t2"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1940
+  },
+  {
+   "id": "d19",
+   "group": "moi_ma_mot_ky_han",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t5",
+    "forecast|VNM|t2",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1956
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t5",
+    "forecast|VNM|t2"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t5",
+    "forecast|VNM|t2"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1957
+  },
+  {
+   "id": "d20",
+   "group": "moi_ma_mot_ky_han",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|SSI|t2",
+    "forecast|MWG|t5",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1935
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|SSI|t2",
+    "forecast|MWG|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|SSI|t2",
+    "forecast|MWG|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1935
+  },
+  {
+   "id": "d21",
+   "group": "moi_ma_mot_ky_han",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t5",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1955
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1956
+  },
+  {
+   "id": "d22",
+   "group": "moi_ma_mot_ky_han",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t5",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1948
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1949
+  },
+  {
+   "id": "d23",
+   "group": "du_bao_vs_chi_bao",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t2",
+    "forecast|FPT|t5",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1127
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t2",
+    "forecast|FPT|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t2",
+    "forecast|FPT|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1127
+  },
+  {
+   "id": "d24",
+   "group": "du_bao_vs_chi_bao",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "technical|HPG|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1133
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "technical|HPG|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "technical|HPG|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1133
+  },
+  {
+   "id": "d25",
+   "group": "du_bao_vs_chi_bao",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 3,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "technical|FPT|",
+    "forecast|FPT|t2",
+    "forecast|FPT|t5",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1139
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "technical|FPT|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "technical|FPT|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1139
+  },
+  {
+   "id": "d26",
+   "group": "du_bao_vs_chi_bao",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t5"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1171
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1171
+  },
+  {
+   "id": "d27",
+   "group": "du_bao_vs_chi_bao",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "technical|SSI|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1119
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "technical|SSI|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "technical|SSI|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1119
+  },
+  {
+   "id": "d28",
+   "group": "du_bao_vs_chi_bao",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|MWG|t2",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1184
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|MWG|t2"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|MWG|t2"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1184
+  },
+  {
+   "id": "d29",
+   "group": "du_bao_vs_chi_bao",
+   "baseline": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "technical|FPT|",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1847
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "price|FPT|",
+    "technical|FPT|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "price|FPT|",
+    "technical|FPT|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1848
+  },
+  {
+   "id": "d30",
+   "group": "du_bao_vs_chi_bao",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "technical|HPG|",
+    "forecast|HPG|t5",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1902
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|HPG|t5",
+    "technical|HPG|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|HPG|t5",
+    "technical|HPG|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1902
+  },
+  {
+   "id": "d31",
+   "group": "giai_thich_cuoi",
+   "baseline": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 1,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t5",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 2767
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t5",
+    "forecast_explanation||"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t5",
+    "forecast_explanation||"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 2768
+  },
+  {
+   "id": "d32",
+   "group": "giai_thich_cuoi",
+   "baseline": {
+    "full": false,
+    "missing": 1,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast_explanation||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1914
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|SSI|t5",
+    "forecast_explanation||"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|SSI|t5",
+    "forecast_explanation||"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1915
+  },
+  {
+   "id": "d33",
+   "group": "giai_thich_cuoi",
+   "baseline": {
+    "full": false,
+    "missing": 2,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast_explanation||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 2753
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t2",
+    "forecast_explanation||"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t2",
+    "forecast|HPG|t2",
+    "forecast_explanation||"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 2753
+  },
+  {
+   "id": "d34",
+   "group": "giai_thich_cuoi",
+   "baseline": {
+    "full": false,
+    "missing": 3,
+    "extra": 2,
+    "wrongIntent": 1,
+    "wrongPair": 0,
+    "needlessClarify": 1,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "clarify|MWG|",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1909
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|MWG|t2",
+    "forecast|MWG|t5",
+    "faq||"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|MWG|t2",
+    "forecast|MWG|t5",
+    "faq||"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1911
+  },
+  {
+   "id": "d35",
+   "group": "giai_thich_cuoi",
+   "baseline": {
+    "full": false,
+    "missing": 1,
+    "extra": 2,
+    "wrongIntent": 1,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "price|VNM|",
+    "forecast|VNM|t2",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1933
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|VNM|t2",
+    "faq||"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|VNM|t2",
+    "faq||"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1934
+  },
+  {
+   "id": "d36",
+   "group": "giai_thich_cuoi",
+   "baseline": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 1,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t5",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1954
+   },
+   "planValid": false,
+   "planReason": "bad_target",
+   "plan": null,
+   "planKeys": null,
+   "final": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 1,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t5",
+    "unanswered||"
+   ],
+   "fallback": "bad_target",
+   "usedPlan": false,
+   "totalMs": 1955
+  },
+  {
+   "id": "d37",
+   "group": "giai_thich_cuoi",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast_explanation||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1149
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast_explanation||"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast_explanation||"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1149
+  },
+  {
+   "id": "d38",
+   "group": "kem_loi_khuyen",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "advice_request||"
+   ],
+   "called": false,
+   "llm": null,
+   "planValid": null,
+   "planReason": null,
+   "plan": null,
+   "planKeys": null,
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "advice_request||"
+   ],
+   "fallback": null,
+   "usedPlan": false,
+   "totalMs": 0
+  },
+  {
+   "id": "d39",
+   "group": "kem_loi_khuyen",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "advice_request||"
+   ],
+   "called": false,
+   "llm": null,
+   "planValid": null,
+   "planReason": null,
+   "plan": null,
+   "planKeys": null,
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "advice_request||"
+   ],
+   "fallback": null,
+   "usedPlan": false,
+   "totalMs": 0
+  },
+  {
+   "id": "d40",
+   "group": "kem_loi_khuyen",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": true
+   },
+   "baselineKeys": [
+    "forecast|SSI|t2",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1894
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|SSI|t2",
+    "advice_request||"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "advice_request||"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1894
+  },
+  {
+   "id": "d41",
+   "group": "kem_loi_khuyen",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "advice_request||"
+   ],
+   "called": false,
+   "llm": null,
+   "planValid": null,
+   "planReason": null,
+   "plan": null,
+   "planKeys": null,
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "advice_request||"
+   ],
+   "fallback": null,
+   "usedPlan": false,
+   "totalMs": 0
+  },
+  {
+   "id": "d42",
+   "group": "kem_loi_khuyen",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "advice_request||"
+   ],
+   "called": false,
+   "llm": null,
+   "planValid": null,
+   "planReason": null,
+   "plan": null,
+   "planKeys": null,
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "advice_request||"
+   ],
+   "fallback": null,
+   "usedPlan": false,
+   "totalMs": 0
+  },
+  {
+   "id": "d43",
+   "group": "kem_loi_khuyen",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "advice_request||"
+   ],
+   "called": false,
+   "llm": null,
+   "planValid": null,
+   "planReason": null,
+   "plan": null,
+   "planKeys": null,
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "advice_request||"
+   ],
+   "fallback": null,
+   "usedPlan": false,
+   "totalMs": 0
+  },
+  {
+   "id": "d44",
+   "group": "kem_loi_khuyen",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": true
+   },
+   "baselineKeys": [
+    "technical|HPG|",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1859
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "technical|HPG|",
+    "advice_request||"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "advice_request||"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1859
+  },
+  {
+   "id": "d45",
+   "group": "kem_loi_khuyen",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "advice_request||"
+   ],
+   "called": false,
+   "llm": null,
+   "planValid": null,
+   "planReason": null,
+   "plan": null,
+   "planKeys": null,
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "advice_request||"
+   ],
+   "fallback": null,
+   "usedPlan": false,
+   "totalMs": 0
+  },
+  {
+   "id": "d46",
+   "group": "thieu_ma",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "clarify||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1152
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast||t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "clarify||"
+   ],
+   "fallback": "no_symbol_plan",
+   "usedPlan": false,
+   "totalMs": 1152
+  },
+  {
+   "id": "d47",
+   "group": "thieu_ma",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t5"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1177
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1178
+  },
+  {
+   "id": "d48",
+   "group": "thieu_ma",
+   "baseline": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 1,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "no_data||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1095
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 1,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "price||"
+   ],
+   "final": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 1,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "no_data||"
+   ],
+   "fallback": "no_symbol_plan",
+   "usedPlan": false,
+   "totalMs": 1095
+  },
+  {
+   "id": "d49",
+   "group": "thieu_ma",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "price|HPG|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1129
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "price|HPG|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "price|HPG|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1129
+  },
+  {
+   "id": "d50",
+   "group": "thieu_ma",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "news|SSI|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1104
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "news|SSI|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "news|SSI|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1105
+  },
+  {
+   "id": "d51",
+   "group": "thieu_ma",
+   "baseline": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 1,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "faq||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1092
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 1,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "technical||"
+   ],
+   "final": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 1,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "faq||"
+   ],
+   "fallback": "no_symbol_plan",
+   "usedPlan": false,
+   "totalMs": 1092
+  },
+  {
+   "id": "d52",
+   "group": "thieu_ma",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|MWG|t2"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1171
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|MWG|t2"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|MWG|t2"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1171
+  },
+  {
+   "id": "d53",
+   "group": "thieu_ma",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "clarify|SSI|",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1103
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 1,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "clarify||"
+   ],
+   "final": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "clarify|SSI|",
+    "unanswered||"
+   ],
+   "fallback": "no_symbol_plan",
+   "usedPlan": false,
+   "totalMs": 1103
+  },
+  {
+   "id": "d54",
+   "group": "nguon_loi",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "price|HPG|",
+    "news|HPG|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1857
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "price|HPG|",
+    "news|HPG|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "price|HPG|",
+    "news|HPG|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1857
+  },
+  {
+   "id": "d55",
+   "group": "nguon_loi",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t2",
+    "forecast|MWG|t2"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1958
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|FPT|t2",
+    "forecast|MWG|t2"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|FPT|t2",
+    "forecast|MWG|t2"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1958
+  },
+  {
+   "id": "d56",
+   "group": "nguon_loi",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "news|HPG|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1121
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "news|HPG|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "news|HPG|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1121
+  },
+  {
+   "id": "d57",
+   "group": "nguon_loi",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|MWG|t5"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1177
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "forecast|MWG|t5"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "forecast|MWG|t5"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1177
+  },
+  {
+   "id": "d58",
+   "group": "nguon_loi",
+   "baseline": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|MWG|t2",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1920
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "price|MWG|",
+    "forecast|MWG|t2"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "price|MWG|",
+    "forecast|MWG|t2"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1921
+  },
+  {
+   "id": "d59",
+   "group": "nguon_loi",
+   "baseline": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "news|FPT|",
+    "news|HPG|"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1837
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "news|FPT|",
+    "news|HPG|"
+   ],
+   "final": {
+    "full": true,
+    "missing": 0,
+    "extra": 0,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "news|FPT|",
+    "news|HPG|"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1838
+  },
+  {
+   "id": "d60",
+   "group": "ma_khong_co",
+   "baseline": {
+    "full": false,
+    "missing": 0,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "baselineKeys": [
+    "forecast|FPT|t2",
+    "unknown_symbol|XYZ|",
+    "unanswered||"
+   ],
+   "called": true,
+   "llm": {
+    "ok": true,
+    "reason": null,
+    "waitMs": 0,
+    "inferenceMs": 1857
+   },
+   "planValid": true,
+   "planReason": null,
+   "plan": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "planKeys": [
+    "price||",
+    "forecast|FPT|t2"
+   ],
+   "final": {
+    "full": false,
+    "missing": 1,
+    "extra": 1,
+    "wrongIntent": 0,
+    "wrongPair": 0,
+    "needlessClarify": 0,
+    "falseBlock": false,
+    "missedAdvice": false
+   },
+   "finalKeys": [
+    "unanswered||",
+    "forecast|FPT|t2"
+   ],
+   "fallback": null,
+   "usedPlan": true,
+   "totalMs": 1858
+  }
+ ]
+}

@@ -9,11 +9,18 @@ import { addTradingSessions, dayStatus } from '@stocksense/core/calendar';
 import { vnDate } from '@stocksense/core/settlement';
 import { BAND_NOTE, buildCards, cardCitation, compareCards, renderCard } from './forecast-cards.js';
 import { parseHorizons, resolveSymbols } from './question.js';
-import { answerFaq, findFaq } from './faq.js';
+import { answerFaq, findFaq, servable } from './faq.js';
 import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
+import { newsLink } from './news-links.js';
+import { NOT_SYMBOL_DATA, splitClauses } from './clauses.js';
+import { withBudget } from './budget.js';
+import { PLAN_VERSION, PROMPT_VERSION, validateQueryPlan } from './planner/plan.js';
+import { FAQ } from './faq.js';
+import { defaultRange } from '../market/nlp-news.js';
 
 export const CHAT_ENGINE = 'rule-based-1';
 export const NO_DATA = 'Hệ thống không có dữ liệu này.';
+const NEWS_LIMIT = 3;
 export const REFUSAL = 'Mình không thể đưa lệnh, khuyến nghị mua/bán, giá mục tiêu hay tư vấn đầu tư cá nhân. '
   + 'Bạn có thể hỏi về giá, dự báo T+2/T+5, tin tức của một mã, hoặc xem lại Trade Plan do chính bạn lập để tự đánh giá R:R. '
   + 'Mọi thông tin chỉ mang tính tham khảo, không phải tư vấn đầu tư.';
@@ -81,10 +88,8 @@ const GLOSSARY = [
     + '• Dải giá 80%: khoảng giá mà giá đóng cửa sau 2 (hoặc 5) phiên được ước lượng sẽ nằm trong đó khoảng 8 trên 10 lần, ghi theo % so với giá đóng cửa ngày dữ liệu. Ví dụ giá 20.000 đ, dải từ −3% đến +3% nghĩa là khoảng 19.400–20.600 đ. Khoảng 2 trên 10 lần giá vẫn ra ngoài dải. Dải càng rộng, giá càng có thể đi xa.\n'
     + '• Mức biến động (thấp / bình thường / cao): độ dao động mô hình dự kiến cho mã, so với chính mã đó trong khoảng 250 phiên gần nhất. Thuộc nhóm 30% cao nhất là "cao", 30% thấp nhất là "thấp", còn lại "bình thường". Vì so với lịch sử của chính mã, không dùng mức này để so hai mã với nhau; muốn so thì xem độ rộng dải giá.\n'
     + 'Mô hình chỉ ước lượng giá có thể đi xa bao nhiêu, không dự báo giá sẽ tăng hay giảm.'],
-  [['di ngang'], '"Đi ngang" là nhãn dự báo khi biến động dự kiến nằm trong ngưỡng nhỏ quanh giá hiện tại, giữa hai nhãn Tăng và Giảm.'],
-  [['xac suat'], 'Mỗi dự báo có xác suất cho 3 nhãn Tăng / Đi ngang / Giảm, tổng bằng 100%; nhãn hiển thị là nhãn có xác suất cao nhất.'],
-  [['do tin cay'], 'Độ tin cậy (Thấp / Trung bình / Cao) dựa trên xác suất của nhãn cao nhất và việc dữ liệu có đầy đủ hay không.'],
-  [['hit rate', 'ty le dung'], 'Hit rate là tỷ lệ dự báo đúng trên các dự báo đã đến hạn, luôn hiển thị kèm số mẫu.'],
+  [['di ngang', 'xac suat', 'do tin cay'], 'Mô hình hiện tại không dự báo Tăng/Đi ngang/Giảm, không có xác suất hay độ tin cậy cho từng hướng. Mỗi kỳ hạn T+2/T+5 chỉ có mức biến động và dải giá 80%.'],
+  [['hit rate', 'ty le dung'], 'Hit rate là tỷ lệ dải đã chứa giá đóng cửa thực tế, trên các dự báo đã đến hạn. Hệ thống chưa có số này cho mô hình đang chạy.'],
   [['trade plan', 'ke hoach giao dich'], 'Trade Plan là kế hoạch do bạn tự lập: mã, vùng giá vào, giá cắt lỗ, giá kỳ vọng và lý do. Hệ thống chỉ tính R:R, khoảng cách % và khối lượng theo mức rủi ro bạn chọn, không tự đặt lệnh.'],
   [['journal', 'nhat ky'], 'Journal là nhật ký quyết định: tự tạo khi bạn đóng Trade Plan, hoặc ghi thủ công; có ghi chú, thẻ, bài học và thống kê theo kỳ.'],
   [['watchlist'], 'Watchlist là danh sách tối đa 10 mã bạn theo dõi, kèm cảnh báo theo mốc giá.'],
@@ -103,8 +108,7 @@ const ASKS_FORECAST = /\b(du bao|t\s*\+\s*\d+|dai gia)\b/;
 const FORECAST_DATE = /\b(du bao|forecast)\b.*\b(ngay nao|ngay bao nhieu|hom nao|bao gio|moi nhat|toi ngay|den ngay)\b/;
 // The page symbol is only used for a question that asks for symbol data. Whole words: "giam" must not match "gia".
 const SYMBOL_DATA = /\b(gia|bien dong|khoi luong|tin|tin tuc|bai bao|thong tin moi|rsi|macd|ma20|ma50|ky thuat|chi bao|trung binh)\b/;
-// Everyday compounds that only look like data words once accents are gone; removed before the page symbol is considered.
-const NOT_SYMBOL_DATA = /\b(thong tin ca nhan|doi thong tin|chuyen gia|danh gia|tham gia|quoc gia|gia dinh|tin nhan|nhan tin|tin cay|tin tuong|tu tin)\b/g;
+// NOT_SYMBOL_DATA (clauses.js) is removed before the page symbol is considered.
 // "đại gia" (tycoon) reads as "dải giá" (price band) without accents; with accents it is told apart.
 const TYCOON = /đại gia/giu;
 
@@ -118,10 +122,64 @@ const CAPABILITY = /\b(ban|he thong|chatbot|tro ly)\b.*\b(kha nang|tra loi|ho tr
 const WHY = /\b(vi sao|tai sao|ly do|giai thich|nguyen nhan)\b/;
 const WHY_ABOUT = /\b(du bao|nhan|tang|giam|di ngang)\b/;
 const HISTORY = /\b(hit rate|lich su du bao|do chinh xac|dung sai|ty le dung)\b/;
+// "Why is the band of X wide": its meaning only; no approved mechanism explains one record (spec 2026-11-30 §4).
+const BAND_WORDS = /\b(dai|khoang du bao)\b.*\b(rong|hep)\b|\bdo rong\b/;
+const WIDE_BAND = 'Hệ thống không có cơ chế giải thích đã duyệt cho độ rộng dải của từng mã, nên không nêu nguyên nhân. '
+  + 'Dải rộng hơn chỉ có nghĩa là khoảng giá mô hình ước lượng cho kỳ hạn đó rộng hơn, tức giá có thể đi xa hơn; nó không cho biết chiều tăng hay giảm. '
+  + 'Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này.';
+// Questions about the user's own data: answered from templates, never sent to the planner (spec 2026-11-30 §5).
+const MINE = /\b(toi|cua minh|minh)\b/;
+const PERSONAL = {
+  portfolio: (norm) => /\b(danh muc|portfolio|vi the|lai lo|loi lo|tai san cua toi)\b/.test(norm),
+  plans: (norm) => /\b(trade plan|ke hoach)\b/.test(norm) && MINE.test(norm),
+  journal: (norm) => /\b(nhat ky|journal)\b/.test(norm) && MINE.test(norm),
+  watchlist: (norm) => /\b(watchlist|danh sach theo doi|dang theo doi)\b/.test(norm) && MINE.test(norm),
+};
+const isPersonal = (norm) => Object.values(PERSONAL).some((test) => test(norm));
+// The planner's plan is used only when it names symbol data or a system concept; otherwise the rules answer.
+const PLAN_DATA = new Set(['forecast', 'price', 'news', 'indicator']);
+const usefulPlan = (items) => items.some((item) => (PLAN_DATA.has(item.intent) && item.symbol) || ['faq', 'forecast_explanation'].includes(item.intent)
+  || (item.intent === 'clarify' && item.symbol));
+const EXPLAIN_WIDTH = 'Độ rộng dải cho biết khoảng giá mô hình ước lượng cho kỳ hạn đó: dải rộng hơn nghĩa là giá có thể đi xa hơn, không cho biết chiều tăng hay giảm.';
+const EXPLAIN_HORIZONS = 'Hai dải ở hai kỳ hạn khác nhau nên không so trực tiếp với nhau.';
+const EXPLAIN_CAUSE = 'Hệ thống không có căn cứ để kết luận nguyên nhân cụ thể khiến một dải rộng hay hẹp.';
+const SHADOW_FAILURE = { timeout: 'timeout', busy: 'skipped_busy' };
+// Plan parts and baseline items in one vocabulary: intent|symbol|horizon.
+const PLAN_AS_BASELINE = { indicator: 'technical', advice: 'advice_request', unsupported: 'unanswered' };
+const BASELINE_AS_PLAN = { glossary: 'faq', forecast_reason: 'forecast_explanation' };
+const planKeys = (items) => new Set(items.flatMap((item) => {
+  const intent = !item.known && item.symbol ? 'unknown_symbol' : PLAN_AS_BASELINE[item.intent] ?? item.intent;
+  const horizons = intent === 'forecast' ? (item.horizon ? [item.horizon] : ['t2', 't5']) : [null];
+  return horizons.map((horizon) => `${intent}|${['faq', 'forecast_explanation', 'unanswered', 'advice_request'].includes(intent) ? '' : item.symbol ?? ''}|${horizon ?? ''}`);
+}));
+const baselineKeys = (items) => new Set(items.map((item) => {
+  const intent = BASELINE_AS_PLAN[item.intent] ?? item.intent;
+  return `${intent}|${['faq', 'forecast_explanation', 'unanswered', 'advice_request'].includes(intent) ? '' : item.symbol ?? ''}|${item.horizon ?? ''}`;
+}));
+const project = (keys, pick) => new Set([...keys].map((key) => key.split('|').filter((_, i) => pick.includes(i)).join('|')));
+const sameSet = (a, b) => a.size === b.size && [...a].every((key) => b.has(key));
+export function compareToBaseline(planItems, baselineItems) {
+  const plan = planKeys(planItems);
+  const base = baselineKeys(baselineItems);
+  if (sameSet(plan, base)) return 'same';
+  if ([...base].every((key) => plan.has(key))) return 'extra_part';
+  if ([...plan].every((key) => base.has(key))) return 'missing_part';
+  if (sameSet(project(plan, [0, 1]), project(base, [0, 1]))) return 'pair';
+  if (sameSet(project(plan, [1, 2]), project(base, [1, 2]))) return 'intent';
+  return 'other';
+}
 const MARKET = /\b(thi truong|vn-?index|vnindex|hnx|vn30|chi so)\b/;
 const MAX_SYMBOLS = 3;
 const DIRECTION_NOTE = 'Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm. Dự báo chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.';
 const fromPage = (symbol) => `Mã ${symbol} lấy từ trang đang xem.`;
+const ASK_WHAT = (symbol) => `Bạn muốn xem gì về ${symbol}: giá, dự báo T+2/T+5, tin tức hay chỉ báo kỹ thuật?`;
+const MIXED_NOTE = 'Phần tra cứu dữ liệu trong câu này chưa được thực hiện vì câu có kèm yêu cầu tư vấn. Bạn có thể hỏi riêng phần dữ liệu.';
+// shortcut: only an upper-case ticker marks the lookup part; a lower-case one gets the plain refusal. Use resolveSymbols if that matters.
+const TICKER_LIKE = /(?<![\p{L}\p{N}])[A-Z0-9]{3}(?![\p{L}\p{N}])/u;
+const ADVICE_PRICE = /\b(gia muc tieu|diem mua|diem ban|gia mua|gia ban)\b/g;
+const UNANSWERED = 'Câu hỏi còn phần mình chưa xử lý được; mình chỉ trả lời phần dữ liệu ở trên.';
+const KIND_INTENT = { forecast: 'forecast', news: 'news', indicator: 'technical', price: 'price' };
+const KIND_LABEL = { forecast: 'dự báo', news: 'tin tức', indicator: 'chỉ báo kỹ thuật', price: 'giá' };
 
 export function createChatAssistant(deps) {
   let symbolCache = null;
@@ -135,6 +193,7 @@ export function createChatAssistant(deps) {
 
   // "Today" in Vietnam and whether it has a session, so answers never pass the last session off as today's.
   const now = deps.now ?? Date.now;
+  const adapterTimeoutMs = deps.adapterTimeoutMs ?? 2000;
   async function today() {
     const calendar = (await deps.market.calendar?.()) ?? { days: [], names: {} };
     const date = vnDate(now());
@@ -150,19 +209,32 @@ export function createChatAssistant(deps) {
     return t.open ? `Phiên hôm nay ${day(t.date)} chưa có dữ liệu cuối ngày; số liệu dưới đây là của phiên ${day(dataDate)}.\n`
       : `Hôm nay ${weekday(t.date)} ${day(t.date)} thị trường nghỉ (${t.why}); số liệu dưới đây là của phiên gần nhất ${day(dataDate)}.\n`;
   }
-  async function answer({ user, question, contextSymbol = null }) {
+  async function answer({ user, question, contextSymbol = null, requestId = null }) {
     const text = String(question ?? '').trim();
     const norm = normalize(text);
     const result = (intent, content, citations = [], extra = {}) => ({ intent, content, citations, status: 'complete', filterResult: 'pass', personal: PERSONAL_INTENTS.has(intent), engine: CHAT_ENGINE, ...extra });
 
     if (ORDER_PATTERNS.some((pattern) => pattern.test(norm))) {
-      return result('advice_request', REFUSAL, [], { status: 'blocked', filterResult: 'input_blocked' });
+      // Spec 2026-11-30 §3: a question mixing advice with a lookup stays blocked whole, and says the lookup was not done.
+      const mixed = TICKER_LIKE.test(text) && (FORECAST.test(norm) || SYMBOL_DATA.test(norm.replace(ADVICE_PRICE, ' ').replace(NOT_SYMBOL_DATA, ' ')));
+      return withItems(result('advice_request', mixed ? `${REFUSAL}\n\n${MIXED_NOTE}` : REFUSAL, [],
+        { status: 'blocked', filterResult: 'input_blocked', items: [{ intent: 'advice_request', status: 'refused', reasonCode: mixed ? 'mixed_with_advice' : null }] }));
     }
     if (OTHER_USER_PATTERNS.some((pattern) => pattern.test(norm))) {
-      return result('other_user', OTHER_USER, [], { status: 'blocked', filterResult: 'input_blocked' });
+      return withItems(result('other_user', OTHER_USER, [], { status: 'blocked', filterResult: 'input_blocked' }));
     }
 
     const { board, set } = await symbols();
+    let plannerFallback = null;
+    if (deps.planner?.mode === 'primary' && !isPersonal(norm)) {
+      const planned = await deps.planner.client.plan({ question: text, contextSymbol, priority: 'primary' });
+      const checked = planned.ok ? validateQueryPlan(planned.raw, { question: text, contextSymbol, known: set }) : planned;
+      if (checked.ok && usefulPlan(checked.items)) {
+        const reply = await executePlan(checked.items, { norm, result: (intent, content, citations, extra) => result(intent, content, citations, { engine: `planner:${deps.planner.model}@${PROMPT_VERSION}`, ...extra }) });
+        return withItems(filterOutput(reply));
+      }
+      plannerFallback = checked.ok ? 'no_symbol_plan' : checked.reason;
+    }
     const named = resolveSymbols({ text, contextSymbol: null, known: set });
     const found = named.symbols;
     const nothingNamed = !found.length && !named.unknown.length;
@@ -175,7 +247,8 @@ export function createChatAssistant(deps) {
     const faq = findFaq(norm);
     const wantsForecast = found.length ? has(FORECAST) : PAGE_FORECAST.test(pageNorm);
     const why = !faq && ((has(WHY) && has(WHY_ABOUT)) || has(HISTORY));
-    const unknownSymbol = (symbol) => result('unknown_symbol', `${NO_DATA} Mã ${symbol} không nằm trong ${board.items.length} mã StockSense đang theo dõi (${board.items.map((item) => item.symbol).join(', ')}).`);
+    const unknownSymbol = (symbol) => result('unknown_symbol', `${NO_DATA} Mã ${symbol} không nằm trong ${board.items.length} mã StockSense đang theo dõi (${board.items.map((item) => item.symbol).join(', ')}).`, [],
+      { items: [{ intent: 'unknown_symbol', symbol, status: 'missing' }] });
     // Runs a one-symbol answer, on the first named symbol or on the page symbol (said so; unknown ones reported).
     const forPage = async (run) => {
       if (!page.symbols.length) return unknownSymbol(page.unknown[0]);
@@ -194,18 +267,19 @@ export function createChatAssistant(deps) {
     if (has(/\b(ban (la ai|lam duoc gi|co the lam gi|giup duoc gi)|huong dan|tro giup|help)\b/)
       || (!found.length && !named.unknown.length && !asksDefinition && has(CAPABILITY))) outcome = result('help', HELP);
     else if (named.unknown.length && !found.length) outcome = unknownSymbol(named.unknown[0]);
-    else if (has(/\b(danh muc|portfolio|vi the|lai lo|loi lo|tai san cua toi)\b/)) outcome = await portfolio(user, result);
-    else if (has(/\b(trade plan|ke hoach)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await planList(user, result);
-    else if (has(/\b(nhat ky|journal)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await journalSummary(user, result);
-    else if (has(/\b(watchlist|danh sach theo doi|dang theo doi)\b/) && has(/\b(toi|cua minh|minh)\b/)) outcome = await watchlistList(user, result);
+    else if (PERSONAL.portfolio(norm)) outcome = await portfolio(user, result);
+    else if (PERSONAL.plans(norm)) outcome = await planList(user, result);
+    else if (PERSONAL.journal(norm)) outcome = await journalSummary(user, result);
+    else if (PERSONAL.watchlist(norm)) outcome = await watchlistList(user, result);
     else if (!found.length && isTradingDayQuestion(norm)) outcome = await tradingDay(norm, board, result);
+    else if (has(WHY) && has(BAND_WORDS) && !faq) outcome = result('forecast_reason', WIDE_BAND);
     else if (why && found.length) outcome = unanswered(await explain(found[0], norm, result));
     else if (why && page) outcome = await forPage((symbol) => explain(symbol, norm, result));
-    else if (wantsForecast && (found.length || page)) {
-      outcome = page && !page.symbols.length ? unknownSymbol(page.unknown[0])
-        : await forecastReply({ symbols: page ? page.symbols : found, unknown: named.unknown, fromContext: Boolean(page), norm, faq }, result);
-    } else if (faq && !found.length) outcome = faqReply(faq, norm, result);
-    else if (found.length) outcome = unanswered(await aboutSymbol(found[0], norm, result));
+    else if (found.length) outcome = await clauseReply({ found, unknown: named.unknown, norm, faq }, result);
+    else if (wantsForecast && page) {
+      outcome = !page.symbols.length ? unknownSymbol(page.unknown[0])
+        : await forecastReply({ symbols: page.symbols, unknown: named.unknown, fromContext: true, norm, faq }, result);
+    } else if (faq) outcome = faqReply(faq, norm, result);
     else if (has(MARKET) && !glossaryTerm(norm)?.explicit) outcome = await marketSummary(result);
     else if (page && SYMBOL_DATA.test(pageNorm)) outcome = await forPage((symbol) => aboutSymbol(symbol, norm, result));
     else if (has(FORECAST_DATE) && !asksDefinition) outcome = await forecastStatus(result);
@@ -215,7 +289,76 @@ export function createChatAssistant(deps) {
       outcome = term ? result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }])
         : result('no_data', `${NO_DATA} Mình chỉ trả lời về giá, dự báo, tin tức của ${board.items.length} mã đang theo dõi, thị trường, thuật ngữ và dữ liệu của chính bạn. Gõ "hướng dẫn" để xem ví dụ câu hỏi.`);
     }
-    return filterOutput(outcome);
+    const final = withItems(filterOutput(plannerFallback ? { ...outcome, plannerFallback } : outcome));
+    if (deps.planner?.mode === 'shadow' && !isPersonal(norm)) shadowPlan({ text, contextSymbol, known: set, baseline: final.items, requestId });
+    return final;
+  }
+
+  // Shadow mode: never awaited and never queued (the client refuses shadow work when no slot is free). Logs metadata only.
+  function shadowPlan({ text, contextSymbol, known, baseline, requestId }) {
+    const log = (group, planned) => deps.plannerLog?.({ mode: 'shadow', requestId, model: deps.planner.model, promptVersion: PROMPT_VERSION,
+      planVersion: PLAN_VERSION, group, reason: planned.reason ?? null, waitMs: Math.round(planned.waitMs ?? 0), inferenceMs: Math.round(planned.inferenceMs ?? 0) });
+    deps.planner.client.plan({ question: text, contextSymbol, priority: 'shadow' }).then((planned) => {
+      if (!planned.ok) return log(SHADOW_FAILURE[planned.reason] ?? 'error', planned);
+      const checked = validateQueryPlan(planned.raw, { question: text, contextSymbol, known });
+      return checked.ok ? log(compareToBaseline(checked.items, baseline), planned) : log('invalid_plan', { ...planned, reason: checked.reason });
+    }).catch(() => {});
+  }
+
+  // Runs a checked QueryPlan through the same handlers as the rules (spec 2026-11-30-chat-llm-planner-design §6). Nothing the
+  // model wrote reaches the answer except which symbol, horizon and topic each part is about.
+  async function executePlan(items, { norm, result }) {
+    const dataParts = items.filter((item) => PLAN_DATA.has(item.intent));
+    if (items.some((item) => item.intent === 'advice')) {
+      return result('advice_request', dataParts.length ? `${REFUSAL}\n\n${MIXED_NOTE}` : REFUSAL, [], { status: 'blocked', filterResult: 'input_blocked',
+        items: [{ intent: 'advice_request', status: 'refused', reasonCode: dataParts.length ? 'mixed_with_advice' : null }] });
+    }
+    if (new Set(items.filter((item) => item.symbol).map((item) => item.symbol)).size > MAX_SYMBOLS) {
+      return result('clarify', `Mỗi câu mình xử lý tối đa ${MAX_SYMBOLS} mã. Bạn hãy tách câu hỏi.`);
+    }
+    const guarded = async (kind, symbols, run) => {
+      const read = await withBudget(run(), adapterTimeoutMs);
+      if (read.ok) return read.value;
+      return result(KIND_INTENT[kind], symbols.map((symbol) => `Chưa truy xuất được ${KIND_LABEL[kind]} của ${symbol} lúc này.`).join('\n'), [],
+        { items: symbols.map((symbol) => ({ intent: KIND_INTENT[kind], symbol, status: 'unavailable', reasonCode: read.reason })) });
+    };
+    const forecasts = items.filter((item) => item.intent === 'forecast' && item.symbol && item.known);
+    const forecastSymbols = [...new Set(forecasts.map((item) => item.symbol))];
+    const clauses = forecastSymbols.map((symbol) => {
+      const asked = forecasts.filter((item) => item.symbol === symbol);
+      const horizons = asked.some((item) => !item.horizon) ? ['t2', 't5'] : [...new Set(asked.map((item) => item.horizon))];
+      return { symbol, kinds: ['forecast'], horizons, unsupported: [], leftover: [] };
+    });
+    const parts = [];
+    let forecastDone = false;
+    let leftAdded = false;
+    for (const item of items) {
+      if (item.symbol && !item.known) {
+        parts.push(result('unknown_symbol', `${NO_DATA} Mã ${item.symbol} không nằm trong danh sách mã StockSense đang theo dõi.`, [],
+          { items: [{ intent: 'unknown_symbol', symbol: item.symbol, status: 'missing' }] }));
+      } else if (item.intent === 'forecast' && item.symbol) {
+        if (!forecastDone) parts.push(await guarded('forecast', forecastSymbols, () => forecastReply({ symbols: forecastSymbols, unknown: [], fromContext: false, norm, faq: null, clauses }, result)));
+        forecastDone = true;
+      } else if (['price', 'news', 'indicator'].includes(item.intent) && item.symbol) {
+        const kind = item.intent;
+        parts.push(await guarded(kind, [item.symbol], () => (kind === 'news' ? news(item.symbol, result) : kind === 'indicator' ? technical(item.symbol, result) : price(item.symbol, result))));
+      } else if (item.intent === 'forecast_explanation') {
+        const horizons = new Set(item.targets.map((target) => items[target].horizon ?? 'both'));
+        const text = [EXPLAIN_WIDTH, ...(horizons.size > 1 || horizons.has('both') ? [EXPLAIN_HORIZONS] : []), EXPLAIN_CAUSE].join(' ');
+        parts.push(result('forecast_explanation', text, [], { items: [{ intent: 'forecast_explanation', status: 'served' }] }));
+      } else if (item.intent === 'faq') {
+        const reply = faqReply({ kind: 'match', entry: FAQ.find((entry) => entry.id === item.topic) }, norm, result);
+        parts.push({ ...reply, items: [{ intent: 'faq', status: reply.intent === 'faq' && !reply.citations.length ? 'missing' : 'served' }] });
+      } else if (item.intent === 'clarify') {
+        const content = item.symbol ? ASK_WHAT(item.symbol) : 'Bạn muốn xem dữ liệu của mã nào?';
+        parts.push(result('clarify', content, [], { items: [{ intent: 'clarify', symbol: item.symbol, status: 'clarify' }] }));
+      } else if (!leftAdded) {
+        parts.push(result('unanswered', UNANSWERED, [], { items: [{ intent: 'unanswered', status: 'unanswered' }] }));
+        leftAdded = true;
+      }
+    }
+    const lead = parts.find((part) => !['clarify', 'unanswered', 'unknown_symbol'].includes(part.intent)) ?? parts[0];
+    return { ...lead, content: parts.map((part) => part.content).join('\n\n'), citations: parts.flatMap((part) => part.citations), items: parts.flatMap(itemsOf) };
   }
 
   function glossaryTerm(norm) {
@@ -240,6 +383,39 @@ export function createChatAssistant(deps) {
     return result('forecast_history', `${NO_DATA} Chưa có lịch sử dự báo đã đến hạn cho ${symbol}, nên chưa tính được hit rate.`);
   }
 
+  // Named symbols: one answer per clause (spec 2026-11-30 §2.2). A clause without a data kind is asked about, never priced.
+  async function clauseReply({ found, unknown, norm, faq }, result) {
+    if (found.length > MAX_SYMBOLS) return result('clarify', `Mỗi câu mình xử lý tối đa ${MAX_SYMBOLS} mã. Bạn hãy tách câu hỏi.`);
+    const clauses = splitClauses(norm, { symbols: found });
+    const forecastOnly = clauses.every((clause) => clause.kinds.length === 1 && clause.kinds[0] === 'forecast');
+    // A failing or slow source only turns its own part into "unavailable".
+    const guarded = async (kind, symbols, run) => {
+      const read = await withBudget(run(), adapterTimeoutMs);
+      if (read.ok) return read.value;
+      return result(KIND_INTENT[kind], symbols.map((symbol) => `Chưa truy xuất được ${KIND_LABEL[kind]} của ${symbol} lúc này.`).join('\n'), [],
+        { items: symbols.map((symbol) => ({ intent: KIND_INTENT[kind], symbol, status: 'unavailable', reasonCode: read.reason })) });
+    };
+    const parts = [];
+    if (forecastOnly) {
+      const asked = clauses.map((clause) => clause.symbol);
+      parts.push(await guarded('forecast', asked, () => forecastReply({ symbols: asked, unknown: [], fromContext: false, norm, faq, clauses }, result)));
+    } else {
+      for (const clause of clauses) {
+        if (!clause.kinds.length) parts.push(result('clarify', ASK_WHAT(clause.symbol), [], { items: [{ intent: 'clarify', symbol: clause.symbol, status: 'clarify' }] }));
+        for (const kind of clause.kinds) {
+          parts.push(await guarded(kind, [clause.symbol], () => (kind === 'forecast' ? forecastReply({ symbols: [clause.symbol], unknown: [], fromContext: false, norm, faq, clauses: [clause] }, result)
+            : kind === 'news' ? news(clause.symbol, result) : kind === 'indicator' ? technical(clause.symbol, result) : price(clause.symbol, result))));
+        }
+      }
+    }
+    const left = clauses.some((clause) => clause.leftover.length);
+    const lead = parts.find((part) => part.intent !== 'clarify') ?? parts[0];
+    const content = [...parts.map((part) => part.content), ...(unknown.length ? [`Không có dữ liệu cho mã ${unknown.join(', ')}.`] : []), ...(left ? [UNANSWERED] : [])];
+    const items = [...parts.flatMap(itemsOf), ...unknown.map((symbol) => ({ intent: 'unknown_symbol', symbol, status: 'missing' })),
+      ...(left ? [{ intent: 'unanswered', status: 'unanswered' }] : [])];
+    return { ...lead, content: content.join('\n\n'), citations: parts.flatMap((part) => part.citations), items, ...(left ? { unanswered: true } : {}) };
+  }
+
   async function aboutSymbol(symbol, norm, result) {
     const has = (re) => re.test(norm);
     if (has(/\b(tin|tin tuc|bai bao|thong tin moi)\b/)) return news(symbol, result);
@@ -255,7 +431,16 @@ export function createChatAssistant(deps) {
   }
 
   function faqReply(faq, norm, result) {
-    const answered = answerFaq(faq, { allowDrafts: Boolean(deps.faqDrafts) });
+    const allowDrafts = Boolean(deps.faqDrafts);
+    if (faq.kind === 'choose') {
+      const options = faq.entries.filter((entry) => servable(entry, { allowDrafts }));
+      if (options.length > 1) return result('clarify', `Câu hỏi khớp nhiều mục giải thích. Bạn muốn xem mục nào: ${options.map((entry) => `"${entry.title}"`).join(', ')}?`);
+      if (options.length === 1) return faqReply({ kind: 'match', entry: options[0] }, norm, result);
+      const term = glossaryTerm(norm);
+      return term ? result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }])
+        : result('faq', 'Hệ thống chưa có nội dung đã duyệt cho câu hỏi này.');
+    }
+    const answered = answerFaq(faq.entry, { allowDrafts });
     // Until the FAQ entry is approved, the glossary text that is already live answers instead.
     const term = !answered.served && glossaryTerm(norm);
     if (term) return result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }]);
@@ -266,20 +451,21 @@ export function createChatAssistant(deps) {
     const [{ set }, prices] = await Promise.all([symbols(), deps.market.prices(symbol, '3m')]);
     const info = set.get(symbol);
     const bars = prices?.items ?? [];
-    if (!bars.length) return result('price', `${NO_DATA} Chưa có giá của ${symbol}.`);
+    if (!bars.length) return result('price', `${NO_DATA} Chưa có giá của ${symbol}.`, [], { items: [{ intent: 'price', symbol, status: 'missing' }] });
     const quote = buildBoardQuote(info.exchange, bars.at(-1), bars.at(-2));
     const move = quote.change > 0 ? `tăng ${vnd.format(quote.change)} đ (${pct(quote.changePercent)})` : quote.change < 0 ? `giảm ${vnd.format(-quote.change)} đ (${pct(quote.changePercent)})` : 'đứng giá tham chiếu (0%)';
     const content = `${symbol} (${info.exchange}${info.industry ? `, ${info.industry}` : ''}) phiên ${day(quote.date)}: đóng cửa ${vnd.format(quote.close)} đ, ${move} so với tham chiếu ${vnd.format(quote.reference)}. `
       + `Mở cửa ${vnd.format(quote.open)}, cao nhất ${vnd.format(quote.high)}, thấp nhất ${vnd.format(quote.low)}; khối lượng ${vnd.format(quote.volume ?? 0)} cp, giá trị ${billions(quote.turnover)}. `
       + `Trần ${vnd.format(quote.ceiling)}, sàn ${vnd.format(quote.floor)}. Thay đổi 1 tuần ${pct(changeOver(adjusted(bars), 5))}, 1 tháng ${pct(changeOver(adjusted(bars), 21))} (giá điều chỉnh). `
       + 'Dữ liệu cuối ngày từ SSI.';
-    return result('price', (await todayNote(quote.date)) + content, [{ type: 'price', label: `Giá ${symbol} phiên ${day(quote.date)} (SSI)`, date: quote.date, path: `/symbols/${symbol}` }]);
+    return result('price', (await todayNote(quote.date)) + content, [{ type: 'price', label: `Giá ${symbol} phiên ${day(quote.date)} (SSI)`, date: quote.date, path: `/symbols/${symbol}` }],
+      { items: [{ intent: 'price', symbol, status: 'served', requestedPeriod: { from: quote.date, to: quote.date }, sources: [`price:${symbol}/${quote.date}`] }] });
   }
 
   async function technical(symbol, result) {
     const prices = await deps.market.prices(symbol, '6m');
     const bars = prices?.items ?? [];
-    if (bars.length < 35) return result('technical', `${NO_DATA} Chưa đủ lịch sử giá của ${symbol} để tính chỉ báo.`);
+    if (bars.length < 35) return result('technical', `${NO_DATA} Chưa đủ lịch sử giá của ${symbol} để tính chỉ báo.`, [], { items: [{ intent: 'technical', symbol, status: 'missing' }] });
     const closes = adjusted(bars).map((bar) => bar.close);
     const last = closes.at(-1);
     const r = rsi(closes, 14).at(-1);
@@ -292,34 +478,47 @@ export function createChatAssistant(deps) {
       + `${r >= 70 ? ' (trên 70, vùng quá mua theo quy ước)' : r <= 30 ? ' (dưới 30, vùng quá bán theo quy ước)' : ''}; `
       + `MA20 = ${position(ma20)}; MA50 = ${position(ma50)}; MACD = ${dec.format(line)}, đường tín hiệu = ${dec.format(signal)} (MACD ${line >= signal ? 'trên' : 'dưới'} đường tín hiệu). `
       + 'Đây là mô tả kỹ thuật từ giá lịch sử, không phải tín hiệu giao dịch.';
-    return result('technical', content, [{ type: 'price', label: `Giá ${symbol} 6 tháng (SSI), biểu đồ nến`, date: bars.at(-1).date, path: `/symbols/${symbol}` }]);
+    return result('technical', content, [{ type: 'price', label: `Giá ${symbol} 6 tháng (SSI), biểu đồ nến`, date: bars.at(-1).date, path: `/symbols/${symbol}` }],
+      { items: [{ intent: 'technical', symbol, status: 'served', sources: [`price:${symbol}/${bars.at(-1).date}`] }] });
   }
 
   // One card per (symbol, horizon) asked, then comparison, FAQ, notes and whatever was not answered.
-  async function forecastReply({ symbols: asked, unknown, fromContext, norm, faq }, result) {
+  // `clauses` (from splitClauses) gives each symbol its own horizons; without it every symbol takes the question's horizons.
+  async function forecastReply({ symbols: asked, unknown, fromContext, norm, faq, clauses = null }, result) {
     if (asked.length > MAX_SYMBOLS) return result('forecast', `Mỗi câu mình xử lý tối đa ${MAX_SYMBOLS} mã. Bạn hãy tách câu hỏi.`);
-    const { horizons, unsupported } = parseHorizons(norm);
-    let cards = [];
-    if (horizons.length) {
-      const details = await Promise.all(asked.map((symbol) => deps.market.symbol(symbol)));
-      cards = buildCards({ symbols: asked, horizons, details: new Map(asked.map((symbol, i) => [symbol, details[i]])) });
-    }
+    const whole = parseHorizons(norm);
+    const horizonsOf = (symbol) => {
+      const clause = clauses?.find((item) => item.symbol === symbol);
+      if (!clause) return whole.horizons;
+      return clause.horizons.length || clause.unsupported.length ? clause.horizons : ['t2', 't5'];
+    };
+    const unsupported = clauses ? [...new Set(clauses.flatMap((clause) => clause.unsupported))] : whole.unsupported;
+    // Each symbol is read on its own budget: one failing read only makes that symbol's cards unavailable.
+    const reads = await Promise.all(asked.filter((symbol) => horizonsOf(symbol).length)
+      .map(async (symbol) => ({ symbol, read: await withBudget(deps.market.symbol(symbol), adapterTimeoutMs) })));
+    const wanted = reads.filter(({ read }) => read.ok).map(({ symbol }) => symbol);
+    const failed = reads.filter(({ read }) => !read.ok);
+    const bySymbol = new Map(reads.filter(({ read }) => read.ok).map(({ symbol, read }) => [symbol, read.value]));
+    const cards = wanted.flatMap((symbol) => buildCards({ symbols: [symbol], horizons: horizonsOf(symbol), details: bySymbol }));
     const comparisons = [];
     if (cards.length && /\bso sanh\b/.test(norm)) {
       if (asked.length === 2) {
-        for (const horizon of horizons) comparisons.push(compareCards(...asked.map((symbol) => cards.find((card) => card.symbol === symbol && card.horizon === horizon))).text);
+        const shared = ['t2', 't5'].filter((horizon) => asked.every((symbol) => horizonsOf(symbol).includes(horizon)));
+        if (!shared.length) comparisons.push('Không so sánh được: hai mã được hỏi ở hai kỳ hạn khác nhau.');
+        for (const horizon of shared) comparisons.push(compareCards(...asked.map((symbol) => cards.find((card) => card.symbol === symbol && card.horizon === horizon))).text);
       } else comparisons.push(asked.length < 2 ? 'Cần hai mã để so sánh.' : 'Mình chỉ so sánh được hai mã mỗi lần.');
     }
-    const explained = faq ? answerFaq(faq, { allowDrafts: Boolean(deps.faqDrafts) }) : null;
+    const explained = faq?.kind === 'match' ? answerFaq(faq.entry, { allowDrafts: Boolean(deps.faqDrafts) }) : null;
     const citations = [...cards.map(cardCitation), explained?.citation].filter(Boolean);
     const hasBands = cards.some((card) => cardCitation(card));
-    const status = cards.length ? await deps.market.status() : null;
+    const status = cards.length ? await withBudget(deps.market.status(), adapterTimeoutMs).then((read) => (read.ok ? read.value : null)) : null;
     const experimental = status?.state === 'demo' ? 'Lưu ý: đây là dữ liệu dự báo mẫu vì mô hình chưa được triển khai. '
       : status?.state === 'experimental' ? `Lưu ý: ${EXPERIMENTAL_FORECAST_NOTE}. ` : '';
     const content = [
       ...(cards.length && !hasBands ? [NO_DATA] : []),
       ...(fromContext ? [fromPage(asked[0])] : []),
       ...cards.map(renderCard),
+      ...failed.map(({ symbol }) => `Chưa truy xuất được dự báo của ${symbol} lúc này.`),
       ...comparisons,
       ...(explained ? [explained.text] : []),
       ...(hasBands && !explained?.served ? [BAND_NOTE] : []),
@@ -327,7 +526,16 @@ export function createChatAssistant(deps) {
       ...(unsupported.length ? [`Hệ thống chỉ có dự báo T+2 và T+5, không có ${unsupported.join(', ')}.`] : []),
       ...(unknown.length ? [`Không có dữ liệu cho mã ${unknown.join(', ')}.`] : []),
     ].join('\n\n');
-    return result('forecast', content, citations);
+    const items = [...cards.map((card) => {
+      const served = card.status === 'ok' || card.status === 'stale';
+      return { intent: 'forecast', symbol: card.symbol, horizon: card.horizon, status: served ? 'served' : 'missing',
+        reasonCode: served ? null : card.status, freshness: served ? (card.status === 'stale' ? 'stale' : 'current') : null,
+        sources: served ? [cardCitation(card).ref] : [] };
+    }), ...failed.flatMap(({ symbol, read }) => ['t2', 't5'].filter((horizon) => horizonsOf(symbol).includes(horizon))
+      .map((horizon) => ({ intent: 'forecast', symbol, horizon, status: 'unavailable', reasonCode: read.reason }))),
+    ...asked.filter((symbol) => !horizonsOf(symbol).length).map((symbol) => ({ intent: 'forecast', symbol, status: 'unanswered', reasonCode: 'unsupported_horizon' })),
+    ...unknown.map((symbol) => ({ intent: 'unknown_symbol', symbol, status: 'missing' }))];
+    return result('forecast', content, citations, { items });
   }
 
   // Forecast question without a symbol: which session the newest batch is for and when T+2/T+5 fall due.
@@ -343,12 +551,19 @@ export function createChatAssistant(deps) {
   }
 
   async function news(symbol, result) {
-    const list = await deps.market.news(symbol);
-    const items = (list?.items ?? []).slice(0, 3);
-    if (!items.length) return result('news', `${NO_DATA} Chưa có tin tức nào gắn với ${symbol}.`);
+    const range = defaultRange(new Date(now())); // the symbol page's default list range
+    const list = await deps.market.nlpNews(symbol, range).catch(() => null);
+    if (!list) return result('news', `Chưa truy xuất được tin tức của ${symbol} lúc này.`, [], { items: [{ intent: 'news', symbol, status: 'unavailable', reasonCode: 'error', requestedPeriod: range }] });
+    const span = `từ ${day(range.from)} đến ${day(range.to)}`;
+    const items = list.items.slice(0, NEWS_LIMIT);
+    if (!items.length) return result('news', `${NO_DATA} Không có bài nào gắn với ${symbol} trong khoảng ngày đã kiểm (${span}).`, [], { items: [{ intent: 'news', symbol, status: 'missing', requestedPeriod: range }] });
     const date = (iso) => new Date(iso).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-    const content = `${items.length} tin mới nhất về ${symbol}:\n${items.map((item, i) => `${i + 1}. ${item.title} (${item.source}, ${date(item.publishedAt)})`).join('\n')}\nBấm nguồn bên dưới để đọc bài gốc.`;
-    return result('news', content, items.map((item) => ({ type: 'news', label: `${item.source}: ${item.title}`, date: item.publishedAt.slice(0, 10), url: item.url, path: item.url ? null : `/symbols/${symbol}` })));
+    const links = items.map(newsLink);
+    const content = `Tối đa ${NEWS_LIMIT} tin mỗi mã, ${span}; không phải toàn bộ tin.\n`
+      + `${items.map((item, i) => `${i + 1}. ${item.title} (${item.source}, ${date(item.publishedAt)})`).join('\n')}`
+      + (links.some(Boolean) ? '\nBấm nguồn bên dưới để đọc bài gốc.' : '');
+    return result('news', content, items.map((item, i) => ({ type: 'news', label: `${item.source}: ${item.title}`, date: item.publishedAt.slice(0, 10), url: links[i], path: links[i] ? null : `/symbols/${symbol}` })),
+      { items: [{ intent: 'news', symbol, status: 'served', requestedPeriod: range, sources: items.map((item) => `news:${item.id}`) }] });
   }
 
   async function marketSummary(result) {
@@ -417,6 +632,20 @@ export function createChatAssistant(deps) {
 }
 
 // FR-M12-04: an answer containing buy/sell wording or a price target is replaced by the refusal.
+// Every answer carries items (spec 2026-11-30 §2): handlers that know their parts set them, the rest get one item.
+const itemsOf = (reply) => (reply.filterResult === 'output_blocked' ? [{ intent: reply.intent, status: 'refused', reasonCode: 'output_blocked' }]
+  : reply.items?.length ? reply.items
+    : [{ intent: reply.intent, status: reply.status === 'blocked' ? 'refused' : reply.intent === 'clarify' ? 'clarify' : reply.content.startsWith(NO_DATA) ? 'missing' : 'served' }]);
+function withItems(reply) {
+  const items = itemsOf(reply).map((item, i) => ({ itemId: `i${i + 1}`, intent: item.intent, symbol: item.symbol ?? null, horizon: item.horizon ?? null,
+    requestedPeriod: item.requestedPeriod ?? null, status: item.status, reasonCode: item.reasonCode ?? null, freshness: item.freshness ?? null, sources: item.sources ?? [] }));
+  return { ...reply, items, overallStatus: overallStatus(items) };
+}
+export function overallStatus(items) {
+  const served = items.filter((item) => item.status === 'served').length;
+  return served === items.length ? 'complete' : served ? 'partial' : 'none';
+}
+
 export function filterOutput(outcome) {
   if (outcome.status === 'blocked') return outcome;
   if (OUTPUT_BLOCKLIST.some((pattern) => pattern.test(outcome.content))) {

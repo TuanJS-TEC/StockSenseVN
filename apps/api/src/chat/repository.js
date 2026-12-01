@@ -1,4 +1,10 @@
 import { ApiError } from '../errors.js';
+import { overallStatus } from './assistant.js';
+
+// Spec 2026-11-30 §10.5: chat history is kept 90 days from each message's created_at (a default, not a minimum). Past it a
+// message is no longer shown or returned here; the worker job chat.retention deletes it within a day.
+export const CHAT_TTL_DAYS = 90;
+export const KEPT = `created_at > now() - interval '${CHAT_TTL_DAYS} days'`;
 
 export function createChatRepository(pool) {
   return {
@@ -9,8 +15,8 @@ export function createChatRepository(pool) {
     async listSessions(userId) {
       const { rows } = await pool.query(`SELECT s.id::text, s.title, s.created_at, s.updated_at,
         count(m.id)::integer AS message_count
-        FROM chat_sessions s LEFT JOIN chat_messages m ON m.session_id=s.id AND m.user_id=s.user_id
-        WHERE s.user_id=$1 GROUP BY s.id ORDER BY s.updated_at DESC, s.id DESC`, [userId]);
+        FROM chat_sessions s LEFT JOIN chat_messages m ON m.session_id=s.id AND m.user_id=s.user_id AND m.${KEPT}
+        WHERE s.user_id=$1 AND s.updated_at > now() - interval '${CHAT_TTL_DAYS} days' GROUP BY s.id ORDER BY s.updated_at DESC, s.id DESC`, [userId]);
       return { items: rows };
     },
     async createSession(userId, title = 'Cuộc trò chuyện mới') {
@@ -23,11 +29,11 @@ export function createChatRepository(pool) {
     async listMessages(userId, sessionId, limit = 100) {
       await this.assertSession(userId, sessionId);
       const { rows } = await pool.query(`SELECT id::text,role,content,status,citations,created_at FROM chat_messages
-        WHERE session_id=$1 AND user_id=$2 ORDER BY created_at, role='assistant', id LIMIT $3`, [sessionId, userId, limit]);
+        WHERE session_id=$1 AND user_id=$2 AND ${KEPT} ORDER BY created_at, role='assistant', id LIMIT $3`, [sessionId, userId, limit]);
       return { items: rows };
     },
     // FR-M12-07: store the question and the answer together with how the answer was produced.
-    async addExchange(userId, sessionId, question, reply) {
+    async addExchange(userId, sessionId, question, reply, meta = {}) {
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
@@ -36,10 +42,16 @@ export function createChatRepository(pool) {
         await client.query(`INSERT INTO chat_messages(session_id,user_id,role,content,status,engine,intent,filter_result,personal)
           VALUES ($1,$2,'user',$3,'complete',$4,$5,$6,$7)`,
         [sessionId, userId, question, reply.engine, reply.intent, reply.filterResult, reply.personal]);
-        const { rows } = await client.query(`INSERT INTO chat_messages(session_id,user_id,role,content,status,citations,engine,intent,filter_result,personal)
-          VALUES ($1,$2,'assistant',$3,$4,$5::jsonb,$6,$7,$8,$9)
+        const { rows } = await client.query(`INSERT INTO chat_messages(session_id,user_id,role,content,status,citations,engine,intent,filter_result,personal,request_id,latency_ms)
+          VALUES ($1,$2,'assistant',$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11)
           RETURNING id::text,role,content,status,citations,created_at`,
-        [sessionId, userId, reply.content, reply.status, JSON.stringify(reply.citations), reply.engine, reply.intent, reply.filterResult, reply.personal]);
+        [sessionId, userId, reply.content, reply.status, JSON.stringify(reply.citations), reply.engine, reply.intent, reply.filterResult, reply.personal,
+          meta.requestId ?? null, meta.latencyMs ?? null]);
+        for (const [position, item] of (reply.items ?? []).entries()) {
+          await client.query(`INSERT INTO chat_message_parts(message_id,position,intent,symbol,horizon,status,reason_code,freshness,ref)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [rows[0].id, position, item.intent, item.symbol, item.horizon, item.status, item.reasonCode, item.freshness, item.sources?.[0] ?? null]);
+        }
         // The first question names a session that still has the default title.
         const title = owned[0].title === 'Cuộc trò chuyện mới' ? question.slice(0, 80) : owned[0].title;
         await client.query('UPDATE chat_sessions SET updated_at=now(), title=$3 WHERE id=$1 AND user_id=$2', [sessionId, userId, title]);
@@ -52,18 +64,31 @@ export function createChatRepository(pool) {
         client.release();
       }
     },
-    // Staff view of the chat log: personal questions and their answers are masked.
+    // The stored answer of an earlier send, for a resent clientMessageId; null once deleted or past the 90-day TTL.
+    async getAnswer(userId, messageId) {
+      const { rows } = await pool.query(`SELECT m.id::text, m.role, m.content, m.status, m.citations, m.created_at, m.request_id,
+          COALESCE((SELECT json_agg(json_build_object('intent', p.intent, 'symbol', p.symbol, 'horizon', p.horizon, 'status', p.status,
+            'reason_code', p.reason_code, 'freshness', p.freshness, 'ref', p.ref) ORDER BY p.position)
+            FROM chat_message_parts p WHERE p.message_id = m.id), '[]'::json) AS parts
+        FROM chat_messages m WHERE m.id = $1 AND m.user_id = $2 AND m.role = 'assistant' AND m.${KEPT}`, [messageId, userId]);
+      if (!rows[0]) return null;
+      const { parts, request_id: requestId, ...message } = rows[0];
+      const items = parts.map((part, i) => ({ itemId: `i${i + 1}`, intent: part.intent, symbol: part.symbol, horizon: part.horizon, requestedPeriod: null,
+        status: part.status, reasonCode: part.reason_code, freshness: part.freshness, sources: part.ref ? [part.ref] : [] }));
+      return { ...message, requestId, overallStatus: overallStatus(items), items };
+    },
+    // Staff view of the chat log (spec 2026-11-30 §10.2): approved metadata of each answer, never its content.
     async listLog({ limit = 100, status = '' } = {}) {
-      const { rows } = await pool.query(`SELECT m.id::text, m.created_at, m.role, m.status, m.intent, m.engine, m.filter_result,
-          m.personal, m.content, m.session_id::text, u.email, u.role AS user_role
+      const { rows } = await pool.query(`SELECT m.request_id, m.created_at, u.role AS user_role, m.intent, m.engine, m.status,
+          m.filter_result, m.personal, m.latency_ms,
+          COALESCE((SELECT json_agg(json_build_object('intent', p.intent, 'status', p.status, 'reason_code', p.reason_code) ORDER BY p.position)
+            FROM chat_message_parts p WHERE p.message_id = m.id), '[]'::json) AS parts
         FROM chat_messages m JOIN users u ON u.id = m.user_id
-        WHERE ($2 = '' OR m.status = $2)
-        ORDER BY m.created_at DESC, (m.role='assistant') DESC, m.id DESC LIMIT $1`, [limit, status]);
+        WHERE m.role = 'assistant' AND m.${KEPT} AND ($2 = '' OR m.status = $2)
+        ORDER BY m.created_at DESC, m.id DESC LIMIT $1`, [limit, status]);
       return { items: rows.map((row) => ({
-        id: row.id, created_at: row.created_at, role: row.role, status: row.status, intent: row.intent,
-        engine: row.engine, filter_result: row.filter_result, personal: row.personal, session_id: row.session_id,
-        user: maskEmail(row.email), user_role: row.user_role,
-        content: row.personal ? '[Nội dung liên quan dữ liệu cá nhân đã được che]' : row.content,
+        request_id: row.request_id, created_at: row.created_at, user_role: row.user_role, intent: row.intent, engine: row.engine,
+        status: row.status, filter_result: row.filter_result, personal: row.personal, latency_ms: row.latency_ms, parts: row.parts,
       })) };
     },
     async deleteSession(userId, sessionId) {
@@ -74,24 +99,24 @@ export function createChatRepository(pool) {
   };
 }
 
-function maskEmail(email) {
-  const [name, domain] = String(email).split('@');
-  return `${name.slice(0, 2)}***@${domain ?? ''}`;
-}
 
 // A question, and optionally the symbol of the page it was asked from. The symbol only has to look like one here:
 // the assistant checks it against the tracked symbols.
+const UUID = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
+
 export function validateChatMessage(input) {
   const invalid = (message) => new ApiError(422, 'VALIDATION_ERROR', message);
   const content = input?.content;
   if (typeof content !== 'string' || !content.trim() || content.trim().length > 8000) throw invalid('Message must contain 1 to 8000 characters.');
+  const clientMessageId = input.clientMessageId ?? null;
+  if (clientMessageId !== null && (typeof clientMessageId !== 'string' || !UUID.test(clientMessageId))) throw invalid('clientMessageId must be a UUID.');
   const context = input.context;
-  if (context === undefined) return { content: content.trim(), contextSymbol: null };
+  if (context === undefined) return { content: content.trim(), contextSymbol: null, clientMessageId };
   if (typeof context !== 'object' || context === null || Object.keys(context).join() !== 'symbol'
       || typeof context.symbol !== 'string' || !/^[A-Z0-9]{3,5}$/.test(context.symbol)) {
     throw invalid('context must be { symbol } with an upper-case symbol.');
   }
-  return { content: content.trim(), contextSymbol: context.symbol };
+  return { content: content.trim(), contextSymbol: context.symbol, clientMessageId };
 }
 
 export function validateChatSession(input) {

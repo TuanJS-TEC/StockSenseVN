@@ -9,7 +9,8 @@
     "notifications:deliver": "node --env-file-if-exists=../../.env src/notification-cli.js",
     "admin-jobs:run": "node --env-file-if-exists=../../.env src/admin-jobs-cli.js",
     "admin-jobs:watch": "node --env-file-if-exists=../../.env src/admin-jobs-cli.js --watch",
-    "session:profile": "node --env-file-if-exists=../../.env src/session-profile-cli.js"
+    "session:profile": "node --env-file-if-exists=../../.env src/session-profile-cli.js",
+    "chat:retention": "node --env-file-if-exists=../../.env src/chat-retention-cli.js"
   },
   "dependencies": {
     "@stocksense/core": "0.1.0",

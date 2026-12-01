@@ -77,3 +77,37 @@ uses a staging halt on 30/11 instead, which runs the same code path.
 
 **Deploying to the live instance:** run `npm run db:migrate`, then `db/calendar/2026-sources.sql` with the owner's HOSE 2026
 and VNX halt URLs, then restart the API on port 3100. Without the coverage rows every due date shows "chưa xác nhận".
+
+## Chat 1b (plan `docs/superpowers/plans/2026-11-29-stocksense-chat-1b.md`, spec 2026-11-30)
+
+```bash
+BASE=http://127.0.0.1:3200 node --env-file=.env apps/api/acceptance/chat-quota.mjs    # quota and clientMessageId
+BASE=http://127.0.0.1:3200 node --env-file=.env apps/api/acceptance/chat-access.mjs   # read-only role, two accounts
+BASE=http://127.0.0.1:3200 node --env-file=.env apps/api/acceptance/chat-1b.mjs       # answer items, spec §8 table
+```
+
+Each refuses a database not ending in `_staging` and a port other than `API_PORT`, and removes the quota rows (and the
+synthetic holdings of `chat-access.mjs`) it creates. `chat-access.mjs` exits 2 when `CHAT_MARKET_DATABASE_URL` is not set.
+
+| Date | Check | Result |
+|---|---|---|
+| 2026-11-30 | `chat-cards.mjs` A, `calendar.mjs` A after the 1b changes, Node 22.23.5 | both passed |
+| 2026-11-30 | `chat-quota.mjs`: sliding 60 s boundary (10 at hh:00:59, 11th at hh:01:00.5 → 429; admitted at hh:01:59.05), Vietnam day boundary (16:59:59Z → 429, 17:00Z → admitted), 10×200 then 429 over HTTP, two at once with one left (200 + 429), resend same id (same message, not counted), other payload (409), deleting the chat keeps the count | all passed |
+| 2026-11-30 | `chat-access.mjs` without the role: analyst gets 404 reading, posting, replaying and deleting trader's chat; "Danh mục của tôi" shows only one's own synthetic holding; 7 kinds of data question answer | passed; **role checks not run** (role not created yet) |
+| 2026-11-30 | `chat-access.mjs` with role `stocksense_chat_market_ro` on `stocksense_staging`, API restarted with `CHAT_MARKET_DATABASE_URL` | exit 0, all passed: role not superuser, no RLS bypass; denied `users`, `chat_messages`, `chat_admissions`, `portfolio_transactions` and writes (42501); reads the 15 market tables; account checks as before; the API holds connections as the role |
+| 2026-11-30 | `chat-1b.mjs`: FPT T+2, HPG T+5 → 2 items; invalid symbol with page FPT; mixed advice blocked with the lookup note; bare FPT asks; unanswered part stored; news = first 3 of `/symbols/FPT/nlp-news`; admin log without content; in process on staging data: HPG T+5 missing → 4 items, no T+5 comparison; news read timed out → price kept, news `unavailable`; stale bands with unconfirmed calendar → own dates, no due session, no comparison | all passed. Staging `nlp_news` is empty, so the news case compared 0 = 0 |
+| 2026-11-30 | Canary: one valid question, one 422 (too long), one 422 (bad context), each with its own `CANARY-<uuid>` | not found in the staging API log nor in `/var/log/postgresql/*.log` (`log_statement=none`, `log_parameter_max_length_on_error=0`). **Not checked:** proxy, APM, LM Studio, journald, backups |
+| 2026-11-30 | TTL: a message at 90 days 1 minute is not returned by `GET …/messages` before the purge; `npm --workspace @stocksense/worker run chat:retention` deletes only it | passed |
+| — | Browser check of the admin chat log and chat 429/409 messages on :5273 | **not run** |
+
+### Putting 1b live (not done; for the project owner)
+
+1. `npm run db:migrate` on the live database (029 parts, 030 request id and latency, 031 admissions, 032 retention job).
+2. Read-only role: **done 2026-11-30** on `stocksense` (grants checked: reads the 15 market tables, denied `users`,
+   `chat_messages`, `portfolio_transactions`, `journal_entries` and writes). The role is shared with staging (same
+   cluster, same password), so at deploy only set
+   `CHAT_MARKET_DATABASE_URL=postgresql://stocksense_chat_market_ro:<staging password>@127.0.0.1:5432/stocksense` in the
+   live `.env` (`chmod 600`). To redo the grants: `sudo -u postgres psql -d stocksense -v ON_ERROR_STOP=1 -v password="$PW"
+   < db/roles/chat-market-readonly.sql` (stdin, not `-f`).
+3. Restart the API on 3100 and the admin job worker (`npm --workspace @stocksense/worker run admin-jobs:watch`).
+4. Check that `chat.retention` is listed on the Jobs page and is queued on a non-trading day as well.

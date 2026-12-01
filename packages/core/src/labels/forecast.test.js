@@ -14,8 +14,8 @@ describe('volatility level and price range (rangecast)', () => {
     expect(rangePrices(null, { lowPct: -0.03, highPct: 0.03 })).toBeNull();
     expect(rangePrices(100, null)).toBeNull();
   });
-  it('says the band is not a price target', () => {
-    expect(RANGE_CAPTION).toBe('Dải giá: 8/10 lần giá đóng cửa sau h phiên được kỳ vọng nằm trong dải. Không phải giá mục tiêu.');
+  it('uses the 80% coverage sentence', () => {
+    expect(RANGE_CAPTION).toBe('Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này.');
   });
 });
 

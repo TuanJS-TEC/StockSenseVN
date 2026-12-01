@@ -430,3 +430,80 @@ phụ lục `docs/superpowers/specs/2026-11-28-stocksense-chat-llm-design.md` (H
 - **Mọi việc dùng model (Giai đoạn 2):** cờ phân loại, chọn biến thể FAQ, hàng đợi và ngân sách 6 giây.
 - **Bộ khóa đánh giá phát hành** (50 câu DB, 20 bẫy, 100/100 lời khuyên): cần người giữ độc lập, làm trước Giai đoạn 2–3.
 - **Đưa 1b lên bản đang chạy:** Task 10 chỉ ghi các bước triển khai.
+
+---
+
+# Giai đoạn 2a: Bonsai lập kế hoạch truy vấn (thử nghiệm staging)
+
+**Thêm 2026-11-30** theo `docs/superpowers/specs/2026-11-30-chat-llm-planner-design.md` (phương án A, 5 bước của chủ dự án).
+Ràng buộc "không gọi model" ở Global Constraints chỉ còn áp cho `CHAT_PLANNER=off` (mặc định). Mọi ràng buộc khác giữ nguyên.
+
+**Ràng buộc riêng của 2a:**
+- `CHAT_PLANNER` khác `off` chỉ chạy khi `DATABASE_URL` là database `_staging`; ngược lại API dừng khởi động với lỗi rõ ràng.
+- Chỉ câu tổng hợp tới model. Câu dữ liệu riêng và câu bị luật chặn không bao giờ tới model.
+- Không log câu, prompt hay completion. Không thêm phụ thuộc (dùng `fetch` có sẵn của Node 22).
+- Không đổi chính sách chặn câu trộn; không bật `primary` mặc định.
+
+### Task 11: Hợp đồng QueryPlan, kiểm kế hoạch, prompt, ca hồi quy đầu tiên
+
+**Files:** Create `apps/api/src/chat/planner/plan.js` + `plan.test.js`.
+
+**Interfaces — Produces:**
+- `PLAN_SCHEMA` (JSON Schema gửi `response_format`), `PLAN_VERSION`, `PROMPT_VERSION`, `buildMessages({ question, contextSymbol })`
+  (system prompt có bảng định nghĩa intent của spec 2a §4 và ví dụ đối chiếu).
+- `validateQueryPlan(raw, { question, contextSymbol, known: Set<string> })` → `{ ok: true, items } | { ok: false, reason }`. `reason` ∈
+  `schema`, `unfounded_symbol`, `bad_target`, `too_many_items`.
+
+- [ ] Test thất bại: ca hồi quy FPT T+2 / HPG T+5 / giải thích (kế hoạch đúng → ok, 3 mục, targets [0,1]); mã không có trong câu →
+  `unfounded_symbol`; targets trỏ mục không phải forecast → `bad_target`; trường lạ hoặc intent lạ → `schema`; mã có căn cứ mà
+  không theo dõi → mục `unknown_symbol`; câu không nêu mã + context FPT → chấp nhận FPT.
+- [ ] Cài đặt, chạy toàn bộ test, commit `feat(chat): QueryPlan contract and validation for the LLM planner`.
+
+### Task 12: LmStudioClient và hàng đợi có ngân sách
+
+**Files:** Create `apps/api/src/chat/planner/client.js` + `client.test.js`.
+
+**Interfaces — Produces:** `createPlannerClient({ baseUrl, model, apiKey, fetch, budgetMs = 6000, running = 2, waiting = 5 })` →
+`{ plan({ question, contextSymbol, priority: 'primary' | 'shadow' }) → { ok, raw?, reason?, waitMs, inferenceMs } , stats() }`.
+`reason` ∈ `timeout`, `busy`, `http`, `parse`, `network`.
+
+- [ ] Test thất bại (fetch giả): body có `stream:false`, `reasoning_effort:'none'`, `response_format.type:'json_schema'`, Bearer khi có
+  khóa; ngân sách tính cả chờ (lượt thứ 3 chờ rồi timeout khi 2 lượt đầu treo); slot chỉ trả khi fetch kết thúc sau abort; shadow không
+  xếp hàng (`busy` khi hết slot); hàng chờ đầy → `busy`.
+- [ ] Cài đặt, commit `feat(chat): LM Studio planner client with a shared budgeted queue`.
+
+### Task 13: Thực thi kế hoạch, chế độ primary, fallback
+
+**Files:** Modify `apps/api/src/chat/assistant.js`, `apps/api/src/server.js`, `.env.example`; test trong `assistant.test.js`.
+
+- [ ] Test thất bại (planner giả): primary + kế hoạch hồi quy → 2 thẻ đúng + câu giải thích (không so hai kỳ hạn, không nêu nguyên
+  nhân); kế hoạch `advice` → chặn cả câu; planner timeout / kế hoạch không hợp lệ → kết quả bằng baseline và `plannerFallback` có lý do;
+  câu "Danh mục của tôi" và câu lệnh mua không gọi planner; mode `off` không gọi planner.
+- [ ] Cài đặt; `server.js` từ chối khởi động khi `CHAT_PLANNER` ≠ `off` mà database không phải `_staging`.
+- [ ] Commit `feat(chat): execute validated query plans in primary mode, rules as fallback`.
+
+### Task 14: Chế độ shadow
+
+- [ ] Test thất bại: shadow trả đúng response baseline, không chờ planner; planner chạy sau với `priority:'shadow'`; nhóm khác biệt đúng
+  (`same`, `intent`, `pair`, `missing_part`, `extra_part`, `invalid_plan`, `timeout`, `skipped_busy`); bản ghi log chỉ có khóa metadata
+  cho phép, không có câu hỏi.
+- [ ] Cài đặt, commit `feat(chat): shadow mode scores the planner without touching the answer`.
+
+### Task 15: Bộ phát triển 60 câu và bộ chấm offline
+
+**Files:** Create `apps/api/eval/chat-planner/dev-set.json`, `fixture.js`, `score.js` + `score.test.js`, `run.mjs`.
+
+- [ ] Soạn bộ câu và nhãn **trước** lần chạy đầu; commit riêng `test(chat): planner development set, labelled before the first run`.
+- [ ] `score.js` (thuần, có test): so mục mong đợi với mục thực tế → đúng đủ, thiếu, thừa, sai intent, sai cặp, hỏi lại thừa, chặn nhầm,
+  bỏ sót lời khuyên. `run.mjs`: baseline (off) và Bonsai (primary, kèm kế hoạch thô) trên cùng fixture, ghi JSON + bảng Markdown theo nhóm,
+  p50/p95 gồm cả lượt lỗi.
+- [ ] Commit `test(chat): offline scorer for baseline and planner`.
+
+### Task 16: Chạy, đối chiếu, báo cáo, PR
+
+- [ ] Chạy `run.mjs` với Bonsai thật (chỉ câu tổng hợp). Ghi báo cáo `docs/reports/2026-11-30-chat-planner-eval.md`: phiên bản model,
+  quantization, prompt/schema, bảng theo nhóm, timeout/fallback, p95, đối chiếu tiêu chí spec 2a §10.
+- [ ] Nếu lỗi tập trung ở forecast/indicator hoặc bỏ vế: sửa prompt theo spec 2a §10, tăng `PROMPT_VERSION`, chạy lại; giữ cả hai lần chạy
+  trong báo cáo.
+- [ ] Shadow trên staging bằng câu tổng hợp qua HTTP; ghi nhóm khác biệt từ log metadata.
+- [ ] Commit, push nhánh, đưa link PR. Dừng; không bật `primary` mặc định.
