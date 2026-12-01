@@ -100,11 +100,14 @@ const chat = databaseEnabled ? createChatRepository(pool) : null;
 const chatQuota = databaseEnabled ? createChatQuota(pool) : null;
 // CHAT_FAQ_DRAFTS=on (staging only) also serves FAQ entries nobody has approved yet, labelled as drafts.
 const chatMarket = marketReadPool ? createPostgresMarketRepository(marketReadPool) : market;
-// Phase 2a (spec 2026-11-30-chat-llm-planner-design §8): Bonsai plans the query in shadow or primary mode, staging only.
+// Phase 2a (spec 2026-11-30-chat-llm-planner-design §8): Bonsai plans the query in shadow or primary mode.
+// Outside a _staging database it also needs CHAT_PLANNER_LIVE=1: the owner opened it to customers on 2026-12-01
+// before the locked set, LM Studio auth and the load test (spec §10–11) were done.
 const plannerMode = process.env.CHAT_PLANNER || 'off';
 if (!['off', 'shadow', 'primary'].includes(plannerMode)) throw new Error(`CHAT_PLANNER must be off, shadow or primary (got ${plannerMode})`);
-if (plannerMode !== 'off' && !(process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname.endsWith('_staging'))) {
-  throw new Error('CHAT_PLANNER=shadow|primary is only allowed on a _staging database: questions must stay synthetic.');
+if (plannerMode !== 'off' && process.env.CHAT_PLANNER_LIVE !== '1'
+  && !(process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname.endsWith('_staging'))) {
+  throw new Error('CHAT_PLANNER=shadow|primary outside a _staging database needs CHAT_PLANNER_LIVE=1: real questions go to LM Studio.');
 }
 const plannerModel = process.env.LMSTUDIO_MODEL || 'prism-ml/bonsai-27b';
 const planner = plannerMode === 'off' ? null : { mode: plannerMode, model: plannerModel,
