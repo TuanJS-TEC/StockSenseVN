@@ -1044,6 +1044,11 @@ app.get('/api/v1/symbols/:symbol/history.csv', { preHandler: requireCapability('
     .send(csv);
 });
 
+app.get('/api/v1/symbols/:symbol/forecast-history', { preHandler: requireCapability('forecast.read') }, async (request, reply) => {
+  const data = await market.forecastHistory(request.params.symbol);
+  return data ? envelope(data) : fail(reply, request, 404, 'NOT_FOUND', 'Không tìm thấy mã cổ phiếu.');
+});
+
 app.get('/api/v1/symbols/:symbol/news', { preHandler: requireCapability('news.read') }, async (request, reply) => {
   const symbol = request.params.symbol.toUpperCase();
   const data = await market.news(symbol);

@@ -104,6 +104,7 @@ export function createFixtureMarketRepository() {
     },
     async nlpNews(symbol, { from, to }) { return bySymbol(symbol) ? { from, to, items: [] } : null; },
     async nlpNewsTimes(symbol) { return bySymbol(symbol) ? { items: [] } : null; },
+    async forecastHistory(symbol) { return bySymbol(symbol) ? { modelVersion: null, items: [] } : null; },
     async news(symbol) {
       const item = bySymbol(symbol);
       if (!item) return null;
@@ -390,6 +391,20 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
       const { rows } = await pool.query('SELECT published_at FROM nlp_news WHERE symbol = $1 ORDER BY published_at DESC', [code]);
       return { items: rows.map((row) => row.published_at.toISOString()) };
     },
+    // Past bands of the served model version, newest first, each scored by historyItem.
+    async forecastHistory(symbol) {
+      const code = symbol.toUpperCase();
+      if (!(await enabledSymbol(code))) return null;
+      const { rows } = await pool.query(`WITH ${latestCte}
+        SELECT latest.model_version, b.data_date::text AS data_date, r.horizon, r.low_pct, r.high_pct, base.close AS base_close,
+          due.trade_date::text AS due_date, due.close AS due_close
+        FROM forecast_ranges r JOIN market_batches b ON b.id = r.batch_id JOIN latest ON b.model_version = latest.model_version
+        LEFT JOIN daily_prices base ON base.symbol = r.symbol AND base.trade_date = b.data_date
+        LEFT JOIN LATERAL (SELECT p.trade_date, p.close FROM daily_prices p WHERE p.symbol = r.symbol AND p.trade_date > b.data_date
+          ORDER BY p.trade_date OFFSET CASE r.horizon WHEN 't2' THEN 1 ELSE 4 END LIMIT 1) due ON true
+        WHERE r.symbol = $1 ORDER BY b.data_date DESC, r.horizon LIMIT 120`, [code]);
+      return { modelVersion: rows[0]?.model_version ?? null, items: rows.map(historyItem) };
+    },
   };
 }
 
@@ -426,6 +441,21 @@ export const forecastOf = (row, h) => (row[`${h}_level`] ? { riskLevel: row[`${h
   dataDate: row[`${h}_date`], baseClose: number(row[`${h}_base_close`]), stale: Boolean(row[`${h}_stale`]),
   batchId: number(row[`${h}_batch`]), modelVersion: row[`${h}_model`] ?? null,
   label: null, probabilities: null, confidence: null } : null);
+
+// A past band scored on the close of its target session (the 2nd / 5th session of the symbol after the forecast's own).
+// shortcut: traded closes, not adjusted ones; a split or dividend inside the window can turn a hit into a miss. Use
+// adj_close on both ends if corporate actions start to show up in the history.
+export function historyItem(row) {
+  const baseClose = number(row.base_close);
+  const lowPct = number(row.low_pct);
+  const highPct = number(row.high_pct);
+  const dueClose = number(row.due_close);
+  const low = baseClose == null ? null : Math.round(baseClose * (1 + lowPct));
+  const high = baseClose == null ? null : Math.round(baseClose * (1 + highPct));
+  const status = dueClose == null ? 'pending' : baseClose == null ? 'no_base' : dueClose >= low && dueClose <= high ? 'hit' : 'miss';
+  return { dataDate: row.data_date, horizon: row.horizon, lowPct, highPct, baseClose, low, high,
+    dueDate: row.due_date ?? null, dueClose, status };
+}
 
 const symbolSelectSql = (latestCte) => `WITH ${latestCte}
   SELECT s.symbol, s.name, s.exchange, s.industry, s.analysis_enabled, ${INDICES_SQL}, latest.id AS batch_id,

@@ -541,6 +541,7 @@ export const mockApi = {
     },
     async nlpNews() { await delay(); return { items: [] }; },
     async nlpNewsTimes() { await delay(); return { items: [] }; },
+    async forecastHistory() { await delay(); return { modelVersion: null, items: [] }; },
     newsStream() { return () => {}; },
   },
   watchlist: {

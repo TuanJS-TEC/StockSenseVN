@@ -120,6 +120,8 @@ export const realApi = {
     intraday: (symbol, resolution) => request(`/symbols/${encodeURIComponent(symbol)}/intraday?resolution=${encodeURIComponent(resolution)}`),
     nlpNews: (symbol, { from, to } = {}) => request(`/symbols/${encodeURIComponent(symbol)}/nlp-news${from && to ? `?from=${from}&to=${to}` : ''}`),
     nlpNewsTimes: (symbol) => request(`/symbols/${encodeURIComponent(symbol)}/nlp-news/times`),
+    // Past bands of the served model scored on their target session close: { modelVersion, items: [{ status: hit|miss|pending|no_base, ... }] }.
+    forecastHistory: (symbol) => request(`/symbols/${encodeURIComponent(symbol)}/forecast-history`),
     // Server-sent events: `news` fires when this symbol's news changed. `open` also fires on automatic reconnects,
     // where events sent meanwhile are lost, so onUpdate runs on both. A non-2xx answer (expired session) ends the stream silently.
     // The stream is closed while the tab is hidden (many symbol pages would exhaust the browser's per-host HTTP/1.1

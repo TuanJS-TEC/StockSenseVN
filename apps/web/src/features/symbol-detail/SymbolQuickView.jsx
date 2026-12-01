@@ -99,6 +99,37 @@ function MinuteBars({ symbol, row }) {
       <td className="muted">{px(bar.high)} / {px(bar.low)}</td><td>{lots(bar.volume)}</td></tr>)}</tbody></table>;
 }
 
+const OUTCOME = { hit: ['up', 'Trúng'], miss: ['down', 'Trượt'], pending: ['hold', 'Chưa đến hạn'], no_base: ['hold', 'Thiếu giá gốc'] };
+const dayMonth = (date) => (date ? `${date.slice(8, 10)}/${date.slice(5, 7)}` : '—');
+
+// Past bands of the served model, each checked against the close of its target session.
+function ForecastHistory({ symbol }) {
+  const [state, setState] = useState({ data: null, error: '' });
+  useEffect(() => {
+    let active = true;
+    api.symbols.forecastHistory(symbol)
+      .then((data) => { if (active) setState({ data, error: '' }); })
+      .catch((error) => { if (active) setState({ data: null, error: error.message || 'Không tải được lịch sử dự báo.' }); });
+    return () => { active = false; };
+  }, [symbol]);
+  if (state.error) return <p className="small muted">{state.error}</p>;
+  if (!state.data) return <p className="small muted">Đang tải lịch sử dự báo…</p>;
+  const { items, modelVersion } = state.data;
+  if (!items.length) return <p className="small muted">Chưa có dự báo nào của mã này.</p>;
+  const scored = items.filter((item) => item.status === 'hit' || item.status === 'miss');
+  const hits = scored.filter((item) => item.status === 'hit').length;
+  return <>
+    <table className="fx-tape fx-hist num"><thead><tr><th>Dự báo</th><th>Dải 80%</th><th title="Giá đóng cửa phiên đáo hạn">Thực tế</th><th>Kết quả</th></tr></thead>
+      <tbody>{items.map((item) => <tr key={`${item.dataDate}-${item.horizon}`}>
+        <td>{dayMonth(item.dataDate)} <span className="muted">{item.horizon.toUpperCase().replace('T', 'T+')}</span></td>
+        <td>{item.low == null ? '—' : `${px(item.low)}–${px(item.high)}`}</td>
+        <td title={item.dueDate ? `Đóng cửa ${dayMonth(item.dueDate)}` : undefined}>{item.dueClose == null ? '—' : px(item.dueClose)}</td>
+        <td><span className={`chip ${OUTCOME[item.status][0]}`}>{OUTCOME[item.status][1]}</span></td>
+      </tr>)}</tbody></table>
+    <p className="small muted">{scored.length ? `Trúng ${hits}/${scored.length} dự báo đã đến hạn` : 'Chưa có dự báo nào đến hạn'} · mô hình {modelVersion}.</p>
+  </>;
+}
+
 // Pop-up with everything about one symbol, opened over the current page (SmartOne-style): live quote and limits,
 // candle chart (all intervals, live), order book / trades / minute bars, then forecast, statistics, history and news.
 export function SymbolQuickView({ symbol }) {
@@ -221,11 +252,12 @@ export function SymbolQuickView({ symbol }) {
         <div className="sqv-body">
           <section className="sqv-chart"><CandleChart bars={chartBars} newsDays={newsDays} symbol={symbol} /></section>
           <aside className="sqv-side">
-            <div className="fx-seg" role="tablist">{[['book', 'Sổ lệnh'], ['tape', 'Khớp lệnh'], ['min', 'Theo phút']].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={side === id} onClick={() => setSide(id)}>{label}{id === 'tape' && trades.length > 0 ? ` (${trades.length})` : ''}</button>)}</div>
+            <div className="fx-seg" role="tablist">{[['book', 'Sổ lệnh'], ['tape', 'Khớp lệnh'], ['min', 'Theo phút'], ...(modelled && !external ? [['hist', 'Lịch sử dự báo']] : [])].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={side === id} onClick={() => setSide(id)}>{label}{id === 'tape' && trades.length > 0 ? ` (${trades.length})` : ''}</button>)}</div>
             <div className="sqv-side-body">
               {side === 'book' && <OrderBook row={row} />}
               {side === 'tape' && <TradeTape trades={trades} />}
               {side === 'min' && <MinuteBars symbol={symbol} row={limits} />}
+              {side === 'hist' && modelled && !external && <ForecastHistory symbol={symbol} />}
             </div>
             <p className="small muted">Giá nghìn đồng · KL đơn vị 10 cổ phiếu</p>
           </aside>

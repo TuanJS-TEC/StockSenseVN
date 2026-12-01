@@ -1068,6 +1068,19 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /symbols/{symbol}/forecast-history:
+    parameters:
+      - { $ref: '#/components/parameters/Symbol' }
+    get:
+      tags: [Symbols]
+      x-required-capability: forecast.read
+      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
+      summary: Past T+2/T+5 bands of the served model, each scored on the close of its target session (2nd / 5th session of the symbol after the forecast's own).
+      responses:
+        '200': { description: 'Newest first, at most 120. status: hit (close inside the band, edges included), miss, pending (target session has no close yet), no_base (close of the forecast session missing). Prices in VND, traded closes.', content: { application/json: { schema: { type: object, properties: { data: { type: object, required: [modelVersion, items], properties: { modelVersion: { type: [string, 'null'] }, items: { type: array, items: { type: object, required: [dataDate, horizon, status], properties: { dataDate: { type: string, format: date }, horizon: { type: string, enum: [t2, t5] }, lowPct: { type: number }, highPct: { type: number }, baseClose: { type: [number, 'null'] }, low: { type: [number, 'null'] }, high: { type: [number, 'null'] }, dueDate: { type: [string, 'null'], format: date }, dueClose: { type: [number, 'null'] }, status: { type: string, enum: [hit, miss, pending, no_base] } } } } } } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /auth/register:
     post:
       tags: [Auth]

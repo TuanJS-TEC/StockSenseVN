@@ -160,12 +160,14 @@
 .fx-modal .candle-main { height: 380px; }
 .fx-modal .candle-sub { height: 90px; }
 .sqv-side { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
-.sqv-side .fx-seg { margin-top: 0; }
+.sqv-side .fx-seg { margin-top: 0; flex-wrap: wrap; }
 .sqv-side-body { max-height: 420px; overflow-y: auto; }
 .fx-book, .fx-tape { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .fx-book th, .fx-tape th { font: 600 11px var(--f-ui); color: var(--muted); text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); }
 .fx-book td, .fx-tape td { text-align: right; padding: 5px 6px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
 .fx-book th:first-child, .fx-book td:first-child, .fx-tape th:first-child, .fx-tape td:first-child { text-align: left; }
+.fx-hist th, .fx-hist td { padding-left: 3px; padding-right: 3px; }
+.fx-hist .chip { white-space: normal; text-align: center; padding: 1px 6px; font-size: 11px; }
 .fx-book td { position: relative; }
 .fx-book td span { position: relative; }
 .fx-book td i { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; }
