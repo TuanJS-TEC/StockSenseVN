@@ -28,6 +28,8 @@ import { createPlannerClient } from './chat/planner/client.js';
 import { createNotificationPreferencesRepository, createNotificationChannelsRepository, validateNotificationPreferences, hashVerificationCode } from './notifications/repository.js';
 import { emailProviderConfigured, telegramProviderConfigured, sendVerificationEmail, sendPasswordResetEmail, sendRegistrationVerificationEmail, sendAccountAlreadyExistsEmail, sendTestEmail, sendTelegramMessage } from './notifications/providers.js';
 import { ApiError } from './errors.js';
+import { startMonitor } from './monitoring.js';
+import { openEventStream } from './sse.js';
 import { createFixtureMarketRepository, createPostgresMarketRepository, PRICE_RANGES } from './market/repository.js';
 import { parseRange } from './market/nlp-news.js';
 import { createNewsHub, startNewsListener } from './market/news-hub.js';
@@ -52,7 +54,13 @@ function formatRetryAfterVi(ttlMs) {
   return `${hours} giờ`;
 }
 
-const app = Fastify({ logger: true, genReqId: () => randomUUID() });
+// The web proxy on this machine sends X-Forwarded-For, so request.ip (rate limits, registration quota) is the
+// real client. Only loopback is trusted: a client cannot pick its own address with that header.
+const app = Fastify({ logger: true, genReqId: () => randomUUID(), trustProxy: '127.0.0.1' });
+// One `monitor` line a minute (memory, event loop, bytes in/out, 401/403/429 by IP); a warning when something needs a look.
+// MONITOR_EGRESS_WARN_MB: outbound MB per minute that counts as too much for the uplink (unset: no egress alert).
+const monitor = startMonitor({ server: app.server, logger: app.log, egressWarnMb: Number(process.env.MONITOR_EGRESS_WARN_MB) || null });
+app.addHook('onResponse', async (request, reply) => monitor.recordResponse(request, reply));
 const market = databaseEnabled ? createPostgresMarketRepository(pool) : createFixtureMarketRepository();
 // Electronic board from SSI iBoard (all listed stocks + index cards). LIVE_BOARD_INTERVAL_MS=0 turns polling off.
 // Today's quotes also overlay the tracked-symbol board so summary breadth and chat see them; fixture mode keeps
@@ -718,16 +726,14 @@ app.get('/api/v1/market/board', { preHandler: requireCapability('symbols.read') 
 app.get('/api/v1/market/live', { preHandler: requireCapability('symbols.read') }, async () =>
   envelope(liveBoard?.snapshot() ?? { updatedAt: null, vn30: [], vn100: [], hnx30: [], indices: [], rows: [] }));
 // Server-Sent Events: `board` carries { updatedAt, rows (changed only), indices? } after each SSI poll.
-// ponytail: every client gets every changed row (~1.5k symbols); filter per tab server-side if bandwidth matters.
+// ponytail: every client gets every changed row (~1.5k symbols), gzipped; filter per tab server-side if bandwidth still matters.
 app.get('/api/v1/market/live/stream', { preHandler: requireCapability('symbols.read') }, (request, reply) => {
   reply.hijack();
-  const res = reply.raw;
-  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no', Connection: 'keep-alive' });
-  res.on('error', () => {}); // a write to a half-closed socket must not crash the process; 'close' cleans up
-  res.write(': connected\n\n');
-  const unsubscribe = liveBoard?.subscribe((update) => res.write(`event: board\ndata: ${JSON.stringify(update)}\n\n`));
-  const ping = setInterval(() => res.write(': ping\n\n'), 25_000);
-  request.raw.on('close', () => { clearInterval(ping); unsubscribe?.(); });
+  const stream = openEventStream(request.raw, reply.raw);
+  const closed = monitor.sseOpened();
+  const unsubscribe = liveBoard?.subscribe((update) => stream.write(`event: board\ndata: ${JSON.stringify(update)}\n\n`));
+  const ping = setInterval(() => stream.write(': ping\n\n'), 25_000);
+  request.raw.on('close', () => { clearInterval(ping); unsubscribe?.(); stream.close(); closed(); });
 });
 
 app.get('/api/v1/symbols', { preHandler: requireCapability('symbols.read') }, async (request, reply) => {
@@ -1141,7 +1147,7 @@ const newsHub = createNewsHub();
 const newsListener = databaseEnabled ? startNewsListener(pool, newsHub) : null;
 // Fills missing end-of-day sessions so forecast bands can anchor on their own session's close. PRICE_CATCHUP=off disables.
 const priceCatchup = databaseEnabled && process.env.PRICE_CATCHUP !== 'off' ? startPriceCatchup(pool, { logger: app.log }) : null;
-app.addHook('onClose', async () => { priceCatchup?.stop(); liveBoard?.stop(); await newsListener?.stop(); if (pool) await pool.end(); });
+app.addHook('onClose', async () => { monitor.stop(); priceCatchup?.stop(); liveBoard?.stop(); await newsListener?.stop(); if (pool) await pool.end(); });
 const port = Number(process.env.API_PORT || 3000);
 if (pool) await pool.query('SELECT 1');
 await app.listen({ port, host: process.env.API_HOST || '127.0.0.1' });
