@@ -1,0 +1,11 @@
+# Bản sao vào ~/.config/systemd/user/ rồi: systemctl --user daemon-reload && systemctl --user enable --now stocksense-caddy
+[Unit]
+Description=StockSense web + API proxy (Caddy, 127.0.0.1:8089)
+After=network.target
+
+[Service]
+ExecStart=%h/.local/bin/caddy run --config "%h/TLS/tuanhm@linux/StockSenseVN/deploy/Caddyfile" --adapter caddyfile
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,11 @@
+# Bản sao vào ~/.config/systemd/user/ rồi: systemctl --user daemon-reload && systemctl --user enable --now stocksense-cloudflared
+[Unit]
+Description=StockSense Cloudflare Tunnel
+After=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/cloudflared tunnel --no-autoupdate run stocksense
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,15 @@
+# Bản sao vào ~/.config/systemd/user/ rồi: systemctl --user daemon-reload && systemctl --user enable --now stocksense-api
+[Unit]
+Description=StockSense API (127.0.0.1:3100)
+After=network.target
+
+[Service]
+WorkingDirectory=%h/TLS/tuanhm@linux/StockSenseVN/apps/api
+Environment=API_PORT=3100
+Environment=FORECAST_MODEL_VERSION=rangecast-v2
+ExecStart=%h/.nvm/versions/node/v22.23.5/bin/node --env-file-if-exists=../../.env src/server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

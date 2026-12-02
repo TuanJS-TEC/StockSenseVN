@@ -11,14 +11,7 @@ npm run dev:api
 
 In another terminal, copy `apps/web/.env.real.example` to `apps/web/.env.local` and run `npm run dev:web`. Vite proxies `/api` to `http://127.0.0.1:3000`, so the session cookie stays same-site.
 
-Development accounts (password follows `{role}12345678`):
-
-| Email | Role | Password |
-|---|---|---|
-| `retail@stocksense.vn` | retail | `retail12345678` |
-| `trader@stocksense.vn` | trader | `trader12345678` |
-| `analyst@stocksense.vn` | analyst | `analyst12345678` |
-| `admin@stocksense.vn` | admin | `admin12345678` |
+Development accounts: `retail@`, `trader@`, `analyst@` and `admin@stocksense.vn`; fixture-mode passwords are in `apps/api/src/server.js`.
 
 The API intentionally exits when `NODE_ENV=production`: identities are development-only and market/price/news content is sample data even when PostgreSQL stores it. Fixture mode stores sessions in memory; DB mode hashes passwords and stores only a hash of each random session token in an HttpOnly cookie-backed `auth_sessions` record. Set `COOKIE_SECURE=true` behind HTTPS. Replace demo identities and demo market data before any deployment.
 
@@ -32,7 +25,7 @@ npm run db:seed:demo
 npm run dev:api
 ```
 
-When `DATABASE_URL` is set, the API selects the PostgreSQL repositories for authentication and market data. Run migrations before starting the API. The repeatable seed writes demo users plus sample companies, forecasts, index summaries, daily prices and news. Demo users are `retail@stocksense.vn`, `trader@stocksense.vn`, `analyst@stocksense.vn`, and `admin@stocksense.vn`; each password follows `{role}12345678` (e.g. `admin12345678`). Re-running the seed resets those reserved demo accounts' password and lock state. Set `DATABASE_URL` to an empty value to use the fixture repository again. `PG_POOL_MAX` controls the node-postgres connection pool size.
+When `DATABASE_URL` is set, the API selects the PostgreSQL repositories for authentication and market data. Run migrations before starting the API. The repeatable seed writes demo users plus sample companies, forecasts, index summaries, daily prices and news. Demo users are `retail@stocksense.vn`, `trader@stocksense.vn`, `analyst@stocksense.vn`, and `admin@stocksense.vn`; their passwords are set in `db/seed-demo.js`. Re-running the seed resets those reserved demo accounts' password and lock state, so never run it against a public database. Set `DATABASE_URL` to an empty value to use the fixture repository again. `PG_POOL_MAX` controls the node-postgres connection pool size.
 
 Schema changes are immutable migrations under `db/migrations/`; the runner records SHA-256 checksums and rejects edits to migrations already applied. Tables cover users and sessions, symbols, market batches/summary/indices, forecasts, daily prices, news, and worker ingestion runs. PostgreSQL authentication uses `scrypt` password hashes, eight-hour expiring sessions with hashed random tokens, account lock after repeated failed logins, and session revocation at logout. Admins can read recent worker runs at `GET /api/v1/admin/ingestion-runs`.
 

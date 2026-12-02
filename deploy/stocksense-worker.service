@@ -1,0 +1,15 @@
+# Bản sao vào ~/.config/systemd/user/ rồi: systemctl --user daemon-reload && systemctl --user enable --now stocksense-worker
+[Unit]
+Description=StockSense worker (jobs, sync giá, tin, thông báo)
+After=network.target
+
+[Service]
+WorkingDirectory=%h/TLS/tuanhm@linux/StockSenseVN/apps/worker
+Environment=API_PORT=3100
+Environment=FORECAST_MODEL_VERSION=rangecast-v2
+ExecStart=%h/.nvm/versions/node/v22.23.5/bin/node --env-file-if-exists=../../.env src/admin-jobs-cli.js --watch
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

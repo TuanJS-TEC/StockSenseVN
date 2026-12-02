@@ -1,0 +1,10 @@
+# Sao chép thành ~/.cloudflared/config.yml sau khi chạy `cloudflared tunnel create stocksense`.
+# Thay <TUNNEL_ID> bằng ID in ra ở lệnh trên.
+tunnel: <TUNNEL_ID>
+credentials-file: /home/administrator/.cloudflared/<TUNNEL_ID>.json
+ingress:
+  - hostname: stocksense.id.vn
+    service: http://127.0.0.1:8089
+  - hostname: www.stocksense.id.vn
+    service: http://127.0.0.1:8089
+  - service: http_status:404

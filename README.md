@@ -87,14 +87,7 @@ Worker (container `worker`, hoặc `npm run worker:admin-jobs:watch` nếu khôn
 
 ## Tài khoản
 
-Tài khoản demo (do `db:seed:demo` tạo, mật khẩu theo mẫu `{vai trò}12345678`):
-
-| Email | Vai trò | Mật khẩu |
-| --- | --- | --- |
-| `retail@stocksense.vn` | Nhà đầu tư cá nhân | `retail12345678` |
-| `trader@stocksense.vn` | Trader | `trader12345678` |
-| `analyst@stocksense.vn` | Analyst | `analyst12345678` |
-| `admin@stocksense.vn` | Admin | `admin12345678` |
+Tài khoản demo do `db:seed:demo` tạo (`retail@`, `trader@`, `analyst@`, `admin@stocksense.vn`); mật khẩu đặt trong `db/seed-demo.js`. Chỉ dùng cho máy dev, không chạy seed trên bản công khai (seed đặt lại mật khẩu về mặc định).
 
 Cách có tài khoản khác:
 
@@ -136,6 +129,12 @@ Bật quên mật khẩu: `PASSWORD_RESET_ENABLED=true` và `VITE_PASSWORD_RESET
 | `COOKIE_SECURE` | Đặt `true` khi chạy sau HTTPS |
 | `HISTORY_CSV_EXPORT_ENABLED`, `VITE_HISTORY_CSV_EXPORT_ENABLED` | Bật xuất CSV lịch sử giá cho Analyst |
 | `VITE_UI_THEME`, `VITE_NON_MODEL_CHART` | Giao diện focus, mã ngoài mô hình vẫn mở được trang biểu đồ đầy đủ |
+
+## Tên miền production
+
+Tên miền: **stocksense.id.vn**, chạy ngay trên máy này qua Cloudflare Tunnel (không mở cổng router). Chuỗi: người dùng → Cloudflare (HTTPS) → `cloudflared` → Caddy `127.0.0.1:8089` ([deploy/Caddyfile](deploy/Caddyfile): phục vụ `apps/web/dist`, proxy `/api` sang `127.0.0.1:3100`) → API. Dịch vụ `systemd --user`: `stocksense-caddy`, `stocksense-cloudflared` (file mẫu trong [deploy/](deploy/), cấu hình tunnel ở `cloudflared-config.yml`). Các giá trị `.env` production nằm cuối [.env.example](.env.example). Sau mỗi lần sửa web: `vite build`, Caddy tự phục vụ bản mới. Trước khi mở công khai: đổi mật khẩu hoặc xoá các tài khoản demo trong DB (`*@stocksense.vn`).
+
+Sao lưu DB: cron chạy [deploy/backup-db.sh](deploy/backup-db.sh) lúc 02:30 mỗi đêm, giữ 14 bản trong `~/backups/stocksense-daily/` (log ở `backup.log` cùng thư mục). Khôi phục: `pg_restore --clean --if-exists -d "$DATABASE_URL" <file.dump>`.
 
 Không đưa tệp `.env` lên kho mã.
 

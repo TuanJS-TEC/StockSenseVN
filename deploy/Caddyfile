@@ -1,0 +1,29 @@
+# Máy chủ web nội bộ cho stocksense.id.vn. Cloudflare Tunnel (cloudflared) lo HTTPS và đưa traffic vào đây,
+# nên Caddy chỉ nghe http trên 127.0.0.1 và không lộ ra mạng LAN.
+# Chạy: caddy run --config deploy/Caddyfile  (hoặc dịch vụ systemd --user stocksense-caddy).
+{
+	auto_https off
+	admin off
+}
+
+http://:8089 {
+	bind 127.0.0.1
+	encode zstd gzip
+	root * "/home/administrator/TLS/tuanhm@linux/StockSenseVN/apps/web/dist"
+
+	handle /api/* {
+		# flush_interval -1: không giữ đệm, để luồng SSE /api/v1/market/live/stream chạy tức thời.
+		reverse_proxy 127.0.0.1:3100 {
+			flush_interval -1
+			# Không có dòng này Caddy ghi đè X-Forwarded-For bằng 127.0.0.1 (IP của cloudflared), nên giới hạn tần suất
+			# theo IP gộp chung mọi người dùng. Cf-Connecting-IP do Cloudflare đặt, người dùng không tự sửa được;
+			# Caddy chỉ nghe 127.0.0.1 nên chỉ cloudflared gửi được tới đây.
+			header_up X-Forwarded-For {http.request.header.Cf-Connecting-IP}
+		}
+	}
+
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}
