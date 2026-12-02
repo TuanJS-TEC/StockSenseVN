@@ -10,6 +10,7 @@ const time = new Intl.DateTimeFormat('vi-VN', { timeStyle: 'short', timeZone: 'A
 // FR-M12: chat answers built from StockSense data with citations; order/advice requests are refused.
 export function ChatPage() {
   const [sessions, setSessions] = useState([]);
+  const [llm, setLlm] = useState(null);
   const [selectedId, setSelectedId] = useState('');
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
@@ -23,6 +24,7 @@ export function ChatPage() {
   async function refreshSessions(preferredId = '') {
     const result = await api.chat.sessions();
     setSessions(result.items);
+    setLlm(Boolean(result.llm));
     const nextId = preferredId || (result.items.some((item) => item.id === selectedId) ? selectedId : result.items[0]?.id) || '';
     setSelectedId(nextId);
     return nextId;
@@ -73,7 +75,8 @@ export function ChatPage() {
       const sessionId = selectedId || (await api.chat.createSession()).session.id;
       // The same question sent again after a failure keeps its id, so the server counts and answers it once.
       const same = pending.current?.sessionId === sessionId && pending.current.question === question && pending.current.contextSymbol === contextSymbol;
-      if (!same) pending.current = { sessionId, question, contextSymbol, id: crypto.randomUUID() };
+      // Not crypto.randomUUID(): browsers only provide it on HTTPS or localhost, and the LAN site is plain HTTP.
+      if (!same) pending.current = { sessionId, question, contextSymbol, id: '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)) };
       await api.chat.sendMessage(sessionId, question, contextSymbol, pending.current.id);
       pending.current = null;
       setDraft('');
@@ -93,7 +96,7 @@ export function ChatPage() {
   if (loading) return <section className="content"><div className="card loading-card">Đang tải trò chuyện…</div></section>;
   const active = sessions.find((session) => session.id === selectedId);
   return <section className="content chat-page">
-    <header className="pagehead"><div><span className="eyebrow">HỖ TRỢ NGHIÊN CỨU</span><h1>Chat hỏi đáp</h1><p>Trả lời từ dữ liệu của StockSense VN: giá, dự báo, tin tức, thị trường, thuật ngữ và dữ liệu của chính bạn. Mỗi câu trả lời kèm nguồn.</p></div><span className="chip info">Trả lời theo dữ liệu, chưa dùng mô hình ngôn ngữ</span></header>
+    <header className="pagehead"><div><span className="eyebrow">HỖ TRỢ NGHIÊN CỨU</span><h1>Chat hỏi đáp</h1><p>Trả lời từ dữ liệu của StockSense VN: giá, dự báo, tin tức, thị trường, thuật ngữ và dữ liệu của chính bạn. Mỗi câu trả lời kèm nguồn.</p></div>{llm !== null && <span className="chip info">{llm ? 'Mô hình ngôn ngữ đọc câu hỏi, số liệu lấy từ dữ liệu hệ thống' : 'Trả lời theo dữ liệu, chưa dùng mô hình ngôn ngữ'}</span>}</header>
     {error && <div className="note bad" role="alert">{error}</div>}
     <div className="chat-layout">
       <aside className="card chat-sessions"><div className="card-h"><div><h2>Phiên chat</h2><p className="small muted">Riêng tư theo tài khoản</p></div><button className="btn sm pri" type="button" onClick={createSession} disabled={busy}>Mới</button></div>

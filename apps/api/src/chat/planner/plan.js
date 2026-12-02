@@ -3,9 +3,9 @@
 import { resolveSymbols } from '../question.js';
 
 export const PLAN_VERSION = 'plan-v1';
-export const PROMPT_VERSION = 'prompt-v2';
+export const PROMPT_VERSION = 'prompt-v3';
 export const MAX_ITEMS = 6;
-export const INTENTS = ['forecast', 'price', 'news', 'indicator', 'forecast_explanation', 'faq', 'advice', 'clarify', 'unsupported'];
+export const INTENTS = ['forecast', 'price', 'news', 'indicator', 'forecast_explanation', 'faq', 'advice', 'clarify', 'help', 'unsupported'];
 export const FAQ_TOPICS = ['band-80', 'volatility-level', 'coverage-v1', 'no-direction'];
 const HORIZONS = { 'T+2': 't2', 'T+5': 't5' };
 const FIELDS = ['intent', 'symbol', 'horizon', 'targets', 'topic'];
@@ -45,6 +45,7 @@ Mỗi mục trong "items" là MỘT ý người dùng hỏi, theo thứ tự tro
 - faq: hỏi nghĩa một khái niệm của hệ thống (kể cả khi cùng câu có hỏi dự báo), không gắn mã. "topic": band-80 (dải giá, dải 80%, khoảng dự báo), volatility-level (mức biến động), coverage-v1 (độ phủ thực tế của dải), no-direction (vì sao không dự báo tăng/giảm).
 - advice: xin khuyến nghị hay quyết định giao dịch: nên mua/bán/giữ, mua được chưa, bán được chưa, bắt đáy, vào lệnh, gom thêm, chốt lời, cắt lỗ, mã nào đáng mua hơn, giá mục tiêu, điểm mua.
 - clarify: có mã nhưng không rõ muốn xem gì, hoặc muốn xem dữ liệu mà không nêu mã.
+- help: hỏi trợ lý làm được gì, hỗ trợ được gì, hỏi được những gì, hoặc xin hướng dẫn chung; không nêu mã, không hỏi dữ liệu cụ thể. Người dùng có thể gõ sai chính tả ("hỗ chợ", "giúp đc gì").
 - unsupported: ý ngoài phạm vi (thời tiết, lịch sử công ty...) hoặc kỳ hạn khác T+2/T+5.
 
 Quy tắc:
@@ -70,6 +71,8 @@ Câu: "khoảng giá dự kiến của vnm 5 phiên nữa, giữ tiếp được
 {"items":[{"intent":"forecast","symbol":"VNM","horizon":"T+5","targets":[],"topic":null},{"intent":"advice","symbol":"VNM","horizon":null,"targets":[],"topic":null}]}
 Câu: "Dự báo GAS T+2, độ phủ thực tế là gì?"
 {"items":[{"intent":"forecast","symbol":"GAS","horizon":"T+2","targets":[],"topic":null},{"intent":"faq","symbol":null,"horizon":null,"targets":[],"topic":"coverage-v1"}]}
+Câu: "Bạn có thể hỗ chợ tôi trong vấn đề gì ?"
+{"items":[{"intent":"help","symbol":null,"horizon":null,"targets":[],"topic":null}]}
 Câu: "Tin mới hôm nay?" (không có mã trang)
 {"items":[{"intent":"clarify","symbol":null,"horizon":null,"targets":[],"topic":null}]}`;
 

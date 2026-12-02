@@ -673,9 +673,16 @@ describe('planner, primary mode: the model plans, the backend checks and answers
       expect(reply.engine).not.toMatch(/^planner/);
     }
   });
-  it('falls back when the plan names no symbol data, so market, help and glossary stay with the rules', async () => {
+  it('falls back when the plan names no symbol data, so market and glossary stay with the rules', async () => {
     const { bot } = withPlan([row('unsupported')]);
     expect((await bot.answer({ user: trader, question: 'VN-Index hôm nay thế nào?' })).intent).toBe('market');
+  });
+  it('answers help from the plan, so a misspelt "what can you do" still gets the help text (bug 2026-12-01: "hỗ chợ")', async () => {
+    const { bot } = withPlan([row('help')]);
+    const reply = await bot.answer({ user: trader, question: 'Bạn có thể hỗ chợ tôi trong vấn đề gì ?' });
+    expect(reply.intent).toBe('help');
+    expect(reply.content).toContain('Dữ liệu của bạn');
+    expect(reply.engine).toBe(`planner:bonsai-test@${PROMPT_VERSION}`);
   });
   it('never sends personal or blocked questions to the model', async () => {
     const { bot, calls } = withPlan([row('price', 'FPT')]);

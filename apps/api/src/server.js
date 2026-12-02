@@ -592,8 +592,9 @@ app.delete('/api/v1/notify/channels/:channel', { preHandler: [requireCapability(
   if (!['email', 'telegram'].includes(channel)) throw new ApiError(422, 'VALIDATION_ERROR', 'Kênh thông báo không được hỗ trợ.');
   return envelope(await notificationChannels.unlink(request.user.id, channel));
 });
+// `llm`: whether Bonsai plans the answers (primary), so the chat page does not claim "no language model" when it does.
 app.get('/api/v1/chat/sessions', { preHandler: [requireCapability('chat.use.self'), requireChatStore] }, async (request) =>
-  envelope(await chat.listSessions(request.user.id)));
+  envelope({ ...await chat.listSessions(request.user.id), llm: plannerMode === 'primary' }));
 app.post('/api/v1/chat/sessions', { preHandler: [requireCapability('chat.use.self'), requireChatStore] }, async (request, reply) => {
   reply.code(201);
   return envelope({ session: await chat.createSession(request.user.id, validateChatSession(request.body)) });

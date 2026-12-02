@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createChatRepository } from './repository.js';
 
 // Staff chat log (spec 2026-11-30 §10.2): approved metadata only, never the content field.
-const KEYS = ['request_id', 'created_at', 'user_role', 'intent', 'engine', 'status', 'filter_result', 'personal', 'latency_ms', 'parts'].sort();
+const KEYS = ['request_id', 'created_at', 'user_role', 'intent', 'engine', 'status', 'filter_result', 'personal', 'latency_ms', 'planner_fallback', 'parts'].sort();
 
 function fakePool(rows) {
   const sql = [];

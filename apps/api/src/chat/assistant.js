@@ -136,9 +136,9 @@ const PERSONAL = {
   watchlist: (norm) => /\b(watchlist|danh sach theo doi|dang theo doi)\b/.test(norm) && MINE.test(norm),
 };
 const isPersonal = (norm) => Object.values(PERSONAL).some((test) => test(norm));
-// The planner's plan is used only when it names symbol data or a system concept; otherwise the rules answer.
+// The planner's plan is used only when it names symbol data, a system concept or asks for help; otherwise the rules answer.
 const PLAN_DATA = new Set(['forecast', 'price', 'news', 'indicator']);
-const usefulPlan = (items) => items.some((item) => (PLAN_DATA.has(item.intent) && item.symbol) || ['faq', 'forecast_explanation'].includes(item.intent)
+const usefulPlan = (items) => items.some((item) => (PLAN_DATA.has(item.intent) && item.symbol) || ['faq', 'forecast_explanation', 'help'].includes(item.intent)
   || (item.intent === 'clarify' && item.symbol));
 const EXPLAIN_WIDTH = 'Độ rộng dải cho biết khoảng giá mô hình ước lượng cho kỳ hạn đó: dải rộng hơn nghĩa là giá có thể đi xa hơn, không cho biết chiều tăng hay giảm.';
 const EXPLAIN_HORIZONS = 'Hai dải ở hai kỳ hạn khác nhau nên không so trực tiếp với nhau.';
@@ -349,6 +349,8 @@ export function createChatAssistant(deps) {
       } else if (item.intent === 'faq') {
         const reply = faqReply({ kind: 'match', entry: FAQ.find((entry) => entry.id === item.topic) }, norm, result);
         parts.push({ ...reply, items: [{ intent: 'faq', status: reply.intent === 'faq' && !reply.citations.length ? 'missing' : 'served' }] });
+      } else if (item.intent === 'help') {
+        parts.push(result('help', HELP, [], { items: [{ intent: 'help', status: 'served' }] }));
       } else if (item.intent === 'clarify') {
         const content = item.symbol ? ASK_WHAT(item.symbol) : 'Bạn muốn xem dữ liệu của mã nào?';
         parts.push(result('clarify', content, [], { items: [{ intent: 'clarify', symbol: item.symbol, status: 'clarify' }] }));

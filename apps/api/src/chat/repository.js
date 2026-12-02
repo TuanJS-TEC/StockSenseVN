@@ -42,11 +42,11 @@ export function createChatRepository(pool) {
         await client.query(`INSERT INTO chat_messages(session_id,user_id,role,content,status,engine,intent,filter_result,personal)
           VALUES ($1,$2,'user',$3,'complete',$4,$5,$6,$7)`,
         [sessionId, userId, question, reply.engine, reply.intent, reply.filterResult, reply.personal]);
-        const { rows } = await client.query(`INSERT INTO chat_messages(session_id,user_id,role,content,status,citations,engine,intent,filter_result,personal,request_id,latency_ms)
-          VALUES ($1,$2,'assistant',$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11)
+        const { rows } = await client.query(`INSERT INTO chat_messages(session_id,user_id,role,content,status,citations,engine,intent,filter_result,personal,request_id,latency_ms,planner_fallback)
+          VALUES ($1,$2,'assistant',$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11,$12)
           RETURNING id::text,role,content,status,citations,created_at`,
         [sessionId, userId, reply.content, reply.status, JSON.stringify(reply.citations), reply.engine, reply.intent, reply.filterResult, reply.personal,
-          meta.requestId ?? null, meta.latencyMs ?? null]);
+          meta.requestId ?? null, meta.latencyMs ?? null, reply.plannerFallback ?? null]);
         for (const [position, item] of (reply.items ?? []).entries()) {
           await client.query(`INSERT INTO chat_message_parts(message_id,position,intent,symbol,horizon,status,reason_code,freshness,ref)
             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
@@ -80,7 +80,7 @@ export function createChatRepository(pool) {
     // Staff view of the chat log (spec 2026-11-30 §10.2): approved metadata of each answer, never its content.
     async listLog({ limit = 100, status = '' } = {}) {
       const { rows } = await pool.query(`SELECT m.request_id, m.created_at, u.role AS user_role, m.intent, m.engine, m.status,
-          m.filter_result, m.personal, m.latency_ms,
+          m.filter_result, m.personal, m.latency_ms, m.planner_fallback,
           COALESCE((SELECT json_agg(json_build_object('intent', p.intent, 'status', p.status, 'reason_code', p.reason_code) ORDER BY p.position)
             FROM chat_message_parts p WHERE p.message_id = m.id), '[]'::json) AS parts
         FROM chat_messages m JOIN users u ON u.id = m.user_id
@@ -88,7 +88,7 @@ export function createChatRepository(pool) {
         ORDER BY m.created_at DESC, m.id DESC LIMIT $1`, [limit, status]);
       return { items: rows.map((row) => ({
         request_id: row.request_id, created_at: row.created_at, user_role: row.user_role, intent: row.intent, engine: row.engine,
-        status: row.status, filter_result: row.filter_result, personal: row.personal, latency_ms: row.latency_ms, parts: row.parts,
+        status: row.status, filter_result: row.filter_result, personal: row.personal, latency_ms: row.latency_ms, planner_fallback: row.planner_fallback, parts: row.parts,
       })) };
     },
     async deleteSession(userId, sessionId) {
