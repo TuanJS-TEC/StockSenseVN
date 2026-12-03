@@ -82,3 +82,24 @@ export function stopFromRange(side, close, forecast) {
   return band ? Math.round(side === 'long' ? band.low : band.high) : null;
 }
 export { dueLabel } from './due.js';
+
+// Net flows (investor_netflows) and the interbank light: wording describes past data, never an action.
+const viDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '—');
+const viPct = (value) => `${String(Math.abs(value)).replace('.', ',')}%`;
+export const flowCaption = (asOf) => `Nguồn: Finhay, đến phiên ${viDate(asOf)}. Tỷ lệ ròng = giá trị ròng / tổng giá trị mua và bán 20 phiên. Chỉ mô tả dòng tiền đã qua.`;
+export function streakText(streak) {
+  if (!streak) return '—';
+  return `${streak.side === 'buy' ? 'mua ròng' : 'bán ròng'} ${streak.sessions} phiên${streak.sessions > 1 ? ' liên tiếp' : ''}`;
+}
+export function divergenceText(flows) {
+  if (!flows?.divergence) return null;
+  return flows.divergence === 'price_up_foreign_net_sell'
+    ? `Giá tăng ${viPct(flows.priceChange20)} trong 20 phiên trong khi khối ngoại bán ròng`
+    : `Giá giảm ${viPct(flows.priceChange20)} trong 20 phiên trong khi khối ngoại mua ròng`;
+}
+export const LIQUIDITY_TEXT = Object.freeze({
+  easy: 'Thấp so với 1 năm qua — thanh khoản hệ thống dồi dào',
+  normal: 'Ở mức thường gặp trong 1 năm qua',
+  tight: 'Cao so với 1 năm qua — thanh khoản hệ thống đang căng',
+  none: 'Chưa đủ lịch sử để so sánh',
+});

@@ -16,7 +16,8 @@ const PRESETS = [
   ['Giảm mạnh phiên gần nhất', { maxChange: '-2', sort: 'changePercent', direction: 'asc' }],
   ['HOSE giá dưới 30.000', { exchange: 'HOSE', maxPrice: '30000', sort: 'price', direction: 'asc' }],
 ];
-const SORT_LABELS = { turnover: 'Thanh khoản', changePercent: '% thay đổi', price: 'Giá', symbol: 'Mã', rs20: 'RS 20 phiên' };
+const netBillions = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+const SORT_LABELS = { turnover: 'Thanh khoản', changePercent: '% thay đổi', price: 'Giá', symbol: 'Mã', rs20: 'RS 20 phiên', foreignNet20: 'KN ròng 20 phiên' };
 const formatChange = (value) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toFixed(2).replace('.', ',')}%`;
 const changeClass = (value) => (value > 0 ? 'c-up' : value < 0 ? 'c-down' : 'c-hold');
 
@@ -124,6 +125,7 @@ export function ScreenerPage() {
         <th className="r"><button type="button" className="sort-button" onClick={() => sortBy('changePercent')}>%{sortMark('changePercent')}</button></th>
         <th className="r hide-sm"><button type="button" className="sort-button" onClick={() => sortBy('turnover')}>GTGD TB20 (tỷ){sortMark('turnover')}</button></th>
         <th className="r hide-sm" title="Xếp hạng 1–99 mức tăng/giảm 20 phiên so với chỉ số VN30 trong các mã StockSense theo dõi; 99 = mạnh nhất"><button type="button" className="sort-button" onClick={() => sortBy('rs20')}>RS 20{sortMark('rs20')}</button></th>
+        <th className="r hide-sm" title="Giá trị khối ngoại mua trừ bán 20 phiên gần nhất, tỷ đồng (nguồn Finhay)"><button type="button" className="sort-button" onClick={() => sortBy('foreignNet20')}>KN ròng 20p (tỷ){sortMark('foreignNet20')}</button></th>
         <th className="hide-sm">Dữ liệu</th><th /></tr></thead>
         <tbody>{items.map((item) => <tr key={item.symbol}>
           <td className="sym" style={{ cursor: 'pointer' }} onClick={() => openSymbol(item.symbol, item.analysisEnabled)}>{item.symbol}<small>{item.exchange}{item.indices?.length ? ` · ${item.indices[0]}` : ''}</small>{item.analysisEnabled === false && <span className="chip no-analysis" title={NOT_ANALYSED}>Chỉ giá</span>}</td>
@@ -132,13 +134,14 @@ export function ScreenerPage() {
           <td className={`r num ${changeClass(item.changePercent)}`}>{formatChange(item.changePercent)}</td>
           <td className="r num hide-sm">{number.format(item.averageTurnover20d / 1e9)}</td>
           <td className="r num hide-sm">{item.rs20 ?? '—'}</td>
+          <td className={`r num hide-sm ${item.foreignNet20 > 0 ? 'c-up' : item.foreignNet20 < 0 ? 'c-down' : ''}`}>{item.foreignNet20 == null ? '—' : netBillions.format(item.foreignNet20 / 1e9)}</td>
           <td className="hide-sm">{item.priceDataStatus === 'live' ? <span className="chip up">SSI {item.priceDate ? new Date(`${item.priceDate}T00:00:00`).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) : ''}</span> : <span className="chip hold">Minh họa</span>}</td>
           <td><div className="actions">
             {canWatch && <button className="btn sm" type="button" disabled={watchlist.has(item.symbol)} onClick={() => addToWatchlist(item.symbol)}>{watchlist.has(item.symbol) ? <><Icon name="star" filled /> Đang theo dõi</> : <><Icon name="plus" /> Watchlist</>}</button>}
             {canPlan && <button className="btn sm" type="button" onClick={() => navigate(`/plans?symbol=${encodeURIComponent(item.symbol)}`)}>Lập kế hoạch</button>}
           </div></td></tr>)}
-        {!items.length && !loading && <tr><td colSpan="8" className="muted">Không có mã khớp bộ lọc.</td></tr>}</tbody></table></div>
+        {!items.length && !loading && <tr><td colSpan="9" className="muted">Không có mã khớp bộ lọc.</td></tr>}</tbody></table></div>
     </section>
-    <Disclaimer>Danh sách sàng lọc theo tiêu chí bạn chọn, không phải xếp hạng nên mua và không phải khuyến nghị đầu tư. RS 20 là xếp hạng 1–99 mức tăng/giảm 20 phiên so với chỉ số VN30 trong các mã StockSense theo dõi. Điều kiện theo nhãn và xác suất dự báo sẽ có khi mô hình AI sẵn sàng.</Disclaimer>
+    <Disclaimer>Danh sách sàng lọc theo tiêu chí bạn chọn, không phải xếp hạng nên mua và không phải khuyến nghị đầu tư. RS 20 là xếp hạng 1–99 mức tăng/giảm 20 phiên so với chỉ số VN30 trong các mã StockSense theo dõi. KN ròng 20p là giá trị khối ngoại mua trừ bán 20 phiên gần nhất (nguồn Finhay). Điều kiện theo nhãn và xác suất dự báo sẽ có khi mô hình AI sẵn sàng.</Disclaimer>
   </main>;
 }

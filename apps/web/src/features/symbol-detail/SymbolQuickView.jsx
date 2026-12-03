@@ -8,7 +8,7 @@ import { hasCapability } from '@stocksense/core/access';
 import { adjustedBars, quoteStats } from '@stocksense/core/quote';
 import { newsSession } from '@stocksense/core/calendar';
 import { forecastStateNote } from '@stocksense/core/disclaimer';
-import { RANGE_CAPTION } from '@stocksense/core/labels';
+import { divergenceText, flowCaption, RANGE_CAPTION, streakText } from '@stocksense/core/labels';
 import { Disclaimer, Icon } from '../../app/icons.jsx';
 import { ForecastCard } from '../../components/forecast.jsx';
 import { int, lots, px, signedPct, signedPx, toneOf } from '../../components/boardFormat.js';
@@ -140,6 +140,25 @@ function ForecastHistory({ symbol }) {
 
 // Pop-up with everything about one symbol, opened over the current page (SmartOne-style): live quote and limits,
 // candle chart (all intervals, live), order book / trades / minute bars, then forecast, statistics, history and news.
+// Foreign / proprietary net traded value (Finhay via AI_Core), in billion VND, signed.
+const oneDecimal = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const flowBillions = (value) => (value == null ? '—' : `${value > 0 ? '+' : value < 0 ? '−' : ''}${oneDecimal.format(Math.abs(value) / 1e9)}`);
+function FlowsBlock({ flows }) {
+  const rows = [['Khối ngoại', flows.foreign], ['Tự doanh', flows.proprietary]].filter(([, v]) => v);
+  if (!rows.length) return null;
+  const note = divergenceText(flows);
+  return <div style={{ gridColumn: '1 / -1' }}>
+    <div className="tw"><table><thead><tr><th>Dòng tiền (tỷ đồng)</th><th className="r">Ròng 5 phiên</th><th className="r">Ròng 20 phiên</th><th className="r">Tỷ lệ ròng 20 phiên</th><th>Chuỗi</th></tr></thead>
+      <tbody>{rows.map(([name, v]) => <tr key={name}><td>{name}</td>
+        <td className={`r num ${signClass(v.net5)}`}>{flowBillions(v.net5)}</td>
+        <td className={`r num ${signClass(v.net20)}`}>{flowBillions(v.net20)}</td>
+        <td className={`r num ${signClass(v.ratio20)}`}>{v.ratio20 == null ? '—' : `${String(v.ratio20).replace('.', ',')}%`}</td>
+        <td>{streakText(v.streak)}</td></tr>)}</tbody></table></div>
+    {note && <p className="small">{note}</p>}
+    <p className="small muted">{flowCaption(flows.asOf)}</p>
+  </div>;
+}
+
 export function SymbolQuickView({ symbol }) {
   const { user } = useAuth();
   const canWatch = hasCapability(user.role, 'watchlist.manage.self');
@@ -313,6 +332,7 @@ export function SymbolQuickView({ symbol }) {
               <dt>RS 20 phiên</dt><dd className="num">{detail.relativeStrength.rs20 ?? '—'} · <span className={signClass(detail.relativeStrength.excess20)}>{formatPercent(detail.relativeStrength.excess20)}</span> so với VN30</dd>
               <dt>Tính đến</dt><dd className="num">{formatDate(detail.relativeStrength.asOf)}</dd>
             </dl><p className="small muted">RS: xếp hạng 1–99 mức tăng/giảm so với chỉ số VN30 trong các mã StockSense theo dõi; 99 = mạnh nhất.</p></div>}
+            {detail.flows && <FlowsBlock flows={detail.flows} />}
           </div>}
 
           {tab === 'hist' && stats && <div className="tw sqv-hist"><table><thead><tr><th>Ngày</th><th className="r">Mở cửa</th><th className="r">Cao</th><th className="r">Thấp</th><th className="r">Đóng cửa</th><th className="r">%</th><th className="r">Khối lượng</th></tr></thead>

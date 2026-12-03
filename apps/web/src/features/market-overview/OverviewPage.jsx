@@ -3,7 +3,7 @@ import { api } from '../../api/index.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { hasCapability } from '@stocksense/core/access';
 import { forecastStateNote } from '@stocksense/core/disclaimer';
-import { getVolatilityLabel } from '@stocksense/core/labels';
+import { getVolatilityLabel, LIQUIDITY_TEXT } from '@stocksense/core/labels';
 import { priceTone } from '@stocksense/core/price-board';
 import { NOT_ANALYSED, SYMBOL_GROUPS, inGroup, openSymbol, pickSymbol } from '../../app/symbolAccess.js';
 import { useSymbolFocus } from '../../app/symbolFocus.js';
@@ -104,6 +104,17 @@ function LevelShare({ items }) {
       <tbody>{rows.map((level) => <tr key={level}><th><i className={`lv-sw lv-${level}`} />{level === 'none' ? 'Chưa có' : LEVEL_TEXT[level]}</th><td>{t2[level] ?? 0}</td><td>{t5[level] ?? 0}</td></tr>)}</tbody>
     </table>
   </div>;
+}
+
+// SBV overnight interbank rate against its own last year (Finhay via AI_Core): a light, not advice.
+const LIGHT_CLASS = { easy: 'bg-up', normal: 'bg-hold', tight: 'bg-down' };
+const rate = (value) => (value == null ? '—' : `${String(value).replace('.', ',')}%`);
+function Liquidity({ rate: r }) {
+  return <div><div className="k">Thanh khoản liên ngân hàng</div>
+    <div className="v num" style={{ fontSize: 16 }}>{r.light && <i className={`dot ${LIGHT_CLASS[r.light]}`} style={{ display: 'inline-block', boxShadow: 'none' }} aria-hidden="true" />} Qua đêm {rate(r.onRate)}
+      {r.change != null && <span className="small muted"> ({r.change > 0 ? '+' : ''}{String(r.change).replace('.', ',')} điểm %)</span>}</div>
+    <div className="small">{LIQUIDITY_TEXT[r.light ?? 'none']}{r.w1Rate != null && ` · 1 tuần ${rate(r.w1Rate)}`}</div>
+    <div className="small muted">Nguồn: NHNN qua Finhay, ngày {formatDay(r.date)}{r.percentile != null && `; phân vị ${r.percentile} trong 250 phiên gần nhất`}.</div></div>;
 }
 
 // Focus layout: a bulletin-style headline and summary written from the indices, breadth, movers and T+5 levels.
@@ -208,6 +219,7 @@ export function OverviewPage() {
       <div><div className="k">Độ rộng {breadth.scope === 'tracked' ? `(${breadth.total} mã theo dõi)` : 'thị trường'}</div><div className="v num" style={{ fontSize: 16 }}><span className="c-up">{breadth.advances}</span> · <span className="c-hold">{breadth.nochanges}</span> · <span className="c-down">{breadth.declines}</span></div>
         <div className="breadth"><i className="bg-up" style={{ flex: breadth.advances }} /><i className="bg-hold" style={{ flex: breadth.nochanges }} /><i className="bg-down" style={{ flex: breadth.declines }} /></div>
         {market.live && <div className="small muted">tăng · đứng · giảm, {liveStamp(market.live)}</div>}</div>
+      {data.summary.interbank && <Liquidity rate={data.summary.interbank} />}
       <div className="lv-cell"><div className="k">Mức biến động T+2 / T+5 ({analysed || '—'} mã)</div>{canReadSymbols ? <LevelShare items={items} /> : <div className="small muted">Không áp dụng cho vai trò này</div>}</div>
     </section>
     {UI_FOCUS && canReadSymbols && <Brief status={data.status} market={market} />}

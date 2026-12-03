@@ -1,4 +1,4 @@
-import { dueLabel, getVolatilityLabel, LEVELS_CAPTION, levelPrices, newsContext, rangePrices, signedPct } from '@stocksense/core/labels';
+import { dueLabel, getVolatilityLabel, LEVELS_CAPTION, levelPrices, newsContext, rangePrices, signedPct, volatilityRegime } from '@stocksense/core/labels';
 import { RISK_TEXT } from '@stocksense/core/news';
 
 // Forecast display pieces. A forecast is the model's volatility level and 80% price range (AI_Core rangecast): it says
@@ -30,6 +30,7 @@ export function ForecastCard({ horizon, forecast, target, changePercent }) {
   const level = getVolatilityLabel(forecast?.riskLevel);
   const band = rangePrices(forecast?.baseClose, forecast?.range);
   const levels = band && levelPrices(forecast.baseClose, forecast.range);
+  const regime = volatilityRegime(forecast?.sigmaPct ?? null);
   const flags = forecast?.news?.riskFlags ?? [];
   return <div className="fc">
     <div className="fc-h"><span className="hz">{horizon === 't2' ? 'T+2' : 'T+5'}</span><span className="small muted">{dueLabel(target)}</span></div>
@@ -40,7 +41,7 @@ export function ForecastCard({ horizon, forecast, target, changePercent }) {
         : <>Chờ cập nhật giá phiên {formatDay(forecast.dataDate)} để quy ra giá</>}</div>
       {levels && <Levels band={band} prices={levels} />}
       <div className="small muted">{newsContext(forecast.news, changePercent)}</div>
-      <div className="fc-f">{flags.length > 0 && <span className="chip down">Cờ rủi ro trong tin: {flags.map((flag) => RISK_TEXT[flag] ?? flag).join(', ')}</span>}{forecast.stale && <span className="chip down">Dự báo cũ · {formatDay(forecast.dataDate)}</span>}</div>
+      <div className="fc-f">{regime && <span className="chip" title={`σ̂ ở phân vị ${Math.round(forecast.sigmaPct)} so với 250 phiên gần nhất của chính mã`}>{regime.text}</span>}{flags.length > 0 && <span className="chip down">Cờ rủi ro trong tin: {flags.map((flag) => RISK_TEXT[flag] ?? flag).join(', ')}</span>}{forecast.stale && <span className="chip down">Dự báo cũ · {formatDay(forecast.dataDate)}</span>}</div>
     </> : <div className="small muted">Chưa có dự báo cho kỳ hạn này.</div>}
   </div>;
 }
