@@ -1938,6 +1938,16 @@ components:
         breadth: { type: object, required: [advances, nochanges, declines], properties: { advances: { type: integer }, nochanges: { type: integer }, declines: { type: integer } } }
         labelDistribution: { type: object, required: [up, hold, down], properties: { up: { type: integer }, hold: { type: integer }, down: { type: integer } } }
         volatilityLevels: { type: [object, 'null'], description: 'Symbols per T+5 volatility level in the newest batch', required: [low, normal, high], properties: { low: { type: integer }, normal: { type: integer }, high: { type: integer } } }
+        interbank:
+          type: [object, 'null']
+          description: SBV overnight interbank rate (Finhay via AI_Core, interbank_rates) and its percentile among the previous <=249 published days; light tight >= 80, easy <= 40, null under 60 days. Null when no rate is stored or the read fails
+          properties:
+            date: { type: string, format: date, description: 'Newest day with an overnight rate' }
+            onRate: { type: number, description: '% a year' }
+            w1Rate: { type: [number, 'null'] }
+            change: { type: [number, 'null'], description: 'Percentage points vs the previous published day' }
+            percentile: { type: [integer, 'null'] }
+            light: { type: [string, 'null'], enum: [easy, normal, tight, null] }
     PriceSeries:
       type: object
       required: [symbol, currency, interval, sourceStatus, latestDate, items]

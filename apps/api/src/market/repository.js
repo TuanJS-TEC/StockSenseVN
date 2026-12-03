@@ -7,6 +7,7 @@ import { defaultWindow, mapNlpNews, newsPulse, vnDayRange } from './nlp-news.js'
 import { applyForecastState, bandCutoff } from './session-band.js';
 import { relativeStrength } from './relative-strength.js';
 import { flowSignals } from './netflows.js';
+import { interbankLight } from './interbank.js';
 import { createTtlCache } from './ttl-cache.js';
 
 const number = (value) => value === null || value === undefined ? null : Number(value);
@@ -172,6 +173,16 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     console.error('[StockSense API] net flows unavailable', error.message);
     return new Map();
   });
+  // Interbank rates (migration 037) change once a day; fail-soft like the flows.
+  const rateCache = createTtlCache({ maxEntries: 1 });
+  const interbank = () => rateCache.get('rates', async () => {
+    const { rows } = await pool.query(`SELECT trade_date::text AS trade_date, on_rate, w1_rate FROM interbank_rates
+      ORDER BY trade_date DESC LIMIT 300`);
+    return interbankLight(rows);
+  }, 300_000).catch((error) => {
+    console.error('[StockSense API] interbank rates unavailable', error.message);
+    return null;
+  });
   async function latestBatch(client = pool) {
     const { rows } = await client.query(`SELECT id, to_char(data_date, 'YYYY-MM-DD') AS data_date,
       batch_completed_at, model_version, state, source_status,
@@ -283,6 +294,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     },
     // FR-M1-06: real SSI indices and breadth of the tracked symbols; label shares still come from the forecast batch.
     async summary() {
+      const liquidity = interbank(); // in parallel with the reads below
       const batch = await latestBatch();
       const [indexResult, summaryResult, board] = await Promise.all([
         pool.query(`SELECT DISTINCT ON (code) code, trade_date::text AS date, close, change_points, change_percent
@@ -311,6 +323,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
         breadth,
         labelDistribution: summary ? { up: summary.labels_up, hold: summary.labels_hold, down: summary.labels_down } : null,
         volatilityLevels: summary ? { low: summary.vol_low, normal: summary.vol_normal, high: summary.vol_high } : null,
+        interbank: await liquidity,
       };
     },
     async symbols({ q = '', exchange = '' } = {}) {
