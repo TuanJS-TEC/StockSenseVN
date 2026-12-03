@@ -3,7 +3,7 @@ import { marketMock } from '../../../../mocks/market.js';
 import { confirmedThroughFrom, intersectRanges, mergeRanges } from '@stocksense/core/calendar';
 import { vnDate } from '@stocksense/core/settlement';
 import { buildBoardQuote } from '@stocksense/core/price-board';
-import { defaultWindow, mapNlpNews, vnDayRange } from './nlp-news.js';
+import { defaultWindow, mapNlpNews, newsPulse, vnDayRange } from './nlp-news.js';
 import { applyForecastState, bandCutoff } from './session-band.js';
 import { relativeStrength } from './relative-strength.js';
 import { createTtlCache } from './ttl-cache.js';
@@ -188,12 +188,18 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     const { rows: flags } = await pool.query(`SELECT
         (SELECT max(trade_date)::text FROM daily_prices WHERE source = 'ssi') AS market_date,
         (SELECT count(*)::integer FROM nlp_news WHERE symbol = $1 AND published_at >= $2 AND published_at < $3) AS recent_news,
-        (SELECT news_tracked FROM symbols WHERE symbol = $1) AS news_tracked`, [item.symbol, window.start, window.end]);
+        (SELECT news_tracked FROM symbols WHERE symbol = $1) AS news_tracked, pulse.*
+      FROM (SELECT count(*) FILTER (WHERE published_at >= now() - interval '24 hours')::int AS count_24h,
+          count(*) FILTER (WHERE published_at < now() - interval '24 hours')::int AS count_30d,
+          avg(p_pos - p_neg) FILTER (WHERE published_at >= now() - interval '24 hours' AND NOT uncertain) AS sentiment_24h,
+          avg(p_pos - p_neg) FILTER (WHERE published_at < now() - interval '24 hours' AND NOT uncertain) AS sentiment_30d
+        FROM nlp_news WHERE symbol = $1 AND relation = 'direct' AND published_at >= now() - interval '31 days') pulse`, [item.symbol, window.start, window.end]);
     const stalePrice = Boolean(flags[0].market_date && item.priceDate && item.priceDate < flags[0].market_date);
     const recentNews = flags[0].recent_news;
     const newsTracked = flags[0].news_tracked !== false;
     const missingNews = newsTracked && recentNews === 0;
-    return { ...item, relativeStrength: (await rsMap()).get(item.symbol) ?? null, dataFlags: { stalePrice, newsTracked, missingNews, recentNews }, dataStatus: stalePrice ? 'stale' : missingNews ? 'missing_news' : 'complete' };
+    return { ...item, relativeStrength: (await rsMap()).get(item.symbol) ?? null,
+      newsPulse: newsTracked ? newsPulse(flags[0]) : null, dataFlags: { stalePrice, newsTracked, missingNews, recentNews }, dataStatus: stalePrice ? 'stale' : missingNews ? 'missing_news' : 'complete' };
   }
 
   async function enabledSymbol(code) {

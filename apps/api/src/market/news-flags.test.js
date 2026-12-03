@@ -21,6 +21,12 @@ describe('news flags of a symbol', () => {
     const got = await detail({ latest_session: null, recent_news: 0, news_tracked: null });
     expect(got.dataFlags).toMatchObject({ newsTracked: true, missingNews: true });
   });
+  it('carries the news pulse for a tracked symbol and null for an untracked one', async () => {
+    const tracked = await detail({ latest_session: null, recent_news: 4, news_tracked: true, count_24h: 3, count_30d: 0, sentiment_24h: null, sentiment_30d: null });
+    expect(tracked.newsPulse).toMatchObject({ count24h: 3, spike: true });
+    const untracked = await detail({ latest_session: null, recent_news: 0, news_tracked: false, count_24h: 3, count_30d: 0 });
+    expect(untracked.newsPulse).toBeNull();
+  });
 });
 
 describe('news status of a forecast', () => {

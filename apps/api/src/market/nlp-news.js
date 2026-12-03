@@ -44,3 +44,18 @@ export function mapNlpNews(row) {
     uncertain: row.uncertain, riskFlags: row.risk_flags, passage: row.passage, modelVersion: row.model_version,
   };
 }
+
+// News pulse: direct articles of the last 24 h against the symbol's own daily mean of the 30 days before, so a quiet
+// symbol (a few articles a month) and a busy one (several a day) are each measured on their own pace.
+const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits;
+export function newsPulse({ count_24h, count_30d, sentiment_24h, sentiment_30d }) {
+  if (count_24h == null) return null;
+  const count24h = Number(count_24h);
+  const dailyMean30d = round(Number(count_30d ?? 0) / 30, 2);
+  return {
+    count24h, dailyMean30d,
+    ratio: dailyMean30d > 0 ? round(count24h / dailyMean30d, 1) : null,
+    sentimentShift: sentiment_24h != null && sentiment_30d != null ? round(Number(sentiment_24h) - Number(sentiment_30d), 2) : null,
+    spike: count24h >= 3 && (dailyMean30d === 0 || count24h >= 3 * dailyMean30d),
+  };
+}

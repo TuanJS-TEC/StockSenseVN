@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultRange, defaultWindow, mapNlpNews, parseRange, vnDayRange } from './nlp-news.js';
+import { defaultRange, defaultWindow, mapNlpNews, newsPulse, parseRange, vnDayRange } from './nlp-news.js';
 
 const now = new Date('2026-11-12T18:30:00Z'); // 01:30 VN on the 13th
 const row = {
@@ -32,4 +32,22 @@ describe('nlp-news helpers', () => {
     });
     expect(mapNlpNews({ ...row, source: 'hose' }).url).toBeNull();
   });
+});
+
+describe('newsPulse', () => {
+  it('flags a quiet symbol that suddenly has 3 articles', () => {
+    expect(newsPulse({ count_24h: 3, count_30d: 1, sentiment_24h: 0.4, sentiment_30d: 0.1 }))
+      .toEqual({ count24h: 3, dailyMean30d: 0.03, ratio: 100, sentimentShift: 0.3, spike: true });
+  });
+  it('does not flag a busy symbol at its usual pace', () => {
+    expect(newsPulse({ count_24h: 10, count_30d: 180, sentiment_24h: null, sentiment_30d: 0.2 }))
+      .toEqual({ count24h: 10, dailyMean30d: 6, ratio: 1.7, sentimentShift: null, spike: false });
+  });
+  it('flags 3 articles after a silent month without dividing by zero', () => {
+    expect(newsPulse({ count_24h: 3, count_30d: 0, sentiment_24h: null, sentiment_30d: null })).toMatchObject({ ratio: null, spike: true });
+  });
+  it('needs at least 3 articles for a spike', () => {
+    expect(newsPulse({ count_24h: 2, count_30d: 0, sentiment_24h: null, sentiment_30d: null }).spike).toBe(false);
+  });
+  it('is null without counts', () => { expect(newsPulse({})).toBeNull(); });
 });

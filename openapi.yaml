@@ -1863,6 +1863,15 @@ components:
         indices: { $ref: '#/components/schemas/IndexGroups' }
         analysisEnabled: { type: boolean, description: 'false = display-only symbol: prices and news only, no forecast' }
         dataFlags: { type: object, properties: { stalePrice: { type: boolean }, newsTracked: { type: boolean, description: 'false: the news of this symbol is not collected; missingNews is then false' }, missingNews: { type: boolean }, recentNews: { type: integer, description: 'NLP-scored articles in the last 7 days' } } }
+        newsPulse:
+          type: [object, 'null']
+          description: Direct NLP articles of the last 24 h vs the symbol's own daily mean of the 30 days before; spike = at least 3 articles and at least 3x that mean. Null when the symbol's news is not tracked
+          properties:
+            count24h: { type: integer }
+            dailyMean30d: { type: number }
+            ratio: { type: [number, 'null'], description: 'null when the 30-day mean is 0' }
+            sentimentShift: { type: [number, 'null'], description: 'mean (p_pos - p_neg) of the 24 h minus that of the 30 days, certain articles only' }
+            spike: { type: boolean }
         relativeStrength:
           type: [object, 'null']
           description: Excess % vs the VN30 index over 5/20 sessions; rs = rank 1-99 among enabled StockSense symbols (99 = strongest). Null values when the symbol's newest bar is older than VN30's or history is short
