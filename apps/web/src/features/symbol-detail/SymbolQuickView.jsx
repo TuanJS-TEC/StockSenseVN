@@ -149,7 +149,7 @@ function FlowsBlock({ flows }) {
   const note = divergenceText(flows);
   return <div style={{ gridColumn: '1 / -1' }}>
     <div className="tw"><table><thead><tr><th>Dòng tiền (tỷ đồng)</th><th className="r">Ròng 5 phiên</th><th className="r">Ròng 20 phiên</th><th className="r">Tỷ lệ ròng 20 phiên</th><th>Chuỗi</th></tr></thead>
-      <tbody>{rows.map(([name, v]) => <tr key={name}><td>{name}</td>
+      <tbody>{rows.map(([name, v]) => <tr key={name}><td>{name}{v.asOf !== flows.asOf && <span className="small muted"> (đến {formatDate(v.asOf)})</span>}</td>
         <td className={`r num ${signClass(v.net5)}`}>{flowBillions(v.net5)}</td>
         <td className={`r num ${signClass(v.net20)}`}>{flowBillions(v.net20)}</td>
         <td className={`r num ${signClass(v.ratio20)}`}>{v.ratio20 == null ? '—' : `${String(v.ratio20).replace('.', ',')}%`}</td>

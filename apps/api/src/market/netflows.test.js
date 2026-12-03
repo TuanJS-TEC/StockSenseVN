@@ -3,7 +3,7 @@ import { flowSignals } from './netflows.js';
 
 // 25 sessions, newest first: 2026-12-25 back to 2026-12-01 (calendar days stand in for sessions here).
 const days = Array.from({ length: 25 }, (_, i) => `2026-12-${String(25 - i).padStart(2, '0')}`);
-const AS_OF = days[0];
+const AS_OF = { foreign: days[0], proprietary: days[0] };
 const closes = (first = 100, last = 100) => days.map((d, i) => ({ trade_date: d, close: String(i === 0 ? last : i === 20 ? first : 100) }));
 const flow = (investor, nets, { gross = 100, from = 0 } = {}) => nets.map((net, i) => ({ trade_date: days[from + i], investor,
   buy_value: String((gross + net) / 2), sell_value: String((gross - net) / 2), net_value: String(net) }));
@@ -12,7 +12,8 @@ describe('flowSignals', () => {
   it('sums net5/net20 and the 20-session ratio', () => {
     const s = flowSignals(flow('foreign', Array(20).fill(10)), closes(), AS_OF);
     expect(s.foreign).toMatchObject({ net5: 50, net20: 200, ratio20: 10 });   // 200 / (20 × 100)
-    expect(s.asOf).toBe(AS_OF);
+    expect(s.asOf).toBe(days[0]);
+    expect(s.foreign.asOf).toBe(days[0]);
   });
   it('counts a buy streak and stops at the first sign change', () => {
     expect(flowSignals(flow('foreign', [5, 3, 1, -2, 4]), closes(), AS_OF).foreign.streak).toEqual({ side: 'buy', sessions: 3 });
@@ -42,8 +43,14 @@ describe('flowSignals', () => {
     expect(flowSignals(sell(4.9), closes(100, 102), AS_OF).divergence).toBeNull();
     expect(flowSignals(flow('foreign', Array(20).fill(6)), closes(100, 97), AS_OF).divergence).toBe('price_down_foreign_net_buy');
   });
+  it('judges each investor against its own newest date (proprietary is published a day later)', () => {
+    const s = flowSignals([...flow('foreign', [5, 5]), ...flow('proprietary', [-3, -2], { from: 1 })], closes(),
+      { foreign: days[0], proprietary: days[1] });
+    expect(s.asOf).toBe(days[0]);
+    expect(s.proprietary).toMatchObject({ asOf: days[1], streak: { side: 'sell', sessions: 2 } });
+  });
   it('returns null without an as-of date or any row', () => {
     expect(flowSignals([], closes(), AS_OF)).toBeNull();
-    expect(flowSignals(flow('foreign', [1]), closes(), null)).toBeNull();
+    expect(flowSignals(flow('foreign', [1]), closes(), {})).toBeNull();
   });
 });

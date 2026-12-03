@@ -6,7 +6,7 @@ const round1 = (value) => Math.round(value * 10) / 10;
 const INVESTORS = ['foreign', 'proprietary'];
 
 function investorSignals(rows, sessions) {
-  if (!rows.length || rows[0].trade_date !== sessions[0]) return null;
+  if (!rows.length || !sessions.length || rows[0].trade_date !== sessions[0]) return null;
   const byDate = new Map(rows.map((row) => [row.trade_date, row]));
   const sum = (n, field) => (sessions.length < n ? null
     : sessions.slice(0, n).reduce((total, day) => total + Number(byDate.get(day)?.[field] ?? 0), 0));
@@ -15,21 +15,26 @@ function investorSignals(rows, sessions) {
   const sign = Math.sign(Number(rows[0].net_value));
   let length = 0;
   while (sign && length < sessions.length && Math.sign(Number(byDate.get(sessions[length])?.net_value ?? 0)) === sign) length += 1;
-  return { net5: sum(5, 'net_value'), net20, ratio20: net20 != null && gross20 > 0 ? round1((net20 / gross20) * 100) : null,
+  return { asOf: sessions[0], net5: sum(5, 'net_value'), net20, ratio20: net20 != null && gross20 > 0 ? round1((net20 / gross20) * 100) : null,
     streak: sign ? { side: sign > 0 ? 'buy' : 'sell', sessions: length } : null };
 }
 
 // rows: { trade_date, investor, buy_value, sell_value, net_value } of one symbol; closes: { trade_date, close } of the same
-// symbol, newest first; asOf: the newest trade_date in investor_netflows (an investor without a row that day is stale).
+// symbol, newest first; asOf: { foreign, proprietary }, each investor's newest trade_date in investor_netflows (Finhay
+// publishes proprietary flows a day after foreign ones). An investor without a row on its own date is stale.
 export function flowSignals(rows, closes, asOf) {
-  if (!asOf || !rows.length) return null;
-  const sessions = closes.map((row) => row.trade_date).filter((day) => day <= asOf).sort().reverse();
-  if (sessions[0] !== asOf) return null;
-  const out = { asOf, divergence: null, priceChange20: null };
+  const newest = Object.values(asOf ?? {}).filter(Boolean).sort().at(-1);
+  if (!newest || !rows.length) return null;
+  const dates = closes.map((row) => row.trade_date).sort().reverse();
+  const sessionsTo = (day) => (day ? dates.filter((d) => d <= day) : []);
+  const out = { asOf: newest, divergence: null, priceChange20: null };
   for (const investor of INVESTORS) {
-    out[investor] = investorSignals(rows.filter((row) => row.investor === investor).sort((a, b) => (a.trade_date < b.trade_date ? 1 : -1)), sessions);
+    out[investor] = investorSignals(rows.filter((row) => row.investor === investor).sort((a, b) => (a.trade_date < b.trade_date ? 1 : -1)),
+      sessionsTo(asOf[investor]));
   }
+  // The price move is measured over the foreign window, the one the divergence compares it with.
   // shortcut: traded closes; a dividend inside the 20 sessions can fake a drop. Use adj_close on both ends if that shows up.
+  const sessions = sessionsTo(asOf.foreign ?? newest);
   const close = new Map(closes.map((row) => [row.trade_date, Number(row.close)]));
   const [end, start] = [close.get(sessions[0]), close.get(sessions[20])];
   if (end && start) {

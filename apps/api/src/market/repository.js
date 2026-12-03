@@ -156,7 +156,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
           row_number() OVER (PARTITION BY f.symbol, f.investor ORDER BY f.trade_date DESC) AS n
         FROM investor_netflows f WHERE f.trade_date > timezone('Asia/Ho_Chi_Minh', now())::date - 90)
         SELECT * FROM flow_rows WHERE n <= 25`),
-      pool.query('SELECT max(trade_date)::text AS as_of FROM investor_netflows /* flow_as_of */'),
+      pool.query('SELECT investor, max(trade_date)::text AS as_of FROM investor_netflows GROUP BY investor /* flow_as_of */'),
       // 90 calendar days covers the 21 sessions of the window across Tết, as for relative strength.
       pool.query(`WITH flow_closes AS (SELECT p.symbol, p.trade_date::text AS trade_date, p.close,
           row_number() OVER (PARTITION BY p.symbol ORDER BY p.trade_date DESC) AS n
@@ -167,7 +167,8 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     const group = (list) => list.reduce((map, row) => map.set(row.symbol, [...(map.get(row.symbol) ?? []), row]), new Map());
     const bySymbol = group(rows); const closesBySymbol = group(closes);
     const out = new Map();
-    for (const [symbol, list] of bySymbol) out.set(symbol, flowSignals(list, closesBySymbol.get(symbol) ?? [], asOfRows[0]?.as_of ?? null));
+    const asOf = Object.fromEntries(asOfRows.map((row) => [row.investor, row.as_of]));
+    for (const [symbol, list] of bySymbol) out.set(symbol, flowSignals(list, closesBySymbol.get(symbol) ?? [], asOf));
     return out;
   }, 300_000).catch((error) => {
     console.error('[StockSense API] net flows unavailable', error.message);

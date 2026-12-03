@@ -13,7 +13,7 @@ function fakePool({ failFlows = false } = {}) {
       if (failFlows) throw new Error('statement timeout');
       return { rows: days.map((d) => ({ symbol: 'A', trade_date: d, investor: 'foreign', buy_value: '60', sell_value: '40', net_value: '20' })) };
     }
-    if (sql.includes('flow_as_of')) return { rows: [{ as_of: days[0] }] };
+    if (sql.includes('flow_as_of')) return { rows: [{ investor: 'foreign', as_of: days[0] }, { investor: 'proprietary', as_of: days[1] }] };
     if (sql.includes('flow_closes')) return { rows: days.map((d) => ({ symbol: 'A', trade_date: d, close: '100' })) };
     if (sql.includes('rs_bars') || sql.includes("code = 'VN30'")) return { rows: [] };
     if (sql.includes('recent_news')) return { rows: [{ market_date: '2026-12-02', recent_news: 0, news_tracked: false }] };
