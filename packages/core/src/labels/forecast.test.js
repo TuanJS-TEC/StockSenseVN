@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getVolatilityLabel, LEVELS_CAPTION, levelPrices, newsContext, rangePrices, RANGE_CAPTION } from './forecast.js';
+import { getVolatilityLabel, volatilityRegime, LEVELS_CAPTION, levelPrices, newsContext, rangePrices, RANGE_CAPTION } from './forecast.js';
 
 describe('volatility level and price range (rangecast)', () => {
   it('names the three levels and falls back for an unknown one', () => {
@@ -24,6 +24,13 @@ describe('volatility level and price range (rangecast)', () => {
     expect(LEVELS_CAPTION).toContain('về lâu dài');
     expect(LEVELS_CAPTION).toContain('không phải giá mục tiêu');
     expect(LEVELS_CAPTION).not.toMatch(/MUA|BÁN/);
+  });
+  it('names a squeeze at or under the 15th sigma percentile and an expansion from the 85th', () => {
+    expect(volatilityRegime(15)).toEqual({ key: 'squeeze', text: 'Biến động đang nén' });
+    expect(volatilityRegime(85)).toEqual({ key: 'expansion', text: 'Biến động giãn mạnh' });
+    expect(volatilityRegime(15.1)).toBeNull();
+    expect(volatilityRegime(50)).toBeNull();
+    expect(volatilityRegime(null)).toBeNull();
   });
   it('uses the 80% coverage sentence', () => {
     expect(RANGE_CAPTION).toBe('Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này.');

@@ -449,7 +449,7 @@ const latestBatchCte = (served) => `latest AS (SELECT b.id, b.data_date, b.model
 // The band is a return on the close of the forecast's own session, so that close travels with it as base_close; it is
 // null while the price sync has not stored that session yet (clients then show the band in % only, never on another close).
 const forecastJoin = (h) => `LEFT JOIN LATERAL (
-    SELECT r.risk_level, r.low_pct, r.high_pct, r.coverage, r.level_pcts, r.news_status, r.has_news, r.sentiment_24h, r.risk_flags,
+    SELECT r.risk_level, r.low_pct, r.high_pct, r.coverage, r.level_pcts, r.sigma_pct, r.news_status, r.has_news, r.sentiment_24h, r.risk_flags,
       b.data_date::text AS data_date, b.data_date < latest.data_date AS stale, b.id AS batch_id, b.model_version,
       (SELECT p.close FROM daily_prices p WHERE p.symbol = r.symbol AND p.trade_date = b.data_date) AS base_close
     FROM forecast_ranges r JOIN market_batches b ON b.id = r.batch_id
@@ -459,7 +459,7 @@ const forecastJoin = (h) => `LEFT JOIN LATERAL (
   ) f${h.slice(1)} ON true`;
 const FORECAST_JOINS = `${forecastJoin('t2')}\n  ${forecastJoin('t5')}`;
 const FORECAST_COLS = ['t2', 't5'].map((h) => { const f = `f${h.slice(1)}`;
-  return `${f}.risk_level AS ${h}_level, ${f}.low_pct AS ${h}_low, ${f}.high_pct AS ${h}_high, ${f}.coverage AS ${h}_coverage, ${f}.level_pcts AS ${h}_levels, `
+  return `${f}.risk_level AS ${h}_level, ${f}.low_pct AS ${h}_low, ${f}.high_pct AS ${h}_high, ${f}.coverage AS ${h}_coverage, ${f}.level_pcts AS ${h}_levels, ${f}.sigma_pct AS ${h}_sigma_pct, `
     + `${f}.news_status AS ${h}_news_status, ${f}.has_news AS ${h}_has_news, ${f}.sentiment_24h AS ${h}_sentiment, ${f}.risk_flags AS ${h}_flags, `
     + `${f}.data_date AS ${h}_date, ${f}.stale AS ${h}_stale, ${f}.base_close AS ${h}_base_close, `
     + `${f}.batch_id AS ${h}_batch, ${f}.model_version AS ${h}_model`; }).join(',\n    ');
@@ -474,6 +474,7 @@ function levelsOf(value, low, high) {
 export const forecastOf = (row, h) => (row[`${h}_level`] ? { riskLevel: row[`${h}_level`],
   range: { lowPct: number(row[`${h}_low`]), highPct: number(row[`${h}_high`]), coverage: number(row[`${h}_coverage`]),
     levelPcts: levelsOf(row[`${h}_levels`], number(row[`${h}_low`]), number(row[`${h}_high`])) },
+  sigmaPct: number(row[`${h}_sigma_pct`]),
   // news_status NULL: stored before migration 027, when every pushed row had a news snapshot.
   news: { status: row[`${h}_news_status`] ?? 'ok', hasNews: Boolean(row[`${h}_has_news`]), sentiment24h: number(row[`${h}_sentiment`]), riskFlags: row[`${h}_flags`] ?? [] },
   dataDate: row[`${h}_date`], baseClose: number(row[`${h}_base_close`]), stale: Boolean(row[`${h}_stale`]),

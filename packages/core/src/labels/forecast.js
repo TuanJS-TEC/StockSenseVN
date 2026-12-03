@@ -23,6 +23,15 @@ export function getVolatilityLabel(level) {
   return VOLATILITY_LABELS[level] ?? { text: 'Chưa có dự báo', short: '—', symbol: '—', tone: 'neutral' };
 }
 
+// sigma_pct (AI_Core rangecast.sigma_percentile): the model's volatility against the symbol's own last 250 sessions. Only
+// the extremes get a name; the low/normal/high level (cuts 30/70) already covers the rest.
+export function volatilityRegime(pct) {
+  if (pct == null) return null;
+  if (pct <= 15) return { key: 'squeeze', text: 'Biến động đang nén' };
+  if (pct >= 85) return { key: 'expansion', text: 'Biến động giãn mạnh' };
+  return null;
+}
+
 export const RANGE_CAPTION = 'Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này.';
 
 // A band bound as the web writes it: signed percent of a fraction, one decimal, Vietnamese comma.
