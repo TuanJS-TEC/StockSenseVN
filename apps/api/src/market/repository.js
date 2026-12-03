@@ -6,6 +6,7 @@ import { buildBoardQuote } from '@stocksense/core/price-board';
 import { defaultWindow, mapNlpNews, newsPulse, vnDayRange } from './nlp-news.js';
 import { applyForecastState, bandCutoff } from './session-band.js';
 import { relativeStrength } from './relative-strength.js';
+import { flowSignals } from './netflows.js';
 import { createTtlCache } from './ttl-cache.js';
 
 const number = (value) => value === null || value === undefined ? null : Number(value);
@@ -146,6 +147,31 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     console.error('[StockSense API] relative strength unavailable', error.message);
     return new Map();
   });
+  // Net flows (migration 036) of every enabled symbol, refreshed once a day by AI_Core: same 5-minute cache, same fail-soft.
+  const flowCache = createTtlCache({ maxEntries: 1 });
+  const flowMap = () => flowCache.get('flows', async () => {
+    const [{ rows }, { rows: asOfRows }, { rows: closes }] = await Promise.all([
+      pool.query(`WITH flow_rows AS (SELECT f.symbol, f.trade_date::text AS trade_date, f.investor, f.buy_value, f.sell_value, f.net_value,
+          row_number() OVER (PARTITION BY f.symbol, f.investor ORDER BY f.trade_date DESC) AS n
+        FROM investor_netflows f WHERE f.trade_date > timezone('Asia/Ho_Chi_Minh', now())::date - 90)
+        SELECT * FROM flow_rows WHERE n <= 25`),
+      pool.query('SELECT max(trade_date)::text AS as_of FROM investor_netflows /* flow_as_of */'),
+      // 90 calendar days covers the 21 sessions of the window across Tết, as for relative strength.
+      pool.query(`WITH flow_closes AS (SELECT p.symbol, p.trade_date::text AS trade_date, p.close,
+          row_number() OVER (PARTITION BY p.symbol ORDER BY p.trade_date DESC) AS n
+        FROM daily_prices p JOIN symbols s ON s.symbol = p.symbol AND s.is_enabled
+        WHERE p.trade_date > timezone('Asia/Ho_Chi_Minh', now())::date - 90)
+        SELECT * FROM flow_closes WHERE n <= 30`),
+    ]);
+    const group = (list) => list.reduce((map, row) => map.set(row.symbol, [...(map.get(row.symbol) ?? []), row]), new Map());
+    const bySymbol = group(rows); const closesBySymbol = group(closes);
+    const out = new Map();
+    for (const [symbol, list] of bySymbol) out.set(symbol, flowSignals(list, closesBySymbol.get(symbol) ?? [], asOfRows[0]?.as_of ?? null));
+    return out;
+  }, 300_000).catch((error) => {
+    console.error('[StockSense API] net flows unavailable', error.message);
+    return new Map();
+  });
   async function latestBatch(client = pool) {
     const { rows } = await client.query(`SELECT id, to_char(data_date, 'YYYY-MM-DD') AS data_date,
       batch_completed_at, model_version, state, source_status,
@@ -185,6 +211,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
   // and "missing news" when the default news list (VN days today-7..today) is empty although its news is followed.
   async function readSymbol(symbol) {
     const rs = rsMap(); // in parallel with the reads below
+    const flows = flowMap();
     const { rows } = await pool.query(`${symbolSelect}
       WHERE price.close_price IS NOT NULL AND s.symbol = $1 AND s.is_enabled = true LIMIT 1`, [symbol.toUpperCase()]);
     if (!rows[0]) return null;
@@ -203,7 +230,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     const recentNews = flags[0].recent_news;
     const newsTracked = flags[0].news_tracked !== false;
     const missingNews = newsTracked && recentNews === 0;
-    return { ...item, relativeStrength: (await rs).get(item.symbol) ?? null,
+    return { ...item, relativeStrength: (await rs).get(item.symbol) ?? null, flows: (await flows).get(item.symbol) ?? null,
       newsPulse: newsTracked ? newsPulse(flags[0]) : null, dataFlags: { stalePrice, newsTracked, missingNews, recentNews }, dataStatus: stalePrice ? 'stale' : missingNews ? 'missing_news' : 'complete' };
   }
 
@@ -296,7 +323,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
       return { total: items.length, items };
     },
     async screener(filters = {}) {
-      const rs = await rsMap();
+      const [rs, flows] = await Promise.all([rsMap(), flowMap()]);
       const { rows } = await pool.query(`SELECT s.symbol, s.name, s.exchange, s.industry, s.analysis_enabled, ${INDICES_SQL},
           price.close_price, price.change_percent, price.average_turnover_20d,
           price.trade_date::text AS price_date, price.source AS price_source
@@ -332,6 +359,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
         averageTurnover20d: number(row.average_turnover_20d) ?? 0,
         priceDate: row.price_date, priceDataStatus: row.price_source === 'ssi' ? 'live' : 'demo',
         rs20: rs.get(row.symbol)?.rs20 ?? null,
+        foreignNet20: flows.get(row.symbol)?.foreign?.net20 ?? null,
       }));
       return { total: items.length, items: sortScreener(items, filters) };
     },
@@ -538,14 +566,15 @@ function mapSymbol(row) {
 }
 
 // FR-M8-02: screener results can be ordered by price change, liquidity or price.
-const SCREENER_SORTS = { changePercent: 'changePercent', turnover: 'averageTurnover20d', price: 'closePrice', symbol: 'symbol', rs20: 'rs20' };
+const SCREENER_SORTS = { changePercent: 'changePercent', turnover: 'averageTurnover20d', price: 'closePrice', symbol: 'symbol', rs20: 'rs20', foreignNet20: 'foreignNet20' };
+const NULLS_LAST = new Set(['rs20', 'foreignNet20']);
 export function sortScreener(items, { sort = 'symbol', direction = 'asc' } = {}) {
   const key = SCREENER_SORTS[sort] ?? 'symbol';
   const factor = direction === 'desc' ? -1 : 1;
   return [...items].sort((a, b) => {
     if (key === 'symbol') return factor * a.symbol.localeCompare(b.symbol);
     // A missing rank goes last whichever way the list is sorted; the other columns keep treating null as 0.
-    if (key === 'rs20' && (a.rs20 == null || b.rs20 == null)) return (a.rs20 == null) - (b.rs20 == null);
+    if (NULLS_LAST.has(key) && (a[key] == null || b[key] == null)) return (a[key] == null) - (b[key] == null);
     return factor * ((a[key] ?? 0) - (b[key] ?? 0));
   });
 }

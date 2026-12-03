@@ -460,7 +460,7 @@ paths:
         - { in: query, name: minTurnover, schema: { type: number, minimum: 0 } }
         - { in: query, name: index, schema: { type: string, enum: [VN30, VN100, HNX30] }, description: Fixed index basket from index_memberships }
         - { in: query, name: industry, schema: { type: string } }
-        - { in: query, name: sort, schema: { type: string, enum: [symbol, price, changePercent, turnover, rs20] }, description: 'rs20 = each item''s 20-session relative-strength rank vs VN30 (1-99, null last in both directions)' }
+        - { in: query, name: sort, schema: { type: string, enum: [symbol, price, changePercent, turnover, rs20, foreignNet20] }, description: 'rs20 = each item''s 20-session relative-strength rank vs VN30 (1-99); foreignNet20 = foreign net traded value of the last 20 sessions in VND; both null last in both directions' }
         - { in: query, name: direction, schema: { type: string, enum: [asc, desc] } }
       responses:
         '200': { description: Matching symbols and market metrics }
@@ -1890,6 +1890,16 @@ components:
             excess20: { type: [number, 'null'] }
             rs5: { type: [integer, 'null'] }
             rs20: { type: [integer, 'null'] }
+        flows:
+          type: [object, 'null']
+          description: Foreign and proprietary net traded value (VND) from Finhay via AI_Core (investor_netflows). Windows count the symbol's sessions up to asOf; a session without a row counts as 0 and ends a streak. Symbol detail only
+          properties:
+            asOf: { type: string, format: date }
+            foreign: { type: [object, 'null'], description: 'Null when this investor has no row on asOf', properties: { net5: { type: [number, 'null'] }, net20: { type: [number, 'null'] }, ratio20: { type: [number, 'null'], description: 'net20 / (buy + sell of the 20 sessions) x 100' }, streak: { type: [object, 'null'], properties: { side: { type: string, enum: [buy, sell] }, sessions: { type: integer } } } } }
+            proprietary: { type: [object, 'null'], description: 'Null when this investor has no row on asOf', properties: { net5: { type: [number, 'null'] }, net20: { type: [number, 'null'] }, ratio20: { type: [number, 'null'], description: 'net20 / (buy + sell of the 20 sessions) x 100' }, streak: { type: [object, 'null'], properties: { side: { type: string, enum: [buy, sell] }, sessions: { type: integer } } } } }
+            priceChange20: { type: [number, 'null'], description: 'Close change over the 20 sessions, %' }
+            divergence: { type: [string, 'null'], enum: [price_up_foreign_net_sell, price_down_foreign_net_buy, null], description: '|priceChange20| >= 2, |foreign ratio20| >= 5 and opposite signs' }
+        foreignNet20: { type: [number, 'null'], description: 'Screener items only: flows.foreign.net20' }
         closePrice: { type: number }
         priceDate: { type: [string, 'null'], format: date }
         priceDataStatus: { type: string, enum: [live, demo, unavailable] }
