@@ -31,6 +31,14 @@ const minute = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-di
 const formatDate = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('vi-VN') : '—');
 const formatPercent = (value) => (value == null ? '—' : `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toFixed(2).replace('.', ',')}%`);
 const signClass = (value) => (value > 0 ? 'c-up' : value < 0 ? 'c-down' : 'c-hold');
+
+// Direct articles of the last 24 h against the symbol's own 30-day pace (API newsPulse).
+function NewsPulse({ pulse: { count24h, dailyMean30d, ratio, sentimentShift, spike } }) {
+  const mean = String(dailyMean30d).replace('.', ',');
+  return <p className="small">24 giờ qua: {count24h} tin trực tiếp · TB 30 ngày {mean}/ngày{ratio > 0 && ` (gấp ${String(ratio).replace('.', ',')} lần)`}
+    {sentimentShift ? ` · cảm xúc ${sentimentShift > 0 ? 'tích cực hơn' : 'tiêu cực hơn'} ${String(Math.abs(sentimentShift)).replace('.', ',')}` : ''}
+    {spike && <> <span className="chip hold">Tin đột biến</span></>}</p>;
+}
 const MAX_TRADES = 60;
 
 // Trades seen on the board stream while the pop-up is open (the API has no trade-by-trade history).
@@ -300,6 +308,11 @@ export function SymbolQuickView({ symbol }) {
               <dt>Biên độ</dt><dd>{detail.exchange === 'HOSE' ? '±7%' : detail.exchange === 'HNX' ? '±10%' : '±15%'}</dd>
               <dt>Phiên gần nhất</dt><dd className="num">{formatDate(quote?.date)}</dd>
             </dl>
+            {detail.relativeStrength && <dl className="kv" title="Xếp hạng 1–99 mức tăng/giảm so với chỉ số VN30 trong các mã StockSense theo dõi; 99 = mạnh nhất">
+              <dt>RS 5 phiên</dt><dd className="num">{detail.relativeStrength.rs5 ?? '—'} · <span className={signClass(detail.relativeStrength.excess5)}>{formatPercent(detail.relativeStrength.excess5)}</span> so với VN30</dd>
+              <dt>RS 20 phiên</dt><dd className="num">{detail.relativeStrength.rs20 ?? '—'} · <span className={signClass(detail.relativeStrength.excess20)}>{formatPercent(detail.relativeStrength.excess20)}</span> so với VN30</dd>
+              <dt>Tính đến</dt><dd className="num">{formatDate(detail.relativeStrength.asOf)}</dd>
+            </dl>}
           </div>}
 
           {tab === 'hist' && stats && <div className="tw sqv-hist"><table><thead><tr><th>Ngày</th><th className="r">Mở cửa</th><th className="r">Cao</th><th className="r">Thấp</th><th className="r">Đóng cửa</th><th className="r">%</th><th className="r">Khối lượng</th></tr></thead>
@@ -311,6 +324,7 @@ export function SymbolQuickView({ symbol }) {
             <div className="small muted">30 phiên gần nhất, giá đồng. Toàn bộ lịch sử và CSV ở "Trang đầy đủ".</div></div>}
 
           {tab === 'news' && <div className="news">
+            {detail?.newsPulse && <NewsPulse pulse={detail.newsPulse} />}
             {nlp.error && <div className="note bad" role="alert">{nlp.error}</div>}
             {nlp.recent?.items.map((item) => <NlpNewsItem key={item.id} item={item} symbol={symbol} open={openNews.has(item.id)} onToggle={() => toggleNews(item.id)} />)}
             {!nlp.recent && !nlp.error && <p className="muted">Đang tải tin…</p>}
