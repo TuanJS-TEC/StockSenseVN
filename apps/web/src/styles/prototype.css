@@ -146,6 +146,10 @@ td.r,th.r{text-align:right}
 .bg-up{background:var(--up)} .bg-hold{background:var(--hold)} .bg-down{background:var(--down)}
 .plegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px}
 .plegend span{display:inline-flex;gap:4px;align-items:center}
+.lv{display:flex;flex-direction:column;gap:4px}
+.lv-bar{position:relative;height:8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line)}
+.lv-bar i{position:absolute;top:-3px;width:2px;height:12px;margin-left:-1px;background:var(--muted)}
+.lv-bar i.mid{background:var(--ink)}
 .fc-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px}
 .conf{display:inline-flex;gap:3px;align-items:center}
 .conf i{width:6px;height:12px;border-radius:2px;background:var(--line);display:block}

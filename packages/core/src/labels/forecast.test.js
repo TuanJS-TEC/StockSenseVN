@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getVolatilityLabel, newsContext, rangePrices, RANGE_CAPTION } from './forecast.js';
+import { getVolatilityLabel, LEVELS_CAPTION, levelPrices, newsContext, rangePrices, RANGE_CAPTION } from './forecast.js';
 
 describe('volatility level and price range (rangecast)', () => {
   it('names the three levels and falls back for an unknown one', () => {
@@ -13,6 +13,17 @@ describe('volatility level and price range (rangecast)', () => {
     expect(rangePrices(49550, { lowPct: -0.0562, highPct: 0.0569 })).toEqual({ low: 46765.29, high: 52369.395 });
     expect(rangePrices(null, { lowPct: -0.03, highPct: 0.03 })).toBeNull();
     expect(rangePrices(100, null)).toBeNull();
+  });
+  it('turns the 20/50/80% levels into prices on the given close', () => {
+    expect(levelPrices(50000, { levelPcts: [-0.02, -0.002, 0.018] })).toEqual([49000, 49900, 50900]);
+    expect(levelPrices(null, { levelPcts: [-0.02, -0.002, 0.018] })).toBeNull();
+    expect(levelPrices(50000, { levelPcts: null })).toBeNull();
+    expect(levelPrices(50000, null)).toBeNull();
+  });
+  it('says the levels are long-run shares, not a target or a direction', () => {
+    expect(LEVELS_CAPTION).toContain('về lâu dài');
+    expect(LEVELS_CAPTION).toContain('không phải giá mục tiêu');
+    expect(LEVELS_CAPTION).not.toMatch(/MUA|BÁN/);
   });
   it('uses the 80% coverage sentence', () => {
     expect(RANGE_CAPTION).toBe('Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này.');

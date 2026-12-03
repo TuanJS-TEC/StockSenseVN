@@ -1826,6 +1826,15 @@ components:
             lowPct: { type: number, exclusiveMaximum: 0, description: 'Lower bound as a return on the close of dataDate' }
             highPct: { type: number, exclusiveMinimum: 0, description: 'Upper bound as a return on the close of dataDate' }
             coverage: { type: number, description: 'Share of outcomes the band is meant to hold (0.8)' }
+            levelPcts:
+              type: array
+              nullable: true
+              minItems: 3
+              maxItems: 3
+              items: { type: number }
+              description: >-
+                Closes at probability 20/50/80% ("at or below"), as returns on the close of dataDate, ascending and inside
+                the band (AI_Core R16; long-run shares, not right in every quarter). Null when the batch carried none.
         target:
           type: object
           description: >-

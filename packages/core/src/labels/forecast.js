@@ -29,6 +29,15 @@ export const RANGE_CAPTION = 'Dải này được thiết kế với mức bao p
 export const signedPct = (pct) => `${pct < 0 ? '−' : '+'}${Math.abs(pct * 100).toFixed(1).replace('.', ',')}%`;
 
 // The band is stored as returns on the close of the forecast session; the caller supplies its own close (same unit out).
+// AI_Core R16 levels: closes at probability 20/50/80% ("at or below"), stored like the band as returns on the same close.
+export function levelPrices(close, range) {
+  if (close == null || !Array.isArray(range?.levelPcts)) return null;
+  return range.levelPcts.map((pct) => Math.round(close * (1 + pct) * 1000) / 1000);
+}
+
+// R16 passed pooled over 6 folds only; single quarters missed by up to 14 points, so the copy says "long run".
+export const LEVELS_CAPTION = 'Mức 20% / 50% / 80%: về lâu dài, khoảng 20%, 50%, 80% số phiên đích đóng cửa bằng hoặc thấp hơn mức tương ứng (kiểm trên dữ liệu quá khứ, gộp nhiều giai đoạn); trong từng quý có thể lệch hơn 10 điểm %. Đây không phải giá mục tiêu hay tín hiệu tăng/giảm.';
+
 export function rangePrices(close, range) {
   if (close == null || !range || range.lowPct == null || range.highPct == null) return null;
   const at = (pct) => Math.round(close * (1 + pct) * 1000) / 1000;

@@ -7,7 +7,7 @@ const row = { t5_level: 'high', t5_low: '-0.038000', t5_high: '0.036000', t5_cov
 describe('forecastOf (price range, migration 025)', () => {
   it('maps a forecast_ranges row to level, range and news context', () => {
     expect(forecastOf(row, 't5')).toEqual({
-      riskLevel: 'high', range: { lowPct: -0.038, highPct: 0.036, coverage: 0.8 },
+      riskLevel: 'high', range: { lowPct: -0.038, highPct: 0.036, coverage: 0.8, levelPcts: null },
       news: { status: 'ok', hasNews: true, sentiment24h: -0.31, riskFlags: ['sanction'] },
       dataDate: '2026-11-12', baseClose: 46950, stale: false, batchId: 12, modelVersion: 'rangecast-v1', label: null, probabilities: null, confidence: null,
     });
@@ -20,6 +20,14 @@ describe('forecastOf (price range, migration 025)', () => {
     const f = forecastOf({ ...row, t5_sentiment: null, t5_flags: null, t5_has_news: false, t5_stale: true }, 't5');
     expect(f.news).toEqual({ status: 'ok', hasNews: false, sentiment24h: null, riskFlags: [] });
     expect(f.stale).toBe(true);
+  });
+  it('passes the 20/50/80% levels (AI_Core R16) when there are three, ascending, inside the band', () => {
+    expect(forecastOf({ ...row, t5_levels: [-0.02, -0.002, 0.018] }, 't5').range.levelPcts).toEqual([-0.02, -0.002, 0.018]);
+  });
+  it('drops levels that are not three ascending numbers inside the band', () => {
+    for (const bad of [[-0.02, 0.018], [0.01, -0.01, 0.02], [-0.05, 0, 0.01], [-0.01, null, 0.01], 'x']) {
+      expect(forecastOf({ ...row, t5_levels: bad }, 't5').range.levelPcts).toBeNull();
+    }
   });
   it('leaves baseClose null while the forecast session has no stored close', () => {
     expect(forecastOf({ ...row, t5_base_close: null }, 't5').baseClose).toBeNull();
