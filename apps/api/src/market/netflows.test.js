@@ -49,6 +49,10 @@ describe('flowSignals', () => {
     expect(s.asOf).toBe(days[0]);
     expect(s.proprietary).toMatchObject({ asOf: days[1], streak: { side: 'sell', sessions: 2 } });
   });
+  it('keeps today\'s flows before today\'s close is stored (price catch-up after the Finhay push)', () => {
+    const s = flowSignals(flow('foreign', Array(20).fill(10)), closes().slice(1), AS_OF);   // no close on days[0] yet
+    expect(s.foreign).toMatchObject({ asOf: days[0], net5: 50, net20: 200, streak: { side: 'buy', sessions: 20 } });
+  });
   it('returns null without an as-of date or any row', () => {
     expect(flowSignals([], closes(), AS_OF)).toBeNull();
     expect(flowSignals(flow('foreign', [1]), closes(), {})).toBeNull();

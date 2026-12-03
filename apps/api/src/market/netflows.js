@@ -26,7 +26,9 @@ export function flowSignals(rows, closes, asOf) {
   const newest = Object.values(asOf ?? {}).filter(Boolean).sort().at(-1);
   if (!newest || !rows.length) return null;
   const dates = closes.map((row) => row.trade_date).sort().reverse();
-  const sessionsTo = (day) => (day ? dates.filter((d) => d <= day) : []);
+  // An investor's own date is a session even when the symbol's close for it is not stored yet (the price catch-up can land
+  // after the Finhay push): count it, so today's flows are not dropped for that hour.
+  const sessionsTo = (day) => (day ? [...new Set([day, ...dates.filter((d) => d <= day)])] : []);
   const out = { asOf: newest, divergence: null, priceChange20: null };
   for (const investor of INVESTORS) {
     out[investor] = investorSignals(rows.filter((row) => row.investor === investor).sort((a, b) => (a.trade_date < b.trade_date ? 1 : -1)),
