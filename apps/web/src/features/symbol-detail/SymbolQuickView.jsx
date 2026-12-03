@@ -308,11 +308,11 @@ export function SymbolQuickView({ symbol }) {
               <dt>Biên độ</dt><dd>{detail.exchange === 'HOSE' ? '±7%' : detail.exchange === 'HNX' ? '±10%' : '±15%'}</dd>
               <dt>Phiên gần nhất</dt><dd className="num">{formatDate(quote?.date)}</dd>
             </dl>
-            {detail.relativeStrength && <dl className="kv" title="Xếp hạng 1–99 mức tăng/giảm so với chỉ số VN30 trong các mã StockSense theo dõi; 99 = mạnh nhất">
+            {detail.relativeStrength && <div style={{ gridColumn: '1 / -1' }}><dl className="kv">
               <dt>RS 5 phiên</dt><dd className="num">{detail.relativeStrength.rs5 ?? '—'} · <span className={signClass(detail.relativeStrength.excess5)}>{formatPercent(detail.relativeStrength.excess5)}</span> so với VN30</dd>
               <dt>RS 20 phiên</dt><dd className="num">{detail.relativeStrength.rs20 ?? '—'} · <span className={signClass(detail.relativeStrength.excess20)}>{formatPercent(detail.relativeStrength.excess20)}</span> so với VN30</dd>
               <dt>Tính đến</dt><dd className="num">{formatDate(detail.relativeStrength.asOf)}</dd>
-            </dl>}
+            </dl><p className="small muted">RS: xếp hạng 1–99 mức tăng/giảm so với chỉ số VN30 trong các mã StockSense theo dõi; 99 = mạnh nhất.</p></div>}
           </div>}
 
           {tab === 'hist' && stats && <div className="tw sqv-hist"><table><thead><tr><th>Ngày</th><th className="r">Mở cửa</th><th className="r">Cao</th><th className="r">Thấp</th><th className="r">Đóng cửa</th><th className="r">%</th><th className="r">Khối lượng</th></tr></thead>

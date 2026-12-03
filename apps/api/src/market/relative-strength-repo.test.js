@@ -31,3 +31,17 @@ describe('relativeStrength on the symbol detail', () => {
     expect(rsLoads).toBe(1);
   });
 });
+
+describe('relativeStrength when its query fails', () => {
+  it('keeps the symbol detail and the screener working, with no rank', async () => {
+    const symbolRow = { symbol: 'A', name: 'x', exchange: 'HOSE', industry: null, analysis_enabled: false, indices: [], close_price: 110, price_date: '2026-12-02', price_source: 'ssi', change_percent: 0 };
+    const pool = { query: async (sql) => {
+      if (sql.includes('rs_bars')) throw new Error('statement timeout');
+      if (sql.includes('recent_news')) return { rows: [{ market_date: '2026-12-02', recent_news: 0, news_tracked: false }] };
+      return { rows: [symbolRow] };
+    } };
+    const repo = createPostgresMarketRepository(pool, { modelVersion: null });
+    expect((await repo.symbol('A')).relativeStrength).toBeNull();
+    expect((await repo.screener({})).items[0].rs20).toBeNull();
+  });
+});

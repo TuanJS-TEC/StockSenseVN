@@ -139,6 +139,6 @@ export function ScreenerPage() {
           </div></td></tr>)}
         {!items.length && !loading && <tr><td colSpan="8" className="muted">Không có mã khớp bộ lọc.</td></tr>}</tbody></table></div>
     </section>
-    <Disclaimer>Danh sách sàng lọc theo tiêu chí bạn chọn, không phải xếp hạng nên mua và không phải khuyến nghị đầu tư. Điều kiện theo nhãn và xác suất dự báo sẽ có khi mô hình AI sẵn sàng.</Disclaimer>
+    <Disclaimer>Danh sách sàng lọc theo tiêu chí bạn chọn, không phải xếp hạng nên mua và không phải khuyến nghị đầu tư. RS 20 là xếp hạng 1–99 mức tăng/giảm 20 phiên so với chỉ số VN30 trong các mã StockSense theo dõi. Điều kiện theo nhãn và xác suất dự báo sẽ có khi mô hình AI sẵn sàng.</Disclaimer>
   </main>;
 }

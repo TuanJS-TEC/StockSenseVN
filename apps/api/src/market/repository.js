@@ -141,7 +141,11 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
         WHERE code = 'VN30' AND trade_date > timezone('Asia/Ho_Chi_Minh', now())::date - 90`),
     ]);
     return relativeStrength(bars, vn30);
-  }, 300_000);
+  }, 300_000).catch((error) => {
+    // RS is extra context: a failed scan must not take the pop-up, screener or chat down. Not cached, so the next call retries.
+    console.error('[StockSense API] relative strength unavailable', error.message);
+    return new Map();
+  });
   async function latestBatch(client = pool) {
     const { rows } = await client.query(`SELECT id, to_char(data_date, 'YYYY-MM-DD') AS data_date,
       batch_completed_at, model_version, state, source_status,
@@ -180,6 +184,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
   // FR-M2-07: a symbol's data is "stale" when its last bar is older than the market's last session,
   // and "missing news" when the default news list (VN days today-7..today) is empty although its news is followed.
   async function readSymbol(symbol) {
+    const rs = rsMap(); // in parallel with the reads below
     const { rows } = await pool.query(`${symbolSelect}
       WHERE price.close_price IS NOT NULL AND s.symbol = $1 AND s.is_enabled = true LIMIT 1`, [symbol.toUpperCase()]);
     if (!rows[0]) return null;
@@ -198,7 +203,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     const recentNews = flags[0].recent_news;
     const newsTracked = flags[0].news_tracked !== false;
     const missingNews = newsTracked && recentNews === 0;
-    return { ...item, relativeStrength: (await rsMap()).get(item.symbol) ?? null,
+    return { ...item, relativeStrength: (await rs).get(item.symbol) ?? null,
       newsPulse: newsTracked ? newsPulse(flags[0]) : null, dataFlags: { stalePrice, newsTracked, missingNews, recentNews }, dataStatus: stalePrice ? 'stale' : missingNews ? 'missing_news' : 'complete' };
   }
 
