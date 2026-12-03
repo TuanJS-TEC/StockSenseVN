@@ -460,7 +460,7 @@ paths:
         - { in: query, name: minTurnover, schema: { type: number, minimum: 0 } }
         - { in: query, name: index, schema: { type: string, enum: [VN30, VN100, HNX30] }, description: Fixed index basket from index_memberships }
         - { in: query, name: industry, schema: { type: string } }
-        - { in: query, name: sort, schema: { type: string, enum: [symbol, price, changePercent, turnover] } }
+        - { in: query, name: sort, schema: { type: string, enum: [symbol, price, changePercent, turnover, rs20] }, description: 'rs20 = each item''s 20-session relative-strength rank vs VN30 (1-99, null last in both directions)' }
         - { in: query, name: direction, schema: { type: string, enum: [asc, desc] } }
       responses:
         '200': { description: Matching symbols and market metrics }
@@ -1863,6 +1863,15 @@ components:
         indices: { $ref: '#/components/schemas/IndexGroups' }
         analysisEnabled: { type: boolean, description: 'false = display-only symbol: prices and news only, no forecast' }
         dataFlags: { type: object, properties: { stalePrice: { type: boolean }, newsTracked: { type: boolean, description: 'false: the news of this symbol is not collected; missingNews is then false' }, missingNews: { type: boolean }, recentNews: { type: integer, description: 'NLP-scored articles in the last 7 days' } } }
+        relativeStrength:
+          type: [object, 'null']
+          description: Excess % vs the VN30 index over 5/20 sessions; rs = rank 1-99 among enabled StockSense symbols (99 = strongest). Null values when the symbol's newest bar is older than VN30's or history is short
+          properties:
+            asOf: { type: string, format: date }
+            excess5: { type: [number, 'null'] }
+            excess20: { type: [number, 'null'] }
+            rs5: { type: [integer, 'null'] }
+            rs20: { type: [integer, 'null'] }
         closePrice: { type: number }
         priceDate: { type: [string, 'null'], format: date }
         priceDataStatus: { type: string, enum: [live, demo, unavailable] }

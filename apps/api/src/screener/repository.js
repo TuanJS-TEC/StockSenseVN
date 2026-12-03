@@ -59,7 +59,7 @@ export function validateScreenerFilters(filters) {
     normalized.industry = filters.industry.trim();
   }
   if (filters.sort !== undefined && filters.sort !== '') {
-    if (!['symbol', 'price', 'changePercent', 'turnover'].includes(filters.sort)) throw new ApiError(422, 'VALIDATION_ERROR', 'Invalid sort.');
+    if (!['symbol', 'price', 'changePercent', 'turnover', 'rs20'].includes(filters.sort)) throw new ApiError(422, 'VALIDATION_ERROR', 'Invalid sort.');
     normalized.sort = filters.sort;
   }
   if (filters.direction !== undefined && filters.direction !== '') {
