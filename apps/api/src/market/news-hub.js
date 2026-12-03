@@ -1,4 +1,3 @@
-// Fan-out of PostgreSQL `LISTEN nlp_news` notifications (payload "FPT,VNM") to per-symbol subscribers.
 export function createNewsHub() {
   const subscribers = new Map(); // symbol -> Set<fn>
   return {
@@ -22,7 +21,6 @@ export function createNewsHub() {
   };
 }
 
-// Holds one dedicated pool client in LISTEN state; on error/end it drops that client and reconnects after retryMs.
 export function startNewsListener(pool, hub, { retryMs = 5000 } = {}) {
   let client = null;
   let timer = null;
@@ -33,7 +31,7 @@ export function startNewsListener(pool, hub, { retryMs = 5000 } = {}) {
     client = null;
     if (!old) return;
     old.removeAllListeners('notification');
-    old.release(true); // true: destroy the connection instead of returning a LISTENing client to the pool
+    old.release(true); 
   };
   const retry = () => {
     drop();
@@ -55,7 +53,7 @@ export function startNewsListener(pool, hub, { retryMs = 5000 } = {}) {
     }
   }
 
-  connect(); // never rejects: failures schedule a retry
+  connect();
   return {
     async stop() {
       stopped = true;

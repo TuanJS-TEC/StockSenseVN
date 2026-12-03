@@ -13,7 +13,7 @@ pipeline {
 
   environment {
     CI = 'true'
-    TZ = 'Asia/Ho_Chi_Minh'   // chỉ cho tiến trình test
+    TZ = 'Asia/Ho_Chi_Minh'   
   }
 
   stages {
@@ -35,7 +35,6 @@ pipeline {
         sh 'npx vitest run --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml'
       }
       post {
-        // Thiếu báo cáo sau khi đã tới bước test thì build phải đỏ.
         always { junit testResults: 'reports/junit.xml', allowEmptyResults: false }
       }
     }

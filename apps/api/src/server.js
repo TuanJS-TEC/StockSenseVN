@@ -137,16 +137,13 @@ const demoPasswords = new Map([...demoAccounts.entries()].map(([email, role]) =>
 const demoMustChangePassword = new Map();
 
 await app.register(cookie);
-// gzip/brotli for JSON over mobile networks (5 years of daily bars: about 250 KB raw, about 50 KB compressed).
-// Small bodies are sent as-is; PDFs and other binary types are skipped by their MIME type.
 await app.register(compress, { global: true, threshold: 1024, encodings: ['br', 'gzip', 'deflate'] });
 await app.register(helmet, { global: true });
 await app.register(cors, {
   origin: process.env.PUBLIC_APP_URL || 'http://localhost:5173',
   credentials: true,
 });
-// Runs after the session hook so signed-in users get their own bucket instead of sharing one per IP
-// (classrooms and offices behind NAT); anonymous traffic is still limited per IP.
+
 await app.register(rateLimit, {
   global: true,
   hook: 'preHandler',
@@ -164,7 +161,7 @@ await app.register(rateLimit, {
 app.decorateRequest('user', null);
 app.decorateRequest('sessionToken', null);
 app.decorateRequest('authMethod', null);
-// Mobile (SDD §8.3) sends the same session token as "Authorization: Bearer <token>".
+
 function bearerToken(request) {
   const header = request.headers.authorization;
   if (typeof header !== 'string') return null;
@@ -173,7 +170,6 @@ function bearerToken(request) {
 }
 const mustChangeAllowedRoutes = new Set(['/api/v1/auth/login', '/api/v1/auth/logout', '/api/v1/auth/change-password', '/api/v1/me']);
 app.addHook('onRequest', async (request) => {
-  // The cookie wins when both are present; Bearer is only read when there is no cookie.
   const cookieToken = request.cookies[sessionCookie];
   const sessionId = cookieToken || bearerToken(request);
   request.sessionToken = sessionId ?? null;
@@ -321,7 +317,7 @@ app.post('/api/v1/auth/forgot-password', {
 }, async (request, reply) => {
   const email = request.body?.email;
   if (typeof email !== 'string' || email.length > 254 || !/^\S+@\S+\.\S+$/.test(email.trim())) {
-    return fail(reply, request, 422, 'VALIDATION_ERROR', 'Vui lòng nhập địa chỉ email hợp lệ.');
+    return fail(reply, request, 422, 'VALIDATION_ERROR', 'Nhập địa chỉ email hợp lệ.');
   }
   const appUrl = getPasswordResetAppUrl();
   if (!appUrl || !emailProviderConfigured()) return fail(reply, request, 503, 'PASSWORD_RESET_UNAVAILABLE', 'Chức năng đặt lại mật khẩu chưa được cấu hình.');
