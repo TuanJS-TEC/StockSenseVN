@@ -95,6 +95,8 @@ export function validateDraft(draft, bundle) {
   let length = 0;
   let segment = '';
   let lastFact = null;
+  const used = new Set();
+  let written = '';
   for (const block of blocks) {
     if (!block || typeof block !== 'object') { reasons.add('structure'); continue; }
     if (block.type === 'break') { segment = ''; lastFact = null; continue; }
@@ -107,7 +109,8 @@ export function validateDraft(draft, bundle) {
         // Only words after the last digit of the text: a cue followed by a date written in the text labels that date.
         const allowed = cueBefore(normalize(segment.slice(segment.search(/\d[^\d]*$/) + 1)));
         if (allowed && !allowed.includes(field)) reasons.add('meaning:mislabel');
-        if (block.id === lastFact && !/\p{L}/u.test(segment)) reasons.add('duplicate_fact');
+        if (used.has(block.id)) reasons.add('duplicate_fact');
+        used.add(block.id);
       }
       segment = '';
       lastFact = block.id;
@@ -115,6 +118,7 @@ export function validateDraft(draft, bundle) {
     }
     if (block.type !== 'text' || typeof block.text !== 'string') { reasons.add('structure'); continue; }
     segment += block.text;
+    written += ` ${block.text}`;
     length += block.text.length;
     if (strayDigits(block.text, dates)) reasons.add('literal_in_text');
     const norm = normalize(block.text);
@@ -122,5 +126,8 @@ export function validateDraft(draft, bundle) {
   }
   if (length > MAX_TEXT) reasons.add('too_long');
   if (bundle.parts.some((p) => p.status === 'served' && !covered.has(p.key))) reasons.add('part_not_covered');
+  // Each served symbol is named in the text, so an answer to "mã thứ hai lúc nãy" says which symbol it is about.
+  const upper = written.normalize('NFC').toUpperCase();
+  if (bundle.parts.some((p) => p.status === 'served' && !new RegExp(`(?<![\\p{L}\\p{N}])${p.symbol}(?![\\p{L}\\p{N}])`, 'u').test(upper))) reasons.add('symbol_not_named');
   return { ok: !reasons.size, reasons: [...reasons] };
 }

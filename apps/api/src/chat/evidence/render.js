@@ -52,7 +52,9 @@ function citations(bundle) {
 // → { content, citations, items }. Body from the draft, then backend lines for parts without data, notices and sources.
 export function renderAnswer(draft, bundle) {
   const byId = new Map(bundle.facts.map((f) => [f.id, f]));
-  const body = draft.blocks.map((block) => (block.type === 'fact' ? formatFact(byId.get(block.id)) : block.type === 'break' ? '\n\n' : clean(block.text))).join('').trim();
+  const pieces = draft.blocks.map((block) => (block.type === 'fact' ? formatFact(byId.get(block.id)) : block.type === 'break' ? '\n\n' : clean(block.text)));
+  // A space where a word would touch a value ("ở52.700"); punctuation and the template's own spaces are left as they are.
+  const body = pieces.reduce((text, piece) => text + (/[\p{L}\p{N}]$/u.test(text) && /^[\p{L}\p{N}−+]/u.test(piece) ? ' ' : '') + piece, '').trim();
   const content = [body, ...bundle.parts.filter((p) => p.line).map((p) => p.line), ...bundle.notices, sourceLine(bundle)].filter(Boolean).join('\n\n');
   const items = bundle.parts.map((p) => ({ intent: p.intent, symbol: p.symbol, horizon: p.horizon, status: p.status, reasonCode: p.reasonCode ?? null,
     freshness: p.freshness ?? null, sources: p.sources ?? [] }));

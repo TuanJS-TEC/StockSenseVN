@@ -47,7 +47,7 @@ describe('validateDraft: what a writer draft may not do', () => {
     }
   });
   it('allows T+5, session counts and dates of facts', async () => {
-    const { result } = await draftFor([text('Dải T+5, sau 5 phiên, dữ liệu ngày 7/10/2026: '), fact('forecast:FPT:t5.low_price')], [item('forecast', 'FPT', 't5')]);
+    const { result } = await draftFor([text('FPT: dải T+5, sau 5 phiên, dữ liệu ngày 7/10/2026: '), fact('forecast:FPT:t5.low_price')], [item('forecast', 'FPT', 't5')]);
     expect(result).toEqual({ ok: true, reasons: [] });
     expect((await draftFor([text('Phiên 9/10/2026: '), fact('price:FPT.close')])).result.reasons).toContain('literal_in_text');
   });
@@ -57,7 +57,7 @@ describe('validateDraft: what a writer draft may not do', () => {
   it('rejects reference to missing fact', async () => {
     const bundle = await bundleOf([item('price', 'FPT')]);
     bundle.facts.find((f) => f.id === 'price:FPT.volume').status = 'missing';
-    expect(validateDraft({ blocks: [fact('price:FPT.close'), fact('price:FPT.volume')] }, bundle).reasons).toEqual(['unusable_fact']);
+    expect(validateDraft({ blocks: [text('FPT '), fact('price:FPT.close'), fact('price:FPT.volume')] }, bundle).reasons).toEqual(['unusable_fact']);
   });
   it('rejects target price / probability / causal / advice wording', async () => {
     const cases = [['Đầu trên của dải là giá mục tiêu ', 'meaning:target_price'], ['Khả năng cao sẽ chạm ', 'meaning:probability'],
@@ -68,13 +68,13 @@ describe('validateDraft: what a writer draft may not do', () => {
     }
   });
   it('requires each served part referenced', async () => {
-    const { result } = await draftFor([fact('price:FPT.close')], [item('price', 'FPT'), item('forecast', 'HPG', 't2')]);
+    const { result } = await draftFor([text('FPT, HPG: '), fact('price:FPT.close')], [item('price', 'FPT'), item('forecast', 'HPG', 't2')]);
     expect(result.reasons).toEqual(['part_not_covered']);
   });
   it('rejects broken structure and over-long text', async () => {
     expect((await draftFor([])).result.reasons).toEqual(['structure']);
-    expect((await draftFor([{ type: 'html', text: '<b>' }, fact('price:FPT.close')])).result.reasons).toEqual(['structure']);
-    expect((await draftFor([text('a'.repeat(1300)), fact('price:FPT.close')])).result.reasons).toEqual(['too_long']);
+    expect((await draftFor([text('FPT '), { type: 'html', text: '<b>' }, fact('price:FPT.close')])).result.reasons).toEqual(['structure']);
+    expect((await draftFor([text(`FPT ${'a'.repeat(1300)}`), fact('price:FPT.close')])).result.reasons).toEqual(['too_long']);
   });
 });
 
@@ -98,7 +98,7 @@ describe('validateDraft: the wording before a number must fit that fact (dev cas
   it('rejects a band bound called a close, a width called a change, a price called a session', async () => {
     const bundle = await bundleOf2();
     const e15 = { blocks: [text('Phiên '), fact('forecast:FPT:t2.base_close'), text(', FPT đóng cửa ở '), fact('forecast:FPT:t2.low_price'),
-      text('- FPT đóng cửa ở '), fact('forecast:FPT:t2.high_price'), text(', thay đổi '), fact('forecast:FPT:t2.width_pp'), text(' so với tham chiếu.'),
+      text('- FPT đóng cửa ở '), fact('forecast:FPT:t2.high_price'), text(', thay đổi '), fact('forecast:FPT:t2.width_pp'), text(' so với tham chiếu. MWG '),
       fact('forecast:MWG:t2.level')] };
     expect(validateDraft(e15, bundle).reasons).toEqual(['meaning:mislabel']);
   });
@@ -112,5 +112,19 @@ describe('validateDraft: the wording before a number must fit that fact (dev cas
     const bundle = await bundleOf([item('price', 'HPG')]);
     expect(validateDraft({ blocks: [text('HPG trên '), fact('price:HPG.exchange'), text(','), fact('price:HPG.exchange'), text(' đóng cửa '), fact('price:HPG.close')] }, bundle).reasons)
       .toEqual(['duplicate_fact']);
+  });
+});
+
+describe('validateDraft: dev run 2 findings', () => {
+  it('rejects a fact used twice and an answer that does not name its symbol', async () => {
+    const bundle = await bundleOf([item('price', 'HPG')]);
+    expect(validateDraft({ blocks: [text('HPG phiên '), fact('price:HPG.session'), text(' là '), fact('price:HPG.session'), text(', đóng cửa '), fact('price:HPG.close')] }, bundle).reasons)
+      .toEqual(['duplicate_fact']);
+    expect(validateDraft({ blocks: [text('Mã thứ hai đóng cửa ở '), fact('price:HPG.close')] }, bundle).reasons).toEqual(['symbol_not_named']);
+  });
+  it('renderer puts a space between a word and a value', async () => {
+    const bundle = await bundleOf([item('price', 'HPG')]);
+    expect(renderAnswer({ blocks: [text('HPG đóng cửa ở'), fact('price:HPG.close'), text('trong phiên '), fact('price:HPG.session'), text('.')] }, bundle).content)
+      .toMatch(/^HPG đóng cửa ở 24\.000 đ trong phiên 1\/10\/2026\./);
   });
 });
