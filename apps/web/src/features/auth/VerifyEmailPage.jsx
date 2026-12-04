@@ -45,7 +45,7 @@ export function VerifyEmailPage() {
   }
 
   return <AuthLayout><section className="card public-auth-card">
-    <span className="eyebrow">STOCKSENSE VN</span><h1>Xác thực email</h1>
+    <h1>Xác thực email</h1>
 
     {status === 'verifying' && <p className="muted">Đang xác thực email…</p>}
 

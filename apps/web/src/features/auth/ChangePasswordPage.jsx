@@ -29,7 +29,6 @@ export function ChangePasswordPage({ mandatory = false }) {
 
   return <main className={mandatory ? 'password-gate' : 'content'}>
     <section className="card password-card">
-      <span className="eyebrow">BẢO MẬT TÀI KHOẢN</span>
       <h1>{mandatory ? 'Đặt mật khẩu mới để tiếp tục' : 'Đổi mật khẩu'}</h1>
       <p className="muted">{mandatory ? `Tài khoản ${user.email} đang dùng mật khẩu tạm. Hãy tạo mật khẩu cá nhân trước khi tiếp tục.` : `Cập nhật mật khẩu cho ${user.email}.`}</p>
       <form className="password-form" onSubmit={submit}>

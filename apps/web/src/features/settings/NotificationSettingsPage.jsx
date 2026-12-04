@@ -46,7 +46,7 @@ export function NotificationSettingsPage() {
 
   if (loading) return <section className="content"><div className="card loading-card">Đang tải cài đặt thông báo…</div></section>;
   return <section className="content notification-settings-page">
-    <header className="pagehead"><div><span className="eyebrow">CÀI ĐẶT CÁ NHÂN</span><h1>Kênh thông báo</h1><p>Lựa chọn kênh bạn muốn dùng. Mỗi tài khoản chỉ quản lý cài đặt của chính mình.</p></div></header>
+    <header className="pagehead"><div><h1>Kênh thông báo</h1><p>Lựa chọn kênh bạn muốn dùng. Mỗi tài khoản chỉ quản lý cài đặt của chính mình.</p></div></header>
     {error && <div className="note bad" role="alert">{error}</div>}{notice && <div className="note info" role="status">{notice}</div>}
     <section className="card"><div className="card-h"><div><h2>Lựa chọn nhận tin</h2><p className="small muted">Cài đặt kênh chưa đồng nghĩa với việc thông báo đã được gửi.</p></div></div>
       <form className="notification-preferences" onSubmit={save}>

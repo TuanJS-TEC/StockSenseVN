@@ -34,8 +34,8 @@ button:disabled {
 .chat-empty p { max-width: 560px; color: var(--muted); font-size: 13px; }
 .chat-empty-icon { color: var(--accent); font-size: 32px; }
 .chat-suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
-.chat-suggestions button { max-width: 260px; border: 1px dashed var(--line); background: transparent; color: var(--ink); border-radius: 99px; padding: 8px 12px; cursor: pointer; font-size: 12px; }
-.chat-message { max-width: 80%; margin: 10px 0; padding: 10px 14px; border-radius: 14px; }
+.chat-suggestions button { max-width: 260px; border: 1px dashed var(--line); background: transparent; color: var(--ink); border-radius: var(--r-sm); padding: 8px 12px; cursor: pointer; font-size: 12px; }
+.chat-message { max-width: 80%; margin: 10px 0; padding: 10px 14px; border-radius: var(--r-md); }
 .chat-message p { margin: 4px 0 0; white-space: pre-wrap; }
 .chat-message > span { font-size: 11px; opacity: .72; }
 .chat-message.from-user { margin-left: auto; background: var(--accent); color: var(--accent-ink); }
@@ -86,8 +86,6 @@ button:disabled {
 .login-intro { max-width: 620px; display: grid; gap: 16px; }
 .login-intro h1 { max-width: 15ch; font-size: clamp(32px, 4vw, 54px); line-height: 1.12; }
 .login-intro p, .login-footnote { color: rgb(255 255 255 / 78%); }
-.eyebrow { display: block; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
-.login-brand-panel .eyebrow { color: #bce6da; }
 .login-footnote { max-width: 62ch; font-size: 12px; }
 .login-form-panel { display: grid; place-items: center; padding: 32px; }
 .login-form { width: min(100%, 410px); display: grid; gap: 18px; }
@@ -98,9 +96,8 @@ label.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 label.field > span:first-child { font-size: 12px; font-weight: 600; color: var(--muted); }
 .field input, .field select, .field textarea { color: var(--ink); }
 
-/* Prototype alignment: page eyebrows are not part of the design; hub tabs embed sub-pages without their own titles. */
-.pagehead .eyebrow { display: none; }
-.hub-head { padding-bottom: 0; }
+/* Hub tabs embed sub-pages without their own titles. */
+.content.hub-head { padding-bottom: 0; }
 .embedded > .content, .embedded > main.content { padding-top: 18px; }
 .embedded .pagehead h1 { display: none; }
 .embedded .pagehead:not(:has(.actions, .pagehead-actions, .chip, p)) { display: none; }
@@ -188,7 +185,7 @@ label.field > span:first-child { font-size: 12px; font-weight: 600; color: var(-
 .probability-list { display: grid; gap: 13px; padding: 8px 0 18px; }
 .probability-row { display: grid; grid-template-columns: 76px minmax(50px, 1fr) 40px; gap: 10px; align-items: center; font-size: 12px; }
 .probability-row > b { text-align: right; font-family: var(--f-num); }
-.prob-track { height: 8px; overflow: hidden; border-radius: 20px; background: var(--surface-2); }
+.prob-track { height: 8px; overflow: hidden; border-radius: 2px; background: var(--surface-2); }
 .prob-fill { display: block; height: 100%; border-radius: inherit; }
 .prob-fill.up { background: var(--up); }.prob-fill.hold { background: var(--hold); }.prob-fill.down { background: var(--down); }
 .price-chart { display: grid; gap: 5px; }
@@ -388,6 +385,13 @@ th.r .sort-button { text-align: right; }
 #root { min-height: 100%; }
 .login { min-height: 100vh; }
 a.brand { text-decoration: none; color: inherit; }
+.legal { min-height: 100vh; padding: 24px 16px 64px; background: var(--bg); color: var(--ink); }
+.legal main { max-width: 72ch; margin: 0 auto; line-height: 1.65; overflow-wrap: anywhere; }
+.legal nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
+.legal h1 { margin: 32px 0 4px; font-size: 26px; line-height: 1.25; }
+.legal h2 { margin: 28px 0 8px; font-size: 17px; }
+.legal section p, .legal ul { margin: 0 0 12px; }
+.legal ul { padding-left: 20px; }
 
 /* Price board colours: ceiling (tím), floor (xanh lam), reference (vàng). */
 :root { --ceil: #8E3FB0; --floor: #0A7EA4; --ref: #A86B0C; }
@@ -424,22 +428,24 @@ a.brand { text-decoration: none; color: inherit; }
 .candle-main { height: 420px; }
 .candle-sub { height: 110px; }
 .candle-sub-title { font-size: 11px; color: var(--muted); font-family: var(--f-num); }
-@media (max-width: 1280px) {
+/* Columns follow the page's own width, not the viewport: the focus layout's side columns take up to 674px. */
+.content:has(> .quote-layout) { container-type: inline-size; }
+@container (max-width: 999px) {
   .quote-layout { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); }
   .quote-forecast { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quote-forecast .card-h, .quote-forecast .note, .quote-forecast .disc, .quote-forecast > .small { grid-column: 1 / -1; }
 }
-@media (max-width: 900px) {
+@container (max-width: 699px) {
   .quote-layout, .quote-layout.no-forecast, .quote-forecast { grid-template-columns: minmax(0, 1fr); }
   .quote-stats { order: 2; }
-  .candle-main { height: 320px; }
 }
+@media (max-width: 900px) { .candle-main { height: 320px; } }
 
 /* Display-only symbols (no forecasts yet) and the notice raised when one is opened. */
 .chip.no-analysis { background: var(--surface-2); color: var(--muted); font-weight: 500; }
 .sym .chip.no-analysis { margin-left: 6px; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60;
-  display: flex; align-items: center; gap: 12px; max-width: min(92vw, 520px); padding: 10px 12px 10px 16px; border-radius: 8px;
+  display: flex; align-items: center; gap: 12px; max-width: min(92vw, 520px); padding: 10px 12px 10px 16px; border-radius: var(--r-md);
   background: var(--ink); color: var(--surface); box-shadow: 0 6px 24px rgb(0 0 0 / 0.22); font-size: 13px; }
 .toast .btn { background: transparent; color: inherit; border-color: transparent; }
 @media (max-width: 760px) { .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); } }
@@ -463,7 +469,7 @@ a.brand { text-decoration: none; color: inherit; }
 .nlp-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nlp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .nlp-panel { padding: 0 0 12px; display: grid; gap: 8px; }
-.prob-bar { display: flex; height: 8px; overflow: hidden; border-radius: 20px; background: var(--surface-2); }
+.prob-bar { display: flex; height: 8px; overflow: hidden; border-radius: 2px; background: var(--surface-2); }
 .prob-bar i { display: block; height: 100%; }
 .prob-bar .up, .nlp-probs .dot.up { background: var(--up); }
 .prob-bar .hold, .nlp-probs .dot.hold { background: var(--hold); }
@@ -521,3 +527,32 @@ a.brand { text-decoration: none; color: inherit; }
   .board-page .index-chart { height: 28px; }
 }
 @media (min-width: 761px) and (max-height: 800px) { .board-page .index-chart { display: none; } }
+
+/* Feedback and focus. */
+.btn.pri:hover:not(:disabled) { filter: brightness(.92); }
+.btn:active:not(:disabled), .btn.pri:active:not(:disabled) { filter: brightness(.85); }
+.search:focus-within { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+.sym .chip-link { display: block; text-align: left; letter-spacing: inherit; }
+
+/* Chart line colours, readable as legend text in both themes. */
+:root { --c-ma20: #8F6400; --c-ma50: #6F4FD0; --c-macd: #2457E6; --c-signal: #B34C00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c-ma20: #E3A008; --c-ma50: #A48BF0; --c-macd: #6C97FF; --c-signal: #FF8A33; } }
+:root[data-theme="dark"] { --c-ma20: #E3A008; --c-ma50: #A48BF0; --c-macd: #6C97FF; --c-signal: #FF8A33; }
+
+/* Figures such as 1.250.000.000 đồng need a wide card: columns follow the page width. */
+.content:has(> .grid > .stat) { container-type: inline-size; }
+@container (max-width: 1099px) { .g4:has(> .stat) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 559px) { .g4:has(> .stat) { grid-template-columns: minmax(0, 1fr); } }
+
+/* Phones: 44px touch targets, and 16px fields so iOS does not zoom on focus. */
+@media (max-width: 760px) {
+  input, select, textarea { font-size: 16px !important; }
+  .btn, .iconbtn, .seg button, .fx-seg button, .fx-view button, .tabs button, .text-button, .chip-link, .sort-button, .watch-star,
+  .chat-session-delete, .chat-suggestions button, .toggle, .search, .field input, .field select, .note-input,
+  .admin-users-table select, .watchlist-table td input, label:has(> input[type="checkbox"]) { min-height: 44px; }
+  .btn, .iconbtn, .seg button, .fx-seg button, .fx-view button, .chip-link, .sort-button, .watch-star, .chat-session-delete, .toggle { min-width: 44px; }
+  .btn, .text-button { justify-content: center; }
+  .search { padding-block: 0; }
+  .search input { min-height: 44px; }
+  .eboard tbody th, .eboard tbody td { height: 44px; }
+}

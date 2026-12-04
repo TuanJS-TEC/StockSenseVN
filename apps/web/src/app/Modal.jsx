@@ -1,13 +1,26 @@
-import { useEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
-// Prototype `.modal-bg` / `.modal` dialog; closes on Escape or a click on the backdrop.
+// A native modal dialog: focus moves in, cannot tab out behind it, and returns to the opener on close.
+export function useModalDialog() {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return ref;
+}
+
+// Props for a <dialog>: Escape or a click on its backdrop closes it. The target check ignores the `cancel`
+// event a file input bubbles up when its picker is dismissed, and clicks on the content.
+export const dismissProps = (close) => ({
+  onCancel: (event) => { if (event.target === event.currentTarget) { event.preventDefault(); close(); } },
+  onMouseDown: (event) => { if (event.target === event.currentTarget) close(); },
+});
+
 export function Modal({ title, onClose, children }) {
-  useEffect(() => {
-    const onKey = (event) => { if (event.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return <div className="modal-bg" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <div className="modal" role="dialog" aria-modal="true" aria-label={title}><h2>{title}</h2>{children}</div>
-  </div>;
+  const ref = useModalDialog();
+  return <dialog className="modal" ref={ref} aria-label={title} {...dismissProps(onClose)}>
+    <div className="modal-body"><h2>{title}</h2>{children}</div>
+  </dialog>;
 }

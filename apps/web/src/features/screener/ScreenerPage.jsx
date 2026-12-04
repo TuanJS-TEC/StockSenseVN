@@ -90,7 +90,7 @@ export function ScreenerPage() {
     <section className="card">
       <div className="card-h"><h2>Bộ lọc có sẵn</h2>
         {canSave && <div className="actions" style={{ alignItems: 'center' }}><span className="small muted">Bộ lọc đã lưu:</span>
-          {saved.map((item) => <span key={item.id} className="chip acc" style={{ gap: 6 }}><button type="button" className="chip-link" onClick={() => apply(item.filters)}>{item.name}</button><button type="button" className="chip-link" aria-label={`Xóa bộ lọc ${item.name}`} disabled={busy} onClick={() => deleteFilter(item.id)}>×</button></span>)}
+          {saved.map((item) => <span key={item.id} className="chip acc" style={{ gap: 6 }}><button type="button" className="chip-link" onClick={() => apply(item.filters)}>{item.name}</button><button type="button" className="chip-link" aria-label={`Xóa bộ lọc ${item.name}`} disabled={busy} onClick={() => { if (window.confirm(`Xóa bộ lọc đã lưu "${item.name}"?`)) deleteFilter(item.id); }}>×</button></span>)}
           {!saved.length && <span className="small muted">chưa có</span>}<span className="tag num">{saved.length}/20</span></div>}
       </div>
       <div className="seg">{PRESETS.map(([label, preset_], index) => <button key={label} type="button" className={preset === index ? 'on' : ''} onClick={() => apply(preset_, index)}>{label}</button>)}</div>
@@ -128,7 +128,7 @@ export function ScreenerPage() {
         <th className="r hide-sm" title="Giá trị khối ngoại mua trừ bán 20 phiên gần nhất, tỷ đồng (nguồn Finhay)"><button type="button" className="sort-button" onClick={() => sortBy('foreignNet20')}>KN ròng 20p (tỷ){sortMark('foreignNet20')}</button></th>
         <th className="hide-sm">Dữ liệu</th><th /></tr></thead>
         <tbody>{items.map((item) => <tr key={item.symbol}>
-          <td className="sym" style={{ cursor: 'pointer' }} onClick={() => openSymbol(item.symbol, item.analysisEnabled)}>{item.symbol}<small>{item.exchange}{item.indices?.length ? ` · ${item.indices[0]}` : ''}</small>{item.analysisEnabled === false && <span className="chip no-analysis" title={NOT_ANALYSED}>Chỉ giá</span>}</td>
+          <td className="sym" style={{ cursor: 'pointer' }} onClick={() => openSymbol(item.symbol, item.analysisEnabled)}><button type="button" className="chip-link">{item.symbol}<small>{item.exchange}{item.indices?.length ? ` · ${item.indices[0]}` : ''}</small></button>{item.analysisEnabled === false && <span className="chip no-analysis" title={NOT_ANALYSED}>Chỉ giá</span>}</td>
           <td className="hide-sm muted">{item.industry ?? '—'}</td>
           <td className="r num">{money.format(item.closePrice)}</td>
           <td className={`r num ${changeClass(item.changePercent)}`}>{formatChange(item.changePercent)}</td>

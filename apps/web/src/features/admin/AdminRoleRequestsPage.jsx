@@ -52,7 +52,7 @@ export function AdminRoleRequestsPage() {
   }
 
   return <section className="content admin-role-requests-page">
-    <header className="pagehead"><div><span className="eyebrow">QUẢN TRỊ · PHÂN QUYỀN</span><h1>Yêu cầu nâng quyền Analyst</h1><p>Đối chiếu tên miền email cơ quan với tổ chức trước khi duyệt.</p></div></header>
+    <header className="pagehead"><div><h1>Yêu cầu nâng quyền Analyst</h1><p>Đối chiếu tên miền email cơ quan với tổ chức trước khi duyệt.</p></div></header>
     {error && <div className="note bad" role="alert">{error}</div>}
     {notice && <div className="note info" role="status">{notice}</div>}
 

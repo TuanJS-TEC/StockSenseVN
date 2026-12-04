@@ -29,6 +29,8 @@ import { AccountPage } from './features/settings/AccountPage.jsx';
 import { AdminRoleRequestsPage } from './features/admin/AdminRoleRequestsPage.jsx';
 import { AdminChatLogPage } from './features/admin/AdminChatLogPage.jsx';
 import { AlertsPage } from './features/alerts/AlertsPage.jsx';
+import { LegalPage } from './features/legal/LegalPage.jsx';
+import { LEGAL_DOCS } from './features/legal/legalText.js';
 import { TabbedHub } from './app/TabbedHub.jsx';
 
 const SETTINGS_TABS = [
@@ -63,6 +65,8 @@ export function App() {
   useEffect(() => {
     if (user && !user.must_change_password && ['/login', '/forgot-password', '/register'].includes(pathname)) navigate(user.role === 'admin' ? '/admin' : '/overview');
   }, [user, pathname]);
+
+  if (LEGAL_DOCS[pathname]) return <LegalPage path={pathname} />;
 
   if (loading) {
     return <main className="startup-state" aria-live="polite">Đang tải StockSense VN…</main>;

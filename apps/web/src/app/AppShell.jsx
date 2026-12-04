@@ -26,7 +26,7 @@ function ClassicShell({ children }) {
     <div className="app">
       <aside className="side">
         <a className="brand" href="/overview" onClick={(event) => { event.preventDefault(); go(admin ? '/admin' : '/overview'); }} aria-label="StockSense VN, trang chính">
-          <div className="brand-mark">SS</div><div><b>StockSense VN</b><small>IDSS · dự báo T+2 / T+5</small></div>
+          <div className="brand-mark"><img src="/logo.svg" alt="" /></div><div><b>StockSense VN</b><small>IDSS · dự báo T+2 / T+5</small></div>
         </a>
         {groups.map((group) => <div className="navgrp" key={group}><h3>{group}</h3>
           {items.filter((item) => item.group === group).map((item) => <button key={item.label} type="button" className={`nav ${item.path && isActive(item, pathname) ? 'on' : ''}`}

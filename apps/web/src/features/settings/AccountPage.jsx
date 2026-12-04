@@ -101,7 +101,7 @@ export function AccountPage() {
   if (loading) return <section className="content"><p className="loading-card">Đang tải…</p></section>;
 
   return <section className="content account-page">
-    <header className="pagehead"><div><span className="eyebrow">TÀI KHOẢN</span><h1>Nâng cấp quyền & quản lý tài khoản</h1><p>Vai trò hiện tại: <strong>{ROLE_LABELS[user.role] ?? user.role}</strong></p></div></header>
+    <header className="pagehead"><div><h1>Nâng cấp quyền & quản lý tài khoản</h1><p>Vai trò hiện tại: <strong>{ROLE_LABELS[user.role] ?? user.role}</strong></p></div></header>
     {error && <div className="note bad" role="alert">{error}</div>}
     {notice && <div className="note info" role="status">{notice}</div>}
 

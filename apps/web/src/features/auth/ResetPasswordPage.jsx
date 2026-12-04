@@ -24,7 +24,7 @@ export function ResetPasswordPage() {
   }
 
   return <AuthLayout><section className="card public-auth-card">
-    <span className="eyebrow">STOCKSENSE VN</span><h1>Đặt lại mật khẩu</h1>
+    <h1>Đặt lại mật khẩu</h1>
     {complete ? <><div className="note info" role="status">Mật khẩu đã được cập nhật. Các phiên đăng nhập khác đã bị thu hồi.</div><button className="btn pri" type="button" onClick={() => navigate('/login')}>Đến đăng nhập</button></>
       : <form onSubmit={submit}>
         {!token && <div className="note warn">Liên kết thiếu token. Hãy yêu cầu email đặt lại mật khẩu mới.</div>}

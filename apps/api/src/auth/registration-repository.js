@@ -1,9 +1,9 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
+import { CONSENT_VERSION } from '@stocksense/core/legal';
 import { hashPassword } from './password.js';
 import { ApiError } from '../errors.js';
 
 const tokenHash = (token) => createHash('sha256').update(token).digest('hex');
-const CONSENT_VERSION = '2026-10-23';
 
 function rateKey(value) {
   const secret = process.env.AUTH_RATE_LIMIT_SECRET;

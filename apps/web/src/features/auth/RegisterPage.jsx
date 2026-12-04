@@ -46,7 +46,6 @@ export function RegisterPage() {
   }
 
   return <AuthLayout><form className="card public-auth-card" onSubmit={submit}>
-    <span className="eyebrow">STOCKSENSE VN</span>
     <h1>Đăng ký tài khoản</h1>
     <p className="muted">Tài khoản mới ở vai trò Nhà đầu tư cá nhân. Bạn có thể nâng cấp quyền sau khi xác thực email.</p>
     {message
@@ -78,12 +77,12 @@ export function RegisterPage() {
         <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
           <input type="checkbox" checked={consents.terms} disabled={busy}
             onChange={(event) => setConsents({ ...consents, terms: event.target.checked })} />
-          <span>Tôi đồng ý Điều khoản sử dụng và hiểu StockSense VN không phải dịch vụ tư vấn đầu tư.</span>
+          <span>Tôi đồng ý <a href="/dieu-khoan" target="_blank" rel="noopener">Điều khoản sử dụng</a> và hiểu StockSense VN không phải dịch vụ tư vấn đầu tư.</span>
         </label>
         <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
           <input type="checkbox" checked={consents.privacy} disabled={busy}
             onChange={(event) => setConsents({ ...consents, privacy: event.target.checked })} />
-          <span>Tôi đã đọc Thông báo xử lý dữ liệu cá nhân và đồng ý để StockSense VN xử lý email, mật khẩu đã băm và dữ liệu tôi nhập nhằm cung cấp dịch vụ.</span>
+          <span>Tôi đã đọc <a href="/bao-mat" target="_blank" rel="noopener">Thông báo xử lý dữ liệu cá nhân</a> và đồng ý để StockSense VN xử lý email, mật khẩu đã băm và dữ liệu tôi nhập nhằm cung cấp dịch vụ.</span>
         </label>
 
         {error && <div className="note bad" role="alert">{error}</div>}
