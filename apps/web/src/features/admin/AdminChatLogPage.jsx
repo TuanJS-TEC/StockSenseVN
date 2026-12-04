@@ -40,7 +40,7 @@ export function AdminChatLogPage() {
         <td>{item.user_role}</td>
         <td>{item.intent ?? '—'}{item.personal && <> <span className="chip hold">cá nhân</span></>}</td>
         <td><span className={`chip ${item.status === 'blocked' ? 'down' : 'up'}`}>{FILTER_LABELS[item.filter_result] ?? item.filter_result ?? '—'}</span></td>
-        <td className="small">{item.engine ?? '—'}{item.planner_fallback && <><br /><span className="muted">Bonsai không dùng: {item.planner_fallback}</span></>}</td>
+        <td className="small">{item.engine ?? '—'}{item.planner_fallback && <><br /><span className="muted">Mô hình không dùng: {item.planner_fallback}</span></>}</td>
         <td className="num">{item.latency_ms == null ? '—' : `${item.latency_ms} ms`}</td>
         <td className="small">{item.parts.length ? item.parts.map((part) => `${part.intent}: ${part.status}`).join(', ') : '—'}</td>
       </tr>)}{!items.length && <tr><td colSpan="8" className="empty-row">Chưa có lượt hỏi đáp nào.</td></tr>}

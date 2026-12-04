@@ -1,7 +1,7 @@
 // Offline evaluation of the query planner (spec 2026-11-30-chat-llm-planner-design §9). Synthetic questions and market only.
 // Run: node apps/api/eval/chat-planner/run.mjs [--only d01,d31] [--baseline-only] [--set /path/locked-set.json]
 // --set: a set kept outside the repo (the locked set, held by admin); results are written next to that file.
-// Env: LMSTUDIO_URL (default http://127.0.0.1:1883), LMSTUDIO_MODEL (default prism-ml/bonsai-27b), LMSTUDIO_API_KEY, CHAT_LLM_BUDGET_MS.
+// Env: LMSTUDIO_URL (default http://127.0.0.1:1883), LMSTUDIO_MODEL (default qwen/qwen3.5-9b), LMSTUDIO_API_KEY, CHAT_LLM_BUDGET_MS.
 // Writes results/<stamp>-<prompt>.json and .md next to this file. Questions run one at a time (load of one user).
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ const set = JSON.parse(readFileSync(setPath, 'utf8'));
 const outDir = process.argv.includes('--set') ? path.dirname(setPath) : path.join(here, 'results');
 const only = process.argv.includes('--only') ? new Set(process.argv[process.argv.indexOf('--only') + 1].split(',')) : null;
 const baselineOnly = process.argv.includes('--baseline-only');
-const model = process.env.LMSTUDIO_MODEL || 'prism-ml/bonsai-27b';
+const model = process.env.LMSTUDIO_MODEL || 'qwen/qwen3.5-9b';
 const budgetMs = Number(process.env.CHAT_LLM_BUDGET_MS) || 6000;
 const client = createPlannerClient({ baseUrl: process.env.LMSTUDIO_URL || 'http://127.0.0.1:1883', model, apiKey: process.env.LMSTUDIO_API_KEY || null, budgetMs });
 const user = { id: 'eval', role: 'trader' };

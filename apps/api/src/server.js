@@ -129,7 +129,7 @@ if (plannerMode !== 'off' && process.env.CHAT_PLANNER_LIVE !== '1'
   && !stagingDatabase) {
   throw new Error('CHAT_PLANNER=shadow|primary outside a _staging database needs CHAT_PLANNER_LIVE=1: real questions go to LM Studio.');
 }
-const plannerModel = process.env.LMSTUDIO_MODEL || 'prism-ml/bonsai-27b';
+const plannerModel = process.env.LMSTUDIO_MODEL || 'qwen/qwen3.5-9b';
 const planner = plannerMode === 'off' ? null : { mode: plannerMode, model: plannerModel,
   client: createPlannerClient({ baseUrl: process.env.LMSTUDIO_URL || 'http://127.0.0.1:1883', model: plannerModel, apiKey: process.env.LMSTUDIO_API_KEY || null,
     budgetMs: Number(process.env.CHAT_LLM_BUDGET_MS) || 6000 }) };
