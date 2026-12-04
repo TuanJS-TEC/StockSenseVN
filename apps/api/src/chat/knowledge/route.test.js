@@ -32,7 +32,7 @@ describe('knowledge beta: one result per part, store text only when approved', (
     const { ask } = bot([row('company', 'FPT'), row('term', null, null, 'term-pe')], { drafts: true });
     const reply = await ask('FPT làm gì, P/E là gì');
     expect(reply.content).toContain('Hồ sơ FPT (Công ty cổ phần FPT, sàn HOSE, mã FPT) [BẢN NHÁP chưa duyệt');
-    expect(reply.content).toContain('P/E [BẢN NHÁP chưa duyệt — chỉ hiện trên staging]: Giá cổ phiếu chia cho EPS.');
+    expect(reply.content).toContain('P/E [BẢN NHÁP chưa duyệt — chỉ hiện trên staging]: Hệ số P/E (Price-to-Earnings Ratio)');
     expect(reply.citations.filter((c) => c.type === 'knowledge').map((c) => c.url)).toContain('https://fpt.com/vi/ve-fpt');
   });
   it('a published term (approved, hash pinned) is served from the store; the same entry unapproved is not', async () => {
@@ -42,7 +42,7 @@ describe('knowledge beta: one result per part, store text only when approved', (
     roe.approvedHash = contentHash(roe);
     const reply = await bot([row('term', null, null, 'term-roe')], { knowledge: createKnowledge(store) }).ask('ROE là gì?');
     expect(parts(reply)).toEqual(['term|||served|']);
-    expect(reply.content).toContain('ROE: ROE (tỷ suất lợi nhuận trên vốn chủ sở hữu)');
+    expect(reply.content).toContain('ROE: ROE (Return on Equity – Tỷ suất sinh lời trên vốn chủ sở hữu)');
     expect(reply.content).toContain('Ví dụ minh họa (số giả định');
     const unapproved = await bot([row('term', null, null, 'term-roe')]).ask('ROE là gì?');
     expect(parts(unapproved)).toEqual(['term|||missing|not_approved']);

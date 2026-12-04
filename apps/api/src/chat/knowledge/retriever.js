@@ -8,8 +8,29 @@ import { normalize } from '../texts.js';
 const TYPES = new Set(['company', 'term']);
 const STATUSES = new Set(['draft', 'approved']);
 
+// Source kinds a reviewer can check; "pending" (no source yet) and copies on third-party sites are refused.
+export const SOURCE_KINDS = new Set(['official', 'regulation', 'accounting_standard', 'exchange_rule', 'exchange_official', 'curriculum',
+  'internal_approved', 'internal_ui_copy', 'internal_contract']);
+const NUMBERED = new Set(['regulation', 'accounting_standard', 'exchange_rule']);
+const DOC_NUMBER = /\d+\/(\d{4}\/)?[A-ZĐ]+(-[A-ZĐ]+)*/u; // 99/2025/TT-BTC, 747/QĐ-SGDHCM, 100/2005/QĐ-BTC
+// No hard buy/sell rule in the store ("nên mua", "mua khi P/E < …", "điểm mua").
+const ADVICE = /\bnen (mua|ban|gom|chot)\b|\b(mua|ban) (khi|neu)\b|\bdiem (mua|ban)\b|\bvung (mua|ban)\b/;
+
+export function sourceProblems(source) {
+  const problems = [];
+  if (!source || typeof source.label !== 'string' || !source.label.trim()) problems.push('source label');
+  if (!SOURCE_KINDS.has(source?.kind)) problems.push(`source kind ${source?.kind}`);
+  if (source?.url != null && !/^https:\/\//.test(source.url)) problems.push('source url not https');
+  if (['official', 'exchange_official'].includes(source?.kind) && !source?.url) problems.push('official source without url');
+  if (NUMBERED.has(source?.kind) && !DOC_NUMBER.test(source?.label ?? '')) problems.push('document number missing');
+  if (/vietstock\.vn/i.test(source?.url ?? '')) problems.push('copy on a third-party site');
+  return problems;
+}
+
 export function checkEntry(entry) {
   const problems = [];
+  for (const source of entry?.sources ?? []) problems.push(...sourceProblems(source));
+  if (ADVICE.test(normalize(JSON.stringify(entry?.content ?? {})))) problems.push('buy/sell rule in content');
   if (!/^[a-z0-9-]+$/.test(entry?.id ?? '')) problems.push('id');
   if (!TYPES.has(entry?.type)) problems.push('type');
   if (!entry?.title || !Array.isArray(entry.aliases) || !entry.aliases.length) problems.push('title/aliases');

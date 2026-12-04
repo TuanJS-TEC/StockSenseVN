@@ -1,5 +1,5 @@
 {
- "version": "kb-2026-12-04.2",
+ "version": "kb-2026-12-04.3",
  "note": "Kho kiến thức công khai cho beta. Chỉ mục status=approved có approvedHash trùng hash nội dung hiện tại mới được phục vụ (sửa chữ sau khi duyệt = gỡ khỏi phục vụ tới khi duyệt lại). Nội dung là bản nháp để chủ dự án đối chiếu với nguồn; model không viết hay sửa nội dung này lúc chạy. Metadata do agent ghi không thay thế phê duyệt.",
  "entries": [
   {
@@ -105,17 +105,18 @@
    },
    "sources": [
     {
-     "label": "Chuẩn mực kế toán Việt Nam số 30 – Lãi trên cổ phiếu (cần người duyệt gắn văn bản)",
+     "label": "Chuẩn mực Kế toán Việt Nam số 30 – Lãi trên cổ phiếu (ban hành theo Quyết định 100/2005/QĐ-BTC ngày 28/12/2005; hướng dẫn tại Thông tư 21/2006/TT-BTC)",
      "url": null,
      "accessedAt": "2026-12-04",
-     "kind": "pending"
+     "kind": "accounting_standard",
+     "note": "Văn bản chuẩn mực công khai; agent chưa đọc lại văn bản gốc trong phiên này — người duyệt đối chiếu."
     }
    ],
    "period": null,
    "status": "draft",
    "approvedBy": null,
    "approvedAt": null,
-   "version": 1
+   "version": 2
   },
   {
    "id": "term-pe",
@@ -130,23 +131,31 @@
    ],
    "symbol": null,
    "content": {
-    "summary": "Giá cổ phiếu chia cho EPS. Cho biết thị trường đang trả bao nhiêu đồng cho một đồng lợi nhuận trên mỗi cổ phiếu.",
-    "howToRead": "P/E chỉ có nghĩa khi nêu rõ mốc giá và kỳ EPS; so P/E giữa các doanh nghiệp cùng ngành và cùng kỳ.",
-    "caveats": "EPS âm thì P/E không có ý nghĩa thông thường. P/E không phải tín hiệu mua hay bán."
+    "summary": "Hệ số P/E (Price-to-Earnings Ratio) đo lường mối quan hệ giữa giá thị trường của một cổ phiếu và lợi nhuận sau thuế trên mỗi cổ phiếu (EPS). Công thức: P/E = Giá thị trường mỗi cổ phiếu / EPS.",
+    "howToRead": "Dùng để so sánh tương đối mức định giá giữa các doanh nghiệp cùng ngành hoặc theo lịch sử của chính doanh nghiệp.",
+    "caveats": "Kém ý nghĩa khi EPS âm hoặc lợi nhuận biến động mạnh do thu nhập bất thường; cần nêu rõ EPS dùng theo 4 quý gần nhất (trailing) hay năm tài chính gần nhất; không coi P/E thấp là khuyến nghị đầu tư (mua hay bán)."
    },
    "sources": [
     {
-     "label": "Nguồn chính thức cần người duyệt chọn (ví dụ chuẩn mực kế toán Việt Nam, tài liệu của UBCKNN/HOSE)",
+     "label": "Giáo trình Phân tích và đầu tư chứng khoán, theo chương trình đào tạo chuyên môn của Ủy ban Chứng khoán Nhà nước",
      "url": null,
-     "accessedAt": null,
-     "kind": "pending"
+     "accessedAt": "2026-12-04",
+     "kind": "curriculum",
+     "note": "Agent chỉ thấy thư mục thư viện ghi giáo trình (tác giả Bùi Kim Yến) soạn theo chương trình UBCKNN; chưa xác định ấn bản, trang — người duyệt ghi ấn bản/trang."
+    },
+    {
+     "label": "Chuẩn mực Kế toán Việt Nam số 30 – Lãi trên cổ phiếu (ban hành theo Quyết định 100/2005/QĐ-BTC ngày 28/12/2005; hướng dẫn tại Thông tư 21/2006/TT-BTC)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "accounting_standard",
+     "note": "Văn bản chuẩn mực công khai; agent chưa đọc lại văn bản gốc trong phiên này — người duyệt đối chiếu."
     }
    ],
    "period": null,
    "status": "draft",
    "approvedBy": null,
    "approvedAt": null,
-   "version": 1
+   "version": 2
   },
   {
    "id": "term-pb",
@@ -160,23 +169,31 @@
    ],
    "symbol": null,
    "content": {
-    "summary": "Giá cổ phiếu chia cho giá trị sổ sách trên mỗi cổ phiếu (vốn chủ sở hữu chia số cổ phiếu lưu hành).",
-    "howToRead": "Cần nêu mốc giá và kỳ báo cáo của vốn chủ sở hữu.",
-    "caveats": "Giá trị sổ sách phụ thuộc chuẩn mực kế toán; P/B không phải tín hiệu mua hay bán."
+    "summary": "Hệ số P/B (Price-to-Book Ratio) so sánh giá thị trường của một cổ phiếu với giá trị sổ sách trên mỗi cổ phiếu (BVPS). Công thức: P/B = Giá thị trường mỗi cổ phiếu / BVPS, trong đó BVPS = Vốn chủ sở hữu (hoặc tài sản ròng phổ thông) / Số lượng cổ phiếu phổ thông đang lưu hành.",
+    "howToRead": "P/B < 1 cho thấy thị giá thấp hơn giá trị sổ sách; P/B > 1 phản ánh thị trường định giá cao hơn giá trị tài sản ròng kế toán nhờ kỳ vọng sinh lời.",
+    "caveats": "Giá trị sổ sách ghi nhận theo giá gốc kế toán nên có thể lệch giá trị thị trường của tài sản thực và ít phù hợp khi đánh giá đơn lẻ doanh nghiệp nhiều tài sản vô hình; thường hữu ích hơn với ngân hàng, bất động sản hoặc khi EPS biến động mạnh."
    },
    "sources": [
     {
-     "label": "Nguồn chính thức cần người duyệt chọn (ví dụ chuẩn mực kế toán Việt Nam, tài liệu của UBCKNN/HOSE)",
+     "label": "Giáo trình Phân tích và đầu tư chứng khoán, theo chương trình đào tạo chuyên môn của Ủy ban Chứng khoán Nhà nước",
      "url": null,
-     "accessedAt": null,
-     "kind": "pending"
+     "accessedAt": "2026-12-04",
+     "kind": "curriculum",
+     "note": "Agent chỉ thấy thư mục thư viện ghi giáo trình (tác giả Bùi Kim Yến) soạn theo chương trình UBCKNN; chưa xác định ấn bản, trang — người duyệt ghi ấn bản/trang."
+    },
+    {
+     "label": "Thông tư 99/2025/TT-BTC ngày 27/10/2025 của Bộ Tài chính hướng dẫn chế độ kế toán doanh nghiệp (thay Thông tư 200/2014/TT-BTC, hiệu lực từ 01/01/2026)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "regulation",
+     "note": "Agent xác nhận văn bản tồn tại qua nguồn thứ cấp ngày 2026-12-04; chưa đọc văn bản gốc — người duyệt đối chiếu."
     }
    ],
    "period": null,
    "status": "draft",
    "approvedBy": null,
    "approvedAt": null,
-   "version": 1
+   "version": 2
   },
   {
    "id": "term-roe",
@@ -189,24 +206,32 @@
    ],
    "symbol": null,
    "content": {
-    "summary": "ROE (tỷ suất lợi nhuận trên vốn chủ sở hữu) = lợi nhuận sau thuế chia cho vốn chủ sở hữu (thường là bình quân trong kỳ). Cho biết mỗi đồng vốn chủ tạo ra bao nhiêu đồng lợi nhuận trong kỳ.",
-    "howToRead": "Nêu kỳ và cách lấy vốn chủ (cuối kỳ hay bình quân) khi so sánh.",
-    "caveats": "ROE cao có thể do đòn bẩy nợ lớn.",
-    "example": "Ví dụ minh họa (số giả định, không phải của doanh nghiệp nào): lợi nhuận sau thuế 20 tỷ đồng, vốn chủ sở hữu bình quân 100 tỷ đồng thì ROE = 20%."
+    "summary": "ROE (Return on Equity – Tỷ suất sinh lời trên vốn chủ sở hữu) đo lường mức lợi nhuận sau thuế tạo ra trên mỗi đồng vốn chủ sở hữu. Công thức: ROE = (Lợi nhuận sau thuế / Vốn chủ sở hữu) x 100% (có thể dùng vốn chủ sở hữu bình quân kỳ).",
+    "howToRead": "Phản ánh hiệu quả sử dụng vốn cổ đông để tạo ra lợi nhuận, dùng so sánh giữa các doanh nghiệp cùng lĩnh vực.",
+    "example": "Ví dụ minh họa (số giả định, không phải của doanh nghiệp nào): lợi nhuận sau thuế 20 tỷ đồng, vốn chủ sở hữu bình quân 100 tỷ đồng thì ROE = 20%.",
+    "caveats": "Có thể bị đẩy cao nhân tạo do đòn bẩy nợ vay lớn hoặc mua cổ phiếu quỹ làm giảm vốn chủ sở hữu; cần đọc kèm cơ cấu nợ và chất lượng lợi nhuận."
    },
    "sources": [
     {
-     "label": "Nguồn chính thức cần người duyệt chọn (ví dụ chuẩn mực kế toán Việt Nam, tài liệu của UBCKNN/HOSE)",
+     "label": "Thông tư 96/2020/TT-BTC ngày 16/11/2020 của Bộ Tài chính — Phụ lục IV (Mẫu Báo cáo thường niên), Mục 4 – Chỉ tiêu về khả năng sinh lời",
      "url": null,
-     "accessedAt": null,
-     "kind": "pending"
+     "accessedAt": "2026-12-04",
+     "kind": "regulation",
+     "note": "Văn bản và Phụ lục IV tồn tại (xác nhận qua nguồn thứ cấp); CHƯA xác minh được số mục \"Mục 4\" và dòng chỉ tiêu vì không truy cập được bản gốc (vbpl.moj.gov.vn lỗi DNS, bản chép trên luatminhkhue.vn trả 403) — người duyệt đối chiếu."
+    },
+    {
+     "label": "Thông tư 99/2025/TT-BTC ngày 27/10/2025 của Bộ Tài chính hướng dẫn chế độ kế toán doanh nghiệp (thay Thông tư 200/2014/TT-BTC, hiệu lực từ 01/01/2026)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "regulation",
+     "note": "Agent xác nhận văn bản tồn tại qua nguồn thứ cấp ngày 2026-12-04; chưa đọc văn bản gốc — người duyệt đối chiếu."
     }
    ],
    "period": null,
    "status": "draft",
    "approvedBy": null,
    "approvedAt": null,
-   "version": 1
+   "version": 2
   },
   {
    "id": "term-roa",
@@ -219,23 +244,31 @@
    ],
    "symbol": null,
    "content": {
-    "summary": "Lợi nhuận sau thuế chia cho tổng tài sản (thường là bình quân trong kỳ).",
-    "howToRead": "So ROA giữa các doanh nghiệp cùng ngành vì cấu trúc tài sản khác nhau giữa các ngành.",
-    "caveats": "Nêu rõ kỳ và cách tính khi so sánh."
+    "summary": "ROA (Return on Assets – Tỷ suất sinh lời trên tổng tài sản) phản ánh khả năng tạo ra lợi nhuận sau thuế từ toàn bộ nguồn lực tài sản doanh nghiệp đang quản lý. Công thức: ROA = (Lợi nhuận sau thuế / Tổng tài sản) x 100% (có thể dùng tổng tài sản bình quân kỳ).",
+    "howToRead": "Đánh giá hiệu suất khai thác tài sản tổng thể và ít bị bóp méo bởi đòn bẩy tài chính hơn ROE.",
+    "caveats": "Mức ROA chuẩn khác nhau rất lớn giữa các ngành (ngân hàng, sản xuất nặng thường thấp hơn phần mềm, dịch vụ), chỉ nên so sánh trong cùng ngành."
    },
    "sources": [
     {
-     "label": "Nguồn chính thức cần người duyệt chọn (ví dụ chuẩn mực kế toán Việt Nam, tài liệu của UBCKNN/HOSE)",
+     "label": "Thông tư 96/2020/TT-BTC ngày 16/11/2020 của Bộ Tài chính — Phụ lục IV (Mẫu Báo cáo thường niên), Mục 4 – Chỉ tiêu về khả năng sinh lời",
      "url": null,
-     "accessedAt": null,
-     "kind": "pending"
+     "accessedAt": "2026-12-04",
+     "kind": "regulation",
+     "note": "Văn bản và Phụ lục IV tồn tại (xác nhận qua nguồn thứ cấp); CHƯA xác minh được số mục \"Mục 4\" và dòng chỉ tiêu vì không truy cập được bản gốc (vbpl.moj.gov.vn lỗi DNS, bản chép trên luatminhkhue.vn trả 403) — người duyệt đối chiếu."
+    },
+    {
+     "label": "Thông tư 99/2025/TT-BTC ngày 27/10/2025 của Bộ Tài chính hướng dẫn chế độ kế toán doanh nghiệp (thay Thông tư 200/2014/TT-BTC, hiệu lực từ 01/01/2026)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "regulation",
+     "note": "Agent xác nhận văn bản tồn tại qua nguồn thứ cấp ngày 2026-12-04; chưa đọc văn bản gốc — người duyệt đối chiếu."
     }
    ],
    "period": null,
    "status": "draft",
    "approvedBy": null,
    "approvedAt": null,
-   "version": 1
+   "version": 2
   },
   {
    "id": "term-margin",
@@ -250,23 +283,31 @@
    ],
    "symbol": null,
    "content": {
-    "summary": "Tỷ lệ lợi nhuận trên doanh thu. Biên gộp dùng lợi nhuận gộp, biên ròng dùng lợi nhuận sau thuế.",
-    "howToRead": "Luôn nói rõ là biên gộp, biên hoạt động hay biên ròng, và kỳ báo cáo.",
-    "caveats": "Biên lợi nhuận khác nhau nhiều giữa các ngành."
+    "summary": "Biên lợi nhuận là nhóm tỷ lệ phần trăm giữa từng tầng lợi nhuận với doanh thu thuần, phản ánh phần doanh thu giữ lại được sau chi phí tương ứng. Công thức: Biên lợi nhuận gộp = Lợi nhuận gộp / Doanh thu thuần; Biên lợi nhuận hoạt động = Lợi nhuận thuần từ HĐKD / Doanh thu thuần; Biên lợi nhuận ròng (ROS) = Lợi nhuận sau thuế / Doanh thu thuần.",
+    "howToRead": "Phản ánh khả năng kiểm soát chi phí và lợi thế giá bán; theo dõi đồng thời 3 tầng biên giúp nhận diện chi phí phình to ở giá vốn, bán hàng hay tài chính.",
+    "caveats": "Không so sánh trực tiếp giữa các ngành có mô hình kinh doanh khác nhau; biên ròng có thể tăng đột biến ngắn hạn do lợi nhuận khác không lặp lại."
    },
    "sources": [
     {
-     "label": "Nguồn chính thức cần người duyệt chọn (ví dụ chuẩn mực kế toán Việt Nam, tài liệu của UBCKNN/HOSE)",
+     "label": "Thông tư 96/2020/TT-BTC ngày 16/11/2020 của Bộ Tài chính — Phụ lục IV (Mẫu Báo cáo thường niên), Mục 4 – Chỉ tiêu về khả năng sinh lời",
      "url": null,
-     "accessedAt": null,
-     "kind": "pending"
+     "accessedAt": "2026-12-04",
+     "kind": "regulation",
+     "note": "Văn bản và Phụ lục IV tồn tại (xác nhận qua nguồn thứ cấp); CHƯA xác minh được số mục \"Mục 4\" và dòng chỉ tiêu vì không truy cập được bản gốc (vbpl.moj.gov.vn lỗi DNS, bản chép trên luatminhkhue.vn trả 403) — người duyệt đối chiếu."
+    },
+    {
+     "label": "Thông tư 99/2025/TT-BTC ngày 27/10/2025 của Bộ Tài chính hướng dẫn chế độ kế toán doanh nghiệp (thay Thông tư 200/2014/TT-BTC, hiệu lực từ 01/01/2026) — Mẫu số B02-DN",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "regulation",
+     "note": "Agent xác nhận văn bản tồn tại qua nguồn thứ cấp ngày 2026-12-04; chưa đọc văn bản gốc — người duyệt đối chiếu."
     }
    ],
    "period": null,
    "status": "draft",
    "approvedBy": null,
    "approvedAt": null,
-   "version": 1
+   "version": 2
   },
   {
    "id": "term-revenue",
@@ -285,17 +326,18 @@
    },
    "sources": [
     {
-     "label": "Chuẩn mực kế toán Việt Nam số 14 – Doanh thu và thu nhập khác (cần người duyệt gắn văn bản)",
+     "label": "Chuẩn mực Kế toán Việt Nam số 14 – Doanh thu và thu nhập khác (ban hành theo Quyết định 149/2001/QĐ-BTC ngày 31/12/2001; hướng dẫn tại Thông tư 161/2007/TT-BTC)",
      "url": null,
      "accessedAt": "2026-12-04",
-     "kind": "pending"
+     "kind": "accounting_standard",
+     "note": "Văn bản chuẩn mực công khai; agent chưa đọc lại văn bản gốc trong phiên này — người duyệt đối chiếu."
     }
    ],
    "period": null,
    "status": "draft",
    "approvedBy": null,
    "approvedAt": null,
-   "version": 1
+   "version": 2
   },
   {
    "id": "term-profit",
@@ -310,23 +352,45 @@
    ],
    "symbol": null,
    "content": {
-    "summary": "Phần còn lại của doanh thu sau khi trừ chi phí. Lợi nhuận trước thuế chưa trừ thuế thu nhập doanh nghiệp; lợi nhuận sau thuế đã trừ.",
-    "howToRead": "Nói rõ loại lợi nhuận và kỳ báo cáo; với cổ đông công ty mẹ, dùng lợi nhuận sau thuế của cổ đông công ty mẹ.",
-    "caveats": "Lợi nhuận có thể gồm khoản bất thường một lần."
+    "summary": "Lợi nhuận là phần chênh lệch dương giữa doanh thu, thu nhập với chi phí phát sinh trong kỳ kế toán, trình bày theo từng tầng trên Báo cáo kết quả hoạt động kinh doanh. Công thức: theo Mẫu số B02-DN (Thông tư 99/2025/TT-BTC), gồm Lợi nhuận gộp (Mã 20 = Doanh thu thuần - Giá vốn hàng bán), Lợi nhuận thuần từ HĐKD (Mã 30), Lợi nhuận khác (Mã 40), Tổng lợi nhuận kế toán trước thuế (Mã 50 = Mã 30 + Mã 40) và Lợi nhuận sau thuế TNDN (Mã 60).",
+    "howToRead": "Tách rõ kết quả kinh doanh cốt lõi với hoạt động tài chính và thu nhập khác; trên BCTC hợp nhất cần chú ý Lợi nhuận sau thuế của cổ đông công ty mẹ.",
+    "caveats": "Ghi nhận theo cơ sở dồn tích nên không đồng nhất với dòng tiền thực thu; từ năm tài chính 2026 cần lưu ý thay đổi phân loại theo Thông tư 99/2025/TT-BTC (như tách lãi/lỗ bán, thanh lý bất động sản đầu tư vào Mã 21 trong HĐKD)."
    },
    "sources": [
     {
-     "label": "Nguồn chính thức cần người duyệt chọn (ví dụ chuẩn mực kế toán Việt Nam, tài liệu của UBCKNN/HOSE)",
+     "label": "Chuẩn mực Kế toán Việt Nam số 21 – Trình bày báo cáo tài chính (ban hành theo Quyết định 234/2003/QĐ-BTC ngày 30/12/2003)",
      "url": null,
-     "accessedAt": null,
-     "kind": "pending"
+     "accessedAt": "2026-12-04",
+     "kind": "accounting_standard",
+     "note": "Văn bản chuẩn mực công khai; agent chưa đọc lại văn bản gốc trong phiên này — người duyệt đối chiếu."
+    },
+    {
+     "label": "Thông tư 99/2025/TT-BTC ngày 27/10/2025 của Bộ Tài chính hướng dẫn chế độ kế toán doanh nghiệp (thay Thông tư 200/2014/TT-BTC, hiệu lực từ 01/01/2026) — Mẫu số B02-DN",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "regulation",
+     "note": "Agent xác nhận văn bản tồn tại qua nguồn thứ cấp ngày 2026-12-04; chưa đọc văn bản gốc — người duyệt đối chiếu."
+    },
+    {
+     "label": "Thông tư 43/2026/TT-BTC ngày 20/04/2026 của Bộ Tài chính sửa đổi, bổ sung hướng dẫn lập và trình bày báo cáo tài chính hợp nhất (Thông tư 202/2014/TT-BTC)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "regulation",
+     "note": "Agent xác nhận văn bản tồn tại qua nguồn thứ cấp ngày 2026-12-04; chưa đọc văn bản gốc — người duyệt đối chiếu."
+    },
+    {
+     "label": "Thông tư 96/2020/TT-BTC ngày 16/11/2020 của Bộ Tài chính — Phụ lục IV (Mẫu Báo cáo thường niên)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "regulation",
+     "note": "Văn bản và Phụ lục IV tồn tại (xác nhận qua nguồn thứ cấp); CHƯA xác minh được số mục \"Mục 4\" và dòng chỉ tiêu vì không truy cập được bản gốc (vbpl.moj.gov.vn lỗi DNS, bản chép trên luatminhkhue.vn trả 403) — người duyệt đối chiếu."
     }
    ],
    "period": null,
    "status": "draft",
    "approvedBy": null,
    "approvedAt": null,
-   "version": 1
+   "version": 2
   },
   {
    "id": "term-vnindex",
@@ -340,23 +404,31 @@
    ],
    "symbol": null,
    "content": {
-    "summary": "Chỉ số giá của các cổ phiếu niêm yết trên Sở Giao dịch Chứng khoán TP.HCM (HOSE), do HOSE tính và công bố.",
+    "summary": "VN-Index là chỉ số giá đại diện cho toàn bộ cổ phiếu niêm yết trên Sở Giao dịch Chứng khoán TP.HCM (HOSE), do HOSE tính và công bố. Khác với VN30 là rổ 30 cổ phiếu được sàng lọc, VN-Index không qua bước sàng lọc rổ.",
     "howToRead": "Giá trị chỉ số theo từng phiên; hỏi \"VN-Index hôm nay\" thì xem số liệu thị trường có ghi phiên, không xem mục này.",
-    "caveats": "Chỉ số tính theo quy tắc của HOSE; người duyệt cần gắn văn bản quy tắc chỉ số."
+    "caveats": "Chỉ số tính theo quy tắc của HOSE; người duyệt đối chiếu cách tính với văn bản quy tắc chỉ số trên hsx.vn."
    },
    "sources": [
     {
-     "label": "HOSE – bộ chỉ số (factsheet chỉ số HOSE, bản trên vietstock)",
-     "url": "https://static2.vietstock.vn/vietstock/2026/4/10/form_factsheet_mcindices_vn_t04_2026.pdf",
+     "label": "HOSE – Giới thiệu chỉ số thị trường trên cổng thông tin chính thức",
+     "url": "https://www.hsx.vn",
      "accessedAt": "2026-12-04",
-     "kind": "secondary_copy"
+     "kind": "exchange_official",
+     "note": "Cổng chính thức của HOSE; agent chưa có URL cố định của trang giới thiệu VN-Index — người duyệt gắn link trang cụ thể."
+    },
+    {
+     "label": "Quyết định 747/QĐ-SGDHCM ngày 30/12/2024 (Quy tắc Bộ chỉ số HOSE-Index phiên bản 4.0)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "exchange_rule",
+     "note": "Như mục term-vn30."
     }
    ],
    "period": null,
    "status": "draft",
    "approvedBy": null,
    "approvedAt": null,
-   "version": 1
+   "version": 2
   },
   {
    "id": "term-vn30",
@@ -370,24 +442,31 @@
    ],
    "symbol": null,
    "content": {
-    "summary": "Chỉ số của 30 cổ phiếu trên HOSE được chọn theo quy tắc của HOSE (vốn hóa, tỷ lệ tự do chuyển nhượng, thanh khoản); xem xét định kỳ nửa năm vào tháng 1 và tháng 7.",
-    "howToRead": "Danh sách VN30 thay đổi sau mỗi kỳ xem xét; dùng danh sách hiệu lực tại phiên đang xét.",
-    "caveats": "Người duyệt cần đối chiếu với văn bản quy tắc chỉ số của HOSE."
+    "summary": "VN30 là chỉ số của rổ 30 cổ phiếu niêm yết trên HOSE được sàng lọc theo Quy tắc xây dựng và quản lý Bộ chỉ số HOSE-Index (phiên bản 4.0, áp dụng từ 01/03/2025): xét vốn hóa, tỷ lệ tự do chuyển nhượng và thanh khoản; loại cổ phiếu có lợi nhuận sau thuế âm và chỉ xét báo cáo tài chính có ý kiến kiểm toán chấp nhận toàn phần; tỷ trọng vốn hóa của một nhóm ngành trong rổ không vượt quá 40%. Rổ được xem xét định kỳ nửa năm (tháng 1 và tháng 7).",
+    "howToRead": "Danh sách VN30 thay đổi sau mỗi kỳ xem xét; khi đọc dữ liệu VN30 của một phiên, dùng danh sách hiệu lực tại phiên đó.",
+    "caveats": "Các ngưỡng sàng lọc cụ thể (thanh khoản, tỷ lệ tự do chuyển nhượng) theo đúng văn bản quy tắc hiện hành của HOSE; khác với VN-Index đại diện toàn bộ cổ phiếu niêm yết trên HOSE."
    },
    "sources": [
     {
-     "label": "HOSE – factsheet bộ chỉ số (bản trên vietstock)",
-     "url": "https://static2.vietstock.vn/vietstock/2026/4/10/form_factsheet_mcindices_vn_t04_2026.pdf",
+     "label": "Quyết định 747/QĐ-SGDHCM ngày 30/12/2024 của Sở Giao dịch Chứng khoán TP.HCM ban hành Quy tắc xây dựng và quản lý Bộ chỉ số HOSE-Index phiên bản 4.0 (hiệu lực từ 01/03/2025)",
+     "url": null,
      "accessedAt": "2026-12-04",
-     "kind": "secondary_copy",
-     "quote": "Periodic review: semi-annual, January and July"
+     "kind": "exchange_rule",
+     "note": "Agent xác nhận qua báo chí (baodautu.vn, thitruongtaichinhtiente.vn, 24hmoney.vn): trần 40% vốn hóa nhóm ngành, loại LNST âm, chỉ xét BCTC kiểm toán chấp nhận toàn phần, ngưỡng thanh khoản tăng; chưa tìm thấy bản gốc trên hsx.vn — người duyệt gắn link bản gốc."
+    },
+    {
+     "label": "HOSE – Factsheet chỉ số VN30 trên cổng thông tin chính thức",
+     "url": "https://www.hsx.vn",
+     "accessedAt": "2026-12-04",
+     "kind": "exchange_official",
+     "note": "Bản chính thức trên hsx.vn; agent chưa có URL cố định của factsheet — người duyệt gắn link."
     }
    ],
    "period": null,
    "status": "draft",
    "approvedBy": null,
    "approvedAt": null,
-   "version": 1
+   "version": 2
   },
   {
    "id": "term-coverage",

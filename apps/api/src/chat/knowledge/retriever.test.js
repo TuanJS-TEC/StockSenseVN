@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { checkEntry, contentHash, createKnowledge, loadKnowledge, published, served } from './retriever.js';
+import { checkEntry, contentHash, createKnowledge, loadKnowledge, published, served, sourceProblems } from './retriever.js';
+import { readFileSync } from 'node:fs';
+import { filterOutput } from '../assistant.js';
+import { buildBundle } from '../evidence/bundle.js';
+import { composeDraft } from '../evidence/draft.js';
+import { renderAnswer } from '../evidence/render.js';
+import { fixtureMarket } from '../../../eval/chat-planner/fixture.js';
 
 describe('knowledge store', () => {
   const kb = loadKnowledge();
@@ -40,5 +46,44 @@ describe('knowledge store', () => {
   });
   it('refuses a store with a bad entry', () => {
     expect(() => createKnowledge({ version: 'v', entries: [{ id: 'Bad Id', type: 'x' }] })).toThrow(/invalid entries/);
+  });
+});
+
+describe('knowledge store kb-2026-12-04.3: sources and content checks', () => {
+  const store = JSON.parse(readFileSync(new URL('./kb.json', import.meta.url), 'utf8'));
+  it('is the candidate package, every entry pending review', () => {
+    expect(store.version).toBe('kb-2026-12-04.3');
+    expect(store.entries.every((e) => e.status === 'draft' && !e.approvedBy && !e.approvedHash)).toBe(true);
+    expect(Object.fromEntries(store.entries.map((e) => [e.id, e.version]))).toEqual({ 'company-fpt': 1, 'company-hpg': 1, 'term-eps': 2, 'term-pe': 2, 'term-pb': 2, 'term-roe': 2,
+      'term-roa': 2, 'term-margin': 2, 'term-revenue': 2, 'term-profit': 2, 'term-vnindex': 2, 'term-vn30': 2, 'term-coverage': 1, 'doc-band-levels': 1 });
+  });
+  it('no source is pending, a third-party copy, unnumbered or an official page without https', () => {
+    for (const e of store.entries) for (const s of e.sources) expect(sourceProblems(s), `${e.id}: ${s.label}`).toEqual([]);
+    expect(sourceProblems({ label: 'x', kind: 'pending' })).toContain('source kind pending');
+    expect(sourceProblems({ label: 'Thông tư về kế toán', kind: 'regulation' })).toContain('document number missing');
+    expect(sourceProblems({ label: 'HOSE', kind: 'exchange_official', url: 'https://static2.vietstock.vn/a.pdf' })).toContain('copy on a third-party site');
+  });
+  it('the store refuses a hard buy/sell rule', () => {
+    const entry = { ...store.entries.find((e) => e.id === 'term-pe') };
+    entry.content = { ...entry.content, howToRead: 'Nên mua khi P/E dưới 10.' };
+    expect(checkEntry(entry)).toContain('buy/sell rule in content');
+  });
+  it('VN30 and VN-Index cite the HOSE rule and site, no Vietstock copy; VN30 states the 40% sector cap and profit/audit screens', () => {
+    const vn30 = store.entries.find((e) => e.id === 'term-vn30');
+    expect(vn30.sources.map((s) => s.label).join(' ')).toMatch(/747\/QĐ-SGDHCM/);
+    expect(vn30.content.summary).toMatch(/40%/);
+    expect(vn30.content.summary).toMatch(/lợi nhuận sau thuế âm/);
+    expect(vn30.content.summary).toMatch(/chấp nhận toàn phần/);
+    expect(JSON.stringify(store.entries.filter((e) => e.id.startsWith('term-vn')))).not.toMatch(/vietstock/i);
+  });
+  it('every entry, rendered as the chat shows it, passes the production output filter', async () => {
+    const kb = createKnowledge(store);
+    const market = fixtureMarket();
+    for (const e of store.entries) {
+      const item = e.type === 'company' ? { intent: 'company', symbol: e.symbol, known: true } : { intent: 'term', topic: e.id };
+      const bundle = await buildBundle({ items: [item], market, board: await market.board(), knowledge: kb, allowDrafts: true, question: '' });
+      const { content } = renderAnswer(composeDraft(bundle), bundle);
+      expect(filterOutput({ content, status: 'complete' }).status, e.id).toBe('complete');
+    }
   });
 });
