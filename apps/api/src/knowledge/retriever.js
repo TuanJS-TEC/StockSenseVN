@@ -62,7 +62,9 @@ export function createRetriever(view, config = DEFAULT_CONFIG) {
     if (!words.length) return [];
     const weight = words.reduce((sum, t) => sum + idf(t), 0);
     const overlap = (set) => words.filter((t) => set.has(t)).length / words.length;
-    return docs.map((d) => {
+    // Company profiles are names and dates: matching their words says nothing. They are reached by id (the company route)
+    // or by their alias phrases only.
+    return docs.filter((d) => d.entry.category !== 'company').map((d) => {
       const bm25 = words.reduce((sum, t) => {
         const f = d.tf.get(t) ?? 0;
         return sum + (f ? idf(t) * (f * (K1 + 1)) / (f + K1 * (1 - B + B * d.length / avgLength)) : 0);

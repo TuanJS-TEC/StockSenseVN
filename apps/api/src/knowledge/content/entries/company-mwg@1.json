@@ -1,0 +1,95 @@
+{
+  "id": "company-mwg",
+  "version": 1,
+  "category": "company",
+  "title": "Công ty Cổ phần Đầu tư Thế Giới Di Động",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "Công ty Cổ phần Đầu tư Thế Giới Di Động",
+    "công ty Thế Giới Di Động",
+    "hồ sơ Thế Giới Di Động",
+    "giới thiệu Thế Giới Di Động",
+    "Thế Giới Di Động là công ty gì",
+    "Thế Giới Di Động kinh doanh gì"
+  ],
+  "example_questions": [
+    "MWG là công ty gì?",
+    "MWG thành lập năm nào?",
+    "MWG niêm yết khi nào?",
+    "MWG kinh doanh lĩnh vực gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Thông tin theo Báo cáo thường niên 2025; có thể đã thay đổi.",
+    "Chỉ gồm thông tin ít thay đổi; không có số liệu tài chính, ban lãnh đạo hay cổ đông."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Công ty Cổ phần Đầu tư Thế Giới Di Động (mã MWG). Thành lập: 03/2004 (Công ty TNHH Thế Giới Di Động). Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 14/07/2014. Lĩnh vực: bán lẻ điện thoại di động, laptop, phụ kiện, thiết bị công nghệ (Thegioididong.com) và điện tử, điện lạnh, gia dụng (Điện máy XANH). Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MWG — tên pháp lý",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 10: “Tên giao dịch: CÔNG TY CỔ PHẦN ĐẦU TƯ THẾ GIỚI DI ĐỘNG”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MWG — thành lập",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 12: “03/2004, Công ty TNHH Thế Giới Di Động được thành lập.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MWG — thời điểm niêm yết",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 12: “Ngày 14/07/2014, niêm yết thành công 62.723.171 cổ phiếu với mã cổ phiếu MWG.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MWG — sàn niêm yết",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 10: “Sàn niêm yết: Sở Giao dịch Chứng khoán TP.HCM (HOSE)”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MWG — lĩnh vực kinh doanh",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 18: “Thegioididong.com khẳng định vị thế tiên phong trong lĩnh vực bán lẻ điện thoại di động, laptop, phụ kiện và thiết bị công nghệ hàng đầu Việt Nam. … Điện máy XANH … chuyên cung cấp đa dạng các sản phẩm điện tử, điện lạnh và gia dụng”",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2025-12-31",
+  "review_after": "2027-06-30",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04)."
+    },
+    {
+      "field": "effective_from",
+      "question": "Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025)."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu."
+    }
+  ]
+}

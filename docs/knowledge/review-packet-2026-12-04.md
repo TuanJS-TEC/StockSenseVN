@@ -1,6 +1,6 @@
 # Review packet cho chủ dự án — kho tri thức chat
 
-Sinh bằng `node apps/api/src/knowledge/cli.mjs packet` từ 47 tệp phiên bản (43 id). Mục trùng chủ đề được gộp thành một nhóm; tổng số tệp không phải số nội dung độc lập.
+Sinh bằng `node apps/api/src/knowledge/cli.mjs packet` từ 64 tệp phiên bản (60 id). Mục trùng chủ đề được gộp thành một nhóm; tổng số tệp không phải số nội dung độc lập.
 Trạng thái: **approval_unverified** = có claim duyệt, không tìm thấy bằng chứng gốc; **legacy_live** = đang phục vụ ở tuyến cũ, không có bản ghi duyệt; **draft** = nháp. Agent không điền ô quyết định.
 
 ## 1. Dải giá 80% và độ phủ
@@ -414,7 +414,445 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 9. Nguồn dữ liệu của StockSense
+## 9. Ngân hàng Thương mại Cổ phần Đầu tư và Phát triển Việt Nam
+
+### company-bid@1 — Ngân hàng Thương mại Cổ phần Đầu tư và Phát triển Việt Nam
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:e130549a91a1454ca81a7f6063aab68f00002b14e3c2fd948cab707e4201f533`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BID_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BID_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BID_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BID_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Ngân hàng Thương mại Cổ phần Đầu tư và Phát triển Việt Nam (mã BID). Thành lập: 26/04/1957 (với tên Ngân hàng Kiến thiết Việt Nam). Niêm yết trên sàn chứng khoán (báo cáo không nêu tên sàn): 24/01/2014. Lĩnh vực: giao dịch ngân hàng thương mại. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (answer_short) Báo cáo thường niên chỉ ghi niêm yết trên "sàn chứng khoán", không nêu tên sàn; cần nguồn HOSE để ghi tên sàn.
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 10. Ngân hàng Thương mại Cổ phần Công Thương Việt Nam
+
+### company-ctg@1 — Ngân hàng Thương mại Cổ phần Công Thương Việt Nam
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:305887389d5faf375a9f8ea5d501a92fb66f1bbc003e5f2966661ae8f7854a3b`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/CTG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/CTG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/CTG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/CTG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Ngân hàng Thương mại Cổ phần Công Thương Việt Nam (mã CTG). Thành lập: 1988 (khi đó có tên Ngân hàng Công Thương). Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2009. Lĩnh vực: huy động vốn, cấp tín dụng, dịch vụ thanh toán và ngân quỹ, ngoại hối, sản phẩm phái sinh, lưu ký chứng khoán. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+- (answer_short) Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 11. Công ty Cổ phần FPT
+
+### company-fpt@1 — Công ty Cổ phần FPT
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:fed2a52c0e7f9a910980d58357f734f0fc8fbc83f2e721d8178bfaed5e89ed34`
+- Nguồn: https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf @Báo cáo thường niên 2025; https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf @Báo cáo thường niên 2025; https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf @Báo cáo thường niên 2025; https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf @Báo cáo thường niên 2025; https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf @Báo cáo thường niên 2025
+
+```text
+Công ty Cổ phần FPT (mã FPT). Thành lập: 13/09/1988. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 13/12/2006. Lĩnh vực: Công nghệ, Viễn thông và Giáo dục. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 12. Tổng Công ty Khí Việt Nam - CTCP
+
+### company-gas@1 — Tổng Công ty Khí Việt Nam - CTCP
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:520807f50ef719d6e309914d12e37b3eb22098571ea05b0dd0b86e966017fd95`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GAS_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GAS_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GAS_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GAS_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Tổng Công ty Khí Việt Nam - CTCP (mã GAS). Thành lập: 09/1990 (Công ty Khí đốt). Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 05/2012. Lĩnh vực: thu gom, vận chuyển, tàng trữ, chế biến và kinh doanh khí và sản phẩm khí (khí khô, LNG, CNG, LPG, condensate). Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+- (answer_short) PDF không có lớp văn bản dùng được; trích dẫn lấy qua OCR và đã đối chiếu bằng ảnh trang.
+- (answer_short) Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 13. Tập đoàn Công nghiệp Cao su Việt Nam - Công ty cổ phần
+
+### company-gvr@1 — Tập đoàn Công nghiệp Cao su Việt Nam - Công ty cổ phần
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:d3c13e351fd7c3225dbd22dd49fb98ec676c3cf606432ac35555d38ab8ff420a`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GVR_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GVR_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GVR_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GVR_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Tập đoàn Công nghiệp Cao su Việt Nam - Công ty cổ phần (mã GVR). Thành lập: tiền thân 1975; Tập đoàn thành lập 2006. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 31/07/2020. Lĩnh vực: trồng, khai thác, chế biến và kinh doanh cao su; chế biến gỗ; khu công nghiệp; năng lượng; dịch vụ. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 14. Ngân hàng thương mại cổ phần Quân đội
+
+### company-mbb@1 — Ngân hàng thương mại cổ phần Quân đội
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:6e34427e8dcc5d85dc211609a79cd04e53915bf907944090970deed629fcbfe8`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MBB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MBB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MBB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MBB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Ngân hàng thương mại cổ phần Quân đội (mã MBB). Thành lập: 04/11/1994. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2011. Lĩnh vực: các loại hình của ngân hàng thương mại: huy động vốn, cấp tín dụng, dịch vụ thanh toán và ngân quỹ. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+- (answer_short) Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 15. Công ty Cổ phần Tập đoàn Masan
+
+### company-msn@1 — Công ty Cổ phần Tập đoàn Masan
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:4c9296b18ae69dd4020c218caf80da1c646ecc54cc4484ea36107ba32b83207c`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MSN_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MSN_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MSN_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MSN_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Công ty Cổ phần Tập đoàn Masan (mã MSN). Thành lập: 11/2004 (với tên Công ty Cổ phần Hàng Hải Ma San). Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 05/11/2009. Lĩnh vực: tiêu dùng - bán lẻ (Masan Consumer, WinCommerce). Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 16. Công ty Cổ phần Đầu tư Thế Giới Di Động
+
+### company-mwg@1 — Công ty Cổ phần Đầu tư Thế Giới Di Động
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:d56b547046aedb19b043a487c60c12116cde1038964b63dbe1ef980aca1e217a`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Công ty Cổ phần Đầu tư Thế Giới Di Động (mã MWG). Thành lập: 03/2004 (Công ty TNHH Thế Giới Di Động). Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 14/07/2014. Lĩnh vực: bán lẻ điện thoại di động, laptop, phụ kiện, thiết bị công nghệ (Thegioididong.com) và điện tử, điện lạnh, gia dụng (Điện máy XANH). Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 17. Tập đoàn Xăng dầu Việt Nam
+
+### company-plx@1 — Tập đoàn Xăng dầu Việt Nam
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:1c1dad0ecd3096ee0f3f74dcba3431f255cc9bbf283d261df78c95d7f02ed021`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/PLX_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/PLX_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/PLX_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/PLX_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Tập đoàn Xăng dầu Việt Nam (mã PLX). Thành lập: 1956 (Tổng công ty Xăng dầu mỡ). Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2017. Lĩnh vực: xuất nhập khẩu và kinh doanh xăng dầu. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+- (answer_short) Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 18. Công ty Cổ phần Chứng khoán SSI
+
+### company-ssi@1 — Công ty Cổ phần Chứng khoán SSI
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:8d07ba152e98ef5c68cd5ab0d14a0b4b1e017a1f6ebc08457a508dbee0aaae88`
+- Nguồn: https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2025_VN.pdf @Báo cáo thường niên 2025; https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2025_VN.pdf @Báo cáo thường niên 2025; https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2025_VN.pdf @Báo cáo thường niên 2025; https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2025_VN.pdf @Báo cáo thường niên 2025
+
+```text
+Công ty Cổ phần Chứng khoán SSI (mã SSI). Thành lập: 30/12/1999. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 10/2007. Lĩnh vực: dịch vụ chứng khoán, nguồn vốn và kinh doanh tài chính, ngân hàng đầu tư, quản lý quỹ. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (answer_short) Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 19. Ngân hàng Thương mại Cổ phần Sài Gòn Thương Tín
+
+### company-stb@1 — Ngân hàng Thương mại Cổ phần Sài Gòn Thương Tín
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:ba7f18f6259d9bb7cbe2315daa7f06aab27d71f8cb31b266d2293b7986f7d6d8`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/STB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/STB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/STB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/STB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/STB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Ngân hàng Thương mại Cổ phần Sài Gòn Thương Tín (mã STB). Thành lập: 1991. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2006. Lĩnh vực: huy động vốn, cho vay, thanh toán quốc tế, tài trợ xuất nhập khẩu, thẻ, ngân hàng điện tử, kiều hối, ngoại tệ, bao thanh toán. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+- (answer_short) Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 20. Ngân hàng Thương mại Cổ phần Kỹ Thương Việt Nam
+
+### company-tcb@1 — Ngân hàng Thương mại Cổ phần Kỹ Thương Việt Nam
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:87173eb1e8b10c4c8fa30e3bfe9b925d347af29099b1f363ee4f98ea99cfdefe`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/TCB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/TCB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/TCB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/TCB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Ngân hàng Thương mại Cổ phần Kỹ Thương Việt Nam (mã TCB). Thành lập: 1993. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2018. Lĩnh vực: huy động tiền gửi, cấp tín dụng, thanh toán và ngân quỹ, đầu tư, kinh doanh ngoại tệ. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+- (answer_short) Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 21. Công ty Cổ phần Vinhomes
+
+### company-vhm@1 — Công ty Cổ phần Vinhomes
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:633962f1b942e0fc9a8e6f68501182a17de757e5584482163436d36f0f38c9b3`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VHM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VHM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VHM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VHM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Công ty Cổ phần Vinhomes (mã VHM). Thành lập: 2008 (tiền thân: Công ty Cổ phần Đô thị BIDV – PP). Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2018. Lĩnh vực: phát triển bất động sản. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+- (answer_short) Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 22. Tập đoàn Vingroup - Công ty CP
+
+### company-vic@1 — Tập đoàn Vingroup - Công ty CP
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:f53a7d82df2032ec9dc693b4cbab925680a8f7d1e08e10314455591f8df435e7`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIC_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIC_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIC_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIC_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Tập đoàn Vingroup - Công ty CP (mã VIC). Thành lập: tiền thân 1993 (Technocom, Ukraine); hoạt động dưới mô hình Tập đoàn từ 01/2012. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2007. Lĩnh vực: công nghệ - công nghiệp, thương mại dịch vụ, hạ tầng, năng lượng xanh, văn hóa, thiện nguyện xã hội. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+- (answer_short) PDF không có lớp văn bản dùng được; trích dẫn lấy qua OCR và đã đối chiếu bằng ảnh trang.
+- (answer_short) Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 23. Công ty Cổ phần Sữa Việt Nam
+
+### company-vnm@1 — Công ty Cổ phần Sữa Việt Nam
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:30ac8a0ee8606df74108b60c317d6fe08523a9bbb99766bb841890589ca84f48`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VNM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VNM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VNM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VNM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Công ty Cổ phần Sữa Việt Nam (mã VNM). Thành lập: 1976 (với tên Công ty Sữa – Cà Phê Miền Nam). Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2006. Lĩnh vực: sữa. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+- (answer_short) Báo cáo không có mục 'Ngành nghề kinh doanh'; lĩnh vực chỉ dựa trên câu tự giới thiệu 'doanh nghiệp sữa'.
+- (answer_short) Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 24. Ngân hàng Thương mại Cổ phần Việt Nam Thịnh Vượng
+
+### company-vpb@1 — Ngân hàng Thương mại Cổ phần Việt Nam Thịnh Vượng
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:27bc6444ba638868008a62cf5dcc006b13eaea9d5c176ef13ad063e3bc380ace`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Ngân hàng Thương mại Cổ phần Việt Nam Thịnh Vượng (mã VPB). Thành lập: 12/8/1993. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2017. Lĩnh vực: huy động tiền gửi, cho vay, ngoại tệ, tài trợ thương mại, đầu tư chứng khoán và trái phiếu. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+- (answer_short) Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 25. Công ty Cổ phần Vincom Retail
+
+### company-vre@1 — Công ty Cổ phần Vincom Retail
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:f65237951d1d6e6fa365254f45a4e040d9fa7272b48431518d3a37ecc84a452d`
+- Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VRE_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VRE_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VRE_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VRE_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
+
+```text
+Công ty Cổ phần Vincom Retail (mã VRE). Thành lập: 11/04/2012 (khi đó là Công ty TNHH Vincom Retail). Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 06/11/2017. Lĩnh vực: đầu tư, phát triển trung tâm thương mại cho thuê và bất động sản để bán. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04).
+- (effective_from) Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025).
+- (sources) Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 26. Nguồn dữ liệu của StockSense
 
 ### data-sources@1 — Nguồn dữ liệu của StockSense
 
@@ -437,7 +875,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 10. Trạng thái dữ liệu: Đầy đủ, Dữ liệu cũ, Thiếu tin, dự báo cũ
+## 27. Trạng thái dữ liệu: Đầy đủ, Dữ liệu cũ, Thiếu tin, dự báo cũ
 
 ### data-status@1 — Trạng thái dữ liệu: Đầy đủ, Dữ liệu cũ, Thiếu tin, dự báo cũ
 
@@ -457,7 +895,7 @@ Trên trang mã: "Đầy đủ" nghĩa là giá đã có phiên mới nhất và
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 11. Giá sàn
+## 28. Giá sàn
 
 ### floor-price@1 — Giá sàn
 
@@ -481,7 +919,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 12. Kỳ hạn T+2 và T+5
+## 29. Kỳ hạn T+2 và T+5
 
 ### horizon-t2-t5@1 — Kỳ hạn T+2 và T+5
 
@@ -504,7 +942,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 13. Đèn thanh khoản liên ngân hàng
+## 30. Đèn thanh khoản liên ngân hàng
 
 ### interbank-liquidity-light@1 — Đèn thanh khoản liên ngân hàng
 
@@ -527,7 +965,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 14. Journal (nhật ký)
+## 31. Journal (nhật ký)
 
 ### journal@1 — Journal (nhật ký)
 
@@ -551,7 +989,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 15. Mức giá 20% / 50% / 80%
+## 32. Mức giá 20% / 50% / 80%
 
 ### levels-20-50-80@1 — Mức giá 20% / 50% / 80%
 
@@ -574,7 +1012,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 16. MACD
+## 33. MACD
 
 ### macd@1 — MACD
 
@@ -597,7 +1035,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 17. Độ rộng thị trường
+## 34. Độ rộng thị trường
 
 ### market-breadth@1 — Độ rộng thị trường
 
@@ -621,7 +1059,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 18. Đường trung bình MA20, MA50
+## 35. Đường trung bình MA20, MA50
 
 ### moving-average@1 — Đường trung bình MA20, MA50
 
@@ -644,7 +1082,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 19. Dòng "Tin 24h" dưới thẻ dự báo
+## 36. Dòng "Tin 24h" dưới thẻ dự báo
 
 ### news-context-line@1 — Dòng "Tin 24h" dưới thẻ dự báo
 
@@ -664,7 +1102,7 @@ Dòng "Tin 24h" cho biết tông chung của tin về mã trong 24 giờ trướ
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 20. Nhịp tin (Tin đột biến)
+## 37. Nhịp tin (Tin đột biến)
 
 ### news-pulse@1 — Nhịp tin (Tin đột biến)
 
@@ -684,7 +1122,7 @@ Nhịp tin so số bài viết gắn trực tiếp với mã trong 24 giờ qua 
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 21. Vì sao trợ lý không khuyến nghị mua/bán
+## 38. Vì sao trợ lý không khuyến nghị mua/bán
 
 ### no-advice-policy@1 — Vì sao trợ lý không khuyến nghị mua/bán
 
@@ -704,7 +1142,7 @@ Trợ lý StockSense chỉ trả lời về dữ liệu và cách đọc các ch
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 22. Biên độ dao động giá
+## 39. Biên độ dao động giá
 
 ### price-band-limit@1 — Biên độ dao động giá
 
@@ -728,7 +1166,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 23. Nhãn "Chỉ giá"
+## 40. Nhãn "Chỉ giá"
 
 ### price-only-symbol@1 — Nhãn "Chỉ giá"
 
@@ -748,7 +1186,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 24. Mô hình rangecast (dải giá và mức biến động)
+## 41. Mô hình rangecast (dải giá và mức biến động)
 
 ### rangecast-method@1 — Mô hình rangecast (dải giá và mức biến động)
 
@@ -771,7 +1209,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 25. Giá tham chiếu
+## 42. Giá tham chiếu
 
 ### reference-price@1 — Giá tham chiếu
 
@@ -795,7 +1233,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 26. RS 5 và RS 20 (sức mạnh tương đối so với VN30)
+## 43. RS 5 và RS 20 (sức mạnh tương đối so với VN30)
 
 ### relative-strength-rs@1 — RS 5 và RS 20 (sức mạnh tương đối so với VN30)
 
@@ -815,7 +1253,7 @@ RS 20 (và RS 5) là hạng 1–99 của mức tăng/giảm 20 (5) phiên của 
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 27. Tỷ lệ R:R trong Trade Plan
+## 44. Tỷ lệ R:R trong Trade Plan
 
 ### risk-reward@1 — Tỷ lệ R:R trong Trade Plan
 
@@ -838,7 +1276,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 28. RSI (chỉ báo sức mạnh tương đối)
+## 45. RSI (chỉ báo sức mạnh tương đối)
 
 ### rsi@1 — RSI (chỉ báo sức mạnh tương đối)
 
@@ -861,7 +1299,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 29. Screener (bộ lọc)
+## 46. Screener (bộ lọc)
 
 ### screener@1 — Screener (bộ lọc)
 
@@ -913,7 +1351,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 30. Nhịp phiên (bình thường / mạnh / rất mạnh)
+## 47. Nhịp phiên (bình thường / mạnh / rất mạnh)
 
 ### session-pulse@1 — Nhịp phiên (bình thường / mạnh / rất mạnh)
 
@@ -936,7 +1374,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 31. Giá cắt lỗ
+## 48. Giá cắt lỗ
 
 ### stop-loss@1 — Giá cắt lỗ
 
@@ -960,7 +1398,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 32. Bước giá
+## 49. Bước giá
 
 ### tick-size@1 — Bước giá
 
@@ -984,7 +1422,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 33. Trade Plan
+## 50. Trade Plan
 
 ### trade-plan@1 — Trade Plan
 
@@ -1008,7 +1446,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 34. Giá trị giao dịch (GTGD)
+## 51. Giá trị giao dịch (GTGD)
 
 ### trading-value@1 — Giá trị giao dịch (GTGD)
 
@@ -1032,7 +1470,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 35. Khối lượng giao dịch
+## 52. Khối lượng giao dịch
 
 ### volume@1 — Khối lượng giao dịch
 
@@ -1056,7 +1494,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 36. Watchlist
+## 53. Watchlist
 
 ### watchlist@1 — Watchlist
 

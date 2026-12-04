@@ -1,0 +1,87 @@
+{
+  "id": "company-gvr",
+  "version": 1,
+  "category": "company",
+  "title": "Tập đoàn Công nghiệp Cao su Việt Nam - Công ty cổ phần",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "Tập đoàn Công nghiệp Cao su Việt Nam - Công ty cổ phần",
+    "công ty Tập đoàn Cao su Việt Nam",
+    "hồ sơ Tập đoàn Cao su Việt Nam",
+    "giới thiệu Tập đoàn Cao su Việt Nam",
+    "Tập đoàn Cao su Việt Nam là công ty gì",
+    "Tập đoàn Cao su Việt Nam kinh doanh gì"
+  ],
+  "example_questions": [
+    "GVR là công ty gì?",
+    "GVR thành lập năm nào?",
+    "GVR niêm yết khi nào?",
+    "GVR kinh doanh lĩnh vực gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Thông tin theo Báo cáo thường niên 2025; có thể đã thay đổi.",
+    "Chỉ gồm thông tin ít thay đổi; không có số liệu tài chính, ban lãnh đạo hay cổ đông."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Tập đoàn Công nghiệp Cao su Việt Nam - Công ty cổ phần (mã GVR). Thành lập: tiền thân 1975; Tập đoàn thành lập 2006. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 31/07/2020. Lĩnh vực: trồng, khai thác, chế biến và kinh doanh cao su; chế biến gỗ; khu công nghiệp; năng lượng; dịch vụ. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của GVR — tên pháp lý",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GVR_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 19: “Tập đoàn Công nghiệp Cao su Việt Nam - Công ty cổ phần (GVR) được niêm yết trên Sở giao dịch Chứng khoán TP.HCM (“HOSE”), Việt Nam vào ngày 31/07/2020.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của GVR — thành lập",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GVR_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 20: “1975 — Tiền thân là Ban Cao su Nam Bộ, tháng 4 năm 1975 chuyển thành Tổng Cục Cao su thuộc Chính phủ Cách mạng lâm thời miền Nam Việt Nam. … 2006 — Chính phủ quyết định thành lập Tập đoàn Công nghiệp Cao su Việt Nam.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của GVR — thời điểm niêm yết",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GVR_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 19: “Tập đoàn Công nghiệp Cao su Việt Nam - Công ty cổ phần (GVR) được niêm yết trên Sở giao dịch Chứng khoán TP.HCM (“HOSE”), Việt Nam vào ngày 31/07/2020.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của GVR — lĩnh vực kinh doanh",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GVR_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 8: “lĩnh vực kinh doanh đa dạng, gắn liền với các trụ cột: trồng, khai thác, chế biến và kinh doanh cao su; chế biến gỗ; phát triển khu công nghiệp; năng lượng; dịch vụ và các ngành nghề hỗ trợ khác.”",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2025-12-31",
+  "review_after": "2027-06-30",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04)."
+    },
+    {
+      "field": "effective_from",
+      "question": "Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025)."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu."
+    }
+  ]
+}

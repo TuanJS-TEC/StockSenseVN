@@ -1,0 +1,91 @@
+{
+  "id": "company-mbb",
+  "version": 1,
+  "category": "company",
+  "title": "Ngân hàng thương mại cổ phần Quân đội",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "Ngân hàng thương mại cổ phần Quân đội",
+    "công ty Ngân hàng Quân đội",
+    "hồ sơ Ngân hàng Quân đội",
+    "giới thiệu Ngân hàng Quân đội",
+    "Ngân hàng Quân đội là công ty gì",
+    "Ngân hàng Quân đội kinh doanh gì"
+  ],
+  "example_questions": [
+    "MBB là công ty gì?",
+    "MBB thành lập năm nào?",
+    "MBB niêm yết khi nào?",
+    "MBB kinh doanh lĩnh vực gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Thông tin theo Báo cáo thường niên 2025; có thể đã thay đổi.",
+    "Chỉ gồm thông tin ít thay đổi; không có số liệu tài chính, ban lãnh đạo hay cổ đông."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Ngân hàng thương mại cổ phần Quân đội (mã MBB). Thành lập: 04/11/1994. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2011. Lĩnh vực: các loại hình của ngân hàng thương mại: huy động vốn, cấp tín dụng, dịch vụ thanh toán và ngân quỹ. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MBB — tên pháp lý",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MBB_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 10: “Tên giao dịch bằng tiếng Việt: Ngân hàng thương mại cổ phần Quân đội”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MBB — thành lập",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MBB_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 13: “1994 — Ngày thành lập: 04/11/1994”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MBB — thời điểm niêm yết",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MBB_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 13: “2011 — MB đã thực hiện thành công việc niêm yết cổ phiếu MBB trên Sở giao dịch chứng khoán TP.HCM.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MBB — lĩnh vực kinh doanh",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MBB_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 14: “MB thực hiện các loại hình của ngân hàng thương mại theo quy định của pháp luật và của Ngân hàng Nhà nước Việt Nam … bao gồm các hoạt động chính phục vụ khách hàng cá nhân và khách hàng doanh nghiệp như: Hoạt động huy động vốn, Hoạt động cấp tín dụng, Dịch vụ thanh toán và ngân quỹ, Các sản phẩm và dịch vụ khác phù hợp với quy định của pháp luật.”",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2025-12-31",
+  "review_after": "2027-06-30",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04)."
+    },
+    {
+      "field": "effective_from",
+      "question": "Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025)."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu."
+    },
+    {
+      "field": "answer_short",
+      "question": "Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "company-fpt",
+  "version": 1,
+  "category": "company",
+  "title": "Công ty Cổ phần FPT",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "Công ty Cổ phần FPT",
+    "công ty FPT Corporation",
+    "hồ sơ FPT Corporation",
+    "giới thiệu FPT Corporation",
+    "FPT Corporation là công ty gì",
+    "FPT Corporation kinh doanh gì"
+  ],
+  "example_questions": [
+    "FPT là công ty gì?",
+    "FPT thành lập năm nào?",
+    "FPT niêm yết khi nào?",
+    "FPT kinh doanh lĩnh vực gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Thông tin theo Báo cáo thường niên 2025; có thể đã thay đổi.",
+    "Chỉ gồm thông tin ít thay đổi; không có số liệu tài chính, ban lãnh đạo hay cổ đông."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Công ty Cổ phần FPT (mã FPT). Thành lập: 13/09/1988. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 13/12/2006. Lĩnh vực: Công nghệ, Viễn thông và Giáo dục. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của FPT — tên pháp lý",
+      "ref": "https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 23: “Tên công ty: Công ty Cổ phần FPT”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của FPT — thành lập",
+      "ref": "https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 23: “Ngày thành lập: 13/09/1988”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của FPT — thời điểm niêm yết",
+      "ref": "https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 32: “Ngày bắt đầu niêm yết/đăng ký giao dịch: 13/12/2006”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của FPT — sàn niêm yết",
+      "ref": "https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 173: “Công ty được niêm yết tại Sở giao dịch Chứng khoán TP. Hồ Chí Minh với mã giao dịch cổ phiếu là “FPT”.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của FPT — lĩnh vực kinh doanh",
+      "ref": "https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 25: “Trong suốt 38 năm qua, FPT luôn khẳng định vị thế tiên phong, dẫn đầu trong các lĩnh vực Công nghệ, Viễn thông và Giáo dục.”",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2025-12-31",
+  "review_after": "2027-06-30",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04)."
+    },
+    {
+      "field": "effective_from",
+      "question": "Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025)."
+    }
+  ]
+}

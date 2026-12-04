@@ -1,0 +1,91 @@
+{
+  "id": "company-vpb",
+  "version": 1,
+  "category": "company",
+  "title": "Ngân hàng Thương mại Cổ phần Việt Nam Thịnh Vượng",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "Ngân hàng Thương mại Cổ phần Việt Nam Thịnh Vượng",
+    "công ty VPBank",
+    "hồ sơ VPBank",
+    "giới thiệu VPBank",
+    "VPBank là công ty gì",
+    "VPBank kinh doanh gì"
+  ],
+  "example_questions": [
+    "VPB là công ty gì?",
+    "VPB thành lập năm nào?",
+    "VPB niêm yết khi nào?",
+    "VPB kinh doanh lĩnh vực gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Thông tin theo Báo cáo thường niên 2025; có thể đã thay đổi.",
+    "Chỉ gồm thông tin ít thay đổi; không có số liệu tài chính, ban lãnh đạo hay cổ đông."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Ngân hàng Thương mại Cổ phần Việt Nam Thịnh Vượng (mã VPB). Thành lập: 12/8/1993. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2017. Lĩnh vực: huy động tiền gửi, cho vay, ngoại tệ, tài trợ thương mại, đầu tư chứng khoán và trái phiếu. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của VPB — tên pháp lý",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPB_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 8: “Tên tiếng Việt: Ngân hàng Thương mại Cổ phần Việt Nam Thịnh Vượng”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của VPB — thành lập",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPB_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 10: “1993 — Ngân hàng TMCP Việt Nam Thịnh Vượng (VPBank) được thành lập ngày 12/8/1993, là một trong những ngân hàng TMCP đầu tiên tại Việt Nam.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của VPB — thời điểm niêm yết",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPB_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 10: “2017 — Niêm yết thành công cổ phiếu trên HoSE, huy động thêm gần 300 triệu USD từ phát hành riêng lẻ, mở ra giai đoạn phát triển hội nhập mới.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của VPB — lĩnh vực kinh doanh",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPB_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 13: “Các hoạt động chính của VPBank bao gồm: Thực hiện các nghiệp vụ ngân hàng, bao gồm huy động và nhận tiền gửi ngắn hạn, trung hạn và dài hạn từ các tổ chức và cá nhân; cho vay ngắn hạn, trung hạn và dài hạn đối với các tổ chức và cá nhân.”",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2025-12-31",
+  "review_after": "2027-06-30",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04)."
+    },
+    {
+      "field": "effective_from",
+      "question": "Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025)."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu."
+    },
+    {
+      "field": "answer_short",
+      "question": "Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc."
+    }
+  ]
+}

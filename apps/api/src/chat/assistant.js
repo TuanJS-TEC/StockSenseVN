@@ -103,6 +103,8 @@ function asksForecastBesideDefinition(norm) {
 const CAPABILITY = /\b(ban|he thong|chatbot|tro ly)\b.*\b(kha nang|tra loi|ho tro|giup|lam|biet)\b.*\bgi\b|\b(toi|minh)\b.*\bhoi( duoc)?( nhung)?( cau)?( gi)\b/;
 const WHY = /\b(vi sao|tai sao|ly do|giai thich|nguyen nhan)\b/;
 const WHY_ABOUT = /\b(du bao|nhan|tang|giam|di ngang)\b/;
+// "FPT là công ty gì", "VNM niêm yết khi nào": the company profile (category company of the knowledge store).
+const COMPANY = /\b(la cong ty gi|cong ty gi|doanh nghiep gi|kinh doanh gi|kinh doanh linh vuc gi|linh vuc kinh doanh|lam ve gi|thanh lap (nam nao|khi nao|tu khi nao|luc nao|ngay nao|tu nam nao)|niem yet (khi nao|nam nao|tu khi nao|ngay nao|tu nam nao|luc nao|tren san nao|o san nao)|ho so (cong ty|doanh nghiep)|gioi thieu (ve )?(cong ty|doanh nghiep))\b/;
 const INDICATOR_WORDS = /\b(rsi|macd|ma20|ma50|chi bao|ky thuat|trung binh|duong trung binh)\b/;
 const HISTORY = /\b(hit rate|lich su du bao|do chinh xac|dung sai|ty le dung|ty le trung|trung truot|nam trong dai)\b/;
 // "Why is the band of X wide": its meaning only; no approved mechanism explains one record (spec 2026-11-30 §4).
@@ -279,6 +281,25 @@ export function createChatAssistant(deps) {
   }
   const glossaryReply = (term, result) => (term.approved || policy === 'legacy'
     ? result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }]) : notApproved(result, 'glossary'));
+  // Company profiles: the served entry company-<symbol>, else why there is none (not approved yet, or no sourced profile).
+  async function companyReply(symbols, result, requestId) {
+    const started = Date.now();
+    const parts = [];
+    let kb = null;
+    try { kb = knowledge(); coverage ??= createCoverageIndex({ content: deps.knowledgeContent }); } catch { kb = null; }
+    for (const symbol of symbols) {
+      const id = `company-${symbol.toLowerCase()}`;
+      const served = kb?.entry(id);
+      if (served) parts.push(definitionPart(served));
+      else if (!kb) parts.push(gapPart(symbol, 'unavailable', 'retrieval_error', 'Chưa truy xuất được hồ sơ doanh nghiệp lúc này.'));
+      else if (coverage?.entry(id)) parts.push(gapPart(symbol, 'missing', 'not_approved', `Hồ sơ doanh nghiệp của ${symbol}: ${NOT_APPROVED}`));
+      else parts.push(gapPart(symbol, 'missing', 'no_profile', `${NO_DATA} Chưa có hồ sơ doanh nghiệp có nguồn cho ${symbol}.`));
+    }
+    deps.knowledgeLog?.({ requestId, route: 'company', status: parts.some((p) => p.kind === 'knowledge_definition') ? 'found' : 'not_found',
+      ids: parts.filter((p) => p.kind === 'knowledge_definition').map((p) => `${p.id}@${p.version}`), reason: null, latencyMs: Date.now() - started });
+    const rendered = renderEvidence(parts);
+    return result('knowledge', rendered.content, rendered.citations, { items: rendered.items.map((item, i) => (item.intent === 'knowledge' ? { ...item, symbol: symbols[i] } : item)) });
+  }
   // G1: the plan has no part for a data kind the rule clauses find next to a named, known symbol.
   const PLAN_KIND = { forecast: ['forecast'], price: ['price'], news: ['news'], indicator: ['indicator'] };
   function droppedPart(items, norm, known) {
@@ -310,7 +331,7 @@ export function createChatAssistant(deps) {
     const { board, set } = await symbols();
     let plannerFallback = null;
     // Hit-rate questions stay with the rules: the plan schema has no intent for the forecast history.
-    if (deps.planner?.mode === 'primary' && !isPersonal(norm) && !HISTORY.test(norm)) {
+    if (deps.planner?.mode === 'primary' && !isPersonal(norm) && !HISTORY.test(norm) && !COMPANY.test(norm)) {
       const planned = await deps.planner.client.plan({ question: text, contextSymbol, priority: 'primary' });
       const checked = planned.ok ? validateQueryPlan(planned.raw, { question: text, contextSymbol, known: set }) : planned;
       // G1: a data part the rules find next to a named symbol (a forecast for "FPT T+2", a price, news, an indicator)
@@ -362,6 +383,7 @@ export function createChatAssistant(deps) {
     else if (has(WHY) && has(BAND_WORDS) && !faq) outcome = result('forecast_reason', WIDE_BAND);
     else if (why && found.length) outcome = unanswered(await explain(found[0], norm, result));
     else if (why && page) outcome = await forPage((symbol) => explain(symbol, norm, result));
+    else if (found.length && COMPANY.test(norm)) outcome = await companyReply(found.slice(0, MAX_SYMBOLS), result, requestId);
     else if (found.length) {
       outcome = (await symbolKnowledge({ text, norm, found, unknown: named.unknown, faq, result, requestId }))
         ?? await clauseReply({ found, unknown: named.unknown, norm, faq }, result);

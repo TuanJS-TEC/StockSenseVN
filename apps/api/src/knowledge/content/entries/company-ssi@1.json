@@ -1,0 +1,87 @@
+{
+  "id": "company-ssi",
+  "version": 1,
+  "category": "company",
+  "title": "Công ty Cổ phần Chứng khoán SSI",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "Công ty Cổ phần Chứng khoán SSI",
+    "công ty Chứng khoán SSI",
+    "hồ sơ Chứng khoán SSI",
+    "giới thiệu Chứng khoán SSI",
+    "Chứng khoán SSI là công ty gì",
+    "Chứng khoán SSI kinh doanh gì"
+  ],
+  "example_questions": [
+    "SSI là công ty gì?",
+    "SSI thành lập năm nào?",
+    "SSI niêm yết khi nào?",
+    "SSI kinh doanh lĩnh vực gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Thông tin theo Báo cáo thường niên 2025; có thể đã thay đổi.",
+    "Chỉ gồm thông tin ít thay đổi; không có số liệu tài chính, ban lãnh đạo hay cổ đông."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Công ty Cổ phần Chứng khoán SSI (mã SSI). Thành lập: 30/12/1999. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 10/2007. Lĩnh vực: dịch vụ chứng khoán, nguồn vốn và kinh doanh tài chính, ngân hàng đầu tư, quản lý quỹ. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của SSI — tên pháp lý",
+      "ref": "https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2025_VN.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 6: “Công ty Cổ phần Chứng khoán SSI (SSI - HOSE) được thành lập vào tháng 12 năm 1999.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của SSI — thành lập",
+      "ref": "https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2025_VN.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 7: “30/12/1999: SSI được thành lập, đặt trụ sở chính tại Thành phố Hồ Chí Minh và hoạt động với hai nghiệp vụ: Môi giới Chứng khoán và Tư vấn Đầu tư Chứng khoán.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của SSI — thời điểm niêm yết",
+      "ref": "https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2025_VN.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 7: “10/2007: SSI chính thức niêm yết tại Trung tâm Giao dịch Chứng khoán Thành phố Hồ Chí Minh (nay là Sở Giao dịch Chứng khoán Thành phố Hồ Chí Minh)”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của SSI — lĩnh vực kinh doanh",
+      "ref": "https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2025_VN.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 8: “Ngành nghề Kinh doanh: Dịch vụ chứng khoán; Nguồn vốn và kinh doanh tài chính; Dịch vụ ngân hàng đầu tư; Công ty TNHH Quản lý Quỹ SSIAM”",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2025-12-31",
+  "review_after": "2027-06-30",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04)."
+    },
+    {
+      "field": "effective_from",
+      "question": "Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025)."
+    },
+    {
+      "field": "answer_short",
+      "question": "Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc."
+    }
+  ]
+}

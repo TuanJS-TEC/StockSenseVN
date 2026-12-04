@@ -1,0 +1,95 @@
+{
+  "id": "company-gas",
+  "version": 1,
+  "category": "company",
+  "title": "Tổng Công ty Khí Việt Nam - CTCP",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "Tổng Công ty Khí Việt Nam - CTCP",
+    "công ty PV GAS",
+    "hồ sơ PV GAS",
+    "giới thiệu PV GAS",
+    "PV GAS là công ty gì",
+    "PV GAS kinh doanh gì"
+  ],
+  "example_questions": [
+    "GAS là công ty gì?",
+    "GAS thành lập năm nào?",
+    "GAS niêm yết khi nào?",
+    "GAS kinh doanh lĩnh vực gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Thông tin theo Báo cáo thường niên 2025; có thể đã thay đổi.",
+    "Chỉ gồm thông tin ít thay đổi; không có số liệu tài chính, ban lãnh đạo hay cổ đông."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Tổng Công ty Khí Việt Nam - CTCP (mã GAS). Thành lập: 09/1990 (Công ty Khí đốt). Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 05/2012. Lĩnh vực: thu gom, vận chuyển, tàng trữ, chế biến và kinh doanh khí và sản phẩm khí (khí khô, LNG, CNG, LPG, condensate). Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của GAS — tên pháp lý",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GAS_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 3: “TỔNG CÔNG TY KHÍ VIỆT NAM - CTCP”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của GAS — thành lập",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GAS_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 10: “09/1990 — Thành lập Công ty Khí đốt với nhiệm vụ thu gom, vận chuyển, chế biến, tàng trữ, kinh doanh khí và các sản phẩm khí.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của GAS — thời điểm niêm yết",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GAS_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 10: “05/2012 — Niêm yết và giao dịch ngày đầu tiên cổ phiếu của PV GAS trên sàn chứng khoán TP. HCM.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của GAS — lĩnh vực kinh doanh",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GAS_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 12: “LĨNH VỰC KINH DOANH: Thu gom, vận chuyển, tàng trữ khí và sản phẩm khí. Nạp LPG vào chai, vào xe bồn. Chế biến khí và sản phẩm khí. Tổ chức phân phối và kinh doanh các sản phẩm khí khô, khí LNG, CNG, LPG, Condensate; …”",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2025-12-31",
+  "review_after": "2027-06-30",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04)."
+    },
+    {
+      "field": "effective_from",
+      "question": "Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025)."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu."
+    },
+    {
+      "field": "answer_short",
+      "question": "PDF không có lớp văn bản dùng được; trích dẫn lấy qua OCR và đã đối chiếu bằng ảnh trang."
+    },
+    {
+      "field": "answer_short",
+      "question": "Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc."
+    }
+  ]
+}

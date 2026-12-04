@@ -1,0 +1,95 @@
+{
+  "id": "company-vic",
+  "version": 1,
+  "category": "company",
+  "title": "Tập đoàn Vingroup - Công ty CP",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "Tập đoàn Vingroup - Công ty CP",
+    "công ty Vingroup",
+    "hồ sơ Vingroup",
+    "giới thiệu Vingroup",
+    "Vingroup là công ty gì",
+    "Vingroup kinh doanh gì"
+  ],
+  "example_questions": [
+    "VIC là công ty gì?",
+    "VIC thành lập năm nào?",
+    "VIC niêm yết khi nào?",
+    "VIC kinh doanh lĩnh vực gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Thông tin theo Báo cáo thường niên 2025; có thể đã thay đổi.",
+    "Chỉ gồm thông tin ít thay đổi; không có số liệu tài chính, ban lãnh đạo hay cổ đông."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Tập đoàn Vingroup - Công ty CP (mã VIC). Thành lập: tiền thân 1993 (Technocom, Ukraine); hoạt động dưới mô hình Tập đoàn từ 01/2012. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2007. Lĩnh vực: công nghệ - công nghiệp, thương mại dịch vụ, hạ tầng, năng lượng xanh, văn hóa, thiện nguyện xã hội. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của VIC — tên pháp lý",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIC_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 20: “Tên công ty: TẬP ĐOÀN VINGROUP - CÔNG TY CP”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của VIC — thành lập",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIC_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 20: “Tiền thân của Vingroup là Tập đoàn Technocom, thành lập năm 1993 tại Ukraine. … Đến tháng 01 năm 2012, công ty CP Vincom và Công ty CP Vinpearl sáp nhập, chính thức hoạt động dưới mô hình Tập đoàn với tên gọi Tập đoàn Vingroup - Công ty CP.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của VIC — thời điểm niêm yết",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIC_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 24: “2007 — Niêm yết trên Sở Giao dịch Chứng khoán Thành phố Hồ Chí Minh với mã cổ phiếu VIC”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của VIC — lĩnh vực kinh doanh",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIC_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 20: “Vingroup hoạt động theo sáu nhóm hoạt động trọng tâm: Công nghệ - Công nghiệp; Thương mại Dịch vụ; Hạ tầng; Năng lượng xanh; Văn hóa; Thiện nguyện Xã hội”",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2025-12-31",
+  "review_after": "2027-06-30",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04)."
+    },
+    {
+      "field": "effective_from",
+      "question": "Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025)."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu."
+    },
+    {
+      "field": "answer_short",
+      "question": "PDF không có lớp văn bản dùng được; trích dẫn lấy qua OCR và đã đối chiếu bằng ảnh trang."
+    },
+    {
+      "field": "answer_short",
+      "question": "Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc."
+    }
+  ]
+}

@@ -380,3 +380,44 @@ describe('planner guards against plans seen from Bonsai on staging (2026-12-04, 
     expect(reply.items.map((i) => i.reasonCode)).toContain('not_approved');
   });
 });
+
+describe('company profiles (drafts from the 2025 annual reports)', () => {
+  const market = { board: async () => ({ date: '2026-12-03', items: ['FPT', 'HPG', 'BID'].map((symbol) => ({ symbol, exchange: 'HOSE' })) }),
+    symbol: async () => null, calendar: async () => ({ days: [], ranges: [] }), status: async () => ({ state: 'live' }), prices: async () => ({ items: [] }),
+    nlpNews: async () => ({ items: [] }), summary: async () => ({ indices: [] }) };
+  const user = { id: 'u', role: 'trader' };
+  const ask = (question, extra = {}) => createChatAssistant({ market, now: () => NOW, ...extra }).answer({ user, question });
+
+  it('every profile is a draft whose facts each carry a page and a verbatim quote, and says it is not advice', () => {
+    const profiles = CONTENT.entries.filter(({ entry }) => entry.category === 'company').map(({ entry }) => entry);
+    expect(profiles).toHaveLength(17);
+    for (const entry of profiles) {
+      expect(CONTENT.publication.published.some((p) => p.id === entry.id)).toBe(false);
+      expect(entry.sources.length).toBeGreaterThanOrEqual(4);
+      for (const source of entry.sources) expect(source.section).toMatch(/^trang PDF \d+: “.+”$/);
+      expect(entry.answer_short).toContain('không phải đánh giá hay khuyến nghị');
+      expect(entry.answer_short).not.toMatch(/tỷ đồng|vốn điều lệ|doanh thu|lợi nhuận/i);
+    }
+  });
+  it('approved_only: a drafted profile is not served; a symbol without one says so', async () => {
+    const reply = await ask('FPT là công ty gì? HPG thì sao, là công ty gì');
+    expect(reply.items.map((i) => `${i.symbol}:${i.status}:${i.reasonCode}`)).toEqual(['FPT:missing:not_approved', 'HPG:missing:no_profile']);
+  });
+  it('preview: the draft is shown labelled, with its citation; the listing venue is only named when the report names it', async () => {
+    const reply = await ask('FPT niêm yết khi nào', { faqDrafts: true });
+    expect(reply.content).toMatch(/^\[Bản nháp chưa duyệt\] Công ty Cổ phần FPT \(mã FPT\)\. Thành lập: 13\/09\/1988\. Niêm yết trên Sở Giao dịch Chứng khoán TP\. Hồ Chí Minh \(HOSE\): 13\/12\/2006/);
+    expect(reply.citations[0].ref).toBe('faq:company-fpt@1');
+    expect((await ask('BID là công ty gì', { faqDrafts: true })).content).toContain('Niêm yết trên sàn chứng khoán (báo cáo không nêu tên sàn): 24/01/2014');
+  });
+  it('published: served like any approved entry, also by brand name without the ticker', async () => {
+    const content = publish(['company-vnm@1']);
+    const reply = await createChatAssistant({ market: { ...market, board: async () => ({ items: [{ symbol: 'VNM', exchange: 'HOSE' }] }) }, knowledgeContent: content, now: () => NOW })
+      .answer({ user, question: 'Vinamilk là công ty gì' });
+    expect(reply.content).toContain('Công ty Cổ phần Sữa Việt Nam (mã VNM)');
+  });
+  it('the planner does not see profile questions', async () => {
+    const calls = [];
+    await ask('FPT là công ty gì', { planner: { mode: 'primary', model: 'm', client: { plan: async (i) => { calls.push(i); return { ok: false, reason: 'error' }; } } } });
+    expect(calls).toHaveLength(0);
+  });
+});

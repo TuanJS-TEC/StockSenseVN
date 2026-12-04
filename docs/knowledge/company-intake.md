@@ -33,7 +33,12 @@ Mỗi nguồn: `{ type: "url", title, ref: <URL https>, revision: <số/ngày v�
 Không đưa vào hồ sơ: giá, vốn hóa, P/E, doanh thu, lợi nhuận, cổ tức, ban lãnh đạo hiện tại hay tỷ lệ sở hữu. Đó là dữ liệu thay
 đổi theo thời gian; nếu cần, phải có adapter runtime riêng với ngày dữ liệu.
 
-## Việc còn lại
+## Trạng thái (2026-12-04)
+
+17/23 hồ sơ nháp `company-<mã>@1` đã soạn từ báo cáo thường niên 2025; 6 mã chưa có nguồn. Chi tiết:
+`docs/reports/2026-12-04-company-profiles.md`.
+
+## Việc còn lại (bản đầu)
 
 Agent không có nguồn chính thức đã được duyệt trong môi trường này, nên chưa tạo hồ sơ nào. Cần chủ dự án: (1) chọn nguồn được
 phép, (2) chỉ định người soạn, (3) duyệt từng hồ sơ như mọi entry khác.

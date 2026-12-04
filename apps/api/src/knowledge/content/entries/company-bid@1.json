@@ -1,0 +1,91 @@
+{
+  "id": "company-bid",
+  "version": 1,
+  "category": "company",
+  "title": "Ngân hàng Thương mại Cổ phần Đầu tư và Phát triển Việt Nam",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "Ngân hàng Thương mại Cổ phần Đầu tư và Phát triển Việt Nam",
+    "công ty BIDV",
+    "hồ sơ BIDV",
+    "giới thiệu BIDV",
+    "BIDV là công ty gì",
+    "BIDV kinh doanh gì"
+  ],
+  "example_questions": [
+    "BID là công ty gì?",
+    "BID thành lập năm nào?",
+    "BID niêm yết khi nào?",
+    "BID kinh doanh lĩnh vực gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Thông tin theo Báo cáo thường niên 2025; có thể đã thay đổi.",
+    "Chỉ gồm thông tin ít thay đổi; không có số liệu tài chính, ban lãnh đạo hay cổ đông."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Ngân hàng Thương mại Cổ phần Đầu tư và Phát triển Việt Nam (mã BID). Thành lập: 26/04/1957 (với tên Ngân hàng Kiến thiết Việt Nam). Niêm yết trên sàn chứng khoán (báo cáo không nêu tên sàn): 24/01/2014. Lĩnh vực: giao dịch ngân hàng thương mại. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của BID — tên pháp lý",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BID_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 12: “Tên đầy đủ: NGÂN HÀNG THƯƠNG MẠI CỔ PHẦN ĐẦU TƯ VÀ PHÁT TRIỂN VIỆT NAM”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của BID — thành lập",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BID_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 13: “26/04/1957 — Thành lập với tên gọi Ngân hàng Kiến thiết Việt Nam, trực thuộc Bộ Tài chính”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của BID — thời điểm niêm yết",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BID_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 13: “24/01/2014 — Cổ phiếu BIDV (mã BID) chính thức niêm yết trên sàn chứng khoán”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của BID — lĩnh vực kinh doanh",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BID_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 15: “Hoạt động chính của BIDV là thực hiện các giao dịch ngân hàng thương mại theo quy định của pháp luật và của Ngân hàng Nhà nước Việt Nam”",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2025-12-31",
+  "review_after": "2027-06-30",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04)."
+    },
+    {
+      "field": "effective_from",
+      "question": "Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025)."
+    },
+    {
+      "field": "answer_short",
+      "question": "Báo cáo thường niên chỉ ghi niêm yết trên \"sàn chứng khoán\", không nêu tên sàn; cần nguồn HOSE để ghi tên sàn."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu."
+    }
+  ]
+}
