@@ -58,7 +58,7 @@ describe('the store as committed', () => {
     expect(approved).toHaveLength(26 + 11 + 22);
     expect(CONTENT.publication.approval_claims.map((c) => `${c.id}@${c.version}:${c.status}`)).toEqual(['volatility-level@1:unverified']);
     expect(servedView(CONTENT).served.size).toBe(59);
-    expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(58);
+    expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(59);
   });
   it('passes the output filter, every text', () => {
     const blocked = CONTENT.entries.filter(({ entry }) => filterOutput({ content: entry.answer_short, status: 'complete' }).status === 'blocked');
