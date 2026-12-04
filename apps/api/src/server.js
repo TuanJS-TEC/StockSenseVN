@@ -643,7 +643,11 @@ app.post('/api/v1/chat/beta/messages', {
   const count = used?.day === day ? used.count : 0;
   if (count >= 30) return fail(reply, request, 429, 'CHAT_QUOTA_EXCEEDED', 'Bạn đã dùng hết 30 câu hỏi hôm nay (giờ Việt Nam). Hạn mức đặt lại lúc 00:00.');
   betaDay.set(request.user.id, { day, count: count + 1 });
+  const started = performance.now();
   const answer = await chatAssistant.answer({ user: request.user, question: content, contextSymbol, requestId: request.id, beta: true });
+  // Monitoring metadata only (no question, answer or user id): route, fallback, part statuses and time.
+  request.log.info({ chatBeta: { requestId: request.id, engine: answer.engine, fallback: answer.plannerFallback ?? null, status: answer.status,
+    overall: answer.overallStatus, parts: answer.items.map((item) => `${item.intent}:${item.status}`), ms: Math.round(performance.now() - started) } }, 'chat beta');
   return envelope({ message: { role: 'assistant', content: answer.content, status: answer.status, citations: answer.citations,
     items: answer.items, overallStatus: answer.overallStatus, requestId: request.id, created_at: new Date().toISOString() } });
 });
