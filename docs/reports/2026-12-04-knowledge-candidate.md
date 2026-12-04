@@ -232,3 +232,16 @@ Khi đủ 1–5: GO có điều kiện. Theo dõi `chat knowledge` (not_found / 
   (`listMessages` cũ không lọc NULL và sẽ trả hàng `content: null`). Cần kiểm lại điểm này trước khi rollback; nếu cần thì
   `DELETE FROM chat_messages WHERE content IS NULL`, vì các hàng đó chỉ có metadata.
 - Planner: `CHAT_PLANNER=off`.
+
+## Deploy 2026-12-05 01:00
+
+- Chủ dự án báo xong giao diện và đồng ý commit hộ 4 tệp đổi model qwen còn treo (`60c618f`, điểm quay lui).
+- `feature/tuanhm-work` fast-forward tới `928d6d0` (nhánh kho tri thức đã gộp mọi commit giao diện). Trước đó: 677/677 test,
+  `kb:validate` 59 mục phục vụ, build web đạt. Migration 036–038 "Already applied" (checksum khớp).
+- Build web trong thư mục live (`index-ClElMilC.js`), `systemctl --user restart stocksense-api` (01:00:21); worker không restart
+  (chỉ dùng `VOLUME_MARKS`, không đổi).
+- Sau deploy: API 401 cho route cần đăng nhập, log khởi động không lỗi, Caddy và https://stocksense.id.vn phục vụ bản mới.
+- Chạy lại bước xóa 2–5: không còn nội dung nào (không có lượt chat mới từ lần xóa 04/12).
+- Chưa kiểm bằng trình duyệt: `sessionStorage`, nhãn mới, một lượt chat thật không để lại nội dung trên server.
+- Quay lui: `git reset --hard 60c618f` trong `../StockSenseVN`, build web, restart API; hoặc chỉ nội dung kho: `CHAT_KNOWLEDGE_POLICY=legacy`.
+
