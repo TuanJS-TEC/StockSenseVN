@@ -1,0 +1,54 @@
+{
+  "id": "volume",
+  "version": 2,
+  "category": "indicator",
+  "title": "Khối lượng giao dịch",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "khoi luong"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Khối lượng giao dịch là tổng số cổ phiếu được khớp lệnh trong một phiên.\n\nKhối lượng cho biết mức độ sôi động của một mã: khối lượng cao hơn bình thường nghĩa là có nhiều cổ phiếu đổi chủ hơn. Muốn so các mã có giá khác nhau thì xem giá trị giao dịch (tính bằng tiền), vì 1 triệu cổ phiếu giá 10.000 khác hẳn 1 triệu cổ phiếu giá 100.000.\n\nVí dụ: 1.000.000 cổ phiếu khớp với giá bình quân 56.000 đ tương ứng giá trị giao dịch khoảng 56 tỷ đồng.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "implementation_definition",
+      "question": "Chưa ghi nơi tính trong code."
+    },
+    {
+      "field": "approval",
+      "question": "Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "khoi luong",
+      "khoi luong giao dich"
+    ],
+    "order": 11
+  }
+}

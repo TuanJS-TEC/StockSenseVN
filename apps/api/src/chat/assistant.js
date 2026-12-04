@@ -162,6 +162,8 @@ export function compareToBaseline(planItems, baselineItems) {
   return 'other';
 }
 const MARKET = /\b(thi truong|vn-?index|vnindex|hnx|vn30|chi so)\b/;
+// Trading rules named with an exchange ("Biên độ HNX bao nhiêu") are glossary questions, not market data.
+const RULE_TERMS = /\b(bien do|buoc gia|lo chan|lo giao dich)\b/;
 const MAX_SYMBOLS = 3;
 const DIRECTION_NOTE = 'Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm. Dự báo chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.';
 const fromPage = (symbol) => `Mã ${symbol} lấy từ trang đang xem.`;
@@ -403,7 +405,7 @@ export function createChatAssistant(deps) {
       outcome = !page.symbols.length ? unknownSymbol(page.unknown[0])
         : await forecastReply({ symbols: page.symbols, unknown: named.unknown, fromContext: true, norm, faq }, result);
     } else if (faq) outcome = faqReply(faq, norm, result);
-    else if (has(MARKET) && !glossaryTerm(norm)?.explicit) outcome = await marketSummary(result);
+    else if (has(MARKET) && !glossaryTerm(norm)?.explicit && !(has(RULE_TERMS) && glossaryTerm(norm))) outcome = await marketSummary(result);
     else if (page && SYMBOL_DATA.test(pageNorm)) outcome = await forPage((symbol) => aboutSymbol(symbol, norm, result));
     else if (has(FORECAST_DATE) && !asksDefinition) outcome = await forecastStatus(result);
     else if (has(ASKS_FORECAST) && !asksDefinition) outcome = result('clarify', 'Bạn muốn xem dự báo của mã nào?');

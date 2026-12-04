@@ -7,6 +7,8 @@ import { createKnowledge, knowledgeMode, legacyFaq, legacyGlossary } from './ind
 import { createChatAssistant, filterOutput } from '../chat/assistant.js';
 import { evaluate, HOLDOUT } from '../../eval/knowledge/run.mjs';
 import { calculateRiskReward } from '@stocksense/core/calc';
+import { priceLimits, referencePrice, tickSize } from '@stocksense/core/price-board';
+import { sma } from '@stocksense/core/indicators';
 
 const CONTENT = readContent();
 const clone = (content = CONTENT) => structuredClone(content);
@@ -456,5 +458,45 @@ describe('R:R explanation, version 2 (draft written on 2026-12-04 in the owner\'
       expect(keys.some((key) => new RegExp(`(^|[^a-z0-9])${key.replace(/[+:]/g, (c) => `\\${c}`)}([^a-z0-9]|$)`).test(norm)), question).toBe(true);
     }
     expect(filterOutput({ content: text, status: 'complete' }).status).toBe('complete');
+  });
+});
+
+describe('glossary version 2 (drafts of 2026-12-04): every worked example is what packages/core computes', () => {
+  const text = (id) => find(CONTENT, `${id}@2`).answer_short;
+  it('ceiling, floor and band: HOSE, HNX and UPCoM around a reference of 56.000', () => {
+    expect(priceLimits('HOSE', 56_000)).toEqual({ ceiling: 59_900, floor: 52_100 });
+    expect(text('ceiling-price')).toContain('làm tròn xuống bước 100 đ thành giá trần 59.900');
+    expect(text('floor-price')).toContain('làm tròn lên bước 100 đ thành giá sàn 52.100');
+    const [hnx, upcom] = [priceLimits('HNX', 56_000), priceLimits('UPCOM', 56_000)];
+    expect(text('price-band-limit')).toContain(`HNX từ 50.400 đến 61.600, UPCoM từ 47.600 đến 64.400`);
+    expect([hnx, upcom]).toEqual([{ ceiling: 61_600, floor: 50_400 }, { ceiling: 64_400, floor: 47_600 }]);
+  });
+  it('tick size and reference price', () => {
+    expect([tickSize('HOSE', 9_990), tickSize('HOSE', 25_000), tickSize('HOSE', 56_000), tickSize('HNX', 5_000), tickSize('UPCOM', 5_000)]).toEqual([10, 50, 100, 100, 100]);
+    expect(text('tick-size')).toContain('55.900, 56.000, 56.100');
+    expect(text('tick-size')).toContain('24.950, 25.000, 25.050');
+    expect(referencePrice('HOSE', { close: 56_000, volume: 1, turnover: 1 })).toBe(56_000);
+    expect(referencePrice('UPCOM', { close: 56_000, volume: 1_000, turnover: 55_000_000 })).toBe(55_000);
+    expect(text('reference-price')).toContain('UPCoM: giá bình quân (theo khối lượng) của phiên trước');
+  });
+  it('stop loss and board lot: risk per share, 1% of 100 million, rounded down to 100 shares', () => {
+    const calc = calculateRiskReward({ side: 'long', entry_price: 56_000, stop_price: 53_000, target_price: 62_000, capital_vnd: 100_000_000, risk_pct: 1 });
+    expect([calc.risk_per_share, calc.risk_pct_distance, calc.risk_budget, calc.max_quantity]).toEqual([3_000, 5.36, 1_000_000, 300]);
+    expect(text('stop-loss')).toContain('rủi ro 3.000 đ/cp (5,36%). Vốn 100 triệu, chấp nhận rủi ro 1% (1.000.000 đ) thì khối lượng tối đa là 300 cp');
+    expect(text('board-lot')).toContain('tính được 333 cổ phiếu thì khối lượng tối đa là 300');
+  });
+  it('RSI, MA and the arithmetic of the other examples', () => {
+    expect(100 - 100 / (1 + 1_000 / 500)).toBeCloseTo(66.67, 2);
+    expect(text('rsi')).toContain('RS = 2 và RSI = 100 − 100 / 3 ≈ 66,7');
+    expect(sma(Array(20).fill(56_000), 20)[19]).toBe(56_000);
+    expect(((58_000 - 56_000) / 56_000) * 100).toBeCloseTo(3.57, 2);
+    expect(text('moving-average')).toContain('khoảng 3,6%');
+    expect((50_000 * 1_000 + 56_000 * 1_000) / 2_000).toBe(53_000);
+    expect(text('average-cost')).toContain('= 53.000 đ');
+  });
+  it('every version 2 keeps the old keys, so the same questions reach it', () => {
+    for (const { entry } of CONTENT.entries.filter(({ entry }) => entry.version === 2 && entry.legacy?.kind === 'glossary')) {
+      expect(entry.legacy.keys).toEqual(expect.arrayContaining(find(CONTENT, `${entry.id}@1`).legacy.keys));
+    }
   });
 });

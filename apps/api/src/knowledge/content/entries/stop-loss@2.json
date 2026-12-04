@@ -1,0 +1,65 @@
+{
+  "id": "stop-loss",
+  "version": 2,
+  "category": "product",
+  "title": "Giá cắt lỗ",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "cat lo",
+    "stop loss"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Giá cắt lỗ (stop loss) là mức giá bạn tự đặt trước để giới hạn khoản lỗ tối đa của một giao dịch: nếu giá đi ngược tới mức đó, bạn chấp nhận lỗ thay vì để khoản lỗ lớn thêm.\n\nTrong Trade Plan của StockSense:\n• Rủi ro mỗi cổ phiếu = giá vào − giá cắt lỗ (gọi là 1R)\n• R:R = lợi nhuận kỳ vọng / rủi ro\n• Khối lượng tối đa = (vốn × % rủi ro bạn chấp nhận) / rủi ro mỗi cổ phiếu, không vượt số cổ phiếu mua được bằng vốn, làm tròn xuống lô 100\n\nVí dụ: vào 56.000, cắt lỗ 53.000 thì rủi ro 3.000 đ/cp (5,36%). Vốn 100 triệu, chấp nhận rủi ro 1% (1.000.000 đ) thì khối lượng tối đa là 300 cp.\n\nHệ thống không tự đặt lệnh cắt lỗ; mức này chỉ dùng để tính toán trong kế hoạch bạn tự lập. Hỏi \"cắt lỗ của tôi\" để xem các mức trong Trade Plan của bạn.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Công thức R:R và khối lượng",
+      "ref": "packages/core/src/calc/riskReward.js#calculateRiskReward,BOARD_LOT",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "implementation_definition",
+      "question": "Chưa ghi nơi tính trong code."
+    },
+    {
+      "field": "approval",
+      "question": "Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "cat lo",
+      "stop loss",
+      "stoploss",
+      "gia cat lo"
+    ],
+    "order": 1
+  }
+}

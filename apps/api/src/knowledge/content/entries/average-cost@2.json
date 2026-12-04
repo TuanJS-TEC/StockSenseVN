@@ -1,0 +1,55 @@
+{
+  "id": "average-cost",
+  "version": 2,
+  "category": "product",
+  "title": "Giá vốn bình quân",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "gia von binh quan",
+    "gia von"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Giá vốn bình quân là giá trung bình bạn đã trả cho mỗi cổ phiếu đang nắm giữ, tính cả phí mua.\n\nCông thức: giá vốn bình quân = tổng tiền mua (kèm phí) / tổng số cổ phiếu đang nắm.\n\nVí dụ (chưa kể phí): mua 1.000 cổ phiếu giá 50.000, rồi mua thêm 1.000 cổ phiếu giá 56.000 thì giá vốn bình quân = (50.000.000 + 56.000.000) / 2.000 = 53.000 đ. Giá thị trường 58.000 thì đang lãi tạm tính 5.000 đ mỗi cổ phiếu.\n\nStockSense dùng giá vốn bình quân để tính lãi/lỗ tạm tính trong Portfolio. Hỏi \"giá vốn của tôi\" để xem giá vốn các mã bạn đang nắm.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "implementation_definition",
+      "question": "Chưa ghi nơi tính trong code."
+    },
+    {
+      "field": "approval",
+      "question": "Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "gia von binh quan",
+      "gia von"
+    ],
+    "order": 21
+  }
+}

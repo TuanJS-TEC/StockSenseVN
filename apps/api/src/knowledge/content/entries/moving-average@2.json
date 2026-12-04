@@ -1,0 +1,72 @@
+{
+  "id": "moving-average",
+  "version": 2,
+  "category": "indicator",
+  "title": "Đường trung bình MA20, MA50",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "ma20",
+    "ma50",
+    "duong trung binh",
+    "trung binh dong"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Đường trung bình động (MA) là giá đóng cửa trung bình của N phiên gần nhất. Nó làm mượt biến động hằng ngày để dễ nhìn xu hướng.\n• MA20: trung bình 20 phiên (khoảng một tháng giao dịch), cho xu hướng ngắn hạn\n• MA50: trung bình 50 phiên (khoảng hai tháng rưỡi), cho xu hướng trung hạn\n\nVí dụ: tổng giá đóng cửa 20 phiên là 1.120.000 thì MA20 = 1.120.000 / 20 = 56.000. Giá đang ở 58.000 nghĩa là cao hơn mức trung bình 20 phiên khoảng 3,6%.\n\nMA càng nhiều phiên thì phản ứng càng chậm. Giá đóng cửa dùng để tính đã được điều chỉnh theo các đợt tách và thưởng cổ phiếu. Đây là mô tả kỹ thuật về giá đã qua, không phải tín hiệu giao dịch.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Chỉ báo kỹ thuật trong code",
+      "ref": "packages/core/src/market/indicators.js#rsi,macd,sma,ema",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Chỉ báo dùng giá đã điều chỉnh",
+      "ref": "apps/api/src/chat/assistant.js#adjusted",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "ma20",
+      "ma50",
+      "duong trung binh",
+      "trung binh dong",
+      "duong ma"
+    ],
+    "order": 10
+  }
+}

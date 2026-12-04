@@ -1,0 +1,69 @@
+{
+  "id": "board-lot",
+  "version": 2,
+  "category": "policy",
+  "title": "Lô giao dịch",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "lo chan",
+    "lo 100",
+    "lo giao dich"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Lô giao dịch (lô chẵn) là đơn vị khối lượng của lệnh thông thường. Cổ phiếu trên HOSE và HNX giao dịch theo lô 100 cổ phiếu, nên khối lượng đặt lệnh thông thường là bội số của 100 (100, 200, 1.000…).\n\nTrong Trade Plan, khối lượng tối đa hệ thống tính ra được làm tròn xuống bội số của 100. Ví dụ tính được 333 cổ phiếu thì khối lượng tối đa là 300.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Công thức R:R và khối lượng",
+      "ref": "packages/core/src/calc/riskReward.js#calculateRiskReward,BOARD_LOT",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào."
+    },
+    {
+      "field": "implementation_definition",
+      "question": "Chưa ghi nơi tính trong code."
+    },
+    {
+      "field": "approval",
+      "question": "Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "lo chan",
+      "lo 100",
+      "lo giao dich"
+    ],
+    "order": 7
+  }
+}

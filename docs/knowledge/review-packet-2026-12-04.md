@@ -1,6 +1,6 @@
 # Review packet cho chủ dự án — kho tri thức chat
 
-Sinh bằng `node apps/api/src/knowledge/cli.mjs packet` từ 74 tệp phiên bản (69 id). Mục trùng chủ đề được gộp thành một nhóm; tổng số tệp không phải số nội dung độc lập.
+Sinh bằng `node apps/api/src/knowledge/cli.mjs packet` từ 88 tệp phiên bản (69 id). Mục trùng chủ đề được gộp thành một nhóm; tổng số tệp không phải số nội dung độc lập.
 Trạng thái: **approval_unverified** = có claim duyệt, không tìm thấy bằng chứng gốc; **legacy_live** = đang phục vụ ở tuyến cũ, không có bản ghi duyệt; **draft** = nháp. Agent không điền ô quyết định.
 
 ## 1. Dải giá 80% và độ phủ
@@ -365,6 +365,46 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
+### average-cost@2 — Giá vốn bình quân
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:74a6e93449264a81df8bd3b2219dcc5c599932b1278a1c781970a5e71e8a7d8e`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8
+
+```text
+Giá vốn bình quân là giá trung bình bạn đã trả cho mỗi cổ phiếu đang nắm giữ, tính cả phí mua.
+
+Công thức: giá vốn bình quân = tổng tiền mua (kèm phí) / tổng số cổ phiếu đang nắm.
+
+Ví dụ (chưa kể phí): mua 1.000 cổ phiếu giá 50.000, rồi mua thêm 1.000 cổ phiếu giá 56.000 thì giá vốn bình quân = (50.000.000 + 56.000.000) / 2.000 = 53.000 đ. Giá thị trường 58.000 thì đang lãi tạm tính 5.000 đ mỗi cổ phiếu.
+
+StockSense dùng giá vốn bình quân để tính lãi/lỗ tạm tính trong Portfolio. Hỏi "giá vốn của tôi" để xem giá vốn các mã bạn đang nắm.
+```
+
+Khác với average-cost@1:
+
+```diff
+- Giá vốn bình quân gia quyền = tổng tiền mua (kèm phí) / tổng khối lượng đang nắm; dùng để tính lãi/lỗ tạm tính trong Portfolio.
++ Giá vốn bình quân là giá trung bình bạn đã trả cho mỗi cổ phiếu đang nắm giữ, tính cả phí mua.
++ Công thức: giá vốn bình quân = tổng tiền mua (kèm phí) / tổng số cổ phiếu đang nắm.
++ Ví dụ (chưa kể phí): mua 1.000 cổ phiếu giá 50.000, rồi mua thêm 1.000 cổ phiếu giá 56.000 thì giá vốn bình quân = (50.000.000 + 56.000.000) / 2.000 = 53.000 đ.
++ Giá thị trường 58.000 thì đang lãi tạm tính 5.000 đ mỗi cổ phiếu.
++ StockSense dùng giá vốn bình quân để tính lãi/lỗ tạm tính trong Portfolio.
++ Hỏi "giá vốn của tôi" để xem giá vốn các mã bạn đang nắm.
+```
+
+Câu hỏi chưa rõ:
+- (implementation_definition) Chưa ghi nơi tính trong code.
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
 ## 7. Lô giao dịch
 
 ### board-lot@1 — Lô giao dịch
@@ -390,6 +430,41 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
+### board-lot@2 — Lô giao dịch
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:d7e722b20441a965a953f8129f2170b6a525b63f3fc5953ed97a5541c095931c`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/calc/riskReward.js#calculateRiskReward,BOARD_LOT @f7c0ba8
+
+```text
+Lô giao dịch (lô chẵn) là đơn vị khối lượng của lệnh thông thường. Cổ phiếu trên HOSE và HNX giao dịch theo lô 100 cổ phiếu, nên khối lượng đặt lệnh thông thường là bội số của 100 (100, 200, 1.000…).
+
+Trong Trade Plan, khối lượng tối đa hệ thống tính ra được làm tròn xuống bội số của 100. Ví dụ tính được 333 cổ phiếu thì khối lượng tối đa là 300.
+```
+
+Khác với board-lot@1:
+
+```diff
+- Cổ phiếu HOSE/HNX giao dịch theo lô 100 cổ phiếu, nên khối lượng tối đa trong Trade Plan được làm tròn xuống bội số của 100.
++ Lô giao dịch (lô chẵn) là đơn vị khối lượng của lệnh thông thường.
++ Cổ phiếu trên HOSE và HNX giao dịch theo lô 100 cổ phiếu, nên khối lượng đặt lệnh thông thường là bội số của 100 (100, 200, 1.000…).
++ Trong Trade Plan, khối lượng tối đa hệ thống tính ra được làm tròn xuống bội số của 100.
++ Ví dụ tính được 333 cổ phiếu thì khối lượng tối đa là 300.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
 ## 8. Giá trần
 
 ### ceiling-price@1 — Giá trần
@@ -406,6 +481,45 @@ Câu hỏi chưa rõ:
 - (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
 
 Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### ceiling-price@2 — Giá trần
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:84089e998c58854ef2589c5bdc28e2f89557bb3be5bf8ab7c3433e860860d835`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,referencePrice,priceLimits @f7c0ba8
+
+```text
+Giá trần là mức giá cao nhất được đặt lệnh trong phiên; không có giao dịch nào khớp cao hơn giá trần.
+
+Cách tính: giá tham chiếu × (1 + biên độ), rồi làm tròn xuống theo bước giá để không vượt biên độ. Biên độ: HOSE 7%, HNX 10%, UPCoM 15%.
+
+Ví dụ trên HOSE, giá tham chiếu 56.000: 56.000 × 1,07 = 59.920, làm tròn xuống bước 100 đ thành giá trần 59.900.
+
+"Tăng trần" là khi giá khớp đúng bằng giá trần. Trên bảng giá, giá trần màu tím.
+```
+
+Khác với ceiling-price@1:
+
+```diff
+- Giá trần là mức giá cao nhất được đặt trong phiên: tham chiếu × (1 + biên độ), làm tròn theo bước giá.
++ Giá trần là mức giá cao nhất được đặt lệnh trong phiên; không có giao dịch nào khớp cao hơn giá trần.
++ Cách tính: giá tham chiếu × (1 + biên độ), rồi làm tròn xuống theo bước giá để không vượt biên độ.
++ Biên độ: HOSE 7%, HNX 10%, UPCoM 15%.
++ Ví dụ trên HOSE, giá tham chiếu 56.000: 56.000 × 1,07 = 59.920, làm tròn xuống bước 100 đ thành giá trần 59.900.
++ "Tăng trần" là khi giá khớp đúng bằng giá trần.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1154,6 +1268,45 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
+### floor-price@2 — Giá sàn
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:e8eeff6dcf4cee67f8158f9ba0cea031719137a62cf054979e16a02d8575fc30`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,referencePrice,priceLimits @f7c0ba8
+
+```text
+Giá sàn là mức giá thấp nhất được đặt lệnh trong phiên; không có giao dịch nào khớp thấp hơn giá sàn.
+
+Cách tính: giá tham chiếu × (1 − biên độ), rồi làm tròn lên theo bước giá để không vượt biên độ. Biên độ: HOSE 7%, HNX 10%, UPCoM 15%.
+
+Ví dụ trên HOSE, giá tham chiếu 56.000: 56.000 × 0,93 = 52.080, làm tròn lên bước 100 đ thành giá sàn 52.100.
+
+"Giảm sàn" là khi giá khớp đúng bằng giá sàn. Trên bảng giá, giá sàn màu xanh lam.
+```
+
+Khác với floor-price@1:
+
+```diff
+- Giá sàn là mức giá thấp nhất được đặt trong phiên: tham chiếu × (1 − biên độ), làm tròn theo bước giá.
++ Giá sàn là mức giá thấp nhất được đặt lệnh trong phiên; không có giao dịch nào khớp thấp hơn giá sàn.
++ Cách tính: giá tham chiếu × (1 − biên độ), rồi làm tròn lên theo bước giá để không vượt biên độ.
++ Biên độ: HOSE 7%, HNX 10%, UPCoM 15%.
++ Ví dụ trên HOSE, giá tham chiếu 56.000: 56.000 × 0,93 = 52.080, làm tròn lên bước 100 đ thành giá sàn 52.100.
++ "Giảm sàn" là khi giá khớp đúng bằng giá sàn.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
 ## 38. Kỳ hạn T+2 và T+5
 
 ### horizon-t2-t5@1 — Kỳ hạn T+2 và T+5
@@ -1270,6 +1423,52 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
+### macd@2 — MACD
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:3f72c336e65a42d06d0cb2b0cc83b7453bc243c4daf7e480143411acce1a8cd6`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/indicators.js#rsi,macd,sma,ema @f7c0ba8; apps/api/src/chat/assistant.js#adjusted @f7c0ba8
+
+```text
+MACD (Moving Average Convergence Divergence) mô tả xu hướng và động lượng bằng khoảng cách giữa hai đường trung bình động hàm mũ (EMA) của giá đóng cửa.
+• Đường MACD = EMA 12 phiên − EMA 26 phiên
+• Đường tín hiệu = EMA 9 phiên của đường MACD
+• Histogram = MACD − đường tín hiệu
+
+Ví dụ: EMA12 = 58.400, EMA26 = 57.900 thì MACD = +500: giá gần đây đang cao hơn mức trung bình dài hơn, động lượng nghiêng lên. MACD âm thì ngược lại. Histogram dương và lớn dần nghĩa là động lượng tăng đang mạnh lên.
+
+MACD phản ứng chậm hơn giá. Giá đóng cửa dùng để tính đã được điều chỉnh theo các đợt tách và thưởng cổ phiếu. Đây là mô tả kỹ thuật về giá đã qua, không phải tín hiệu giao dịch. Hỏi "MACD của FPT" để xem giá trị hiện tại.
+```
+
+Khác với macd@1:
+
+```diff
+- MACD = EMA12 − EMA26 của giá đóng cửa; đường tín hiệu là EMA9 của MACD; histogram là MACD − tín hiệu.
+- Dùng để mô tả xu hướng và động lượng.
++ MACD (Moving Average Convergence Divergence) mô tả xu hướng và động lượng bằng khoảng cách giữa hai đường trung bình động hàm mũ (EMA) của giá đóng cửa.
++ • Đường MACD = EMA 12 phiên − EMA 26 phiên
++ • Đường tín hiệu = EMA 9 phiên của đường MACD
++ • Histogram = MACD − đường tín hiệu
++ Ví dụ: EMA12 = 58.400, EMA26 = 57.900 thì MACD = +500: giá gần đây đang cao hơn mức trung bình dài hơn, động lượng nghiêng lên.
++ MACD âm thì ngược lại.
++ Histogram dương và lớn dần nghĩa là động lượng tăng đang mạnh lên.
++ MACD phản ứng chậm hơn giá.
++ Giá đóng cửa dùng để tính đã được điều chỉnh theo các đợt tách và thưởng cổ phiếu.
++ Đây là mô tả kỹ thuật về giá đã qua, không phải tín hiệu giao dịch.
++ Hỏi "MACD của FPT" để xem giá trị hiện tại.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
 ## 43. Độ rộng thị trường
 
 ### market-breadth@1 — Độ rộng thị trường
@@ -1294,6 +1493,42 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
+### market-breadth@2 — Độ rộng thị trường
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:173ebf8ff77c2b85cb4f70c6dfd0b09d8bb7c6d1ca7f6f399026ed9a53cfe135`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8
+
+```text
+Độ rộng thị trường cho biết trong phiên có bao nhiêu mã tăng giá, bao nhiêu mã đứng giá và bao nhiêu mã giảm giá.
+
+Nó bổ sung cho các chỉ số như VN-Index: chỉ số có thể tăng nhờ vài mã vốn hóa lớn trong khi phần lớn các mã giảm. Ví dụ VN-Index tăng nhưng có 10 mã tăng, 5 mã đứng giá và 15 mã giảm thì đà tăng không lan rộng.
+
+Trên StockSense, độ rộng được tính trên các mã hệ thống đang theo dõi, không phải toàn bộ sàn.
+```
+
+Khác với market-breadth@1:
+
+```diff
+- Độ rộng thị trường là số mã tăng, đứng giá và giảm trong phiên; trên StockSense tính trên các mã đang theo dõi.
++ Độ rộng thị trường cho biết trong phiên có bao nhiêu mã tăng giá, bao nhiêu mã đứng giá và bao nhiêu mã giảm giá.
++ Nó bổ sung cho các chỉ số như VN-Index: chỉ số có thể tăng nhờ vài mã vốn hóa lớn trong khi phần lớn các mã giảm.
++ Ví dụ VN-Index tăng nhưng có 10 mã tăng, 5 mã đứng giá và 15 mã giảm thì đà tăng không lan rộng.
++ Trên StockSense, độ rộng được tính trên các mã hệ thống đang theo dõi, không phải toàn bộ sàn.
+```
+
+Câu hỏi chưa rõ:
+- (implementation_definition) Chưa ghi nơi tính trong code.
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
 ## 44. Đường trung bình MA20, MA50
 
 ### moving-average@1 — Đường trung bình MA20, MA50
@@ -1309,6 +1544,48 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 
 Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### moving-average@2 — Đường trung bình MA20, MA50
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:3096b855f5fa5717fd93b000e4bdeab97e57ad23627926ff4487254c1026a86d`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/indicators.js#rsi,macd,sma,ema @f7c0ba8; apps/api/src/chat/assistant.js#adjusted @f7c0ba8
+
+```text
+Đường trung bình động (MA) là giá đóng cửa trung bình của N phiên gần nhất. Nó làm mượt biến động hằng ngày để dễ nhìn xu hướng.
+• MA20: trung bình 20 phiên (khoảng một tháng giao dịch), cho xu hướng ngắn hạn
+• MA50: trung bình 50 phiên (khoảng hai tháng rưỡi), cho xu hướng trung hạn
+
+Ví dụ: tổng giá đóng cửa 20 phiên là 1.120.000 thì MA20 = 1.120.000 / 20 = 56.000. Giá đang ở 58.000 nghĩa là cao hơn mức trung bình 20 phiên khoảng 3,6%.
+
+MA càng nhiều phiên thì phản ứng càng chậm. Giá đóng cửa dùng để tính đã được điều chỉnh theo các đợt tách và thưởng cổ phiếu. Đây là mô tả kỹ thuật về giá đã qua, không phải tín hiệu giao dịch.
+```
+
+Khác với moving-average@1:
+
+```diff
+- MA20 và MA50 là trung bình giá đóng cửa 20 và 50 phiên gần nhất, giúp nhìn xu hướng ngắn và trung hạn trên biểu đồ nến.
++ Đường trung bình động (MA) là giá đóng cửa trung bình của N phiên gần nhất.
++ Nó làm mượt biến động hằng ngày để dễ nhìn xu hướng.
++ • MA20: trung bình 20 phiên (khoảng một tháng giao dịch), cho xu hướng ngắn hạn
++ • MA50: trung bình 50 phiên (khoảng hai tháng rưỡi), cho xu hướng trung hạn
++ Ví dụ: tổng giá đóng cửa 20 phiên là 1.120.000 thì MA20 = 1.120.000 / 20 = 56.000.
++ Giá đang ở 58.000 nghĩa là cao hơn mức trung bình 20 phiên khoảng 3,6%.
++ MA càng nhiều phiên thì phản ứng càng chậm.
++ Giá đóng cửa dùng để tính đã được điều chỉnh theo các đợt tách và thưởng cổ phiếu.
++ Đây là mô tả kỹ thuật về giá đã qua, không phải tín hiệu giao dịch.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1401,6 +1678,50 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
+### price-band-limit@2 — Biên độ dao động giá
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:9c361118b26ff53035bfdaa24e54871ddd1746878188014db105f7fa66b543b2`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,referencePrice,priceLimits @f7c0ba8
+
+```text
+Biên độ dao động là mức tăng hoặc giảm tối đa của giá trong một phiên, tính theo % so với giá tham chiếu:
+• HOSE: ±7%
+• HNX: ±10%
+• UPCoM: ±15%
+
+Giá trần = tham chiếu × (1 + biên độ), giá sàn = tham chiếu × (1 − biên độ), làm tròn theo bước giá về phía giá tham chiếu.
+
+Ví dụ cùng giá tham chiếu 56.000: HOSE từ 52.100 đến 59.900, HNX từ 50.400 đến 61.600, UPCoM từ 47.600 đến 64.400.
+
+Biên độ chỉ giới hạn mức thay đổi trong một phiên; qua nhiều phiên, giá có thể chạm trần hoặc sàn liên tiếp.
+```
+
+Khác với price-band-limit@1:
+
+```diff
+- Biên độ dao động giá trong ngày: HOSE ±7%, HNX ±10%, UPCoM ±15% so với giá tham chiếu.
++ Biên độ dao động là mức tăng hoặc giảm tối đa của giá trong một phiên, tính theo % so với giá tham chiếu:
++ • HOSE: ±7%
++ • HNX: ±10%
++ • UPCoM: ±15%
++ Giá trần = tham chiếu × (1 + biên độ), giá sàn = tham chiếu × (1 − biên độ), làm tròn theo bước giá về phía giá tham chiếu.
++ Ví dụ cùng giá tham chiếu 56.000: HOSE từ 52.100 đến 59.900, HNX từ 50.400 đến 61.600, UPCoM từ 47.600 đến 64.400.
++ Biên độ chỉ giới hạn mức thay đổi trong một phiên; qua nhiều phiên, giá có thể chạm trần hoặc sàn liên tiếp.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
 ## 49. Nhãn "Chỉ giá"
 
 ### price-only-symbol@1 — Nhãn "Chỉ giá"
@@ -1468,6 +1789,47 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
+### reference-price@2 — Giá tham chiếu
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:c92b2baf88c93eddd95cc378a7735103be10d3fbd90e613cfff944994268620f`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,referencePrice,priceLimits @f7c0ba8
+
+```text
+Giá tham chiếu (TC) là mốc giá của một phiên: giá trần, giá sàn và mức tăng/giảm trong ngày đều tính từ giá này.
+• HOSE và HNX: giá đóng cửa của phiên giao dịch trước
+• UPCoM: giá bình quân (theo khối lượng) của phiên trước
+Giá tham chiếu được làm tròn theo bước giá. Vào ngày giao dịch không hưởng quyền (ví dụ chia cổ tức, thưởng hoặc tách cổ phiếu), giá tham chiếu được điều chỉnh giảm tương ứng.
+
+Ví dụ: FPT đóng cửa hôm qua 56.000 thì giá tham chiếu hôm nay là 56.000; giá khớp 57.000 nghĩa là tăng 1.000 đ (+1,79%). Trên bảng giá, giá tham chiếu màu vàng.
+```
+
+Khác với reference-price@1:
+
+```diff
+- Giá tham chiếu (TC) là mốc tính biên độ trong phiên: HOSE và HNX lấy giá đóng cửa phiên trước, UPCoM lấy giá bình quân phiên trước.
+- Trên bảng giá, TC màu vàng.
++ Giá tham chiếu (TC) là mốc giá của một phiên: giá trần, giá sàn và mức tăng/giảm trong ngày đều tính từ giá này.
++ • HOSE và HNX: giá đóng cửa của phiên giao dịch trước
++ • UPCoM: giá bình quân (theo khối lượng) của phiên trước
++ Giá tham chiếu được làm tròn theo bước giá.
++ Vào ngày giao dịch không hưởng quyền (ví dụ chia cổ tức, thưởng hoặc tách cổ phiếu), giá tham chiếu được điều chỉnh giảm tương ứng.
++ Ví dụ: FPT đóng cửa hôm qua 56.000 thì giá tham chiếu hôm nay là 56.000; giá khớp 57.000 nghĩa là tăng 1.000 đ (+1,79%).
++ Trên bảng giá, giá tham chiếu màu vàng.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
 ## 52. RS 5 và RS 20 (sức mạnh tương đối so với VN30)
 
 ### relative-strength-rs@1 — RS 5 và RS 20 (sức mạnh tương đối so với VN30)
@@ -1513,7 +1875,7 @@ Câu hỏi chưa rõ:
 
 ### risk-reward@2 — Tỷ lệ R:R (rủi ro / lợi nhuận)
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:63776051e7bb62465a9fd7f2c20675b01e234a644a20ec09dbde9e2b6e76c909`
+- Trạng thái: draft; hiển thị: public; hash: `sha256:5f7120eb063a1fe68fcbb4b8db2976c5e475c8257f999edf2872fd364024399b`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @504fb13; packages/core/src/calc/riskReward.js @504fb13
 
 ```text
@@ -1526,7 +1888,7 @@ Cách StockSense tính (lệnh mua):
 
 Ví dụ: vào 56.000, cắt lỗ 53.000, mục tiêu 62.000. Rủi ro 3.000, lợi nhuận kỳ vọng 6.000, R:R = 6.000 / 3.000 = 2, thường viết 1:2 (rủi ro 1, lợi nhuận 2): mỗi 1 đồng rủi ro đổi lấy 2 đồng lợi nhuận kỳ vọng nếu giá chạm mục tiêu.
 
-R:R chỉ so hai khoảng cách bạn tự đặt trong Trade Plan; nó không cho biết khả năng giá chạm mục tiêu hay chạm cắt lỗ, chưa tính phí và thuế, và không phải khuyến nghị giao dịch.
+R:R chỉ so hai khoảng cách bạn tự đặt trong Trade Plan; nó không cho biết khả năng giá chạm mục tiêu hay chạm cắt lỗ, chưa tính phí và thuế, và không phải khuyến nghị giao dịch. Hỏi "R:R của tôi" để xem R:R các kế hoạch của bạn.
 ```
 
 Khác với risk-reward@1:
@@ -1543,6 +1905,7 @@ Khác với risk-reward@1:
 + Ví dụ: vào 56.000, cắt lỗ 53.000, mục tiêu 62.000.
 + Rủi ro 3.000, lợi nhuận kỳ vọng 6.000, R:R = 6.000 / 3.000 = 2, thường viết 1:2 (rủi ro 1, lợi nhuận 2): mỗi 1 đồng rủi ro đổi lấy 2 đồng lợi nhuận kỳ vọng nếu giá chạm mục tiêu.
 + R:R chỉ so hai khoảng cách bạn tự đặt trong Trade Plan; nó không cho biết khả năng giá chạm mục tiêu hay chạm cắt lỗ, chưa tính phí và thuế, và không phải khuyến nghị giao dịch.
++ Hỏi "R:R của tôi" để xem R:R các kế hoạch của bạn.
 ```
 
 Câu hỏi chưa rõ:
@@ -1572,6 +1935,53 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 
 Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### rsi@2 — RSI (chỉ báo sức mạnh tương đối)
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:9fe9942f3f5dc4c889728953a58d364fe742ebacee995481985b923bd2ee1269`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/indicators.js#rsi,macd,sma,ema @f7c0ba8; apps/api/src/chat/assistant.js#adjusted @f7c0ba8
+
+```text
+RSI (Relative Strength Index, chỉ số sức mạnh tương đối) đo động lượng của giá: trong 14 phiên gần đây, các phiên tăng mạnh hơn hay các phiên giảm mạnh hơn. RSI nằm trong thang 0–100.
+
+Cách StockSense tính (RSI 14 phiên, kiểu Wilder):
+• RS = mức tăng trung bình / mức giảm trung bình của giá đóng cửa
+• RSI = 100 − 100 / (1 + RS)
+
+Ví dụ: mức tăng trung bình 1.000 đ, mức giảm trung bình 500 đ thì RS = 2 và RSI = 100 − 100 / 3 ≈ 66,7.
+
+Cách đọc thường dùng: trên 70 gọi là vùng quá mua, dưới 30 là vùng quá bán, quanh 50 là cân bằng. RSI có thể ở trên 70 hoặc dưới 30 trong thời gian dài. Giá đóng cửa dùng để tính đã được điều chỉnh theo các đợt tách và thưởng cổ phiếu. Đây là mô tả kỹ thuật về giá đã qua, không phải tín hiệu giao dịch. Hỏi "RSI của FPT" để xem giá trị hiện tại.
+```
+
+Khác với rsi@1:
+
+```diff
+- RSI(14) là chỉ báo động lượng thang 0–100 tính từ mức tăng và giảm trung bình 14 phiên.
+- Theo quy ước, trên 70 thường gọi là vùng quá mua, dưới 30 là vùng quá bán; đây chỉ là mô tả kỹ thuật, không phải tín hiệu giao dịch.
++ RSI (Relative Strength Index, chỉ số sức mạnh tương đối) đo động lượng của giá: trong 14 phiên gần đây, các phiên tăng mạnh hơn hay các phiên giảm mạnh hơn.
++ RSI nằm trong thang 0–100.
++ Cách StockSense tính (RSI 14 phiên, kiểu Wilder):
++ • RS = mức tăng trung bình / mức giảm trung bình của giá đóng cửa
++ • RSI = 100 − 100 / (1 + RS)
++ Ví dụ: mức tăng trung bình 1.000 đ, mức giảm trung bình 500 đ thì RS = 2 và RSI = 100 − 100 / 3 ≈ 66,7.
++ Cách đọc thường dùng: trên 70 gọi là vùng quá mua, dưới 30 là vùng quá bán, quanh 50 là cân bằng.
++ RSI có thể ở trên 70 hoặc dưới 30 trong thời gian dài.
++ Giá đóng cửa dùng để tính đã được điều chỉnh theo các đợt tách và thưởng cổ phiếu.
++ Đây là mô tả kỹ thuật về giá đã qua, không phải tín hiệu giao dịch.
++ Hỏi "RSI của FPT" để xem giá trị hiện tại.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1679,6 +2089,53 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
+### stop-loss@2 — Giá cắt lỗ
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:3daf029b4c5945292c6f50b83fc3d073e0c6c0174c770a0c0bd4adf554cffb3b`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/calc/riskReward.js#calculateRiskReward,BOARD_LOT @f7c0ba8
+
+```text
+Giá cắt lỗ (stop loss) là mức giá bạn tự đặt trước để giới hạn khoản lỗ tối đa của một giao dịch: nếu giá đi ngược tới mức đó, bạn chấp nhận lỗ thay vì để khoản lỗ lớn thêm.
+
+Trong Trade Plan của StockSense:
+• Rủi ro mỗi cổ phiếu = giá vào − giá cắt lỗ (gọi là 1R)
+• R:R = lợi nhuận kỳ vọng / rủi ro
+• Khối lượng tối đa = (vốn × % rủi ro bạn chấp nhận) / rủi ro mỗi cổ phiếu, không vượt số cổ phiếu mua được bằng vốn, làm tròn xuống lô 100
+
+Ví dụ: vào 56.000, cắt lỗ 53.000 thì rủi ro 3.000 đ/cp (5,36%). Vốn 100 triệu, chấp nhận rủi ro 1% (1.000.000 đ) thì khối lượng tối đa là 300 cp.
+
+Hệ thống không tự đặt lệnh cắt lỗ; mức này chỉ dùng để tính toán trong kế hoạch bạn tự lập. Hỏi "cắt lỗ của tôi" để xem các mức trong Trade Plan của bạn.
+```
+
+Khác với stop-loss@1:
+
+```diff
+- Giá cắt lỗ là mức giá bạn tự đặt trong Trade Plan để giới hạn khoản lỗ tối đa.
+- Khoảng cách từ giá vào tới giá cắt lỗ là "rủi ro 1R" dùng để tính R:R và khối lượng.
++ Giá cắt lỗ (stop loss) là mức giá bạn tự đặt trước để giới hạn khoản lỗ tối đa của một giao dịch: nếu giá đi ngược tới mức đó, bạn chấp nhận lỗ thay vì để khoản lỗ lớn thêm.
++ Trong Trade Plan của StockSense:
++ • Rủi ro mỗi cổ phiếu = giá vào − giá cắt lỗ (gọi là 1R)
++ • R:R = lợi nhuận kỳ vọng / rủi ro
++ • Khối lượng tối đa = (vốn × % rủi ro bạn chấp nhận) / rủi ro mỗi cổ phiếu, không vượt số cổ phiếu mua được bằng vốn, làm tròn xuống lô 100
++ Ví dụ: vào 56.000, cắt lỗ 53.000 thì rủi ro 3.000 đ/cp (5,36%).
++ Vốn 100 triệu, chấp nhận rủi ro 1% (1.000.000 đ) thì khối lượng tối đa là 300 cp.
++ Hệ thống không tự đặt lệnh cắt lỗ; mức này chỉ dùng để tính toán trong kế hoạch bạn tự lập.
++ Hỏi "cắt lỗ của tôi" để xem các mức trong Trade Plan của bạn.
+```
+
+Câu hỏi chưa rõ:
+- (implementation_definition) Chưa ghi nơi tính trong code.
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
 ## 58. Bước giá
 
 ### tick-size@1 — Bước giá
@@ -1695,6 +2152,46 @@ Câu hỏi chưa rõ:
 - (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
 
 Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### tick-size@2 — Bước giá
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:99d3ba1373ebd4f7a2623cf492dc5f4961e468f902c594076689042dd75fa795`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,referencePrice,priceLimits @f7c0ba8
+
+```text
+Bước giá là khoảng cách nhỏ nhất giữa hai mức giá đặt lệnh liền nhau.
+• HOSE: 10 đ với giá dưới 10.000; 50 đ với giá từ 10.000 đến dưới 50.000; 100 đ với giá từ 50.000
+• HNX và UPCoM: 100 đ
+
+Ví dụ trên HOSE: cổ phiếu giá 56.000 chỉ đặt được 55.900, 56.000, 56.100…; cổ phiếu giá 25.000 đặt được 24.950, 25.000, 25.050…
+
+Giá tham chiếu, giá trần và giá sàn cũng được làm tròn theo bước giá.
+```
+
+Khác với tick-size@1:
+
+```diff
+- Bước giá trên HOSE: 10 đ (giá dưới 10.000), 50 đ (10.000–49.950), 100 đ (từ 50.000).
+- HNX và UPCoM: 100 đ.
++ Bước giá là khoảng cách nhỏ nhất giữa hai mức giá đặt lệnh liền nhau.
++ • HOSE: 10 đ với giá dưới 10.000; 50 đ với giá từ 10.000 đến dưới 50.000; 100 đ với giá từ 50.000
++ • HNX và UPCoM: 100 đ
++ Ví dụ trên HOSE: cổ phiếu giá 56.000 chỉ đặt được 55.900, 56.000, 56.100…; cổ phiếu giá 25.000 đặt được 24.950, 25.000, 25.050…
++ Giá tham chiếu, giá trần và giá sàn cũng được làm tròn theo bước giá.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1751,6 +2248,45 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
+### trading-value@2 — Giá trị giao dịch (GTGD)
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:673d7b8984f1b6fb5332f857e6d90ea69f8a9e3e484782bafc128e7a5a6cad62`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8
+
+```text
+Giá trị giao dịch (GTGD) là tổng số tiền của các lệnh khớp trong phiên, tức tổng của khối lượng khớp × giá khớp.
+
+GTGD đo thanh khoản bằng tiền nên so được giữa các mã có giá khác nhau. StockSense dùng GTGD bình quân 20 phiên để đánh giá thanh khoản của một mã.
+
+Ví dụ: 1.000.000 cổ phiếu khớp với giá bình quân 56.000 đ thì GTGD khoảng 56 tỷ đồng.
+
+GTGD cao cho biết mã thường dễ giao dịch khối lượng lớn hơn; nó không cho biết giá sẽ tăng hay giảm.
+```
+
+Khác với trading-value@1:
+
+```diff
+- Giá trị giao dịch (GTGD) là tổng tiền khớp lệnh trong phiên; GTGD bình quân 20 phiên dùng để đánh giá thanh khoản.
++ Giá trị giao dịch (GTGD) là tổng số tiền của các lệnh khớp trong phiên, tức tổng của khối lượng khớp × giá khớp.
++ GTGD đo thanh khoản bằng tiền nên so được giữa các mã có giá khác nhau.
++ StockSense dùng GTGD bình quân 20 phiên để đánh giá thanh khoản của một mã.
++ Ví dụ: 1.000.000 cổ phiếu khớp với giá bình quân 56.000 đ thì GTGD khoảng 56 tỷ đồng.
++ GTGD cao cho biết mã thường dễ giao dịch khối lượng lớn hơn; nó không cho biết giá sẽ tăng hay giảm.
+```
+
+Câu hỏi chưa rõ:
+- (implementation_definition) Chưa ghi nơi tính trong code.
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
 ## 61. Khối lượng giao dịch
 
 ### volume@1 — Khối lượng giao dịch
@@ -1767,6 +2303,42 @@ Câu hỏi chưa rõ:
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
 Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### volume@2 — Khối lượng giao dịch
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:7a9dfb6e7c359144e45aaf74750732a484c576cf0dc4ed111e643b36143ddf29`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8
+
+```text
+Khối lượng giao dịch là tổng số cổ phiếu được khớp lệnh trong một phiên.
+
+Khối lượng cho biết mức độ sôi động của một mã: khối lượng cao hơn bình thường nghĩa là có nhiều cổ phiếu đổi chủ hơn. Muốn so các mã có giá khác nhau thì xem giá trị giao dịch (tính bằng tiền), vì 1 triệu cổ phiếu giá 10.000 khác hẳn 1 triệu cổ phiếu giá 100.000.
+
+Ví dụ: 1.000.000 cổ phiếu khớp với giá bình quân 56.000 đ tương ứng giá trị giao dịch khoảng 56 tỷ đồng.
+```
+
+Khác với volume@1:
+
+```diff
+- Khối lượng là tổng số cổ phiếu khớp lệnh trong phiên.
++ Khối lượng giao dịch là tổng số cổ phiếu được khớp lệnh trong một phiên.
++ Khối lượng cho biết mức độ sôi động của một mã: khối lượng cao hơn bình thường nghĩa là có nhiều cổ phiếu đổi chủ hơn.
++ Muốn so các mã có giá khác nhau thì xem giá trị giao dịch (tính bằng tiền), vì 1 triệu cổ phiếu giá 10.000 khác hẳn 1 triệu cổ phiếu giá 100.000.
++ Ví dụ: 1.000.000 cổ phiếu khớp với giá bình quân 56.000 đ tương ứng giá trị giao dịch khoảng 56 tỷ đồng.
+```
+
+Câu hỏi chưa rõ:
+- (implementation_definition) Chưa ghi nơi tính trong code.
+- (approval) Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|

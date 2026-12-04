@@ -787,3 +787,11 @@ describe('"của tôi": the user\'s own R:R, stop loss and average cost, explain
     expect(calls).toHaveLength(0);
   });
 });
+
+describe('trading rules named with an exchange are glossary questions', () => {
+  it('"Biên độ HNX bao nhiêu" and "Bước giá HOSE" get the rule, "VN-Index hôm nay" still the market', async () => {
+    expect((await ask('Biên độ HNX bao nhiêu')).intent).toBe('glossary');
+    expect((await ask('Bước giá trên HOSE thế nào')).intent).toBe('glossary');
+    expect((await ask('VN-Index hôm nay thế nào?')).intent).toBe('market');
+  });
+});

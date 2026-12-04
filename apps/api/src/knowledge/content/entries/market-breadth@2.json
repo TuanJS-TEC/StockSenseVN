@@ -1,0 +1,55 @@
+{
+  "id": "market-breadth",
+  "version": 2,
+  "category": "indicator",
+  "title": "Độ rộng thị trường",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "do rong thi truong",
+    "do rong"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Độ rộng thị trường cho biết trong phiên có bao nhiêu mã tăng giá, bao nhiêu mã đứng giá và bao nhiêu mã giảm giá.\n\nNó bổ sung cho các chỉ số như VN-Index: chỉ số có thể tăng nhờ vài mã vốn hóa lớn trong khi phần lớn các mã giảm. Ví dụ VN-Index tăng nhưng có 10 mã tăng, 5 mã đứng giá và 15 mã giảm thì đà tăng không lan rộng.\n\nTrên StockSense, độ rộng được tính trên các mã hệ thống đang theo dõi, không phải toàn bộ sàn.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "implementation_definition",
+      "question": "Chưa ghi nơi tính trong code."
+    },
+    {
+      "field": "approval",
+      "question": "Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "do rong thi truong",
+      "do rong"
+    ],
+    "order": 22
+  }
+}

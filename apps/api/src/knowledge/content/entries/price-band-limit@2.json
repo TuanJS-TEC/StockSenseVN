@@ -1,0 +1,71 @@
+{
+  "id": "price-band-limit",
+  "version": 2,
+  "category": "policy",
+  "title": "Biên độ dao động giá",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "bien do"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Biên độ dao động là mức tăng hoặc giảm tối đa của giá trong một phiên, tính theo % so với giá tham chiếu:\n• HOSE: ±7%\n• HNX: ±10%\n• UPCoM: ±15%\n\nGiá trần = tham chiếu × (1 + biên độ), giá sàn = tham chiếu × (1 − biên độ), làm tròn theo bước giá về phía giá tham chiếu.\n\nVí dụ cùng giá tham chiếu 56.000: HOSE từ 52.100 đến 59.900, HNX từ 50.400 đến 61.600, UPCoM từ 47.600 đến 64.400.\n\nBiên độ chỉ giới hạn mức thay đổi trong một phiên; qua nhiều phiên, giá có thể chạm trần hoặc sàn liên tiếp.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Quy tắc bảng giá trong code",
+      "ref": "packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Quy tắc bảng giá",
+      "ref": "packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,referencePrice,priceLimits",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào."
+    },
+    {
+      "field": "approval",
+      "question": "Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "bien do",
+      "bien do dao dong",
+      "bien do gia"
+    ],
+    "order": 5
+  }
+}

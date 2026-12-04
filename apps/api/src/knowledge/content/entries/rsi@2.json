@@ -1,0 +1,67 @@
+{
+  "id": "rsi",
+  "version": 2,
+  "category": "indicator",
+  "title": "RSI (chỉ báo sức mạnh tương đối)",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "rsi"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "RSI (Relative Strength Index, chỉ số sức mạnh tương đối) đo động lượng của giá: trong 14 phiên gần đây, các phiên tăng mạnh hơn hay các phiên giảm mạnh hơn. RSI nằm trong thang 0–100.\n\nCách StockSense tính (RSI 14 phiên, kiểu Wilder):\n• RS = mức tăng trung bình / mức giảm trung bình của giá đóng cửa\n• RSI = 100 − 100 / (1 + RS)\n\nVí dụ: mức tăng trung bình 1.000 đ, mức giảm trung bình 500 đ thì RS = 2 và RSI = 100 − 100 / 3 ≈ 66,7.\n\nCách đọc thường dùng: trên 70 gọi là vùng quá mua, dưới 30 là vùng quá bán, quanh 50 là cân bằng. RSI có thể ở trên 70 hoặc dưới 30 trong thời gian dài. Giá đóng cửa dùng để tính đã được điều chỉnh theo các đợt tách và thưởng cổ phiếu. Đây là mô tả kỹ thuật về giá đã qua, không phải tín hiệu giao dịch. Hỏi \"RSI của FPT\" để xem giá trị hiện tại.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Chỉ báo kỹ thuật trong code",
+      "ref": "packages/core/src/market/indicators.js#rsi,macd,sma,ema",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Chỉ báo dùng giá đã điều chỉnh",
+      "ref": "apps/api/src/chat/assistant.js#adjusted",
+      "revision": "f7c0ba8",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản 2 (04/12/2026): giải thích dễ hiểu kèm công thức và ví dụ, số liệu ví dụ tính bằng hàm trong packages/core. Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "rsi",
+      "chi so rsi",
+      "suc manh tuong doi"
+    ],
+    "order": 8
+  }
+}
