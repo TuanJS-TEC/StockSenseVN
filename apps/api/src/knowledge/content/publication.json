@@ -424,6 +424,38 @@
       "approved_by": "tuanhm (project owner)",
       "approved_at": "2026-12-04",
       "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "horizon-t2-t5",
+      "version": 2,
+      "content_hash": "sha256:1831b89a9ae1b371c5917af5b675e7fd086bab34f5d1a7b3cf2d31682aa59f95",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-05",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-05: \"duyệt\", in reply to the agent asking to approve the four version 2 drafts (horizon-t2-t5, trade-plan, journal, watchlist) shown verbatim. volatility-level@2 not included. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "trade-plan",
+      "version": 2,
+      "content_hash": "sha256:ebfc5f1462405cd375130b67f427453b222108ecfc7b3a225fb15fbe54b14857",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-05",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-05: \"duyệt\", in reply to the agent asking to approve the four version 2 drafts (horizon-t2-t5, trade-plan, journal, watchlist) shown verbatim. volatility-level@2 not included. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "journal",
+      "version": 2,
+      "content_hash": "sha256:27fc4a40832be184d4f376ba46c52c2adc40b25a32756e749ea769549965fdbd",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-05",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-05: \"duyệt\", in reply to the agent asking to approve the four version 2 drafts (horizon-t2-t5, trade-plan, journal, watchlist) shown verbatim. volatility-level@2 not included. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "watchlist",
+      "version": 2,
+      "content_hash": "sha256:9a718af7eeb125e7687ae9880717961605f8bd35f6e1260928c4b898a2bf9e10",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-05",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-05: \"duyệt\", in reply to the agent asking to approve the four version 2 drafts (horizon-t2-t5, trade-plan, journal, watchlist) shown verbatim. volatility-level@2 not included. Recorded by the agent on that written instruction."
     }
   ],
   "approval_claims": [
@@ -471,44 +503,12 @@
       "note": "served by the legacy policy only; approval claim unverified (see approval_claims)"
     },
     {
-      "id": "horizon-t2-t5",
-      "version": 1,
-      "content_hash": "sha256:174a783f68de2ea5f0bd2ee92ad8172536bc26a30cef21909954d71d0ceaf83e",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "journal",
-      "version": 1,
-      "content_hash": "sha256:70ec4af35d194cb5dceb9e7159e0835b7422f89199c9e62858ae9010151ec2ae",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
       "id": "no-direction-glossary",
       "version": 1,
       "content_hash": "sha256:30e14fbf1c1ff8cd5645d32e5562a0351f729c38a8852dad72e46b233f70861e",
       "basis": "approval",
       "published_at": "2026-12-04",
       "note": "approved per the agent proposal in review packet §1–§5"
-    },
-    {
-      "id": "trade-plan",
-      "version": 1,
-      "content_hash": "sha256:ef9549fc888367ce4a6e2f492fd3752ad54deeeb70cac58397f0980a2e8b52ef",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "watchlist",
-      "version": 1,
-      "content_hash": "sha256:dc9d832083345a6a6640c673443091b06af550f0e3d4710c50aee5e197394aac",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
     },
     {
       "id": "company-acb",
@@ -901,6 +901,38 @@
       "basis": "approval",
       "published_at": "2026-12-04",
       "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "horizon-t2-t5",
+      "version": 2,
+      "content_hash": "sha256:1831b89a9ae1b371c5917af5b675e7fd086bab34f5d1a7b3cf2d31682aa59f95",
+      "basis": "approval",
+      "published_at": "2026-12-05",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-05)"
+    },
+    {
+      "id": "trade-plan",
+      "version": 2,
+      "content_hash": "sha256:ebfc5f1462405cd375130b67f427453b222108ecfc7b3a225fb15fbe54b14857",
+      "basis": "approval",
+      "published_at": "2026-12-05",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-05)"
+    },
+    {
+      "id": "journal",
+      "version": 2,
+      "content_hash": "sha256:27fc4a40832be184d4f376ba46c52c2adc40b25a32756e749ea769549965fdbd",
+      "basis": "approval",
+      "published_at": "2026-12-05",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-05)"
+    },
+    {
+      "id": "watchlist",
+      "version": 2,
+      "content_hash": "sha256:9a718af7eeb125e7687ae9880717961605f8bd35f6e1260928c4b898a2bf9e10",
+      "basis": "approval",
+      "published_at": "2026-12-05",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-05)"
     }
   ],
   "revoked": []

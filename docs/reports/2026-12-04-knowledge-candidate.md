@@ -205,6 +205,10 @@ Portfolio. Chủ dự án duyệt "các bản 2": 16 mục (15 bài trên và `s
 Còn chưa duyệt: T+2/T+5, Trade Plan, Journal, Watchlist (bản 1) và các mục chưa từng phục vụ (ví dụ `news-pulse`). Chat phục vụ
 53 mục.
 
+**Cập nhật 2026-12-05:** chủ dự án duyệt bản 2 của T+2/T+5, Trade Plan, Journal, Watchlist. Mọi thuật ngữ trước đây phục vụ ở
+tuyến cũ giờ đều có bản 2 đã duyệt, nên deploy không còn làm mất câu trả lời thuật ngữ nào. Chat phục vụ 57 mục. Chưa duyệt:
+`volatility-level@2` (câu hỏi mở) và các mục chưa từng phục vụ (nhịp tin, RS20, đèn thanh khoản, mức 20/50/80, nguồn dữ liệu…).
+
 **NO-GO cho production ở trạng thái hiện tại.** Candidate đạt các tiêu chí kỹ thuật trong phạm vi test, nhưng thiếu các điều kiện
 không phụ thuộc code:
 

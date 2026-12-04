@@ -1311,7 +1311,7 @@ Câu hỏi chưa rõ:
 
 ### horizon-t2-t5@1 — Kỳ hạn T+2 và T+5
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:174a783f68de2ea5f0bd2ee92ad8172536bc26a30cef21909954d71d0ceaf83e`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:174a783f68de2ea5f0bd2ee92ad8172536bc26a30cef21909954d71d0ceaf83e`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/calendar.js#addTradingSessions @89fdfe3
 
 ```text
@@ -1321,7 +1321,7 @@ T+2 và T+5 là hai kỳ hạn dự báo: 2 và 5 phiên giao dịch sau ngày d
 Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1332,7 +1332,7 @@ Câu hỏi chưa rõ:
 
 ### horizon-t2-t5@2 — Kỳ hạn T+2 và T+5
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:1831b89a9ae1b371c5917af5b675e7fd086bab34f5d1a7b3cf2d31682aa59f95`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:1831b89a9ae1b371c5917af5b675e7fd086bab34f5d1a7b3cf2d31682aa59f95`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @65012d2; packages/core/src/market/calendar.js#addTradingSessions @65012d2; packages/core/src/market/calendar.js#addTradingDays @65012d2; packages/core/src/market/settlement.js#DEFAULT_SETTLEMENT_DAYS @65012d2
 
 ```text
@@ -1398,7 +1398,7 @@ Câu hỏi chưa rõ:
 
 ### journal@1 — Journal (nhật ký)
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:70ec4af35d194cb5dceb9e7159e0835b7422f89199c9e62858ae9010151ec2ae`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:70ec4af35d194cb5dceb9e7159e0835b7422f89199c9e62858ae9010151ec2ae`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -1409,7 +1409,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1420,7 +1420,7 @@ Câu hỏi chưa rõ:
 
 ### journal@2 — Journal (nhật ký)
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:27fc4a40832be184d4f376ba46c52c2adc40b25a32756e749ea769549965fdbd`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:27fc4a40832be184d4f376ba46c52c2adc40b25a32756e749ea769549965fdbd`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @65012d2; apps/api/src/journal/repository.js#list,create,stats,periodStats @65012d2; apps/api/src/plans/repository.js#close @65012d2
 
 ```text
@@ -2288,7 +2288,7 @@ Câu hỏi chưa rõ:
 
 ### trade-plan@1 — Trade Plan
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:ef9549fc888367ce4a6e2f492fd3752ad54deeeb70cac58397f0980a2e8b52ef`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:ef9549fc888367ce4a6e2f492fd3752ad54deeeb70cac58397f0980a2e8b52ef`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -2299,7 +2299,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -2310,7 +2310,7 @@ Câu hỏi chưa rõ:
 
 ### trade-plan@2 — Trade Plan
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:ebfc5f1462405cd375130b67f427453b222108ecfc7b3a225fb15fbe54b14857`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:ebfc5f1462405cd375130b67f427453b222108ecfc7b3a225fb15fbe54b14857`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @65012d2; apps/api/src/plans/repository.js#TRANSITIONS,CLOSE_REASONS,close @65012d2; apps/worker/src/jobs/price-alerts.js @65012d2; packages/core/src/calc/riskReward.js#calculateRiskReward @65012d2
 
 ```text
@@ -2484,7 +2484,7 @@ Câu hỏi chưa rõ:
 
 ### watchlist@1 — Watchlist
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:dc9d832083345a6a6640c673443091b06af550f0e3d4710c50aee5e197394aac`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:dc9d832083345a6a6640c673443091b06af550f0e3d4710c50aee5e197394aac`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -2495,7 +2495,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -2506,7 +2506,7 @@ Câu hỏi chưa rõ:
 
 ### watchlist@2 — Watchlist
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:9a718af7eeb125e7687ae9880717961605f8bd35f6e1260928c4b898a2bf9e10`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:9a718af7eeb125e7687ae9880717961605f8bd35f6e1260928c4b898a2bf9e10`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @65012d2; apps/api/src/watchlist/repository.js#add @65012d2; apps/worker/src/jobs/price-alerts.js @65012d2; db/migrations/005_watchlist_alerts.sql @65012d2
 
 ```text

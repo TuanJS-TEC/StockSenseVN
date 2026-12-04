@@ -39,19 +39,21 @@ function unpublish(ids, content = clone()) {
 const BEFORE_FAQ_APPROVALS = unpublish(FAQ_APPROVED);
 // Version 2 of the glossary the owner approved on 2026-12-04 ("duyệt các bản 2"); volatility-level@2 was left out.
 const GLOSSARY_V2_APPROVED = ['risk-reward', 'stop-loss', 'reference-price', 'ceiling-price', 'floor-price', 'price-band-limit', 'tick-size', 'board-lot',
-  'rsi', 'macd', 'moving-average', 'volume', 'trading-value', 'average-cost', 'market-breadth', 'screener'];
+  'rsi', 'macd', 'moving-average', 'volume', 'trading-value', 'average-cost', 'market-breadth', 'screener',
+  // approved 2026-12-05 ("duyệt")
+  'horizon-t2-t5', 'trade-plan', 'journal', 'watchlist'];
 const NOW = Date.parse('2026-12-04T03:00:00Z');
 
 describe('the store as committed', () => {
   it('validates: schemas, hashes, claims and publication', () => {
     expect(validateStore(CONTENT).errors).toEqual([]);
   });
-  it('holds the owner approvals of 2026-12-04 (26 company profiles, 11 texts of §1–§5, 16 glossary version 2); volatility-level@1 stays an unverified claim', () => {
+  it('holds the owner approvals of 2026-12-04 (26 company profiles, 11 texts of §1–§5, 20 glossary version 2); volatility-level@1 stays an unverified claim', () => {
     const approved = CONTENT.publication.approvals.map((a) => a.id);
     expect(approved.filter((id) => !id.startsWith('company-')).sort()).toEqual([...FAQ_APPROVED, ...GLOSSARY_V2_APPROVED].sort());
-    expect(approved).toHaveLength(26 + 11 + 16);
+    expect(approved).toHaveLength(26 + 11 + 20);
     expect(CONTENT.publication.approval_claims.map((c) => `${c.id}@${c.version}:${c.status}`)).toEqual(['volatility-level@1:unverified']);
-    expect(servedView(CONTENT).served.size).toBe(53);
+    expect(servedView(CONTENT).served.size).toBe(57);
     expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(58);
   });
   it('passes the output filter, every text', () => {
@@ -64,8 +66,14 @@ describe('the store as committed', () => {
         'no-direction@1:tuanhm (project owner):approved', 'volatility-level@1:owner:unverified']);
     const glossary = legacyGlossary();
     expect(glossary).toHaveLength(23);
-    // Not approved yet: T+2/T+5, Trade Plan, Journal, Watchlist (version 1, live before the store).
-    expect(glossary.map(([keys, , approved]) => !approved && keys[0]).filter(Boolean)).toEqual(['t+2', 'trade plan', 'journal', 'watchlist']);
+    // Every glossary text now carries an owner approval (version 2, 2026-12-04/05).
+    expect(glossary.every(([, , approved]) => approved)).toBe(true);
+    // A text live before the store without an approval (legacy_live) is flagged unapproved: the glossary route withholds it.
+    const before = clone();
+    before.publication.approvals = before.publication.approvals.filter((a) => a.id !== 'watchlist');
+    before.publication.published = before.publication.published.filter((p) => p.id !== 'watchlist')
+      .concat({ id: 'watchlist', version: 1, content_hash: contentHash(find(before, 'watchlist@1')), basis: 'legacy_live', published_at: '2026-11-28' });
+    expect(legacyGlossary(before).find(([keys]) => keys.includes('watchlist'))[2]).toBe(false);
     expect(glossary[14][1]).not.toContain('khoảng 8 trên 10 lần'); // v2 replaced v1 (D1), also for the rollback
   });
 });
@@ -211,7 +219,7 @@ describe('chat with the knowledge store', () => {
 
   it('approved_only: unapproved glossary, FAQ and draft texts are not served, the answer says so', async () => {
     const live = createChatAssistant({ market, knowledgeContent: BEFORE_FAQ_APPROVALS, now: () => NOW });
-    for (const question of ['Watchlist là gì', 'Journal là gì', 'Trade Plan là gì', 'tin đột biến là gì']) {
+    for (const question of ['tin đột biến là gì', 'RS20 là gì', 'đèn thanh khoản là gì', 'nguồn dữ liệu của StockSense là gì']) {
       const reply = await live.answer({ user, question });
       expect(reply.content).toBe('Hệ thống chưa có nội dung đã duyệt cho câu hỏi này.');
       expect(reply.items).toMatchObject([{ status: 'missing', reasonCode: 'not_approved' }]);
@@ -380,7 +388,7 @@ describe('planner guards against plans seen from Bonsai on staging (2026-12-04, 
     expect(reply.items.map((i) => `${i.intent}:${i.symbol ?? ''}:${i.horizon ?? ''}`)).toContain('forecast:FPT:t2');
   });
   it('G2: a FAQ topic the question does not name is not served', async () => {
-    for (const q of ['Watchlist là gì', 'Journal là gì', 'tin đột biến là gì']) {
+    for (const q of ['tin đột biến là gì', 'RS20 là gì', 'đèn thanh khoản là gì']) {
       const reply = await run(q, plan(['faq', null, null, 'band-80']));
       expect(reply.citations.map((c) => c.ref)).not.toContain('faq:band-80@1');
       expect(reply.items.some((i) => i.reasonCode === 'not_approved' || i.reasonCode === 'ungrounded_topic')).toBe(true);
