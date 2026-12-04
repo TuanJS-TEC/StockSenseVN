@@ -35,7 +35,7 @@ Không đưa vào hồ sơ: giá, vốn hóa, P/E, doanh thu, lợi nhuận, c�
 
 ## Trạng thái (2026-12-04)
 
-17/23 hồ sơ nháp `company-<mã>@1` đã soạn từ báo cáo thường niên 2025; 6 mã chưa có nguồn. Chi tiết:
+26 hồ sơ nháp `company-<mã>@1` (25/30 mã VN30 kỳ 7/2026 và PLX) đã soạn từ báo cáo thường niên 2025 hoặc 2024; 5 mã chưa có nguồn. Chi tiết:
 `docs/reports/2026-12-04-company-profiles.md`.
 
 ## Việc còn lại (bản đầu)

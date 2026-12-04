@@ -1,0 +1,87 @@
+{
+  "id": "company-acb",
+  "version": 1,
+  "category": "company",
+  "title": "Ngân hàng thương mại cổ phần Á Châu",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "Ngân hàng thương mại cổ phần Á Châu",
+    "công ty Ngân hàng Á Châu",
+    "hồ sơ Ngân hàng Á Châu",
+    "giới thiệu Ngân hàng Á Châu",
+    "Ngân hàng Á Châu là công ty gì",
+    "Ngân hàng Á Châu kinh doanh gì"
+  ],
+  "example_questions": [
+    "ACB là công ty gì?",
+    "ACB thành lập năm nào?",
+    "ACB niêm yết khi nào?",
+    "ACB kinh doanh lĩnh vực gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Thông tin theo Báo cáo thường niên 2024; có thể đã thay đổi.",
+    "Chỉ gồm thông tin ít thay đổi; không có số liệu tài chính, ban lãnh đạo hay cổ đông."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Ngân hàng thương mại cổ phần Á Châu (mã ACB). Thành lập: 24/4/1993 (giấy phép thành lập); hoạt động từ 04/6/1993. Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 09/12/2020 (chuyển từ HNX, nơi cổ phiếu giao dịch từ 21/11/2006). Theo Báo cáo thường niên 2024 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2024 của ACB — tên pháp lý",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2024/BCTN/VN/ACB_Baocaothuongnien_2024.pdf",
+      "revision": "Báo cáo thường niên 2024",
+      "section": "trang PDF 9: “Tên đầy đủ bằng tiếng Việt: Ngân hàng thương mại cổ phần Á Châu”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2024 của ACB — thành lập",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2024/BCTN/VN/ACB_Baocaothuongnien_2024.pdf",
+      "revision": "Báo cáo thường niên 2024",
+      "section": "trang PDF 9: “ACB được thành lập theo Giấy phép số 0032/NH-GP do NHNNVN cấp ngày 24/4/1993, … Ngày 04/6/1993, ACB chính thức đi vào hoạt động.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2024 của ACB — thời điểm niêm yết",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2024/BCTN/VN/ACB_Baocaothuongnien_2024.pdf",
+      "revision": "Báo cáo thường niên 2024",
+      "section": "trang PDF 10: “ACB niêm yết tại Trung tâm Giao dịch Chứng khoán Hà Nội, sau là HNX, … Cổ phiếu ACB bắt đầu giao dịch trên HNX vào ngày 21/11/2006. ACB chuyển niêm yết cổ phiếu sang HOSE theo Quyết định số 753/QĐ-SGDHCM ngày 20/11/2020. Cổ phiếu ACB bắt đầu giao dịch trên HOSE vào ngày 09/12/2020.”",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2024-12-31",
+  "review_after": "2027-06-30",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04)."
+    },
+    {
+      "field": "effective_from",
+      "question": "Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2024)."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu."
+    },
+    {
+      "field": "answer_short",
+      "question": "PDF không có lớp văn bản dùng được; trích dẫn lấy qua OCR và đã đối chiếu bằng ảnh trang."
+    },
+    {
+      "field": "answer_short",
+      "question": "Mục 'Ngành nghề kinh doanh' của báo cáo thường niên 2024 chỉ dẫn sang thuyết minh 'Thành lập và hoạt động' của Báo cáo tài chính hợp nhất 2024, không có trong tài liệu này; chưa ghi lĩnh vực."
+    }
+  ]
+}

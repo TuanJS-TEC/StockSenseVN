@@ -1,0 +1,91 @@
+{
+  "id": "company-mch",
+  "version": 1,
+  "category": "company",
+  "title": "Công ty Cổ phần Hàng tiêu dùng Masan",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "Công ty Cổ phần Hàng tiêu dùng Masan",
+    "công ty Masan Consumer",
+    "hồ sơ Masan Consumer",
+    "giới thiệu Masan Consumer",
+    "Masan Consumer là công ty gì",
+    "Masan Consumer kinh doanh gì"
+  ],
+  "example_questions": [
+    "MCH là công ty gì?",
+    "MCH thành lập năm nào?",
+    "MCH niêm yết khi nào?",
+    "MCH kinh doanh lĩnh vực gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Thông tin theo Báo cáo thường niên 2025; có thể đã thay đổi.",
+    "Chỉ gồm thông tin ít thay đổi; không có số liệu tài chính, ban lãnh đạo hay cổ đông."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Công ty Cổ phần Hàng tiêu dùng Masan (mã MCH). Thành lập: 2000 (thành lập dưới hình thức công ty cổ phần). Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 25/12/2025. Lĩnh vực: mua bán thực phẩm; đồ uống không cồn, nước khoáng; sản phẩm chăm sóc cá nhân và gia đình. Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MCH — tên pháp lý",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MCH_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 100: “Tên công ty (đầy đủ): CÔNG TY CỔ PHẦN HÀNG TIÊU DÙNG MASAN”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MCH — thành lập",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MCH_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 63: “CTCP Hàng tiêu dùng Masan được thành lập và hoạt động dưới hình thức công ty cổ phần từ năm 2000, được đăng ký giao dịch UPCoM từ năm 2017 và được niêm yết trên HOSE từ 25/12/2025.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MCH — thời điểm niêm yết",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MCH_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 63: “CTCP Hàng tiêu dùng Masan được thành lập và hoạt động dưới hình thức công ty cổ phần từ năm 2000, được đăng ký giao dịch UPCoM từ năm 2017 và được niêm yết trên HOSE từ 25/12/2025.”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của MCH — lĩnh vực kinh doanh",
+      "ref": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MCH_Baocaothuongnien_2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 71: “Các hoạt động chính của Công ty là mua bán thực phẩm; mua bán đồ uống không cồn, nước khoáng; mua bán sản phẩm chăm sóc cá nhân và gia đình”",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2025-12-31",
+  "review_after": "2027-06-30",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04)."
+    },
+    {
+      "field": "effective_from",
+      "question": "Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025)."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là bản PDF báo cáo thường niên do Vietstock lưu, không tải từ trang của công ty; cần đối chiếu với bản trên trang quan hệ nhà đầu tư nếu chủ dự án yêu cầu."
+    },
+    {
+      "field": "answer_short",
+      "question": "Nội dung tham khảo (nguồn tổng hợp, chưa kiểm) ghi thành lập 20/06/1996; báo cáo thường niên 2025 ghi thành lập dưới hình thức công ty cổ phần từ năm 2000 (GCN ĐKDN cấp ngày 31/5/2000). Chưa rõ 1996 là mốc của pháp nhân nào."
+    }
+  ]
+}

@@ -374,6 +374,8 @@ export function createChatAssistant(deps) {
     let outcome;
     if (has(/\b(ban (la ai|lam duoc gi|co the lam gi|giup duoc gi)|huong dan|tro giup|help)\b/)
       || (!found.length && !named.unknown.length && !asksDefinition && has(CAPABILITY))) outcome = result('help', HELP);
+    // Profile questions also cover symbols the board does not track (MCH, TCX…): the profile store is not the board.
+    else if (COMPANY.test(norm) && (found.length || named.unknown.length)) outcome = await companyReply([...found, ...named.unknown].slice(0, MAX_SYMBOLS), result, requestId);
     else if (named.unknown.length && !found.length) outcome = unknownSymbol(named.unknown[0]);
     else if (PERSONAL.portfolio(norm)) outcome = await portfolio(user, result);
     else if (PERSONAL.plans(norm)) outcome = await planList(user, result);
@@ -383,7 +385,6 @@ export function createChatAssistant(deps) {
     else if (has(WHY) && has(BAND_WORDS) && !faq) outcome = result('forecast_reason', WIDE_BAND);
     else if (why && found.length) outcome = unanswered(await explain(found[0], norm, result));
     else if (why && page) outcome = await forPage((symbol) => explain(symbol, norm, result));
-    else if (found.length && COMPANY.test(norm)) outcome = await companyReply(found.slice(0, MAX_SYMBOLS), result, requestId);
     else if (found.length) {
       outcome = (await symbolKnowledge({ text, norm, found, unknown: named.unknown, faq, result, requestId }))
         ?? await clauseReply({ found, unknown: named.unknown, norm, faq }, result);

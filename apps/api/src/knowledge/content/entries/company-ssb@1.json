@@ -1,0 +1,87 @@
+{
+  "id": "company-ssb",
+  "version": 1,
+  "category": "company",
+  "title": "Ngân hàng Thương mại Cổ phần Đông Nam Á",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "Ngân hàng Thương mại Cổ phần Đông Nam Á",
+    "công ty SeABank",
+    "hồ sơ SeABank",
+    "giới thiệu SeABank",
+    "SeABank là công ty gì",
+    "SeABank kinh doanh gì"
+  ],
+  "example_questions": [
+    "SSB là công ty gì?",
+    "SSB thành lập năm nào?",
+    "SSB niêm yết khi nào?",
+    "SSB kinh doanh lĩnh vực gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Thông tin theo Báo cáo thường niên 2025; có thể đã thay đổi.",
+    "Chỉ gồm thông tin ít thay đổi; không có số liệu tài chính, ban lãnh đạo hay cổ đông."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Ngân hàng Thương mại Cổ phần Đông Nam Á (mã SSB). Thành lập: 24/3/1994 (tiền thân: Ngân hàng TMCP Hải Phòng). Niêm yết trên Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE): 2021. Lĩnh vực: nhận tiền gửi, phát hành chứng chỉ tiền gửi, cấp tín dụng (cho vay, chiết khấu, bảo lãnh, thẻ tín dụng, bao thanh toán, thư tín dụng). Theo Báo cáo thường niên 2025 của công ty; thông tin có thể đã thay đổi sau thời điểm đó. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của SSB — tên pháp lý",
+      "ref": "https://cloud-cdn.seabank.com.vn/seabank-web/SB-BCTN-2025-view-upnew.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 13: “Tên giao dịch: Ngân hàng Thương mại Cổ phần Đông Nam Á”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của SSB — thành lập",
+      "ref": "https://cloud-cdn.seabank.com.vn/seabank-web/SB-BCTN-2025-view-upnew.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 14: “1994 — Ngân hàng Thương mại Cổ phần (TMCP) Hải Phòng - tiền thân của SeABank được thành lập tại Hải Phòng ngày 24/3/1994”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của SSB — thời điểm niêm yết",
+      "ref": "https://cloud-cdn.seabank.com.vn/seabank-web/SB-BCTN-2025-view-upnew.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 14: “2021 — Niêm yết 1,2 tỷ cổ phiếu SSB trên HOSE”",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của SSB — lĩnh vực kinh doanh",
+      "ref": "https://cloud-cdn.seabank.com.vn/seabank-web/SB-BCTN-2025-view-upnew.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 15: “Ngành nghề kinh doanh: 1 Nhận tiền gửi không kỳ hạn, tiền gửi có kỳ hạn, tiền gửi tiết kiệm và các loại tiền gửi khác. 2 Phát hành chứng chỉ tiền gửi. 3 Cấp tín dụng dưới các hình thức sau đây: Cho vay; Chiết khấu, tái chiết khấu; Bảo lãnh ngân hàng; Phát hành thẻ tín dụng; …”",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2025-12-31",
+  "review_after": "2027-06-30",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa đối chiếu với trang công bố của HOSE: trang HOSE dựng bằng JavaScript và API không công khai nên agent không đọc được (2026-12-04)."
+    },
+    {
+      "field": "effective_from",
+      "question": "Chưa ghi ngày công bố chính xác của báo cáo; effective_from đặt theo kỳ báo cáo (31/12/2025)."
+    },
+    {
+      "field": "answer_short",
+      "question": "Báo cáo chỉ ghi tháng hoặc năm (không có ngày cụ thể) cho một số mốc."
+    }
+  ]
+}

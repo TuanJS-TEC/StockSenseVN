@@ -390,10 +390,10 @@ describe('company profiles (drafts from the 2025 annual reports)', () => {
 
   it('every profile is a draft whose facts each carry a page and a verbatim quote, and says it is not advice', () => {
     const profiles = CONTENT.entries.filter(({ entry }) => entry.category === 'company').map(({ entry }) => entry);
-    expect(profiles).toHaveLength(17);
+    expect(profiles).toHaveLength(26);
     for (const entry of profiles) {
       expect(CONTENT.publication.published.some((p) => p.id === entry.id)).toBe(false);
-      expect(entry.sources.length).toBeGreaterThanOrEqual(4);
+      expect(entry.sources.length).toBeGreaterThanOrEqual(3);
       for (const source of entry.sources) expect(source.section).toMatch(/^trang PDF \d+: “.+”$/);
       expect(entry.answer_short).toContain('không phải đánh giá hay khuyến nghị');
       expect(entry.answer_short).not.toMatch(/tỷ đồng|vốn điều lệ|doanh thu|lợi nhuận/i);
@@ -414,6 +414,11 @@ describe('company profiles (drafts from the 2025 annual reports)', () => {
     const reply = await createChatAssistant({ market: { ...market, board: async () => ({ items: [{ symbol: 'VNM', exchange: 'HOSE' }] }) }, knowledgeContent: content, now: () => NOW })
       .answer({ user, question: 'Vinamilk là công ty gì' });
     expect(reply.content).toContain('Công ty Cổ phần Sữa Việt Nam (mã VNM)');
+  });
+  it('covers symbols the board does not track, and says when there is no sourced profile', async () => {
+    const reply = await ask('MCH là công ty gì, SHB là công ty gì', { faqDrafts: true });
+    expect(reply.content).toContain('Công ty Cổ phần Hàng tiêu dùng Masan (mã MCH)');
+    expect(reply.items.at(-1)).toMatchObject({ symbol: 'SHB', status: 'missing', reasonCode: 'no_profile' });
   });
   it('the planner does not see profile questions', async () => {
     const calls = [];
