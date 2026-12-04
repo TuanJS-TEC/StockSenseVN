@@ -121,7 +121,21 @@ const plannerModel = process.env.LMSTUDIO_MODEL || 'prism-ml/bonsai-27b';
 const planner = plannerMode === 'off' ? null : { mode: plannerMode, model: plannerModel,
   client: createPlannerClient({ baseUrl: process.env.LMSTUDIO_URL || 'http://127.0.0.1:1883', model: plannerModel, apiKey: process.env.LMSTUDIO_API_KEY || null,
     budgetMs: Number(process.env.CHAT_LLM_BUDGET_MS) || 6000 }) };
+// Evidence route (spec 2026-12-04-chat-evidence-first-design): CHAT_EVIDENCE=on sends price and forecast questions through
+// bundle → draft → checks → renderer. CHAT_WRITER=primary lets Bonsai phrase the draft; that sends market query results to
+// the model (a change to spec 2026-11-30 §5–6), so outside a _staging database it also needs CHAT_WRITER_LIVE=1.
+const evidenceMode = process.env.CHAT_EVIDENCE || 'off';
+const writerMode = process.env.CHAT_WRITER || 'off';
+if (!['off', 'on'].includes(evidenceMode)) throw new Error(`CHAT_EVIDENCE must be off or on (got ${evidenceMode})`);
+if (!['off', 'primary'].includes(writerMode)) throw new Error(`CHAT_WRITER must be off or primary (got ${writerMode})`);
+if (evidenceMode === 'on' && plannerMode !== 'primary') throw new Error('CHAT_EVIDENCE=on needs CHAT_PLANNER=primary.');
+if (writerMode === 'primary' && evidenceMode !== 'on') throw new Error('CHAT_WRITER=primary needs CHAT_EVIDENCE=on.');
+if (writerMode === 'primary' && process.env.CHAT_WRITER_LIVE !== '1'
+  && !(process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname.endsWith('_staging'))) {
+  throw new Error('CHAT_WRITER=primary outside a _staging database needs CHAT_WRITER_LIVE=1: market query results go to LM Studio.');
+}
 const chatAssistant = createChatAssistant({ market: chatMarket, portfolios, plans, journal, watchlist: personalMarketTools, faqDrafts: process.env.CHAT_FAQ_DRAFTS === 'on',
+  evidence: evidenceMode === 'on' ? { writer: writerMode } : null,
   adapterTimeoutMs: Number(process.env.CHAT_ADAPTER_TIMEOUT_MS) || 2000, planner, plannerLog: (entry) => app.log.info({ chatPlanner: entry }, 'chat planner') });
 const notificationPreferences = databaseEnabled ? createNotificationPreferencesRepository(pool) : null;
 const notificationChannels = databaseEnabled ? createNotificationChannelsRepository(pool) : null;

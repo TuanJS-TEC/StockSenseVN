@@ -10,15 +10,16 @@ function harness({ admit = { kind: 'admitted', admissionId: 'a1' }, answer, save
     assertSession: async () => { calls.push('assertSession'); },
     getAnswer: async (userId, id) => { calls.push(`getAnswer:${id}`); return { id, content: 'stored' }; },
     addExchange: async () => { calls.push('save'); if (save) throw save; return { message: { id: 'm1', content: 'new' } }; },
+    lastSymbols: async (userId, sessionId) => { calls.push(`lastSymbols:${userId}:${sessionId}`); return ['FPT', 'HPG']; },
   };
   const quota = {
     admit: async (input) => { calls.push(`admit:${input.clientMessageId}`); return admit; },
     complete: async (id, messageId) => { calls.push(`complete:${id}:${messageId}`); },
     refund: async (id) => { calls.push(`refund:${id}`); },
   };
-  const assistant = { answer: async () => { calls.push('answer'); if (answer) throw answer; return { content: 'a', items: [], overallStatus: 'complete' }; } };
+  const assistant = { answer: async (input) => { calls.push('answer'); assistant.input = input; if (answer) throw answer; return { content: 'a', items: [], overallStatus: 'complete' }; } };
   const run = (body = { content: 'Giá FPT', clientMessageId: CLIENT }) => handleChatMessage({ chat, quota, assistant, user: { id: 'u1' }, sessionId: SESSION, body, now: 0, requestId: 'r1', elapsed: () => 5 });
-  return { calls, run };
+  return { calls, run, assistant };
 }
 
 describe('handleChatMessage: validate, own session, admit, answer, save, complete', () => {
@@ -57,5 +58,15 @@ describe('handleChatMessage: validate, own session, admit, answer, save, complet
       expect(calls.filter((call) => call.startsWith('refund'))).toEqual(['refund:a1']);
       expect(calls.some((call) => call.startsWith('complete'))).toBe(false);
     }
+  });
+});
+
+describe('handleChatMessage: the previous answer for references', () => {
+  it('send passes previousSymbols, read only when the assistant asks, for this user and session', async () => {
+    const { calls, run, assistant } = harness();
+    await run();
+    expect(calls).not.toContain(`lastSymbols:u1:${SESSION}`);
+    expect(await assistant.input.previousSymbols()).toEqual(['FPT', 'HPG']);
+    expect(calls).toContain(`lastSymbols:u1:${SESSION}`);
   });
 });

@@ -64,6 +64,13 @@ export function createChatRepository(pool) {
         client.release();
       }
     },
+    // Symbols of the session's newest answer, in the order its parts were stored (spec 2026-12-04 §3.2: "mã thứ hai lúc nãy").
+    async lastSymbols(userId, sessionId) {
+      const { rows } = await pool.query(`SELECT p.symbol FROM chat_message_parts p
+        WHERE p.message_id = (SELECT id FROM chat_messages WHERE session_id=$1 AND user_id=$2 AND role='assistant' AND ${KEPT}
+          ORDER BY created_at DESC, id DESC LIMIT 1) AND p.symbol IS NOT NULL ORDER BY p.position`, [sessionId, userId]);
+      return [...new Set(rows.map((row) => row.symbol))];
+    },
     // The stored answer of an earlier send, for a resent clientMessageId; null once deleted or past the 90-day TTL.
     async getAnswer(userId, messageId) {
       const { rows } = await pool.query(`SELECT m.id::text, m.role, m.content, m.status, m.citations, m.created_at, m.request_id,

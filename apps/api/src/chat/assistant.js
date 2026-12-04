@@ -15,7 +15,11 @@ import { newsLink } from './news-links.js';
 import { NOT_SYMBOL_DATA, splitClauses } from './clauses.js';
 import { withBudget } from './budget.js';
 import { DIRECTION_NOTE, NO_DATA, normalize } from './texts.js';
-import { PLAN_VERSION, PROMPT_VERSION, validateQueryPlan } from './planner/plan.js';
+import { PLAN_VERSION, PROMPT_VERSION, PROMPT_VERSION_REFS, validateQueryPlan } from './planner/plan.js';
+import { buildBundle } from './evidence/bundle.js';
+import { composeDraft, validateDraft } from './evidence/draft.js';
+import { renderAnswer, unsourcedLiterals } from './evidence/render.js';
+import { WRITER_VERSION, writeDraft } from './evidence/writer.js';
 import { FAQ } from './faq.js';
 import { defaultRange } from '../market/nlp-news.js';
 
@@ -138,6 +142,12 @@ const isPersonal = (norm) => Object.values(PERSONAL).some((test) => test(norm));
 const PLAN_DATA = new Set(['forecast', 'price', 'news', 'indicator']);
 const usefulPlan = (items) => items.some((item) => (PLAN_DATA.has(item.intent) && item.symbol) || ['faq', 'forecast_explanation', 'help'].includes(item.intent)
   || (item.intent === 'clarify' && item.symbol));
+// Plans the evidence route answers: only prices and forecast bands of at most MAX_SYMBOLS symbols, and references it could
+// not resolve. Comparisons stay on the template route for now.
+const EVIDENCE_INTENTS = new Set(['price', 'forecast']);
+const evidenceRoute = (items, norm) => !/\bso sanh\b/.test(norm)
+  && items.every((item) => (EVIDENCE_INTENTS.has(item.intent) && item.symbol) || (item.intent === 'clarify' && item.reasonCode === 'unresolved_reference'))
+  && new Set(items.map((item) => item.symbol).filter(Boolean)).size <= MAX_SYMBOLS;
 const EXPLAIN_WIDTH = 'Độ rộng dải cho biết khoảng giá mô hình ước lượng cho kỳ hạn đó: dải rộng hơn nghĩa là giá có thể đi xa hơn, không cho biết chiều tăng hay giảm.';
 const EXPLAIN_HORIZONS = 'Hai dải ở hai kỳ hạn khác nhau nên không so trực tiếp với nhau.';
 const EXPLAIN_CAUSE = 'Hệ thống không có căn cứ để kết luận nguyên nhân cụ thể khiến một dải rộng hay hẹp.';
@@ -206,7 +216,8 @@ export function createChatAssistant(deps) {
     return t.open ? `Phiên hôm nay ${day(t.date)} chưa có dữ liệu cuối ngày; số liệu dưới đây là của phiên ${day(dataDate)}.\n`
       : `Hôm nay ${weekday(t.date)} ${day(t.date)} thị trường nghỉ (${t.why}); số liệu dưới đây là của phiên gần nhất ${day(dataDate)}.\n`;
   }
-  async function answer({ user, question, contextSymbol = null, requestId = null }) {
+  // previousSymbols: async () => symbols of the session's last answer, in order (evidence mode resolves "ref" with them).
+  async function answer({ user, question, contextSymbol = null, requestId = null, previousSymbols = null }) {
     const text = String(question ?? '').trim();
     const norm = normalize(text);
     const result = (intent, content, citations = [], extra = {}) => ({ intent, content, citations, status: 'complete', filterResult: 'pass', personal: PERSONAL_INTENTS.has(intent), engine: CHAT_ENGINE, ...extra });
@@ -224,10 +235,17 @@ export function createChatAssistant(deps) {
     const { board, set } = await symbols();
     let plannerFallback = null;
     if (deps.planner?.mode === 'primary' && !isPersonal(norm)) {
-      const planned = await deps.planner.client.plan({ question: text, contextSymbol, priority: 'primary' });
-      const checked = planned.ok ? validateQueryPlan(planned.raw, { question: text, contextSymbol, known: set }) : planned;
+      const refs = Boolean(deps.evidence);
+      const clock = deps.planner.client.now ?? (() => performance.now());
+      const started = clock();
+      const planned = await deps.planner.client.plan({ question: text, contextSymbol, priority: 'primary', ...(refs ? { refs } : {}) });
+      const previous = refs && planned.ok ? (await previousSymbols?.()) ?? null : null;
+      const checked = planned.ok ? validateQueryPlan(planned.raw, { question: text, contextSymbol, known: set, refs, previous }) : planned;
+      if (checked.ok && refs && evidenceRoute(checked.items, norm)) {
+        return withItems(filterOutput(await evidenceAnswer(checked.items, { text, board, requestId, result, planned, started, clock })));
+      }
       if (checked.ok && usefulPlan(checked.items)) {
-        const reply = await executePlan(checked.items, { norm, result: (intent, content, citations, extra) => result(intent, content, citations, { engine: `planner:${deps.planner.model}@${PROMPT_VERSION}`, ...extra }) });
+        const reply = await executePlan(checked.items, { norm, result: (intent, content, citations, extra) => result(intent, content, citations, { engine: `planner:${deps.planner.model}@${refs ? PROMPT_VERSION_REFS : PROMPT_VERSION}`, ...extra }) });
         return withItems(filterOutput(reply));
       }
       plannerFallback = checked.ok ? 'no_symbol_plan' : checked.reason;
@@ -289,6 +307,37 @@ export function createChatAssistant(deps) {
     const final = withItems(filterOutput(plannerFallback ? { ...outcome, plannerFallback } : outcome));
     if (deps.planner?.mode === 'shadow' && !isPersonal(norm)) shadowPlan({ text, contextSymbol, known: set, baseline: final.items, requestId });
     return final;
+  }
+
+  // Evidence route (spec 2026-12-04-chat-evidence-first-design §3): bundle → draft (writer or template) → checks → render.
+  // The planner and the writer share one LLM budget, counted from the start of planning.
+  async function evidenceAnswer(items, { text, board, requestId, result, planned, started, clock }) {
+    const timings = { plannerWaitMs: Math.round(planned.waitMs ?? 0), plannerMs: Math.round(planned.inferenceMs ?? 0) };
+    let mark = performance.now();
+    const lap = (name) => { const t = performance.now(); timings[name] = Math.round(t - mark); mark = t; };
+    const bundle = await buildBundle({ items, market: deps.market, board, todayNote, adapterTimeoutMs });
+    lap('toolsMs');
+    let draft = null;
+    let draftReject = null;
+    if (deps.evidence.writer === 'primary' && bundle.parts.some((part) => part.status === 'served')) {
+      const written = await writeDraft({ client: deps.planner.client, question: text, bundle, deadline: started + deps.planner.client.budgetMs });
+      Object.assign(timings, { writerWaitMs: Math.round(written.waitMs ?? 0), writerMs: Math.round(written.inferenceMs ?? 0) });
+      mark = performance.now();
+      const checked = written.ok ? validateDraft(written.draft, bundle) : { ok: false, reasons: [`call:${written.reason}`] };
+      if (checked.ok) draft = written.draft;
+      else draftReject = checked.reasons;
+    }
+    const draftSource = draft ? 'writer' : 'composed';
+    draft ??= composeDraft(bundle);
+    const rendered = renderAnswer(draft, bundle);
+    // Audit, should always be empty: a number in the answer that no fact or backend text backs.
+    const unsourced = unsourcedLiterals(rendered.content, bundle);
+    lap('checkRenderMs');
+    timings.totalMs = Math.round(clock() - started);
+    const engine = `evidence:${deps.planner.model}@${PROMPT_VERSION_REFS}+${draftSource === 'writer' ? WRITER_VERSION : 'composed'}`;
+    deps.plannerLog?.({ mode: 'evidence', requestId, model: deps.planner.model, promptVersion: PROMPT_VERSION_REFS, planVersion: PLAN_VERSION, draftSource, draftReject, unsourced: unsourced.length, timings });
+    const lead = bundle.parts.find((part) => part.status === 'served') ?? bundle.parts[0];
+    return result(lead.intent, rendered.content, rendered.citations, { items: rendered.items, engine, timings, draftSource, draftReject, unsourced });
   }
 
   // Shadow mode: never awaited and never queued (the client refuses shadow work when no slot is free). Logs metadata only.
