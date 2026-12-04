@@ -27,7 +27,10 @@ export function composeDraft(bundle) {
       part.quoteTypes.forEach((type, i) => {
         const g = (field) => `${part.key}.${type}.${field}`;
         if (i) text('; ');
-        ref(g('label')); text(': mua '); ref(g('buy')); text(', bán '); ref(g('sell')); text(', cập nhật '); ref(g('updated'));
+        ref(g('label'));
+        if (part.topic === 'FX') { text(': mua tiền mặt '); ref(g('buy'), '—'); text(', mua chuyển khoản '); ref(g('transfer'), '—'); text(', bán '); ref(g('sell'), '—'); }
+        else { text(': mua '); ref(g('buy')); text(', bán '); ref(g('sell')); }
+        text(', cập nhật '); ref(g('updated'));
       });
       text('.');
     }

@@ -27,7 +27,7 @@ import { handleChatMessage } from './chat/send.js';
 import { createPlannerClient } from './chat/planner/client.js';
 import { parseBeta } from './chat/evidence/beta.js';
 import { loadKnowledge } from './chat/knowledge/retriever.js';
-import { goldFixture } from './chat/evidence/tools.js';
+import { createVcbFx, goldFixture } from './chat/evidence/tools.js';
 import { validateChatMessage } from './chat/repository.js';
 import { createNotificationPreferencesRepository, createNotificationChannelsRepository, validateNotificationPreferences, hashVerificationCode } from './notifications/repository.js';
 import { emailProviderConfigured, telegramProviderConfigured, sendVerificationEmail, sendPasswordResetEmail, sendRegistrationVerificationEmail, sendAccountAlreadyExistsEmail, sendTestEmail, sendTelegramMessage } from './notifications/providers.js';
@@ -143,11 +143,14 @@ const knowledgeDrafts = process.env.CHAT_KB_DRAFTS === 'on';
 const onStaging = Boolean(process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname.endsWith('_staging'));
 // Beta tools: CHAT_TOOLS_OFF turns groups off one by one (market, forecast, knowledge, news, gold, portfolio).
 const toolsOff = new Set((process.env.CHAT_TOOLS_OFF ?? '').split(',').map((v) => v.trim()).filter(Boolean));
-const unknownTools = [...toolsOff].filter((v) => !['market', 'forecast', 'knowledge', 'news', 'gold', 'portfolio'].includes(v));
+const unknownTools = [...toolsOff].filter((v) => !['market', 'forecast', 'knowledge', 'news', 'gold', 'fx', 'portfolio'].includes(v));
 if (unknownTools.length) throw new Error(`CHAT_TOOLS_OFF: unknown tool group ${unknownTools.join(', ')}`);
 // Gold: no approved provider yet. CHAT_GOLD_SOURCE=fixture (staging only) serves labelled sample prices.
 const goldSource = process.env.CHAT_GOLD_SOURCE || 'off';
 if (!['off', 'fixture'].includes(goldSource) || (goldSource === 'fixture' && !onStaging)) throw new Error('CHAT_GOLD_SOURCE must be off, or fixture on a _staging database.');
+// Exchange rates: Vietcombank's public feed (owner-approved source, 2026-12-04), one request per 5 minutes at most.
+const fxSource = process.env.CHAT_FX_SOURCE || 'off';
+if (!['off', 'vietcombank'].includes(fxSource)) throw new Error('CHAT_FX_SOURCE must be off or vietcombank.');
 
 if (knowledgeDrafts && !(process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname.endsWith('_staging'))) {
   throw new Error('CHAT_KB_DRAFTS=on is for _staging databases only.');
@@ -158,7 +161,8 @@ if (writerMode === 'primary' && process.env.CHAT_WRITER_LIVE !== '1'
 }
 const chatAssistant = createChatAssistant({ market: chatMarket, portfolios, plans, journal, watchlist: personalMarketTools, faqDrafts: process.env.CHAT_FAQ_DRAFTS === 'on',
   evidence: evidenceMode === 'off' ? null : { writer: writerMode, allows: evidenceFor, betaOnly: evidenceMode === 'beta' },
-  knowledge: loadKnowledge(), knowledgeDrafts, toolsOff, quotes: goldSource === 'fixture' ? goldFixture : null,
+  knowledge: loadKnowledge(), knowledgeDrafts, toolsOff,
+  quotes: { gold: goldSource === 'fixture' ? goldFixture.gold : null, fx: fxSource === 'vietcombank' ? createVcbFx().fx : null },
   adapterTimeoutMs: Number(process.env.CHAT_ADAPTER_TIMEOUT_MS) || 2000, planner, plannerLog: (entry) => app.log.info({ chatPlanner: entry }, 'chat planner') });
 const notificationPreferences = databaseEnabled ? createNotificationPreferencesRepository(pool) : null;
 const notificationChannels = databaseEnabled ? createNotificationChannelsRepository(pool) : null;

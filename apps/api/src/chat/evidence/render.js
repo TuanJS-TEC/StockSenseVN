@@ -5,6 +5,7 @@ import { vnDay } from './bundle.js';
 
 const vnd = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const dec = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
+const rate2 = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const sign = (value) => (value > 0 ? '+' : value < 0 ? '−' : '');
 
 export function formatFact(fact) {
@@ -23,6 +24,7 @@ export function formatFact(fact) {
     case 'level': return getVolatilityLabel(value).text.toLowerCase();
     case 'points': return `${dec.format(value)} điểm`;
     case 'count': return vnd.format(value);
+    case 'vnd_rate': return `${rate2.format(value)} đ`; // two decimals, as the bank lists its rates
     case 'datetime': return new Date(value).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
     case 'points_change': return `${sign(value)}${dec.format(Math.abs(value))} điểm`;
     default: return String(value);

@@ -41,21 +41,86 @@ export async function newsPart(part, { market, now, question, adapterTimeoutMs }
     citations: shown.map((item) => ({ type: 'news', label: `${item.source}: ${item.title}`, date: item.publishedAt.slice(0, 10), url: newsLink(item), path: newsLink(item) ? null : `/symbols/${part.symbol}` })) };
 }
 
-// market.quotes (gold): only what the provider confirms (type, buy/sell, currency, unit, update time). No provider → said so.
-export async function goldPart(part, { quotes, adapterTimeoutMs }) {
-  if (!quotes?.gold) return { status: 'unavailable', reasonCode: 'no_provider', line: 'Hệ thống chưa có nguồn giá vàng được phép, nên mình không nêu giá vàng (không dùng số ước đoán).' };
-  const read = await withBudget(quotes.gold(), adapterTimeoutMs);
-  if (!read.ok || !read.value?.items?.length) return { status: 'unavailable', reasonCode: read.ok ? 'empty' : read.reason, line: 'Nguồn giá vàng không trả dữ liệu lúc này.' };
-  const { source, fixture, items } = read.value;
+// market.quotes: gold (no approved provider yet) and Vietcombank exchange rates. Only what the provider confirms: type,
+// buy/sell, currency, unit, the provider's own update time. No provider for a group → said so, no number.
+const FX_NAMES = [['USD', /\b(usd|do la my|dola my|do my|dollar my|do la)\b/], ['EUR', /\b(eur|euro)\b/], ['JPY', /\b(jpy|yen|yen nhat)\b/],
+  ['CNY', /\b(cny|nhan dan te|te trung quoc)\b/], ['GBP', /\b(gbp|bang anh)\b/], ['KRW', /\b(krw|won)\b/], ['AUD', /\b(aud|do uc|do la uc)\b/],
+  ['SGD', /\b(sgd|do singapore|do la singapore)\b/], ['THB', /\b(thb|baht|bat thai)\b/], ['CAD', /\b(cad|do canada|do la canada)\b/],
+  ['CHF', /\b(chf|franc thuy si)\b/], ['HKD', /\b(hkd|do hong kong)\b/], ['TWD', /\b(twd|dai te)\b/]];
+const FX_DEFAULT = ['USD', 'EUR', 'JPY', 'CNY', 'GBP'];
+const QUOTE_GROUP = { GOLD: 'gold', FX: 'fx' };
+export const quoteGroup = (topic) => QUOTE_GROUP[topic] ?? 'gold';
+
+export async function quotePart(part, { quotes, adapterTimeoutMs, question = '' }) {
+  const fx = part.topic === 'FX';
+  const provider = fx ? quotes?.fx : quotes?.gold;
+  if (!provider) return { status: 'unavailable', reasonCode: 'no_provider', line: fx ? 'Hệ thống chưa bật nguồn tỷ giá, nên mình không nêu tỷ giá.' : 'Hệ thống chưa có nguồn giá vàng được phép, nên mình không nêu giá vàng (không dùng số ước đoán).' };
+  const read = await withBudget(provider(), adapterTimeoutMs);
+  if (!read.ok || !read.value?.items?.length) return { status: 'unavailable', reasonCode: read.ok ? 'empty' : read.reason, line: fx ? 'Nguồn tỷ giá không trả dữ liệu lúc này.' : 'Nguồn giá vàng không trả dữ liệu lúc này.' };
+  const { source, sourceLabel, fixture, items: all, note } = read.value;
+  let items = all;
+  if (fx) {
+    const norm = normalize(question);
+    const asked = FX_NAMES.filter(([, pattern]) => pattern.test(norm)).map(([code]) => code);
+    items = (asked.length ? asked : FX_DEFAULT).map((code) => all.find((q) => q.type === code)).filter(Boolean);
+    if (!items.length) return { status: 'missing', reasonCode: 'currency_not_quoted', line: 'Nguồn tỷ giá không niêm yết ngoại tệ bạn hỏi.' };
+  }
   const facts = items.flatMap((q) => {
     const base = `${part.key}.${q.type}`;
     const fact = (field, value, unit) => ({ id: `${base}.${field}`, part: part.key, symbol: q.type, field, value, unit, kind: 'market', asOf: { observedAt: q.updatedAt },
       source: `quote:${source}/${q.type}/${q.updatedAt}`, status: value == null ? 'missing' : 'available' });
-    return [fact('label', `${q.label} (${q.currency}/${q.unit})`, 'text'), fact('buy', q.buy, 'vnd'), fact('sell', q.sell, 'vnd'), fact('updated', q.updatedAt, 'datetime')];
+    return [fact('label', `${q.label} (${q.currency}/${q.unit})`, 'text'), fact('buy', q.buy, q.priceUnit ?? 'vnd'),
+      ...(fx ? [fact('transfer', q.transfer, q.priceUnit ?? 'vnd')] : []), fact('sell', q.sell, q.priceUnit ?? 'vnd'), fact('updated', q.updatedAt, 'datetime')];
   });
-  return { status: 'served', reasonCode: null, freshness: 'current', quoteTypes: items.map((q) => q.type), facts, sources: [`quote:${source}`],
-    notice: fixture ? 'Giá vàng ở trên là DỮ LIỆU MẪU của môi trường thử (fixture), không phải giá thật.' : null,
-    citations: [{ type: 'quote', label: `Giá vàng: ${source}${fixture ? ' (dữ liệu mẫu)' : ''}`, path: null, url: null }] };
+  const notice = fixture ? 'Giá ở trên là DỮ LIỆU MẪU của môi trường thử (fixture), không phải giá thật.' : note ?? null;
+  return { status: 'served', reasonCode: null, freshness: 'current', quoteTypes: items.map((q) => q.type), facts, sources: [`quote:${source}`], notice,
+    citations: [{ type: 'quote', label: `${sourceLabel ?? source}${fixture ? ' (dữ liệu mẫu)' : ''}`, path: null, url: read.value.url ?? null }] };
+}
+export const goldPart = quotePart;
+
+// Vietcombank's public exchange-rate feed. The feed says "For reference only. Only one request every 5 minutes!": the
+// provider keeps one copy for 5 minutes, whatever the number of questions, and labels the rates as reference rates.
+export const VCB_FX_URL = 'https://portal.vietcombank.com.vn/UserControls/TVPortal.TyGia/pXML.aspx?b=10';
+const rate = (text) => (text == null || text.trim() === '-' ? null : Number(text.replace(/,/g, '')));
+// "12/4/2026 1:39:57 PM" in Vietnam time → ISO.
+export function vcbTime(text) {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2}):(\d{2}) (AM|PM)$/.exec(String(text ?? '').trim());
+  if (!m) return null;
+  const hour = (Number(m[4]) % 12) + (m[7] === 'PM' ? 12 : 0);
+  const pad = (n) => String(n).padStart(2, '0');
+  return new Date(`${m[3]}-${pad(m[1])}-${pad(m[2])}T${pad(hour)}:${m[5]}:${m[6]}+07:00`).toISOString();
+}
+export function parseVcbFx(xml) {
+  const updatedAt = vcbTime(/<DateTime>([^<]+)<\/DateTime>/.exec(xml)?.[1]);
+  const items = [...xml.matchAll(/<Exrate\s+([^>]+)\/>/g)].map(([, attrs]) => {
+    const get = (name) => new RegExp(`${name}="([^"]*)"`).exec(attrs)?.[1] ?? null;
+    return { type: get('CurrencyCode'), label: `${get('CurrencyCode')} – ${(get('CurrencyName') ?? '').trim()}`, buy: rate(get('Buy')), transfer: rate(get('Transfer')),
+      sell: rate(get('Sell')), currency: 'VND', unit: get('CurrencyCode'), priceUnit: 'vnd_rate', updatedAt };
+  }).filter((q) => /^[A-Z]{3}$/.test(q.type ?? ''));
+  if (!updatedAt || !items.length) throw new Error('vietcombank feed: unexpected format');
+  return items;
+}
+export function createVcbFx({ fetch = globalThis.fetch, now = () => Date.now(), ttlMs = 5 * 60_000, timeoutMs = 3000 } = {}) {
+  let cached = null;
+  let pending = null;
+  async function load() {
+    const res = await fetch(VCB_FX_URL, { signal: AbortSignal.timeout(timeoutMs), headers: { 'user-agent': 'StockSenseVN chat (fx reference, 1 request / 5 min)' } });
+    if (!res.ok) throw new Error(`vietcombank feed: HTTP ${res.status}`);
+    const items = parseVcbFx(await res.text());
+    cached = { at: now(), items };
+    return cached;
+  }
+  return {
+    async fx() {
+      const fresh = cached && now() - cached.at < ttlMs;
+      if (!fresh) {
+        pending ??= load().finally(() => { pending = null; });
+        try { await pending; } catch (error) { if (!cached) throw error; } // a failed refresh keeps serving the last copy, with its own time
+      }
+      return { source: 'vietcombank', sourceLabel: 'Tỷ giá Vietcombank (portal.vietcombank.com.vn)', url: 'https://www.vietcombank.com.vn/vi-VN/KHCN/Cong-cu-tien-ich/Ty-gia',
+        note: 'Tỷ giá Vietcombank chỉ mang tính tham khảo (theo ghi chú của nguồn); giao dịch thực tế theo niêm yết tại ngân hàng.', items: cached.items };
+    },
+  };
 }
 
 // portfolio.daily_summary: the signed-in user's own portfolio through the website's calculation (snapshot). The owner of

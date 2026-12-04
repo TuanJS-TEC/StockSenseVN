@@ -105,3 +105,48 @@ describe('tool switches and multi-part answers', () => {
     expect(parts(reply)).toEqual(['news|HPG|unavailable|disabled', 'forecast|FPT|served|']);
   });
 });
+
+describe('market.quotes (fx): Vietcombank reference rates', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { createVcbFx, parseVcbFx, vcbTime } = await import('./tools.js');
+  const xml = readFileSync(new URL('./fixtures/vcb-fx-2026-12-04.xml', import.meta.url), 'utf8');
+  it('parses the feed: codes, cash/transfer/sell, "-" as missing, the feed time in Vietnam time', () => {
+    const items = parseVcbFx(xml);
+    expect(items.length).toBe(20);
+    const usd = items.find((q) => q.type === 'USD');
+    expect(typeof usd.buy).toBe('number');
+    expect(usd.sell).toBeGreaterThan(usd.buy);
+    expect(items.find((q) => q.type === 'DKK').buy).toBeNull();
+    expect(vcbTime('12/4/2026 1:39:57 PM')).toBe('2026-12-04T06:39:57.000Z');
+    expect(() => parseVcbFx('<html>maintenance</html>')).toThrow(/unexpected format/);
+  });
+  it('one request per 5 minutes at most; a failed refresh keeps the last copy; no copy → error', async () => {
+    let calls = 0; let clock = 0; let fail = false;
+    const fetch = async () => { calls += 1; if (fail) throw new Error('down'); return { ok: true, text: async () => xml }; };
+    const fx = createVcbFx({ fetch, now: () => clock });
+    await Promise.all([fx.fx(), fx.fx(), fx.fx()]);
+    clock = 4 * 60_000; await fx.fx();
+    expect(calls).toBe(1);
+    clock = 6 * 60_000; fail = true;
+    expect((await fx.fx()).items.length).toBe(20);
+    expect(calls).toBe(2);
+    await expect(createVcbFx({ fetch: async () => { throw new Error('down'); } }).fx()).rejects.toThrow('down');
+  });
+  it('"Tỷ giá đô la Mỹ và euro hôm nay?" → those two, with the source note; every number sourced', async () => {
+    const quotes = { fx: async () => ({ source: 'vietcombank', sourceLabel: 'Tỷ giá Vietcombank', note: 'Tỷ giá Vietcombank chỉ mang tính tham khảo (theo ghi chú của nguồn); giao dịch thực tế theo niêm yết tại ngân hàng.', items: parseVcbFx(xml) }) };
+    const reply = await bot([row('market', null, null, 'FX')], { quotes }).ask('Tỷ giá đô la Mỹ và euro hôm nay?');
+    expect(parts(reply)).toEqual(['quote||served|']);
+    expect(reply.content).toMatch(/^USD – US DOLLAR \(VND\/USD\): mua tiền mặt [\d.]+,\d+ đ, mua chuyển khoản [\d.]+,\d+ đ, bán [\d.]+,\d+ đ, cập nhật 13:39 04\/12\/2026; EUR/);
+    expect(reply.content).not.toMatch(/JPY|GBP/);
+    expect(reply.content).toContain('chỉ mang tính tham khảo');
+    expect(reply.unsourced).toEqual([]);
+    const plain = await bot([row('market', null, null, 'FX')], { quotes }).ask('Tỷ giá hôm nay thế nào?');
+    expect(plain.content).toMatch(/USD[\s\S]*EUR[\s\S]*JPY[\s\S]*CNY[\s\S]*GBP/);
+  });
+  it('fx switched off or not configured: said so, no number', async () => {
+    const reply = await bot([row('market', null, null, 'FX')]).ask('Tỷ giá USD?');
+    expect(parts(reply)).toEqual(['quote||unavailable|no_provider']);
+    const off = await bot([row('market', null, null, 'FX')], { quotes: { fx: async () => ({}) }, toolsOff: new Set(['fx']) }).ask('Tỷ giá USD?');
+    expect(parts(off)).toEqual(['quote||unavailable|disabled']);
+  });
+});
