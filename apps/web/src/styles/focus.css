@@ -86,7 +86,7 @@
 .fx-wl-id b i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .fx-wl-id small { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fx-wl-px { display: flex; flex-direction: column; align-items: flex-end; }
-.fx-wl-px .fx-px { font-size: 13px; font-weight: 500; padding: 0 3px; border-radius: 4px; }
+.fx-wl-px .fx-px { font-size: 13px; font-weight: 500; padding: 0 3px; border-radius: 2px; }
 .fx-wl-px .fx-pc { font-size: 11.5px; font-weight: 600; }
 .fx-limit { position: relative; height: 4px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--floor) 35%, transparent), var(--surface-2) 50%, color-mix(in srgb, var(--ceil) 35%, transparent)); }
 .fx-limit i { position: absolute; top: 50%; transform: translate(-50%, -50%); }
@@ -129,7 +129,7 @@
 
 .fx-ob { display: grid; gap: 2px; font-size: 12.5px; }
 .fx-ob-row { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px 6px; }
-.fx-ob-row i { position: absolute; top: 1px; bottom: 1px; right: 0; border-radius: 4px; }
+.fx-ob-row i { position: absolute; top: 1px; bottom: 1px; right: 0; border-radius: 2px; }
 .fx-ob-row.a i { background: var(--down-soft); } .fx-ob-row.b i { background: var(--up-soft); }
 .fx-ob-row span { position: relative; } .fx-ob-row span + span { text-align: right; color: var(--ink-2); }
 .fx-ob-mid { text-align: center; font-size: 11.5px; color: var(--muted); padding: 3px 0; border-block: 1px dashed var(--line); }
@@ -172,13 +172,13 @@ div.fx-modal-back { z-index: 90; } /* the loading placeholder is not in the top 
 .fx-hist .chip { white-space: normal; text-align: center; padding: 1px 6px; font-size: 11px; }
 .fx-book td { position: relative; }
 .fx-book td span { position: relative; }
-.fx-book td i { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; }
+.fx-book td i { position: absolute; top: 2px; bottom: 2px; border-radius: 2px; }
 .fx-book .bar-l i { right: 0; background: var(--up-soft); }
 .fx-book .bar-r i { left: 0; background: var(--down-soft); }
 .fx-book .bar-l { text-align: left; }
 .fx-book tfoot td { border: 0; font-weight: 600; padding-top: 8px; }
 .fx-book tfoot td.muted { text-align: center; font: 500 11px var(--f-ui); }
-.fx-book-share { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.fx-book-share { display: flex; height: 6px; border-radius: 2px; overflow: hidden; margin-top: 6px; }
 .fx-book-share i:first-child { background: var(--up); } .fx-book-share i:last-child { background: var(--down); }
 .fx-book-legend { display: flex; justify-content: space-between; }
 .fx-tape tr.side-up td:first-child { box-shadow: inset 3px 0 var(--up); }
@@ -222,9 +222,7 @@ div.fx-modal-back { z-index: 90; } /* the loading placeholder is not in the top 
 .fx-view button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 
 /* Blocks nested in a card or the pop-up are squarer than their parent. */
-.card .fc, .card .nv-pulse, .fx-modal .fc, .sqv-side, .sqv-fc > .nv-bandforecast { border-radius: var(--r-sm); }
-.card .notification-option, .notification-channel-card .btn, .sqv-side .fx-seg { border-radius: 2px; }
-.sqv-side .fx-seg button { border-radius: 0; }
+.card .fc, .card .nv-pulse, .fx-modal .fc, .sqv-side, .sqv-fc > .nv-bandforecast, .card .notification-option, .sqv-side .fx-seg, .sqv-side .fx-seg button { border-radius: 0; }
 
 /* ---- narrower screens ---- */
 @media (max-width: 1360px) {

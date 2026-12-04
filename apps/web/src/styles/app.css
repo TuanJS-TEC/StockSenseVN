@@ -102,7 +102,7 @@ label.field > span:first-child { font-size: 12px; font-weight: 600; color: var(-
 .embedded .pagehead h1 { display: none; }
 .embedded .pagehead:not(:has(.actions, .pagehead-actions, .chip, p)) { display: none; }
 .chip-link { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; }
-.note-input { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; background: var(--surface); min-width: 160px; width: 100%; }
+.note-input { border: 1px solid var(--line); border-radius: 2px; padding: 4px 8px; background: var(--surface); min-width: 160px; width: 100%; }
 .news-filters .field { min-width: 140px; }
 .tabs button:disabled { cursor: not-allowed; opacity: .6; }
 .tabs .tag { margin-left: 4px; }
@@ -127,8 +127,7 @@ label.field > span:first-child { font-size: 12px; font-weight: 600; color: var(-
 :root { --lv-low: #B3A3F0; --lv-normal: #8569E3; --lv-high: #5434B8; --lv-none: #D9D5CC; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lv-low: #5434B8; --lv-normal: #8569E3; --lv-high: #B3A3F0; --lv-none: #3A3A37; } }
 :root[data-theme="dark"] { --lv-low: #5434B8; --lv-normal: #8569E3; --lv-high: #B3A3F0; --lv-none: #3A3A37; }
-.strip:has(.lv-cell) { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.55fr); }
-.lv-share { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.lv-share { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 16px; }
 .lv-donut { margin: 0; flex: none; }
 .lv-donut svg { display: block; overflow: visible; }
 .lv-track { stroke: var(--surface-2, #eee); }
@@ -140,13 +139,12 @@ label.field > span:first-child { font-size: 12px; font-weight: 600; color: var(-
 .lv-high { stroke: var(--lv-high); background: var(--lv-high); }
 .lv-none { stroke: var(--lv-none); background: var(--lv-none); }
 .lv-center { font-size: 11px; font-weight: 600; fill: var(--ink, currentColor); }
-.lv-legend { border-collapse: collapse; font-size: 12px; flex: 1 1 100px; }
+.lv-legend { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 280px; }
 .lv-legend th, .lv-legend td { padding: 1px 4px; border: 0; background: none; text-align: right; font-weight: 500; white-space: nowrap; text-transform: none; letter-spacing: 0; }
 .lv-legend th { font-family: var(--f-ui, inherit); }
 .lv-legend thead th { color: var(--muted); font-size: 11px; }
 .lv-legend tbody th { text-align: left; color: var(--ink-2, inherit); }
 .lv-sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-@media (max-width: 1100px) { .strip:has(.lv-cell) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .overview-toolbar { align-items: flex-start; }
 .overview-toolbar h2 { margin-bottom: 4px; }
 .overview-filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -292,7 +290,7 @@ label.field > span:first-child { font-size: 12px; font-weight: 600; color: var(-
 .alert-inbox-row.read { opacity: .68; }
 .admin-row-actions { display: flex; gap: 5px; flex-wrap: wrap; }
 .temporary-password { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
-.temporary-password code { padding: 5px 8px; border-radius: 4px; background: var(--surface-2); font-family: var(--f-num); }
+.temporary-password code { padding: 5px 8px; border-radius: 2px; background: var(--surface-2); font-family: var(--f-num); }
 .audit-list { display: grid; }
 .audit-row { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
 .audit-row > div { display: grid; gap: 2px; }
@@ -555,4 +553,14 @@ a.brand { text-decoration: none; color: inherit; }
   .search { padding-block: 0; }
   .search input { min-height: 44px; }
   .eboard tbody th, .eboard tbody td { height: 44px; }
+}
+
+/* Overview: market cells side by side when the page is wide, in balanced rows otherwise; the volatility rings below. */
+.content:has(> .strip) { container-type: inline-size; }
+@container (min-width: 900px) { .strip { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+@container (max-width: 899px) { .strip > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@container (max-width: 559px) {
+  .strip > div:nth-child(n+3) { grid-column: 1 / -1; }
+  .lv-share { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lv-legend { grid-column: 1 / -1; }
 }
