@@ -12,7 +12,7 @@ chính, ban lãnh đạo hay cổ đông.
 - **HOSE chưa dùng được**: trang hsx.vn dựng bằng JavaScript; API nội bộ của HOSE không công khai và việc gọi thử đã bị chặn vì
   không được phép. Không có dữ kiện nào lấy từ HOSE. Sàn niêm yết lấy từ chính báo cáo thường niên. Riêng BIDV, báo cáo chỉ ghi
   "sàn chứng khoán", nên hồ sơ ghi đúng như vậy.
-- 16/17 PDF là bản do Vietstock lưu (`static2.vietstock.vn/data/HOSE/2025/BCTN/VN/<MÃ>_Baocaothuongnien_2025.pdf`), không phải từ
+- 15/17 PDF là bản do Vietstock lưu (`static2.vietstock.vn/data/HOSE/2025/BCTN/VN/<MÃ>_Baocaothuongnien_2025.pdf`), không phải từ
   trang của công ty; FPT và SSI tải từ trang của công ty. Cần chủ dự án quyết định có chấp nhận bản lưu của Vietstock không.
 - Mốc thành lập ghi kèm tên pháp nhân lúc thành lập khi báo cáo nêu (ví dụ VHM: tiền thân Công ty CP Đô thị BIDV – PP).
 
