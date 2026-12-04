@@ -1,0 +1,77 @@
+{
+  "id": "risk-reward",
+  "version": 2,
+  "category": "product",
+  "title": "Tỷ lệ R:R (rủi ro / lợi nhuận)",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "tỷ lệ lợi nhuận rủi ro",
+    "tỷ lệ rủi ro lợi nhuận",
+    "risk reward",
+    "risk/reward"
+  ],
+  "example_questions": [
+    "R:R",
+    "R:R là gì?",
+    "Tôi không hiểu ý nghĩa của R:R",
+    "R:R bằng 2 nghĩa là sao?",
+    "Risk/Reward là gì?",
+    "Tỷ lệ rủi ro lợi nhuận là gì?"
+  ],
+  "definition": "So sánh mức lỗ tối đa chấp nhận (giá vào đến giá cắt lỗ) với mức lợi nhuận kỳ vọng (giá vào đến giá mục tiêu) của một giao dịch.",
+  "implementation_definition": "calculateRiskReward: rr_ratio = (giá mục tiêu − giá vào) / (giá vào − giá cắt lỗ) cho lệnh mua; lệnh bán đổi chiều. Trade Plan dùng mép bất lợi của vùng giá vào.",
+  "formula": "R:R = (giá mục tiêu − giá vào) / (giá vào − giá cắt lỗ)",
+  "parameters": [],
+  "unit": null,
+  "interpretation": "R:R = 2 (viết 1:2): mỗi 1 đồng rủi ro đổi lấy 2 đồng lợi nhuận kỳ vọng nếu giá chạm mục tiêu.",
+  "limitations": [
+    "Không cho biết khả năng giá chạm mục tiêu hay chạm cắt lỗ.",
+    "Chỉ dùng các mức giá người dùng tự đặt; chưa tính phí và thuế."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "R:R (Risk/Reward, tỷ lệ rủi ro / lợi nhuận) so sánh mức lỗ tối đa bạn chấp nhận với mức lợi nhuận bạn kỳ vọng trong một giao dịch. Nói đơn giản: với mỗi 1 đồng có thể mất, bạn kỳ vọng kiếm về bao nhiêu đồng.\n\nCách StockSense tính (lệnh mua):\n• Rủi ro = giá vào − giá cắt lỗ\n• Lợi nhuận kỳ vọng = giá mục tiêu − giá vào\n• R:R = Lợi nhuận kỳ vọng / Rủi ro\n\nVí dụ: vào 56.000, cắt lỗ 53.000, mục tiêu 62.000. Rủi ro 3.000, lợi nhuận kỳ vọng 6.000, R:R = 6.000 / 3.000 = 2, thường viết 1:2 (rủi ro 1, lợi nhuận 2): mỗi 1 đồng rủi ro đổi lấy 2 đồng lợi nhuận kỳ vọng nếu giá chạm mục tiêu.\n\nR:R chỉ so hai khoảng cách bạn tự đặt trong Trade Plan; nó không cho biết khả năng giá chạm mục tiêu hay chạm cắt lỗ, chưa tính phí và thuế, và không phải khuyến nghị giao dịch.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "504fb13",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Công thức R:R",
+      "ref": "packages/core/src/calc/riskReward.js",
+      "revision": "504fb13",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản 2 viết theo văn phong chủ dự án đưa ngày 04/12/2026; công thức theo calculateRiskReward (lợi nhuận / rủi ro), không theo mẫu (rủi ro / lợi nhuận). Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "ty le loi nhuan rui ro",
+      "ty le rui ro loi nhuan",
+      "ty le rui ro/loi nhuan",
+      "risk/reward",
+      "risk reward",
+      "r:r",
+      "r/r",
+      "rr"
+    ],
+    "order": 0
+  }
+}

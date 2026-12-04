@@ -1,6 +1,6 @@
 # Review packet cho chủ dự án — kho tri thức chat
 
-Sinh bằng `node apps/api/src/knowledge/cli.mjs packet` từ 73 tệp phiên bản (69 id). Mục trùng chủ đề được gộp thành một nhóm; tổng số tệp không phải số nội dung độc lập.
+Sinh bằng `node apps/api/src/knowledge/cli.mjs packet` từ 74 tệp phiên bản (69 id). Mục trùng chủ đề được gộp thành một nhóm; tổng số tệp không phải số nội dung độc lập.
 Trạng thái: **approval_unverified** = có claim duyệt, không tìm thấy bằng chứng gốc; **legacy_live** = đang phục vụ ở tuyến cũ, không có bản ghi duyệt; **draft** = nháp. Agent không điền ô quyết định.
 
 ## 1. Dải giá 80% và độ phủ
@@ -1488,7 +1488,7 @@ RS 20 (và RS 5) là hạng 1–99 của mức tăng/giảm 20 (5) phiên của 
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 53. Tỷ lệ R:R trong Trade Plan
+## 53. Tỷ lệ R:R (rủi ro / lợi nhuận)
 
 ### risk-reward@1 — Tỷ lệ R:R trong Trade Plan
 
@@ -1503,6 +1503,52 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 
 Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### risk-reward@2 — Tỷ lệ R:R (rủi ro / lợi nhuận)
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:63776051e7bb62465a9fd7f2c20675b01e234a644a20ec09dbde9e2b6e76c909`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @504fb13; packages/core/src/calc/riskReward.js @504fb13
+
+```text
+R:R (Risk/Reward, tỷ lệ rủi ro / lợi nhuận) so sánh mức lỗ tối đa bạn chấp nhận với mức lợi nhuận bạn kỳ vọng trong một giao dịch. Nói đơn giản: với mỗi 1 đồng có thể mất, bạn kỳ vọng kiếm về bao nhiêu đồng.
+
+Cách StockSense tính (lệnh mua):
+• Rủi ro = giá vào − giá cắt lỗ
+• Lợi nhuận kỳ vọng = giá mục tiêu − giá vào
+• R:R = Lợi nhuận kỳ vọng / Rủi ro
+
+Ví dụ: vào 56.000, cắt lỗ 53.000, mục tiêu 62.000. Rủi ro 3.000, lợi nhuận kỳ vọng 6.000, R:R = 6.000 / 3.000 = 2, thường viết 1:2 (rủi ro 1, lợi nhuận 2): mỗi 1 đồng rủi ro đổi lấy 2 đồng lợi nhuận kỳ vọng nếu giá chạm mục tiêu.
+
+R:R chỉ so hai khoảng cách bạn tự đặt trong Trade Plan; nó không cho biết khả năng giá chạm mục tiêu hay chạm cắt lỗ, chưa tính phí và thuế, và không phải khuyến nghị giao dịch.
+```
+
+Khác với risk-reward@1:
+
+```diff
+- R:R (tỷ lệ lợi nhuận/rủi ro) = (giá mục tiêu − giá vào) / (giá vào − giá cắt lỗ) trong Trade Plan do bạn tự lập.
+- Ví dụ vào 56.000, cắt lỗ 53.000, mục tiêu 62.000 thì R:R = 6.000 / 3.000 = 2.
++ R:R (Risk/Reward, tỷ lệ rủi ro / lợi nhuận) so sánh mức lỗ tối đa bạn chấp nhận với mức lợi nhuận bạn kỳ vọng trong một giao dịch.
++ Nói đơn giản: với mỗi 1 đồng có thể mất, bạn kỳ vọng kiếm về bao nhiêu đồng.
++ Cách StockSense tính (lệnh mua):
++ • Rủi ro = giá vào − giá cắt lỗ
++ • Lợi nhuận kỳ vọng = giá mục tiêu − giá vào
++ • R:R = Lợi nhuận kỳ vọng / Rủi ro
++ Ví dụ: vào 56.000, cắt lỗ 53.000, mục tiêu 62.000.
++ Rủi ro 3.000, lợi nhuận kỳ vọng 6.000, R:R = 6.000 / 3.000 = 2, thường viết 1:2 (rủi ro 1, lợi nhuận 2): mỗi 1 đồng rủi ro đổi lấy 2 đồng lợi nhuận kỳ vọng nếu giá chạm mục tiêu.
++ R:R chỉ so hai khoảng cách bạn tự đặt trong Trade Plan; nó không cho biết khả năng giá chạm mục tiêu hay chạm cắt lỗ, chưa tính phí và thuế, và không phải khuyến nghị giao dịch.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Bản 2 viết theo văn phong chủ dự án đưa ngày 04/12/2026; công thức theo calculateRiskReward (lợi nhuận / rủi ro), không theo mẫu (rủi ro / lợi nhuận). Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|

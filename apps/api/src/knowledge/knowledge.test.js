@@ -6,6 +6,7 @@ import { contentHash, readContent, searchNormalize, servedView, tokens, validate
 import { createKnowledge, knowledgeMode, legacyFaq, legacyGlossary } from './index.js';
 import { createChatAssistant, filterOutput } from '../chat/assistant.js';
 import { evaluate, HOLDOUT } from '../../eval/knowledge/run.mjs';
+import { calculateRiskReward } from '@stocksense/core/calc';
 
 const CONTENT = readContent();
 const clone = (content = CONTENT) => structuredClone(content);
@@ -435,5 +436,25 @@ describe('company profiles (drafts from the 2025 annual reports)', () => {
     const calls = [];
     await ask('FPT là công ty gì', { planner: { mode: 'primary', model: 'm', client: { plan: async (i) => { calls.push(i); return { ok: false, reason: 'error' }; } } } });
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe('R:R explanation, version 2 (draft written on 2026-12-04 in the owner\'s style)', () => {
+  const entry = find(CONTENT, 'risk-reward@2');
+  it('uses the formula the app computes (reward / risk), and its example is what calculateRiskReward returns', () => {
+    const { risk_per_share: risk, reward_per_share: reward, rr_ratio: rr } = calculateRiskReward({ side: 'long', entry_price: 56_000, stop_price: 53_000, target_price: 62_000 });
+    expect([risk, reward, rr]).toEqual([3000, 6000, 2]);
+    expect(entry.answer_short).toContain('R:R = Lợi nhuận kỳ vọng / Rủi ro');
+    expect(entry.answer_short).toContain('R:R = 6.000 / 3.000 = 2');
+    expect(entry.answer_short).not.toMatch(/R:R = Rủi ro/);
+  });
+  it('once published, answers every way of asking the glossary route knows', () => {
+    const [keys, text] = legacyGlossary(publish(['risk-reward@2'])).find(([k]) => k.includes('r:r'));
+    expect(text).toBe(entry.answer_short);
+    for (const question of ['R:R', 'Tôi không hiểu ý nghĩa của R:R', 'Tỷ lệ rủi ro lợi nhuận là gì', 'Risk/Reward là gì', 'R/R là gì']) {
+      const norm = searchNormalize(question);
+      expect(keys.some((key) => new RegExp(`(^|[^a-z0-9])${key.replace(/[+:]/g, (c) => `\\${c}`)}([^a-z0-9]|$)`).test(norm)), question).toBe(true);
+    }
+    expect(filterOutput({ content: text, status: 'complete' }).status).toBe('complete');
   });
 });
