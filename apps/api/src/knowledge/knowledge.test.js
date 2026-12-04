@@ -372,6 +372,8 @@ describe('planner guards against plans seen from Bonsai on staging (2026-12-04, 
     expect(rsi.items.map((i) => i.intent)).toEqual(['technical']);
     const rr = await run('R:R là gì?', plan(['faq', null, null, 'band-80']));
     expect(rr.items).toMatchObject([{ intent: 'glossary', status: 'missing', reasonCode: 'not_approved' }]);
+    const screener = await run('Screener là gì', plan(['faq', null, null, 'band-80']));
+    expect(screener.items).toHaveLength(1);
   });
   it('G4: a named topic the plan drops is said to have no approved text', async () => {
     const reply = await run('khối ngoại FPT gần đây', plan(['price', 'FPT']));

@@ -1,5 +1,10 @@
 # Audit kho tri thức cho chat — 2026-12-04
 
+> **Đính chính (cùng ngày, candidate `feat/knowledge-base`):** (1) 4 FAQ không còn được gọi là "published/đã duyệt": không tìm thấy
+> bằng chứng gốc, nên chúng là `approval_unverified` và candidate không phục vụ chúng. (2) Holdout lần đầu có **5** case chưa đạt,
+> không phải "lỗi duy nhất h27". (3) Mọi số đánh giá ở §6 đo ở chế độ staging cũ, không phải điểm production. Xem
+> `docs/reports/2026-12-04-knowledge-candidate.md` §2, §4. Phần còn lại giữ nguyên làm hồ sơ.
+
 Phạm vi: StockSenseVN `89fdfe3` (nhánh `feature/tuanhm-work`), AI_Core `08f7c88`. Việc làm trong worktree `../StockSenseVN-kb`,
 nhánh `feat/knowledge-base`; thư mục đang chạy thật không bị đụng tới. Thiết kế và quy trình: `docs/knowledge/README.md`.
 

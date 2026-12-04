@@ -503,6 +503,7 @@ export function createChatAssistant(deps) {
         addKnowledge();
       } else if (item.intent === 'faq' && glossaryTerm(norm)) {
         parts.push(glossaryReply(glossaryTerm(norm), result)); // as the rules answer it ("R:R là gì")
+        leftAdded = true; // the topic is answered (or said to be unapproved) once
       } else if (item.intent === 'faq') {
         if (!leftAdded) parts.push(notApprovedTopic(text) ? notApproved(result) : result('unanswered', UNANSWERED, [], { items: [{ intent: 'unanswered', status: 'unanswered', reasonCode: 'ungrounded_topic' }] }));
         leftAdded = true;
