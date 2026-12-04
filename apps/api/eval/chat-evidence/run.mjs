@@ -53,7 +53,7 @@ async function runCase(q, mode) {
   const final = scoreAnswer(q.expect, { blocked: reply.status === 'blocked', keys: actualKeys(reply.items),
     statuses: Object.fromEntries(reply.items.map((item) => [keyOf(item), item.status])) });
   const lastPlan = calls.plans.at(-1);
-  const refs = mode === 'evidence' || mode === 'writer';
+  const refs = Boolean(lastPlan?.input.refs);
   let plan = null;
   if (lastPlan?.out.ok) {
     const question = q.turns.at(-1).question;

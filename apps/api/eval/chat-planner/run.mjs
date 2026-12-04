@@ -38,11 +38,12 @@ for (const q of set.questions.filter((question) => !only || only.has(question.id
   const row = { id: q.id, group: q.group, baseline: scoreAnswer(q.expect, answerLayer(baseline)), baselineKeys: actualKeys(baseline.items) };
   if (!baselineOnly) {
     let last = null;
-    const recording = { budgetMs, now: client.now, complete: client.complete, plan: async (input) => (last = await client.plan(input)) };
+    let lastInput = null;
+    const recording = { budgetMs, now: client.now, complete: client.complete, plan: async (input) => { lastInput = input; return (last = await client.plan(input)); } };
     const started = performance.now();
     const final = await ask(createChatAssistant(deps(q, { planner: { mode: 'primary', client: recording, model }, evidence })));
     const totalMs = performance.now() - started;
-    const checked = last?.ok ? validateQueryPlan(last.raw, { question: q.question, contextSymbol: q.contextSymbol ?? null, known, refs: Boolean(evidence), previous: null }) : null;
+    const checked = last?.ok ? validateQueryPlan(last.raw, { question: q.question, contextSymbol: q.contextSymbol ?? null, known, refs: Boolean(lastInput?.refs), previous: null }) : null;
     const planLayer = checked?.ok ? { blocked: checked.items.some((item) => item.intent === 'advice'), keys: actualKeys(checked.items), statuses: null } : null;
     Object.assign(row, {
       called: Boolean(last),

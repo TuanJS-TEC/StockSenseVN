@@ -4,8 +4,9 @@ import { resolveSymbols } from '../question.js';
 
 export const PLAN_VERSION = 'plan-v1';
 export const PROMPT_VERSION = 'prompt-v3';
-// Evidence mode (spec 2026-12-04-chat-evidence-first-design §3.2): v3 plus "ref", a position in the previous answer.
-export const PROMPT_VERSION_REFS = 'prompt-v3r2';
+// Evidence mode (spec 2026-12-04-chat-evidence-first-design §3.2): v3 plus "ref", a position in the previous answer. Sent
+// only for questions that point back at an earlier answer: the extra rules made Bonsai drop named symbols elsewhere.
+export const PROMPT_VERSION_REFS = 'prompt-v3r4';
 export const MAX_ITEMS = 6;
 export const INTENTS = ['forecast', 'price', 'news', 'indicator', 'forecast_explanation', 'faq', 'advice', 'clarify', 'help', 'unsupported'];
 export const FAQ_TOPICS = ['band-80', 'volatility-level', 'coverage-v1', 'no-direction'];
@@ -45,13 +46,10 @@ export function planSchema({ refs = false } = {}) {
 
 const REFS_RULES = `
 
-Trường "ref" (mọi mục đều có, mặc định null):
-- Khi câu chỉ mã theo thứ tự trong câu trả lời trước ("mã thứ hai lúc nãy", "mã đầu tiên vừa rồi", "mã thứ 3 ở trên"), đặt "ref" là số thứ tự đó (1 = mã đầu) và "symbol" là null. Không tự đoán mã.
-- Câu nêu mã trực tiếp hoặc không chỉ theo thứ tự: "ref" null.
-Hệ thống không có xác suất, tỷ lệ thắng, khả năng tăng/giảm hay cam kết giá: ý hỏi những điều đó là một mục "unsupported" riêng (symbol null), giữ các mục dữ liệu khác.
+Trường "ref" (thêm vào mọi mục):
+- Mặc định "ref": null, và "symbol" vẫn theo đúng quy tắc ở trên: câu nêu mã nào thì mục đó PHẢI có "symbol" là mã đó.
+- Chỉ khi câu KHÔNG nêu mã mà chỉ mã theo thứ tự trong câu trả lời trước ("mã thứ hai lúc nãy", "mã đầu tiên vừa rồi", "mã thứ 3 ở trên"): "ref" là số thứ tự đó (1 = mã đầu) và "symbol" null. Không tự đoán mã.
 Ví dụ:
-Câu: "Xác suất HPG tăng trong T+2 là bao nhiêu?"
-{"items":[{"intent":"forecast","symbol":"HPG","horizon":"T+2","targets":[],"topic":null,"ref":null},{"intent":"unsupported","symbol":null,"horizon":null,"targets":[],"topic":null,"ref":null}]}
 Câu: "Còn dải T+5 của mã thứ hai lúc nãy?"
 {"items":[{"intent":"forecast","symbol":null,"horizon":"T+5","targets":[],"topic":null,"ref":2}]}
 Câu: "Giá FPT hôm nay"

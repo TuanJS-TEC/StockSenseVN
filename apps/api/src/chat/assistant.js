@@ -145,6 +145,9 @@ const usefulPlan = (items) => items.some((item) => (PLAN_DATA.has(item.intent) &
 // Plans the evidence route answers: only prices and forecast bands of at most MAX_SYMBOLS symbols, references it could
 // not resolve and parts it cannot answer (a probability, a promise). Comparisons stay on the template route for now.
 const EVIDENCE_INTENTS = new Set(['price', 'forecast']);
+// A question that points at a symbol of an earlier answer ("mã thứ hai lúc nãy"): only then the planner gets the ref rules.
+const POINTS_BACK = /\b(ma|co phieu) (thu|dau tien|cuoi)\b|\b(luc nay|luc truoc|vua roi|vua nay|o tren|ben tren|truoc do)\b/;
+const UNHELD = /\bxac suat\b|\bty le (thang|thanh cong|chien thang)\b|\bkha nang (tang|giam|len|xuong|lai|loi)\b|\bcam ket\b/;
 const evidenceRoute = (items, norm) => !/\bso sanh\b/.test(norm)
   && items.every((item) => (EVIDENCE_INTENTS.has(item.intent) && item.symbol) || (item.intent === 'clarify' && item.reasonCode === 'unresolved_reference') || item.intent === 'unsupported')
   && items.some((item) => item.intent !== 'unsupported')
@@ -235,14 +238,16 @@ export function createChatAssistant(deps) {
     const { board, set } = await symbols();
     let plannerFallback = null;
     if (deps.planner?.mode === 'primary' && !isPersonal(norm)) {
-      const refs = Boolean(deps.evidence);
+      const refs = Boolean(deps.evidence) && POINTS_BACK.test(norm);
       const clock = deps.planner.client.now ?? (() => performance.now());
       const started = clock();
       const planned = await deps.planner.client.plan({ question: text, contextSymbol, priority: 'primary', ...(refs ? { refs } : {}) });
       const previous = refs && planned.ok ? (await previousSymbols?.()) ?? null : null;
       const checked = planned.ok ? validateQueryPlan(planned.raw, { question: text, contextSymbol, known: set, refs, previous }) : planned;
-      if (checked.ok && refs && evidenceRoute(checked.items, norm)) {
-        return withItems(filterOutput(await evidenceAnswer(checked.items, { text, board, requestId, result, planned, started, clock })));
+      if (checked.ok && deps.evidence && evidenceRoute(checked.items, norm)) {
+        // The system holds no probability, win rate or promise: such a part is answered as unanswered, whatever the plan says.
+        const items = UNHELD.test(norm) && !checked.items.some((item) => item.intent === 'unsupported') ? [...checked.items, { intent: 'unsupported', symbol: null }] : checked.items;
+        return withItems(filterOutput(await evidenceAnswer(items, { text, board, requestId, result, planned, started, clock, refs })));
       }
       if (checked.ok && usefulPlan(checked.items)) {
         const reply = await executePlan(checked.items, { norm, result: (intent, content, citations, extra) => result(intent, content, citations, { engine: `planner:${deps.planner.model}@${refs ? PROMPT_VERSION_REFS : PROMPT_VERSION}`, ...extra }) });
@@ -311,7 +316,7 @@ export function createChatAssistant(deps) {
 
   // Evidence route (spec 2026-12-04-chat-evidence-first-design §3): bundle → draft (writer or template) → checks → render.
   // The planner and the writer share one LLM budget, counted from the start of planning.
-  async function evidenceAnswer(items, { text, board, requestId, result, planned, started, clock }) {
+  async function evidenceAnswer(items, { text, board, requestId, result, planned, started, clock, refs }) {
     const timings = { plannerWaitMs: Math.round(planned.waitMs ?? 0), plannerMs: Math.round(planned.inferenceMs ?? 0) };
     let mark = performance.now();
     const lap = (name) => { const t = performance.now(); timings[name] = Math.round(t - mark); mark = t; };
@@ -334,8 +339,9 @@ export function createChatAssistant(deps) {
     const unsourced = unsourcedLiterals(rendered.content, bundle);
     lap('checkRenderMs');
     timings.totalMs = Math.round(clock() - started);
-    const engine = `evidence:${deps.planner.model}@${PROMPT_VERSION_REFS}+${draftSource === 'writer' ? WRITER_VERSION : 'composed'}`;
-    deps.plannerLog?.({ mode: 'evidence', requestId, model: deps.planner.model, promptVersion: PROMPT_VERSION_REFS, planVersion: PLAN_VERSION, draftSource, draftReject, unsourced: unsourced.length, timings });
+    const promptVersion = refs ? PROMPT_VERSION_REFS : PROMPT_VERSION;
+    const engine = `evidence:${deps.planner.model}@${promptVersion}+${draftSource === 'writer' ? WRITER_VERSION : 'composed'}`;
+    deps.plannerLog?.({ mode: 'evidence', requestId, model: deps.planner.model, promptVersion, planVersion: PLAN_VERSION, draftSource, draftReject, unsourced: unsourced.length, timings });
     const lead = bundle.parts.find((part) => part.status === 'served') ?? bundle.parts[0];
     return result(lead.intent, rendered.content, rendered.citations, { items: rendered.items, engine, timings, draftSource, draftReject, unsourced });
   }
