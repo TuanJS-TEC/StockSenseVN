@@ -464,10 +464,11 @@ describe('glossary describes the range model, not the old direction labels (H4)'
       expect(reply.content).not.toContain('tổng bằng 100%');
     });
   }
-  it('says hit rate is not available yet', async () => {
+  it('explains hit rate as the share of bands that held the close (version 2, approved 2026-12-04; D2)', async () => {
     const reply = await ask('Hit rate là gì');
     expect(reply.intent).toBe('glossary');
-    expect(reply.content).toContain('chưa có');
+    expect(reply.content).toContain('tỷ lệ dải đã chứa giá đóng cửa');
+    expect(reply.content).not.toContain('chưa có số này');
   });
 });
 

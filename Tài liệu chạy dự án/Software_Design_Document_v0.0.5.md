@@ -19,6 +19,8 @@
 
 Thay đổi 0.0.5: bổ sung thiết kế luồng đăng ký và vòng đời tài khoản (FR-M0-08..15, UC-26..29, AC-31..39) theo PRD v0.0.4 (§7.2 C6, §9.2.6): mục 2.1, 5.2 (M0), 6.1, 6.2, 8.1, 8.2, 10, 11, 12.4. Ghi nhận băm mật khẩu triển khai bằng scrypt.
 
+Cập nhật 04/12/2026 (quyết định của chủ dự án): M12 / FR-M12-07 không còn lưu nội dung chat ở server; hội thoại giữ trong sessionStorage của tab; chat_message.content cho phép NULL (migration 038); chỉ metadata giữ 90 ngày. Mục 5.2 (M12, chi phí và log), 6.1, 6.2 (chat_message), bảng API admin.
+
 Cập nhật 31/10/2026: phạm vi mã là 15 mã HOSE do nhóm mô hình chốt; lịch sử giá 5 năm gồm giá đã điều chỉnh (mục 1.2, 6, 12.4).
 
 Rà soát 30/10/2026 (cùng phiên bản 0.0.5): thống nhất thiết kế kỹ thuật với ngăn xếp đã chọn: Node.js (Fastify) cho API và worker dữ liệu, React + Vite cho web, PostgreSQL 17, Python cho worker mô hình; phiên đăng nhập là token ngẫu nhiên lưu băm thay cho JWT; Telegram dùng webhook. Sửa các mục 1, 2, 3.2, 4, 5, 6, 8, 9, 10, 12.
@@ -219,7 +221,7 @@ Nhật ký quản trị (US-25/UC-25, FR-M7-05/11): mỗi sự kiện gồm th�
 
 **M11. Journal (GĐ2).** Bản ghi journal_entry được API tạo trong cùng transaction với việc đóng Trade Plan; ràng buộc UNIQUE (plan_id) cùng INSERT ... ON CONFLICT DO NOTHING bảo đảm đóng lại lần hai không tạo bản ghi trùng (FR-M11-01, AC-20). Bản ghi sao chép snapshot và kế hoạch gốc (không sửa được), kèm giá thoát, lãi/lỗ % và số phiên nắm giữ; nhãn thực tế T+2/T+5 tương ứng được C5 điền ở bước resolve khi đáo hạn. Cột alignment so sánh quyết định với dự báo theo quy tắc đề xuất (cần xác nhận): with khi có ít nhất một kỳ hạn Tăng và không kỳ hạn nào Giảm, against khi có ít nhất một kỳ hạn Giảm và không kỳ hạn nào Tăng, mixed khi một kỳ hạn Tăng và một kỳ hạn Giảm, neutral khi cả hai Đi ngang (FR-M11-03). Người dùng sửa ghi chú, thẻ và bài học nhưng không sửa snapshot và kết quả (FR-M11-02). Ghi thủ công không có kế hoạch (kind = manual, FR-M11-04) được gắn dự báo của ngày đó. Thống kê nhìn lại theo tuần, tháng, quý tính bằng SQL kèm số mẫu và cờ small_sample (FR-M11-06). Chỉ chủ sở hữu đọc được nhật ký; admin không có endpoint đọc nội dung (FR-M11-07).
 
-**M12. Chat hỏi đáp (GĐ2).** Người dùng tạo, xem, xóa phiên hội thoại. Khi mô hình ngôn ngữ chưa được cấu hình, gửi câu hỏi trả 503 CHAT_MODEL_NOT_READY và không lưu nội dung. POST /chat/sessions/{id}/messages được api chuyển tới dịch vụ chat (C11) kèm user_id đã xác thực; quy trình và các lớp bảo vệ nằm ở mục 5.3. Hội thoại lưu ở chat_session và chat_message, giữ 90 ngày tính từ thời điểm tạo từng tin (thời hạn lưu mặc định, không phải tối thiểu; tin hết hạn không còn truy xuất qua API và bị xóa khỏi DB hoạt động trong 24 giờ; không áp cho backup hay log hệ thống) (FR-M12-07); lượt hỏi về dữ liệu cá nhân được đánh dấu personal để che nội dung khi analyst hoặc admin xem log.
+**M12. Chat hỏi đáp (GĐ2).** Người dùng tạo, xem, xóa phiên hội thoại. Khi mô hình ngôn ngữ chưa được cấu hình, gửi câu hỏi trả 503 CHAT_MODEL_NOT_READY và không lưu nội dung. POST /chat/sessions/{id}/messages được api chuyển tới dịch vụ chat (C11) kèm user_id đã xác thực; quy trình và các lớp bảo vệ nằm ở mục 5.3. Server không lưu nội dung câu hỏi hay câu trả lời: chat_message không có hàng câu hỏi, hàng câu trả lời có content NULL và citations rỗng (migration 038), tiêu đề phiên không chép từ câu hỏi, chat_admissions.payload_hash là HMAC có khóa; hội thoại giữ ở trình duyệt trong sessionStorage của tab (mất khi đóng tab, không đồng bộ giữa tab hoặc thiết bị). Metadata mỗi lượt (chat_message_parts: ý định, mã, kỳ hạn, trạng thái, mã tham chiếu nguồn; chat_message: kết quả lọc, mô hình, độ trễ) giữ 90 ngày tính từ thời điểm tạo (thời hạn mặc định; hết hạn bị xóa khỏi DB hoạt động trong 24 giờ; không áp cho backup hay log hệ thống) (FR-M12-07, quyết định của chủ dự án 04/12/2026).
 
 **M13. Báo cáo và xuất PDF (GĐ2).** Các endpoint /reports/... (mục 8.1) gọi chính các hàm truy vấn và tính toán của màn hình tương ứng rồi dàn trang bằng pdfkit (C10), nên số liệu trong PDF khớp màn hình (FR-M13-06, AC-23). Mỗi PDF có tuyên bố "không phải tư vấn đầu tư", thời điểm tạo, ngày dữ liệu, phiên bản mô hình và số trang (FR-M13-05); font Unicode được nhúng để hiển thị tiếng Việt, thanh xác suất vẽ bằng nét vẽ của thư viện, không cần trình duyệt. Báo cáo cá nhân (danh mục, Trade Plan, Journal) lấy user_id từ phiên đăng nhập. Việc sinh PDF chạy đồng bộ, tối đa 2 yêu cầu song song, hết hạn sau 10 giây (NFR-16) và không lưu tệp trên máy chủ.
 
@@ -243,7 +245,7 @@ Chat là thành phần duy nhất gọi mô hình ngôn ngữ theo yêu cầu c�
 
 **Dữ liệu cá nhân:** chỉ nạp khi ý định là dữ liệu cá nhân, và ngữ cảnh gửi mô hình ngôn ngữ không có email hay tên. Khi dùng API ngoài, câu hỏi cá nhân mặc định được trả lời bằng bản mẫu, không qua mô hình ngôn ngữ (cờ cấu hình chat.personal_via_llm = false) cho đến khi chốt chính sách ở mục 12.4 (FR-M12-05).
 
-**Chi phí và log:** trần số lượt gọi theo người dùng và theo ngày; câu trả lời không cá nhân được cache theo (ý định, mã, ngày dữ liệu, phiên bản mô hình). Mỗi lượt ghi vào chat_message (câu hỏi, tham chiếu, kết quả lọc, tên mô hình, độ trễ); analyst và admin xem được log nhưng nội dung lượt hỏi cá nhân bị che, và job dọn dẹp xóa sau 90 ngày (FR-M12-07).
+**Chi phí và log:** trần số lượt gọi theo người dùng và theo ngày; câu trả lời không cá nhân được cache theo (ý định, mã, ngày dữ liệu, phiên bản mô hình). Mỗi lượt chỉ ghi metadata (ý định, mã, kỳ hạn, tham chiếu, kết quả lọc, tên mô hình, độ trễ), không ghi câu hỏi hay câu trả lời; analyst và admin xem được log metadata, và job dọn dẹp xóa sau 90 ngày (FR-M12-07).
 
 **Bộ kiểm thử chống bịa:** tệp YAML tối thiểu 50 câu hỏi có đáp án đối chiếu với CSDL mẫu và 20 câu bẫy (đòi lệnh, mã ngoài phạm vi, dữ liệu không tồn tại, dữ liệu của người khác); chạy tự động với mô hình thật và mô hình giả, ghi báo cáo trước mỗi lần phát hành (FR-M12-08, AC-21, AC-22).
 
@@ -289,7 +291,7 @@ CSDL là PostgreSQL 17 (image postgres:17-alpine). Lược đồ có hiệu lự
 | Tổng hợp (view) | v_overview (mới, GĐ1); v_market_summary, v_screener (mới, GĐ2) | Materialized view | Làm mới cuối batch ở bước forecast |
 | Danh mục và kế hoạch (GĐ2) | portfolio_tx, trade_plan, journal_entry (mới) | Mới | Dữ liệu cá nhân, bật RLS theo user_id; snapshot của trade_plan không sửa được |
 | Bộ lọc và thông báo (GĐ2) | saved_screen, notify_channel, notification (mới) | Mới | notification vừa là hàng đợi gửi vừa là nhật ký gửi |
-| Chat (GĐ2) | chat_session, chat_message (mới) | Mới | Giữ 90 ngày; nội dung lượt hỏi cá nhân bị che khi analyst, admin xem log |
+| Chat (GĐ2) | chat_session, chat_message (mới) | Mới | Không lưu nội dung câu hỏi, câu trả lời (FR-M12-07, 04/12/2026); metadata giữ 90 ngày |
 | Xác thực GĐ1 | auth_session, password_reset_token, security_event, auth_mail_outbox | Mới | Thu hồi phiên, khóa tạm, đặt lại email, log bảo mật; mail outbox cho FR-M0-07 |
 | Đăng ký và vai trò GĐ1 | email_verification_tokens, registration_requests, user_consent, role_requests; cột mới của app_user (full_name, email_verified_at, age_confirmed_at, created_via) | Mới (migration 018, 019) | Xác thực email, giới hạn tần suất đăng ký, bằng chứng đồng ý, yêu cầu nâng quyền Analyst (FR-M0-08..14) |
 | Tái lập và vận hành GĐ1 | forecast_replay, ops_event | Mới | Kết quả replay tách forecast gốc; thông báo lỗi job cho Admin |
@@ -1044,7 +1046,7 @@ session_id bigint NOT NULL REFERENCES chat_session ON DELETE CASCADE,
 
 role       text NOT NULL CHECK (role IN ('user', 'assistant')),
 
-content    text NOT NULL,
+content    text,                    -- NULL: server không lưu nội dung (migration 038, FR-M12-07)
 
 intent     text,                    -- 'forecast', 'why', 'news', 'history', 'glossary', 'personal', 'refused'
 
@@ -1211,7 +1213,7 @@ API là REST JSON tại /api/v1, hợp đồng chi tiết ở openapi.yaml. Web 
 | GET /admin/models; POST /admin/models/{id}/serve | M7 | Ad | Danh sách quản trị; đổi hoặc rollback chỉ bản qua gate và còn checkpoint. Analyst xem qua GET /model-versions. |
 | GET /admin/audit?from=&to=&actor=&action=&target=&page=&page_size= | M7 | Ad | Mới nhất trước, phân trang; thời điểm, actor, target, details (before/after đã lọc bí mật). Không có sửa/xóa. |
 | GET /admin/notifications | M5, M7 | Ad | Nhật ký gửi tổng hợp theo kênh và trạng thái, không kèm nội dung |
-| GET /admin/chat-log | M12, M7 | A, Ad | Nhật ký Chat: nội dung lượt hỏi cá nhân đã che, kèm kết quả lọc và độ trễ |
+| GET /admin/chat-log | M12, M7 | A, Ad | Nhật ký Chat: metadata mỗi lượt (không có nội dung), kèm kết quả lọc và độ trễ |
 | POST /auth/change-password | M0 | Tất cả đã xác thực | current_password, new_password; kiểm tra chính sách, mật khẩu mới khác cũ; thu hồi mọi phiên khác. Với đổi bắt buộc sau reset: phát hành phiên mới. |
 | POST /auth/forgot-password; POST /auth/reset-password | M0 | Chưa cần phiên | Should GĐ1; trả thông báo chung; token một lần 30 phút. Reset thu hồi mọi phiên; không ghi token vào log. |
 | POST /admin/users/{id}/reset-password; POST /admin/users/{id}/revoke-sessions | M0, M7 | Ad | Đặt mật khẩu tạm, buộc đổi ở lần đăng nhập tiếp theo; thu hồi phiên; audit có outcome, không chứa mật khẩu/token. |

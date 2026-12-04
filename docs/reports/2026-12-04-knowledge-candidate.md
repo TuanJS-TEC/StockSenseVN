@@ -188,6 +188,10 @@ Commit trên `feat/knowledge-base` (cục bộ, chưa push): xem `git log 89fdfe
 
 ## 9. GO / NO-GO
 
+**Cập nhật 2026-12-04 (tối), quyết định của chủ dự án:** 26 hồ sơ doanh nghiệp đã được duyệt và công bố trong store (điểm 1 chỉ còn
+áp cho FAQ và thuật ngữ); `sessionStorage` và `chat_message_parts` đã được xác nhận; PRD/SDD FR-M12-07 đã sửa (điểm 2, phần tài liệu);
+xóa dữ liệu chat cũ đã được duyệt, trạng thái thực hiện ở báo cáo quyền riêng tư. Các điểm 3–5 không đổi.
+
 **NO-GO cho production ở trạng thái hiện tại.** Candidate đạt các tiêu chí kỹ thuật trong phạm vi test, nhưng thiếu các điều kiện
 không phụ thuộc code:
 

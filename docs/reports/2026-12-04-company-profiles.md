@@ -4,6 +4,16 @@ Yêu cầu: soạn hồ sơ cho 23 mã VN30 hệ thống đang theo dõi, dùng 
 `docs/knowledge/company-intake.md`): tên pháp lý, mốc thành lập, sàn và thời điểm niêm yết, lĩnh vực kinh doanh. Không có số liệu tài
 chính, ban lãnh đạo hay cổ đông.
 
+## Quyết định của chủ dự án, 2026-12-04
+
+Nguyên văn: "Chấp nhận dùng tạm bản PDF báo cáo thường niên do Vietstock lưu cho 26 hồ sơ doanh nghiệp và cho phép công bố trước 26 mã
+này thay vì chờ đủ 30 mã, đồng thời tách việc bổ sung 5 mã thiếu (HDB, HPG, SAB, SHB, VJC) và cập nhật bảng `index_memberships` sang
+đợt dữ liệu kế tiếp."
+
+Đã ghi 26 bản ghi `approvals` và `published` (basis `approval`, gắn hash nội dung `@1`) vào `publication.json`. Dưới chính sách
+`approved_only`, chat phục vụ 26 hồ sơ này, không gắn nhãn nháp. 5 mã thiếu và `index_memberships` chuyển sang đợt dữ liệu kế tiếp.
+Các ô `unresolved` trong từng entry (chưa đối chiếu HOSE, ngày công bố báo cáo) vẫn giữ nguyên.
+
 ## Rổ VN30 dùng cho danh sách
 
 Kỳ cơ cấu tháng 7/2026, hiệu lực 03/08/2026: MCH và TCX vào, TPB và PLX ra; PLX vào danh sách dự phòng (theo Tạp chí Kinh tế Tài chính

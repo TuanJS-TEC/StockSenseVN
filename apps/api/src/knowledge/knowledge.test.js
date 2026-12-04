@@ -1,6 +1,6 @@
 // Knowledge store: schema and governance, serving policies, retrieval, and the chat routes that use it
 // (docs/knowledge/README.md). Approvals made here are in-memory fixtures for the test only; the real record is
-// content/publication.json, where nothing is approved yet.
+// content/publication.json (owner approvals of 2026-12-04: 26 company profiles, 11 texts of review packet §1–§5).
 import { describe, it, expect } from 'vitest';
 import { contentHash, readContent, searchNormalize, servedView, tokens, validateEntry, validateStore } from './store.js';
 import { createKnowledge, knowledgeMode, legacyFaq, legacyGlossary } from './index.js';
@@ -23,18 +23,29 @@ function publish(keys, content = clone()) {
   }
   return content;
 }
+// The texts of review packet §1–§5 the owner approved on 2026-12-04, and the store without them: tests of the
+// "not approved" path use it so they keep testing that path.
+const FAQ_APPROVED = ['band-80', 'band-and-level-glossary', 'coverage-v1', 'coverage-nominal-vs-empirical', 'volatility-regime', 'no-direction',
+  'no-direction-glossary', 'forecast-history', 'hit-rate-glossary', 'investor-net-flows', 'flow-divergence'];
+function unpublish(ids, content = clone()) {
+  content.publication.approvals = content.publication.approvals.filter((a) => !ids.includes(a.id));
+  content.publication.published = content.publication.published.filter((p) => !ids.includes(p.id));
+  return content;
+}
+const BEFORE_FAQ_APPROVALS = unpublish(FAQ_APPROVED);
 const NOW = Date.parse('2026-12-04T03:00:00Z');
 
 describe('the store as committed', () => {
   it('validates: schemas, hashes, claims and publication', () => {
     expect(validateStore(CONTENT).errors).toEqual([]);
   });
-  it('holds no approval: the four FAQ approvals are unverified claims, nothing is served under approved_only', () => {
-    expect(CONTENT.publication.approvals).toEqual([]);
-    expect(CONTENT.publication.approval_claims.map((c) => `${c.id}@${c.version}:${c.status}`).sort())
-      .toEqual(['band-80@1:unverified', 'coverage-v1@1:unverified', 'no-direction@1:unverified', 'volatility-level@1:unverified']);
-    expect(servedView(CONTENT).served.size).toBe(0);
-    expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(27);
+  it('holds the owner approvals of 2026-12-04 (26 company profiles, 11 texts of §1–§5); volatility-level@1 stays an unverified claim', () => {
+    const approved = CONTENT.publication.approvals.map((a) => a.id);
+    expect(approved.filter((id) => !id.startsWith('company-')).sort()).toEqual([...FAQ_APPROVED].sort());
+    expect(approved).toHaveLength(26 + 11);
+    expect(CONTENT.publication.approval_claims.map((c) => `${c.id}@${c.version}:${c.status}`)).toEqual(['volatility-level@1:unverified']);
+    expect(servedView(CONTENT).served.size).toBe(37);
+    expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(58);
   });
   it('passes the output filter, every text', () => {
     const blocked = CONTENT.entries.filter(({ entry }) => filterOutput({ content: entry.answer_short, status: 'complete' }).status === 'blocked');
@@ -42,11 +53,12 @@ describe('the store as committed', () => {
   });
   it('keeps the legacy shapes for the rollback policy', () => {
     expect(legacyFaq().map((f) => `${f.id}@${f.version}:${f.approvedBy}:${f.approval}`))
-      .toEqual(['band-80@1:owner:unverified', 'coverage-v1@1:owner:unverified', 'no-direction@1:owner:unverified', 'volatility-level@1:owner:unverified']);
+      .toEqual(['band-80@1:tuanhm (project owner):approved', 'coverage-v1@1:tuanhm (project owner):approved',
+        'no-direction@1:tuanhm (project owner):approved', 'volatility-level@1:owner:unverified']);
     const glossary = legacyGlossary();
     expect(glossary).toHaveLength(23);
-    expect(glossary.every(([, , approved]) => approved === false)).toBe(true);
-    expect(glossary[14][1]).toContain('khoảng 8 trên 10 lần'); // v1 is what the rollback serves; v2 waits for approval
+    expect(glossary.map(([, , approved], i) => approved && i)).toEqual(glossary.map((_, i) => [14, 15, 16].includes(i) && i));
+    expect(glossary[14][1]).not.toContain('khoảng 8 trên 10 lần'); // v2 replaced v1 (D1), also for the rollback
   });
 });
 
@@ -77,9 +89,9 @@ describe('schema and governance', () => {
   });
   it('an unverified claim never counts as an approval, and a claim for other content is refused', () => {
     const content = clone();
-    content.publication.published.find((p) => p.id === 'band-80').basis = 'approval';
-    expect(validateStore(content).errors.join()).toMatch(/published band-80@1: no approval for this exact content/);
-    expect(servedView(content).served.has('band-80')).toBe(false);
+    content.publication.published.find((p) => p.id === 'volatility-level').basis = 'approval';
+    expect(validateStore(content).errors.join()).toMatch(/published volatility-level@1: no approval for this exact content/);
+    expect(servedView(content).served.has('volatility-level')).toBe(false);
     const other = clone();
     other.publication.approval_claims[0].content_hash = 'sha256:0';
     expect(validateStore(other).errors.join()).toMatch(/approval_unverified needs a claim for this exact content/);
@@ -190,8 +202,8 @@ describe('chat with the knowledge store', () => {
   const numbers = (text) => (text.match(/[−+-]?\d[\d.,/]*%?/g) ?? []).map((n) => n.replace(/[.,]$/, ''));
 
   it('approved_only: unapproved glossary, FAQ and draft texts are not served, the answer says so', async () => {
-    const live = createChatAssistant({ market, now: () => NOW });
-    for (const question of ['R:R là gì?', 'Dải giá 80% là gì?', 'RSI là gì', 'tin đột biến là gì']) {
+    const live = createChatAssistant({ market, knowledgeContent: BEFORE_FAQ_APPROVALS, now: () => NOW });
+    for (const question of ['R:R là gì?', 'MACD là gì', 'RSI là gì', 'tin đột biến là gì']) {
       const reply = await live.answer({ user, question });
       expect(reply.content).toBe('Hệ thống chưa có nội dung đã duyệt cho câu hỏi này.');
       expect(reply.items).toMatchObject([{ status: 'missing', reasonCode: 'not_approved' }]);
@@ -199,7 +211,7 @@ describe('chat with the knowledge store', () => {
     expect((await live.answer({ user, question: 'Thời tiết hôm nay thế nào' })).intent).toBe('no_data');
   });
   it('approved_only: a per-symbol topic without approved text says so, and the rest of the question is still answered', async () => {
-    const live = createChatAssistant({ market, now: () => NOW });
+    const live = createChatAssistant({ market, knowledgeContent: BEFORE_FAQ_APPROVALS, now: () => NOW });
     const alone = await live.answer({ user, question: 'khối ngoại FPT gần đây' });
     expect(alone.content).toBe('Hệ thống chưa có nội dung đã duyệt cho câu hỏi này.');
     const mixed = await live.answer({ user, question: 'Giá FPT và khối ngoại FPT' });
@@ -295,7 +307,7 @@ describe('mixed questions: rules and planner reach the same parts', () => {
   const market = { board: async () => ({ date: '2026-12-03', items: [{ symbol: 'FPT', exchange: 'HOSE' }] }), symbol: async (s) => (s === 'FPT' ? DETAIL : null),
     calendar: async () => ({ days: [], ranges: [] }), status: async () => ({ state: 'live' }), prices: async () => ({ items: [] }), nlpNews: async () => ({ items: [] }),
     forecastHistory: async () => ({ modelVersion: 'rangecast-v2', items: rows }), summary: async () => ({ indices: [] }) };
-  const content = publish(['relative-strength-rs@1', 'levels-20-50-80@1']);
+  const content = publish(['relative-strength-rs@1', 'levels-20-50-80@1'], clone(BEFORE_FAQ_APPROVALS));
   const user = { id: 'u', role: 'trader' };
   const run = (question, planner, extra = {}) => createChatAssistant({ market, knowledgeContent: content, now: () => NOW,
     ...(planner ? { planner: { mode: 'primary', client: planner, model: 'm' } } : {}), ...extra }).answer({ user, question });
@@ -312,11 +324,10 @@ describe('mixed questions: rules and planner reach the same parts', () => {
   it('"Dải 80% của FPT T+2 là gì, mức 50% nghĩa là gì?": card, band text, levels text and FPT levels', async () => {
     const q = 'Dải 80% của FPT T+2 là gì, mức 50% nghĩa là gì?';
     for (const reply of [await run(q), await run(q, plan(['forecast', 'FPT', 'T+2'], ['faq', null, null, 'band-80']))]) {
-      // band-80 has only an unverified approval claim in the store, so its FAQ text is withheld and the answer says so;
-      // the card still carries the required 80% sentence.
-      expect(reply.citations.map((c) => c.ref).filter(Boolean)).toEqual(['forecast:9/FPT/t2', 'faq:levels-20-50-80@1']);
+      // band-80@1 is approved (2026-12-04): its FAQ text answers with its citation; the card carries the 80% sentence.
+      expect(reply.citations.map((c) => c.ref).filter(Boolean).sort()).toEqual(['faq:band-80@1', 'faq:levels-20-50-80@1', 'forecast:9/FPT/t2']);
       expect(reply.content).toContain('Dải này được thiết kế với mức bao phủ mục tiêu 80%');
-      expect(reply.content).toContain('Hệ thống chưa có nội dung đã duyệt cho câu hỏi này.');
+      expect(reply.content).not.toContain('Hệ thống chưa có nội dung đã duyệt cho câu hỏi này.');
       expect(reply.content).toContain('mức 50% 100.000 đ');
       expect(reply.content).toContain('độ phủ danh nghĩa 60%');
     }
@@ -348,7 +359,7 @@ describe('planner guards against plans seen from Bonsai on staging (2026-12-04, 
     calendar: async () => ({ days: [], ranges: [] }), status: async () => ({ state: 'live' }), prices: async () => ({ items: bars }), nlpNews: async () => ({ items: [] }),
     forecastHistory: async () => ({ modelVersion: 'rangecast-v2', items: [] }), summary: async () => ({ indices: [] }) };
   const user = { id: 'u', role: 'trader' };
-  const run = (question, planner) => createChatAssistant({ market, now: () => NOW, planner: { mode: 'primary', client: planner, model: 'm' } }).answer({ user, question });
+  const run = (question, planner) => createChatAssistant({ market, knowledgeContent: BEFORE_FAQ_APPROVALS, now: () => NOW, planner: { mode: 'primary', client: planner, model: 'm' } }).answer({ user, question });
 
   it('G3: RS20 planned as an indicator is never answered with RSI while RS20 has no approved text', async () => {
     const reply = await run('RS20 là gì và RS20 của FPT hiện tại bao nhiêu?', plan(['faq', null, null, 'volatility-level'], ['indicator', 'FPT']));
@@ -388,24 +399,24 @@ describe('company profiles (drafts from the 2025 annual reports)', () => {
   const user = { id: 'u', role: 'trader' };
   const ask = (question, extra = {}) => createChatAssistant({ market, now: () => NOW, ...extra }).answer({ user, question });
 
-  it('every profile is a draft whose facts each carry a page and a verbatim quote, and says it is not advice', () => {
+  it('every profile is published on an owner approval, each fact carries a page and a verbatim quote, and it says it is not advice', () => {
     const profiles = CONTENT.entries.filter(({ entry }) => entry.category === 'company').map(({ entry }) => entry);
     expect(profiles).toHaveLength(26);
     for (const entry of profiles) {
-      expect(CONTENT.publication.published.some((p) => p.id === entry.id)).toBe(false);
+      expect(CONTENT.publication.published.find((p) => p.id === entry.id)?.basis).toBe('approval');
       expect(entry.sources.length).toBeGreaterThanOrEqual(3);
       for (const source of entry.sources) expect(source.section).toMatch(/^trang PDF \d+: “.+”$/);
       expect(entry.answer_short).toContain('không phải đánh giá hay khuyến nghị');
       expect(entry.answer_short).not.toMatch(/tỷ đồng|vốn điều lệ|doanh thu|lợi nhuận/i);
     }
   });
-  it('approved_only: a drafted profile is not served; a symbol without one says so', async () => {
+  it('approved_only: an approved profile is served; a symbol without one says so', async () => {
     const reply = await ask('FPT là công ty gì? HPG thì sao, là công ty gì');
-    expect(reply.items.map((i) => `${i.symbol}:${i.status}:${i.reasonCode}`)).toEqual(['FPT:missing:not_approved', 'HPG:missing:no_profile']);
+    expect(reply.items.map((i) => `${i.symbol}:${i.status}:${i.reasonCode}`)).toEqual(['FPT:served:null', 'HPG:missing:no_profile']);
   });
-  it('preview: the draft is shown labelled, with its citation; the listing venue is only named when the report names it', async () => {
+  it('an approved profile is shown without the draft label, with its citation; the listing venue is only named when the report names it', async () => {
     const reply = await ask('FPT niêm yết khi nào', { faqDrafts: true });
-    expect(reply.content).toMatch(/^\[Bản nháp chưa duyệt\] Công ty Cổ phần FPT \(mã FPT\)\. Thành lập: 13\/09\/1988\. Niêm yết trên Sở Giao dịch Chứng khoán TP\. Hồ Chí Minh \(HOSE\): 13\/12\/2006/);
+    expect(reply.content).toMatch(/^Công ty Cổ phần FPT \(mã FPT\)\. Thành lập: 13\/09\/1988\. Niêm yết trên Sở Giao dịch Chứng khoán TP\. Hồ Chí Minh \(HOSE\): 13\/12\/2006/);
     expect(reply.citations[0].ref).toBe('faq:company-fpt@1');
     expect((await ask('BID là công ty gì', { faqDrafts: true })).content).toContain('Niêm yết trên sàn chứng khoán (báo cáo không nêu tên sàn): 24/01/2014');
   });

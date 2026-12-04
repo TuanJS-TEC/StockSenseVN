@@ -71,3 +71,32 @@ TTL là đáp ứng, nên tôi chỉ ghi lại để chủ dự án so sánh.
 - Nhiều tiến trình API: cache phát lại đang nằm trong bộ nhớ của một tiến trình. Nếu chạy nhiều tiến trình, một lần gửi lại sang
   tiến trình khác nhận 409.
 - Mobile không có màn chat; ứng dụng mobile chưa bị ảnh hưởng.
+
+## Quyết định của chủ dự án, 2026-12-04 (tối)
+
+Ghi nguyên văn từ tin nhắn của chủ dự án trong phiên Claude Code ngày 04/12/2026:
+
+1. **Dữ liệu cũ:** "Phê duyệt xóa toàn bộ nội dung chat cũ trên production theo 5 bước trong báo cáo quyền riêng tư (hoặc sao lưu mã
+   hóa riêng nếu cần đối soát) thay vì chờ cơ chế TTL 90 ngày đến tận 04/03/2027." Trạng thái thực hiện: xem mục "Thực hiện xóa" bên dưới.
+2. **Client:** "Xác nhận chọn `sessionStorage` phía trình duyệt để giữ hội thoại trong cùng tab và chấp nhận đánh đổi việc không đồng bộ
+   lịch sử giữa các tab hoặc thiết bị." Hết mở.
+3. **Metadata:** "Xác nhận `chat_message_parts` (lưu mã chứng khoán, kỳ hạn, intent) được xem là metadata hợp lệ để phục vụ giám sát hệ
+   thống." Hết mở.
+4. **PRD/SDD:** "Cập nhật tài liệu PRD/SDD mục FR-M12-07 …" Đã sửa trong nhánh này: PRD v0.0.4 (FR-M12-07, UC-19, dòng lịch sử 0.0.4)
+   và SDD v0.0.5 (M12, chi phí và log, bảng 6.1, `chat_message.content`, `GET /admin/chat-log`, ghi chú cập nhật).
+
+## Thực hiện xóa
+
+**Lần 1, 2026-12-04 khoảng 22:40**, trên database production, theo lựa chọn của chủ dự án ("Xóa ngay, xóa lại sau"; "Không sao
+lưu"), một transaction duy nhất:
+
+- Migration 038 (`ALTER … content DROP NOT NULL`), ghi vào `schema_migrations` với cùng checksum `db/migrate.js` tính
+  (`9e11067e…5fd6`), nên lần deploy sau sẽ bỏ qua nó.
+- Bước 1 bỏ qua (không sao lưu). Bước 2: 40 câu trả lời → `content` NULL, `citations` `[]`. Bước 3: xóa 40 câu hỏi. Bước 4: 11 tiêu
+  đề phiên → mặc định. Bước 5: 40 `payload_hash` → NULL.
+- Kiểm tra trong transaction và sau commit: 0 hàng có nội dung, 0 hàng `user`, 0 tiêu đề khác mặc định, 0 hash. Còn 40 hàng metadata
+  câu trả lời và 43 hàng `chat_message_parts`.
+
+Số hàng đã tăng từ 74 lên 80 trong ngày vì **live vẫn chạy mã lưu nội dung**. Sau lần xóa này, lượt chat mới tiếp tục được lưu cho tới
+khi bản `fix/chat-no-content-store` được deploy; khi đó chạy lại bước 2–5 (migration 038 đã có). Bước 6 (backup đêm của production,
+commit `15b5747`) chưa xử lý: các bản backup trước thời điểm này vẫn chứa nội dung cho tới khi hết hạn lưu.

@@ -20,10 +20,10 @@ describe('FAQ store: keyword search, versioned entries', () => {
     expect(hit.kind).toBe('choose');
     expect(hit.entries.map((entry) => entry.id).sort()).toEqual(['coverage-v1', 'volatility-level']);
   });
-  it('every entry carries its metadata; the owner approval is claimed (approvedBy), not on record', () => {
+  it('every entry carries its metadata and who approved it: the owner on record (2026-12-04) or an unverified claim', () => {
     for (const entry of FAQ) {
       expect(Object.keys(entry).sort()).toEqual(['approvedBy', 'id', 'keywords', 'sources', 'text', 'title', 'topic', 'updatedAt', 'version']);
-      expect(entry.approvedBy).toBe('owner');
+      expect(['owner', 'tuanhm (project owner)']).toContain(entry.approvedBy);
       expect(entry.keywords.every((k) => k === normalize(k))).toBe(true);
     }
   });

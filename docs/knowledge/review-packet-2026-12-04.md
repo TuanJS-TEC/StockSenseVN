@@ -9,14 +9,14 @@ Các mục trong nhóm trả lời câu hỏi gần nhau: band-80, band-and-leve
 
 ### band-80@1 — Dải giá dự báo
 
-- Trạng thái: approval_unverified; hiển thị: public; hash: `sha256:63a9dad2e1bc2d38198145bc83d2d3cec3289302facefd63f2ba4c561427c315`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:63a9dad2e1bc2d38198145bc83d2d3cec3289302facefd63f2ba4c561427c315`
 - Nguồn: apps/api/src/chat/faq.js#FAQ @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py#Q,band @08f7c88; apps/api/src/chat/forecast-cards.js#BAND_NOTE @89fdfe3
 
 ```text
 Dải giá dự báo là khoảng ước lượng cho giá đóng cửa sau 2 hoặc 5 phiên giao dịch, tính theo phần trăm so với giá đóng cửa của phiên dữ liệu. Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này. Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm. Mức biến động (thấp, bình thường, cao) được xếp theo lịch sử của chính mã, nên không dùng để so giữa hai mã.
 ```
 
-Đề xuất của agent: Xác nhận đã duyệt (ghi bằng chứng) hoặc duyệt lại nguyên văn; nếu không, giữ không phục vụ.
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -27,7 +27,7 @@ Dải giá dự báo là khoảng ước lượng cho giá đóng cửa sau 2 ho
 
 ### band-and-level-glossary@1 — Dải giá 80% và mức biến động (thuật ngữ)
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:6553469f81e75d10c292e157a684f6b1a7ec58c1817eb3feb6c22fb828286cfd`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:6553469f81e75d10c292e157a684f6b1a7ec58c1817eb3feb6c22fb828286cfd`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py#Q,risk_level @08f7c88
 
 ```text
@@ -52,7 +52,7 @@ Câu hỏi chưa rõ:
 
 ### band-and-level-glossary@2 — Dải giá 80% và mức biến động (thuật ngữ)
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:cf7f3cd6ef1ffb39fe13bc9d865135e667c0b2045cba0eeac2d9ac1ab0f33295`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:cf7f3cd6ef1ffb39fe13bc9d865135e667c0b2045cba0eeac2d9ac1ab0f33295`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/labels/forecast.js#RANGE_CAPTION @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py#Q,risk_level @08f7c88
 
 ```text
@@ -84,14 +84,14 @@ Khác với band-and-level-glossary@1:
 
 ### coverage-v1@1 — Độ phủ thực tế của dải (rangecast-v1)
 
-- Trạng thái: approval_unverified; hiển thị: public; hash: `sha256:fb82b99f068e2b7fc7e7aa170dba6db3f7203556adf4fc39238b25f3fbf492a5`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:fb82b99f068e2b7fc7e7aa170dba6db3f7203556adf4fc39238b25f3fbf492a5`
 - Nguồn: apps/api/src/chat/faq.js#FAQ @89fdfe3; docs/superpowers/specs/2026-11-30-stocksense-chat-grounded-revision.md @89fdfe3
 
 ```text
 Kết quả đo trên rangecast-v1: với các phiên dự báo 12–25/11/2026 và giá đóng cửa đến 27/11, giá đóng cửa sau h phiên nằm trong dải ở T+2 là 78/105 lần (74,3%), ở T+5 là 34/60 lần (56,7%). Cách tính: lợi suất giá đóng cửa sau h phiên so với dải đã đẩy lên web, gồm cả đợt đẩy muộn. Dải được thiết kế với mức bao phủ mục tiêu 80%; số trên là quan sát trên một mẫu nhỏ, không bảo đảm cho dự báo sau. Không dùng để mô tả rangecast-v2.
 ```
 
-Đề xuất của agent: Xác nhận đã duyệt (ghi bằng chứng) hoặc duyệt lại nguyên văn; nếu không, giữ không phục vụ.
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -102,7 +102,7 @@ Kết quả đo trên rangecast-v1: với các phiên dự báo 12–25/11/2026 
 
 ### coverage-nominal-vs-empirical@1 — Độ phủ danh nghĩa, độ phủ thực tế, xác suất và độ chính xác
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:98a1edfe2b1ff9ce0bee99ffaad60f0fb482405df656db2ae6e80563b7825638`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:98a1edfe2b1ff9ce0bee99ffaad60f0fb482405df656db2ae6e80563b7825638`
 - Nguồn: AI_Core:ai_core/models/rangecast/rangecast.py#Q @08f7c88; AI_Core:ai_core/fusion/stocksense.py#COVERAGE @08f7c88; packages/core/src/labels/forecast.js#RANGE_CAPTION @89fdfe3
 
 ```text
@@ -171,7 +171,7 @@ Câu hỏi chưa rõ:
 
 ### volatility-regime@1 — Chip "Biến động đang nén" / "Biến động giãn mạnh"
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:1d21e6a27d3e562066e432b741fbcc95835c56451aa3ae17a2d8df02eafe7ddf`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:1d21e6a27d3e562066e432b741fbcc95835c56451aa3ae17a2d8df02eafe7ddf`
 - Nguồn: packages/core/src/labels/forecast.js#volatilityRegime @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py#sigma_percentile,RISK_WINDOW,RISK_MIN @08f7c88; apps/web/src/components/forecast.jsx#ForecastCard @89fdfe3
 
 ```text
@@ -193,14 +193,14 @@ Các mục trong nhóm trả lời câu hỏi gần nhau: no-direction, no-direc
 
 ### no-direction@1 — Vì sao không dự báo tăng hay giảm
 
-- Trạng thái: approval_unverified; hiển thị: public; hash: `sha256:8310760496aa26a3dd8519c698dbeca251d1c2fda81eaa521017faf945e1bb0e`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:8310760496aa26a3dd8519c698dbeca251d1c2fda81eaa521017faf945e1bb0e`
 - Nguồn: apps/api/src/chat/faq.js#FAQ @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py @08f7c88
 
 ```text
 Mô hình hiện tại chỉ ước lượng giá có thể đi xa bao nhiêu sau 2 hoặc 5 phiên, dưới dạng một dải giá; nó không dự báo chiều tăng hay giảm. Vì vậy hệ thống không hiện nhãn Tăng/Đi ngang/Giảm hay xác suất, độ tin cậy cho từng hướng.
 ```
 
-Đề xuất của agent: Xác nhận đã duyệt (ghi bằng chứng) hoặc duyệt lại nguyên văn; nếu không, giữ không phục vụ.
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -211,7 +211,7 @@ Mô hình hiện tại chỉ ước lượng giá có thể đi xa bao nhiêu sa
 
 ### no-direction-glossary@1 — Không có Tăng/Đi ngang/Giảm (thuật ngữ)
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:30e14fbf1c1ff8cd5645d32e5562a0351f729c38a8852dad72e46b233f70861e`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:30e14fbf1c1ff8cd5645d32e5562a0351f729c38a8852dad72e46b233f70861e`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -222,7 +222,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -237,7 +237,7 @@ Các mục trong nhóm trả lời câu hỏi gần nhau: forecast-history, hit-
 
 ### forecast-history@1 — Lịch sử dự báo (Trúng / Trượt)
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:5dd0abb3447eefd20c1c44bd368905923300916a8b34d045327bf48bce227327`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:5dd0abb3447eefd20c1c44bd368905923300916a8b34d045327bf48bce227327`
 - Nguồn: apps/api/src/market/repository.js#historyItem,forecastHistory @89fdfe3; apps/web/src/features/symbol-detail/SymbolQuickView.jsx#ForecastHistory @89fdfe3; apps/api/src/chat/assistant.js#forecastHistoryReply @89fdfe3
 
 ```text
@@ -255,7 +255,7 @@ Lịch sử dự báo trên trang mã chấm từng dải đã đẩy của mô 
 
 ### hit-rate-glossary@1 — Hit rate (thuật ngữ)
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:d7f0439441fd635b7dbff58bb1e53981da5297a44362ae1991de98be4bbabb91`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:d7f0439441fd635b7dbff58bb1e53981da5297a44362ae1991de98be4bbabb91`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -278,7 +278,7 @@ Câu hỏi chưa rõ:
 
 ### hit-rate-glossary@2 — Hit rate (thuật ngữ)
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:d9fb6da79bb5372349a97d65259136ef1fe44029cb9e721f08c1df75f1460599`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:d9fb6da79bb5372349a97d65259136ef1fe44029cb9e721f08c1df75f1460599`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; apps/api/src/market/repository.js#historyItem,forecastHistory @89fdfe3
 
 ```text
@@ -307,7 +307,7 @@ Các mục trong nhóm trả lời câu hỏi gần nhau: investor-net-flows, fl
 
 ### investor-net-flows@1 — Dòng tiền khối ngoại và tự doanh
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:380029fb82f9d5df1a1b1a2f83ff1253307abe783ea8ddd697fafbd8808accc8`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:380029fb82f9d5df1a1b1a2f83ff1253307abe783ea8ddd697fafbd8808accc8`
 - Nguồn: apps/api/src/market/netflows.js#flowSignals,investorSignals @89fdfe3; packages/core/src/labels/forecast.js#flowCaption,streakText @89fdfe3; apps/web/src/features/symbol-detail/SymbolQuickView.jsx#FlowsBlock @89fdfe3; AI_Core:ai_core/fusion/stocksense_flows.py @08f7c88
 
 ```text
@@ -325,7 +325,7 @@ Dòng tiền khối ngoại (nhà đầu tư nước ngoài) và tự doanh (cô
 
 ### flow-divergence@1 — Phân kỳ giá và khối ngoại
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:5c08a9f003e8b91a31f9d06028dbdf1e97014cab53f3e59efe9e575cb8e86cdd`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:5c08a9f003e8b91a31f9d06028dbdf1e97014cab53f3e59efe9e575cb8e86cdd`
 - Nguồn: apps/api/src/market/netflows.js#flowSignals @89fdfe3; packages/core/src/labels/forecast.js#divergenceText @89fdfe3
 
 ```text
@@ -418,7 +418,7 @@ Câu hỏi chưa rõ:
 
 ### company-acb@1 — Ngân hàng thương mại cổ phần Á Châu
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:87b96f5a75242c3cb3d8c80d8802ca77d0b6ed46b7c85fb875baed50f50ea431`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:87b96f5a75242c3cb3d8c80d8802ca77d0b6ed46b7c85fb875baed50f50ea431`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2024/BCTN/VN/ACB_Baocaothuongnien_2024.pdf @Báo cáo thường niên 2024; https://static2.vietstock.vn/data/HOSE/2024/BCTN/VN/ACB_Baocaothuongnien_2024.pdf @Báo cáo thường niên 2024; https://static2.vietstock.vn/data/HOSE/2024/BCTN/VN/ACB_Baocaothuongnien_2024.pdf @Báo cáo thường niên 2024
 
 ```text
@@ -445,7 +445,7 @@ Câu hỏi chưa rõ:
 
 ### company-bid@1 — Ngân hàng Thương mại Cổ phần Đầu tư và Phát triển Việt Nam
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:e130549a91a1454ca81a7f6063aab68f00002b14e3c2fd948cab707e4201f533`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:e130549a91a1454ca81a7f6063aab68f00002b14e3c2fd948cab707e4201f533`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BID_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BID_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BID_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BID_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -471,7 +471,7 @@ Câu hỏi chưa rõ:
 
 ### company-bsr@1 — Công ty cổ phần Lọc hóa dầu Bình Sơn
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:031f7ff1d1a48f7f8a7129e5958f38376a7cf59b2c49df276b7d02a483de93f4`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:031f7ff1d1a48f7f8a7129e5958f38376a7cf59b2c49df276b7d02a483de93f4`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BSR_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BSR_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BSR_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/BSR_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -498,7 +498,7 @@ Câu hỏi chưa rõ:
 
 ### company-ctg@1 — Ngân hàng Thương mại Cổ phần Công Thương Việt Nam
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:305887389d5faf375a9f8ea5d501a92fb66f1bbc003e5f2966661ae8f7854a3b`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:305887389d5faf375a9f8ea5d501a92fb66f1bbc003e5f2966661ae8f7854a3b`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/CTG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/CTG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/CTG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/CTG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -524,7 +524,7 @@ Câu hỏi chưa rõ:
 
 ### company-fpt@1 — Công ty Cổ phần FPT
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:fed2a52c0e7f9a910980d58357f734f0fc8fbc83f2e721d8178bfaed5e89ed34`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:fed2a52c0e7f9a910980d58357f734f0fc8fbc83f2e721d8178bfaed5e89ed34`
 - Nguồn: https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf @Báo cáo thường niên 2025; https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf @Báo cáo thường niên 2025; https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf @Báo cáo thường niên 2025; https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf @Báo cáo thường niên 2025; https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -548,7 +548,7 @@ Câu hỏi chưa rõ:
 
 ### company-gas@1 — Tổng Công ty Khí Việt Nam - CTCP
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:520807f50ef719d6e309914d12e37b3eb22098571ea05b0dd0b86e966017fd95`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:520807f50ef719d6e309914d12e37b3eb22098571ea05b0dd0b86e966017fd95`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GAS_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GAS_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GAS_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GAS_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -575,7 +575,7 @@ Câu hỏi chưa rõ:
 
 ### company-gvr@1 — Tập đoàn Công nghiệp Cao su Việt Nam - Công ty cổ phần
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:d3c13e351fd7c3225dbd22dd49fb98ec676c3cf606432ac35555d38ab8ff420a`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:d3c13e351fd7c3225dbd22dd49fb98ec676c3cf606432ac35555d38ab8ff420a`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GVR_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GVR_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GVR_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/GVR_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -600,7 +600,7 @@ Câu hỏi chưa rõ:
 
 ### company-lpb@1 — Ngân hàng Thương mại Cổ phần Lộc Phát Việt Nam
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:9e8e7a5f73bcec291d10ecd3ac7bbbcf522c1165c2b5018ffb29f437e446d861`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:9e8e7a5f73bcec291d10ecd3ac7bbbcf522c1165c2b5018ffb29f437e446d861`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/LPB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/LPB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/LPB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/LPB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -626,7 +626,7 @@ Câu hỏi chưa rõ:
 
 ### company-mbb@1 — Ngân hàng thương mại cổ phần Quân đội
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:6e34427e8dcc5d85dc211609a79cd04e53915bf907944090970deed629fcbfe8`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:6e34427e8dcc5d85dc211609a79cd04e53915bf907944090970deed629fcbfe8`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MBB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MBB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MBB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MBB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -652,7 +652,7 @@ Câu hỏi chưa rõ:
 
 ### company-mch@1 — Công ty Cổ phần Hàng tiêu dùng Masan
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:a1275050899149fd168b61f032b19dd4f4b4ee01f397791a12b4ffa026bd8e1a`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:a1275050899149fd168b61f032b19dd4f4b4ee01f397791a12b4ffa026bd8e1a`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MCH_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MCH_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MCH_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MCH_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -678,7 +678,7 @@ Câu hỏi chưa rõ:
 
 ### company-msn@1 — Công ty Cổ phần Tập đoàn Masan
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:4c9296b18ae69dd4020c218caf80da1c646ecc54cc4484ea36107ba32b83207c`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:4c9296b18ae69dd4020c218caf80da1c646ecc54cc4484ea36107ba32b83207c`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MSN_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MSN_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MSN_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MSN_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -703,7 +703,7 @@ Câu hỏi chưa rõ:
 
 ### company-mwg@1 — Công ty Cổ phần Đầu tư Thế Giới Di Động
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:d56b547046aedb19b043a487c60c12116cde1038964b63dbe1ef980aca1e217a`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:d56b547046aedb19b043a487c60c12116cde1038964b63dbe1ef980aca1e217a`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/MWG_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -728,7 +728,7 @@ Câu hỏi chưa rõ:
 
 ### company-plx@1 — Tập đoàn Xăng dầu Việt Nam
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:1c1dad0ecd3096ee0f3f74dcba3431f255cc9bbf283d261df78c95d7f02ed021`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:1c1dad0ecd3096ee0f3f74dcba3431f255cc9bbf283d261df78c95d7f02ed021`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/PLX_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/PLX_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/PLX_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/PLX_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -754,7 +754,7 @@ Câu hỏi chưa rõ:
 
 ### company-ssb@1 — Ngân hàng Thương mại Cổ phần Đông Nam Á
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:74f857c4508d28fd92d04eab28c98ce3e82454ae4d4e626eba3c3de960fae5e9`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:74f857c4508d28fd92d04eab28c98ce3e82454ae4d4e626eba3c3de960fae5e9`
 - Nguồn: https://cloud-cdn.seabank.com.vn/seabank-web/SB-BCTN-2025-view-upnew.pdf @Báo cáo thường niên 2025; https://cloud-cdn.seabank.com.vn/seabank-web/SB-BCTN-2025-view-upnew.pdf @Báo cáo thường niên 2025; https://cloud-cdn.seabank.com.vn/seabank-web/SB-BCTN-2025-view-upnew.pdf @Báo cáo thường niên 2025; https://cloud-cdn.seabank.com.vn/seabank-web/SB-BCTN-2025-view-upnew.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -779,7 +779,7 @@ Câu hỏi chưa rõ:
 
 ### company-ssi@1 — Công ty Cổ phần Chứng khoán SSI
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:8d07ba152e98ef5c68cd5ab0d14a0b4b1e017a1f6ebc08457a508dbee0aaae88`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:8d07ba152e98ef5c68cd5ab0d14a0b4b1e017a1f6ebc08457a508dbee0aaae88`
 - Nguồn: https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2025_VN.pdf @Báo cáo thường niên 2025; https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2025_VN.pdf @Báo cáo thường niên 2025; https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2025_VN.pdf @Báo cáo thường niên 2025; https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2025_VN.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -804,7 +804,7 @@ Câu hỏi chưa rõ:
 
 ### company-stb@1 — Ngân hàng Thương mại Cổ phần Sài Gòn Thương Tín
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:ba7f18f6259d9bb7cbe2315daa7f06aab27d71f8cb31b266d2293b7986f7d6d8`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:ba7f18f6259d9bb7cbe2315daa7f06aab27d71f8cb31b266d2293b7986f7d6d8`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/STB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/STB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/STB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/STB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/STB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -830,7 +830,7 @@ Câu hỏi chưa rõ:
 
 ### company-tcb@1 — Ngân hàng Thương mại Cổ phần Kỹ Thương Việt Nam
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:87173eb1e8b10c4c8fa30e3bfe9b925d347af29099b1f363ee4f98ea99cfdefe`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:87173eb1e8b10c4c8fa30e3bfe9b925d347af29099b1f363ee4f98ea99cfdefe`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/TCB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/TCB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/TCB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/TCB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -856,7 +856,7 @@ Câu hỏi chưa rõ:
 
 ### company-tcx@1 — Công ty Cổ phần Chứng khoán Kỹ Thương
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:7fe2facc2b2fbc112da4ef265ec6b25023ad4c05c3bd8fae6bd885e8a930b380`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:7fe2facc2b2fbc112da4ef265ec6b25023ad4c05c3bd8fae6bd885e8a930b380`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/TCX_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/TCX_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/TCX_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/TCX_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -882,7 +882,7 @@ Câu hỏi chưa rõ:
 
 ### company-vcb@1 — Ngân hàng Thương mại Cổ phần Ngoại thương Việt Nam
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:8cb4247b1fbe42d53dd1a7d2feadc637f3f758531c15b594ab893b429cf11397`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:8cb4247b1fbe42d53dd1a7d2feadc637f3f758531c15b594ab893b429cf11397`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2024/BCTN/VN/VCB_Baocaothuongnien_2024.pdf @Báo cáo thường niên 2024; https://static2.vietstock.vn/data/HOSE/2024/BCTN/VN/VCB_Baocaothuongnien_2024.pdf @Báo cáo thường niên 2024; https://static2.vietstock.vn/data/HOSE/2024/BCTN/VN/VCB_Baocaothuongnien_2024.pdf @Báo cáo thường niên 2024; https://static2.vietstock.vn/data/HOSE/2024/BCTN/VN/VCB_Baocaothuongnien_2024.pdf @Báo cáo thường niên 2024
 
 ```text
@@ -907,7 +907,7 @@ Câu hỏi chưa rõ:
 
 ### company-vhm@1 — Công ty Cổ phần Vinhomes
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:633962f1b942e0fc9a8e6f68501182a17de757e5584482163436d36f0f38c9b3`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:633962f1b942e0fc9a8e6f68501182a17de757e5584482163436d36f0f38c9b3`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VHM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VHM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VHM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VHM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -933,7 +933,7 @@ Câu hỏi chưa rõ:
 
 ### company-vib@1 — Ngân hàng Thương mại Cổ phần Quốc tế Việt Nam
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:080cfab0c600baf6deaf9c0664df4e51fd7590a526bcdfb3b70d5ef721563c11`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:080cfab0c600baf6deaf9c0664df4e51fd7590a526bcdfb3b70d5ef721563c11`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -960,7 +960,7 @@ Câu hỏi chưa rõ:
 
 ### company-vic@1 — Tập đoàn Vingroup - Công ty CP
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:f53a7d82df2032ec9dc693b4cbab925680a8f7d1e08e10314455591f8df435e7`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:f53a7d82df2032ec9dc693b4cbab925680a8f7d1e08e10314455591f8df435e7`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIC_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIC_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIC_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VIC_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -987,7 +987,7 @@ Câu hỏi chưa rõ:
 
 ### company-vnm@1 — Công ty Cổ phần Sữa Việt Nam
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:30ac8a0ee8606df74108b60c317d6fe08523a9bbb99766bb841890589ca84f48`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:30ac8a0ee8606df74108b60c317d6fe08523a9bbb99766bb841890589ca84f48`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VNM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VNM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VNM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VNM_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -1014,7 +1014,7 @@ Câu hỏi chưa rõ:
 
 ### company-vpb@1 — Ngân hàng Thương mại Cổ phần Việt Nam Thịnh Vượng
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:27bc6444ba638868008a62cf5dcc006b13eaea9d5c176ef13ad063e3bc380ace`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:27bc6444ba638868008a62cf5dcc006b13eaea9d5c176ef13ad063e3bc380ace`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPB_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -1040,7 +1040,7 @@ Câu hỏi chưa rõ:
 
 ### company-vpl@1 — Công ty Cổ phần Vinpearl
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:7d5a3ec139faffb0875762425952dbfdbcd987239be158ea88e158a8ce5cebde`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:7d5a3ec139faffb0875762425952dbfdbcd987239be158ea88e158a8ce5cebde`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPL_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPL_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPL_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VPL_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
@@ -1066,7 +1066,7 @@ Câu hỏi chưa rõ:
 
 ### company-vre@1 — Công ty Cổ phần Vincom Retail
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:f65237951d1d6e6fa365254f45a4e040d9fa7272b48431518d3a37ecc84a452d`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:f65237951d1d6e6fa365254f45a4e040d9fa7272b48431518d3a37ecc84a452d`
 - Nguồn: https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VRE_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VRE_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VRE_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025; https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VRE_Baocaothuongnien_2025.pdf @Báo cáo thường niên 2025
 
 ```text
