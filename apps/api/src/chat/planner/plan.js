@@ -4,6 +4,8 @@ import { resolveSymbols } from '../question.js';
 
 export const PLAN_VERSION = 'plan-v1';
 export const PROMPT_VERSION = 'prompt-v3';
+// Evidence mode (spec 2026-12-04-chat-evidence-first-design §3.2): v3 plus "ref", a position in the previous answer.
+export const PROMPT_VERSION_REFS = 'prompt-v3r';
 export const MAX_ITEMS = 6;
 export const INTENTS = ['forecast', 'price', 'news', 'indicator', 'forecast_explanation', 'faq', 'advice', 'clarify', 'help', 'unsupported'];
 export const FAQ_TOPICS = ['band-80', 'volatility-level', 'coverage-v1', 'no-direction'];
@@ -32,6 +34,25 @@ export const PLAN_SCHEMA = {
     },
   },
 };
+
+// The same schema with "ref"; PLAN_SCHEMA itself stays byte for byte what the live planner sends.
+export function planSchema({ refs = false } = {}) {
+  if (!refs) return PLAN_SCHEMA;
+  const entry = PLAN_SCHEMA.schema.properties.items.items;
+  return { ...PLAN_SCHEMA, schema: { ...PLAN_SCHEMA.schema, properties: { items: { ...PLAN_SCHEMA.schema.properties.items,
+    items: { ...entry, required: [...FIELDS, 'ref'], properties: { ...entry.properties, ref: { type: ['integer', 'null'], minimum: 1, maximum: MAX_ITEMS } } } } } } };
+}
+
+const REFS_RULES = `
+
+Trường "ref" (mọi mục đều có, mặc định null):
+- Khi câu chỉ mã theo thứ tự trong câu trả lời trước ("mã thứ hai lúc nãy", "mã đầu tiên vừa rồi", "mã thứ 3 ở trên"), đặt "ref" là số thứ tự đó (1 = mã đầu) và "symbol" là null. Không tự đoán mã.
+- Câu nêu mã trực tiếp hoặc không chỉ theo thứ tự: "ref" null.
+Ví dụ:
+Câu: "Còn dải T+5 của mã thứ hai lúc nãy?"
+{"items":[{"intent":"forecast","symbol":null,"horizon":"T+5","targets":[],"topic":null,"ref":2}]}
+Câu: "Giá FPT hôm nay"
+{"items":[{"intent":"price","symbol":"FPT","horizon":null,"targets":[],"topic":null,"ref":null}]}`;
 
 const SYSTEM = `Bạn chuyển một câu hỏi tiếng Việt về cổ phiếu thành kế hoạch truy vấn JSON. Bạn KHÔNG trả lời câu hỏi.
 Mỗi mục trong "items" là MỘT ý người dùng hỏi, theo thứ tự trong câu. Không bỏ ý nào: ý mơ hồ là "clarify", ý ngoài phạm vi là "unsupported".
@@ -76,17 +97,21 @@ Câu: "Bạn có thể hỗ chợ tôi trong vấn đề gì ?"
 Câu: "Tin mới hôm nay?" (không có mã trang)
 {"items":[{"intent":"clarify","symbol":null,"horizon":null,"targets":[],"topic":null}]}`;
 
-export function buildMessages({ question, contextSymbol = null }) {
+export function buildMessages({ question, contextSymbol = null, refs = false }) {
   return [
-    { role: 'system', content: SYSTEM },
+    { role: 'system', content: refs ? SYSTEM + REFS_RULES : SYSTEM },
     { role: 'user', content: `Mã của trang đang xem: ${contextSymbol ?? 'không có'}\nCâu: ${JSON.stringify(question)}` },
   ];
 }
 
+const horizonSource = (intent, horizon) => (intent !== 'forecast' ? null : horizon ? 'user' : 'default');
 const named = (question, symbol) => new RegExp(`(?<![\\p{L}\\p{N}])${symbol}(?![\\p{L}\\p{N}])`, 'u').test(String(question).normalize('NFC').toUpperCase());
 
 // → { ok: true, items } with horizons as t2/t5 and `known` per symbol, or { ok: false, reason }.
-export function validateQueryPlan(raw, { question, contextSymbol = null, known }) {
+// refs: plan v2. A "ref" takes the symbol at that position of `previous` (the symbols of the last answer, in order); with
+// none there, the part becomes a clarify item. Items then also carry `ref` and `horizonSource`.
+export function validateQueryPlan(raw, { question, contextSymbol = null, known, refs = false, previous = null }) {
+  const fields = refs ? [...FIELDS, 'ref'] : FIELDS;
   let plan;
   try { plan = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return { ok: false, reason: 'schema' }; }
   if (!plan || typeof plan !== 'object' || Object.keys(plan).join() !== 'items' || !Array.isArray(plan.items) || !plan.items.length) return { ok: false, reason: 'schema' };
@@ -95,14 +120,23 @@ export function validateQueryPlan(raw, { question, contextSymbol = null, known }
   const pageAllowed = Boolean(contextSymbol) && !names.symbols.length && !names.unknown.length;
   const items = [];
   for (const entry of plan.items) {
-    if (!entry || typeof entry !== 'object' || Object.keys(entry).sort().join() !== [...FIELDS].sort().join()) return { ok: false, reason: 'schema' };
+    if (!entry || typeof entry !== 'object' || Object.keys(entry).sort().join() !== [...fields].sort().join()) return { ok: false, reason: 'schema' };
     const { intent, horizon, targets, topic } = entry;
     if (!INTENTS.includes(intent) || !(horizon === null || Object.hasOwn(HORIZONS, horizon)) || !Array.isArray(targets)
       || !targets.every(Number.isInteger) || !(topic === null || FAQ_TOPICS.includes(topic)) || (intent === 'faq') !== (topic !== null)) return { ok: false, reason: 'schema' };
     if (!(entry.symbol === null || (typeof entry.symbol === 'string' && /^[A-Za-z0-9]{3,5}$/.test(entry.symbol)))) return { ok: false, reason: 'schema' };
+    const ref = refs ? entry.ref : null;
+    if (!(ref === null || (Number.isInteger(ref) && ref >= 1 && ref <= MAX_ITEMS)) || (ref !== null && entry.symbol !== null)) return { ok: false, reason: 'schema' };
+    if (ref !== null) {
+      const symbol = previous?.[ref - 1] ?? null;
+      items.push(symbol ? { intent, symbol, horizon: horizon ? HORIZONS[horizon] : null, targets, topic, known: known.has(symbol), ref, horizonSource: horizonSource(intent, horizon) }
+        : { intent: 'clarify', symbol: null, horizon: null, targets: [], topic: null, known: true, ref, horizonSource: null, reasonCode: 'unresolved_reference' });
+      continue;
+    }
     const symbol = entry.symbol?.toUpperCase() ?? null;
     if (symbol && !named(question, symbol) && !(pageAllowed && symbol === contextSymbol)) return { ok: false, reason: 'unfounded_symbol' };
-    items.push({ intent, symbol, horizon: horizon ? HORIZONS[horizon] : null, targets, topic, known: !symbol || known.has(symbol) });
+    items.push({ intent, symbol, horizon: horizon ? HORIZONS[horizon] : null, targets, topic, known: !symbol || known.has(symbol),
+      ...(refs ? { ref: null, horizonSource: horizonSource(intent, horizon) } : {}) });
   }
   for (const [index, entry] of items.entries()) {
     if (entry.intent !== 'forecast_explanation' && entry.targets.length) return { ok: false, reason: 'bad_target' };

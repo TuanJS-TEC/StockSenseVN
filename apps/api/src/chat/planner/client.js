@@ -2,7 +2,7 @@
 // with structured output, no streaming, reasoning off. A shared queue (2 running, 5 waiting) and a budget that counts the
 // wait: past it the API stops waiting and drops the late answer. A slot comes back only when the HTTP request has ended;
 // shortcut: an ended request is not proof LM Studio stopped generating; check `lms log stream` under load (Phase 3).
-import { PLAN_SCHEMA, buildMessages } from './plan.js';
+import { buildMessages, planSchema } from './plan.js';
 
 export function createPlannerClient({ baseUrl, model, apiKey = null, fetch = globalThis.fetch, budgetMs = 6000, running = 2, waiting = 5,
   now = () => performance.now() }) {
@@ -24,9 +24,11 @@ export function createPlannerClient({ baseUrl, model, apiKey = null, fetch = glo
     });
   };
 
-  async function plan({ question, contextSymbol = null, priority = 'primary' }) {
+  // One structured call. `deadline` (same clock as `now`) lets a later call of the same question share its budget.
+  async function complete({ messages, schema, priority = 'primary', deadline = null, maxTokens = 600 }) {
     const start = now();
-    const deadline = start + budgetMs;
+    deadline ??= start + budgetMs;
+    if (deadline <= start) return { ok: false, reason: 'timeout', waitMs: 0, inferenceMs: 0 };
     const slot = await acquire(priority, deadline);
     const waitMs = now() - start;
     if (slot !== true) return { ok: false, reason: slot, waitMs, inferenceMs: 0 };
@@ -35,8 +37,8 @@ export function createPlannerClient({ baseUrl, model, apiKey = null, fetch = glo
     const request = Promise.resolve().then(() => fetch(`${baseUrl}/v1/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-      body: JSON.stringify({ model, messages: buildMessages({ question, contextSymbol }), stream: false, temperature: 0,
-        max_tokens: 600, reasoning_effort: 'none', response_format: { type: 'json_schema', json_schema: PLAN_SCHEMA } }),
+      body: JSON.stringify({ model, messages, stream: false, temperature: 0,
+        max_tokens: maxTokens, reasoning_effort: 'none', response_format: { type: 'json_schema', json_schema: schema } }),
       signal: controller.signal,
     })).then(async (response) => {
       if (!response.ok) return { ok: false, reason: 'http' };
@@ -54,5 +56,8 @@ export function createPlannerClient({ baseUrl, model, apiKey = null, fetch = glo
     return { ...outcome, waitMs, inferenceMs: now() - inferenceStart };
   }
 
-  return { plan, stats: () => ({ running: active, waiting: line.length }) };
+  const plan = ({ question, contextSymbol = null, priority = 'primary', refs = false }) => complete({
+    messages: buildMessages({ question, contextSymbol, refs }), schema: planSchema({ refs }), priority });
+
+  return { plan, complete, budgetMs, now, stats: () => ({ running: active, waiting: line.length }) };
 }

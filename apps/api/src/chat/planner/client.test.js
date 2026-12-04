@@ -76,3 +76,37 @@ describe('planner client: shared queue, 6-second budget including the wait', () 
     expect(await next).toMatchObject({ ok: true });
   });
 });
+
+describe('complete: any structured call on the shared queue and budget', () => {
+  it('complete honours caller deadline', async () => {
+    let fetched = 0;
+    let clock = 1000;
+    const client = createPlannerClient({ ...base, fetch: async () => { fetched += 1; return reply('{}'); }, now: () => clock });
+    const result = await client.complete({ messages: [], schema: { name: 's', schema: {} }, deadline: 999 });
+    expect(result).toMatchObject({ ok: false, reason: 'timeout' });
+    expect(fetched).toBe(0);
+    clock = 0;
+  });
+  it('sends the given schema, messages and token limit', async () => {
+    const { fetch, calls } = controllableFetch();
+    const client = createPlannerClient({ ...base, fetch });
+    const pending = client.complete({ messages: [{ role: 'user', content: 'hi' }], schema: { name: 'answer_draft', schema: {} }, maxTokens: 900 });
+    await until(() => calls.length === 1);
+    calls[0].resolve(reply('{"blocks":[]}'));
+    expect(await pending).toMatchObject({ ok: true, raw: '{"blocks":[]}' });
+    const body = JSON.parse(calls[0].init.body);
+    expect(body.response_format.json_schema.name).toBe('answer_draft');
+    expect(body.max_tokens).toBe(900);
+    expect(body.messages).toEqual([{ role: 'user', content: 'hi' }]);
+  });
+  it('plan still sends PLAN_SCHEMA and exposes the budget', async () => {
+    const { fetch, calls } = controllableFetch();
+    const client = createPlannerClient({ ...base, fetch, budgetMs: 4321 });
+    expect(client.budgetMs).toBe(4321);
+    const pending = client.plan({ question: 'x' });
+    await until(() => calls.length === 1);
+    calls[0].resolve(reply('{"items":[]}'));
+    await pending;
+    expect(JSON.parse(calls[0].init.body).response_format.json_schema.name).toBe('query_plan');
+  });
+});

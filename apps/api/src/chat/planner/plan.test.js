@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PLAN_SCHEMA, buildMessages, validateQueryPlan } from './plan.js';
+import { PLAN_SCHEMA, buildMessages, planSchema, validateQueryPlan } from './plan.js';
 
 const known = new Set(['FPT', 'HPG', 'GAS', 'SSI', 'MWG', 'HUT']);
 const item = (intent, symbol = null, horizon = null, extra = {}) => ({ intent, symbol, horizon, targets: [], topic: null, ...extra });
@@ -64,5 +64,42 @@ describe('prompt and schema', () => {
     expect(PLAN_SCHEMA.strict).toBe(true);
     expect(entry.additionalProperties).toBe(false);
     expect(entry.required.sort()).toEqual(['horizon', 'intent', 'symbol', 'targets', 'topic']);
+  });
+});
+
+describe('plan v2: "ref" points at a symbol of the previous answer (evidence mode only)', () => {
+  const v2 = (entry) => ({ ...entry, ref: entry.ref ?? null });
+  const checkRefs = (items, question, previous = null) => validateQueryPlan(JSON.stringify({ items: items.map(v2) }), { question, contextSymbol: null, known, refs: true, previous });
+  it('prompt v1 unchanged without refs', () => {
+    expect(buildMessages({ question: 'x' })).toEqual(buildMessages({ question: 'x', refs: false }));
+    expect(planSchema({ refs: false })).toBe(PLAN_SCHEMA);
+    expect(JSON.stringify(PLAN_SCHEMA)).not.toContain('"ref"');
+    expect(buildMessages({ question: 'x' })[0].content).not.toContain('"ref"');
+    expect(planSchema({ refs: true }).schema.properties.items.items.required).toContain('ref');
+    expect(buildMessages({ question: 'x', refs: true })[0].content).toContain('"ref"');
+  });
+  it('resolves ref 2 from previous', () => {
+    const result = checkRefs([item('forecast', null, 'T+5', { ref: 2 })], 'Còn T+5 của mã thứ hai lúc nãy?', ['FPT', 'HPG']);
+    expect(result.ok).toBe(true);
+    expect(result.items[0]).toMatchObject({ intent: 'forecast', symbol: 'HPG', horizon: 't5', ref: 2, known: true, horizonSource: 'user' });
+  });
+  it('marks a default horizon', () => {
+    expect(checkRefs([item('forecast', 'FPT')], 'Dự báo FPT').items[0]).toMatchObject({ horizon: null, horizonSource: 'default', ref: null });
+  });
+  it('ref beyond list', () => {
+    expect(checkRefs([item('price', null, null, { ref: 3 })], 'giá mã thứ ba lúc nãy', ['FPT', 'HPG']).items[0])
+      .toMatchObject({ intent: 'clarify', symbol: null, reasonCode: 'unresolved_reference' });
+  });
+  it('ref without previous answer', () => {
+    expect(checkRefs([item('price', null, null, { ref: 1 })], 'giá mã đầu tiên lúc nãy', null).items[0])
+      .toMatchObject({ intent: 'clarify', reasonCode: 'unresolved_reference' });
+    expect(checkRefs([item('price', null, null, { ref: 1 })], 'giá mã đầu tiên lúc nãy', []).items[0].intent).toBe('clarify');
+  });
+  it('symbol and ref both set is schema error', () => {
+    expect(checkRefs([item('price', 'FPT', null, { ref: 1 })], 'giá FPT', ['FPT'])).toEqual({ ok: false, reason: 'schema' });
+    expect(checkRefs([item('price', null, null, { ref: 0 })], 'giá', ['FPT'])).toEqual({ ok: false, reason: 'schema' });
+  });
+  it('ref field rejected when refs off', () => {
+    expect(validateQueryPlan(JSON.stringify({ items: [v2(item('price', 'FPT'))] }), { question: 'giá FPT', known })).toEqual({ ok: false, reason: 'schema' });
   });
 });
