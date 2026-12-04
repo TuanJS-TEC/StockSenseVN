@@ -367,6 +367,12 @@ describe('planner guards against plans seen from Bonsai on staging (2026-12-04, 
       expect(reply.items.some((i) => i.reasonCode === 'not_approved' || i.reasonCode === 'ungrounded_topic')).toBe(true);
     }
   });
+  it('an indicator answered with data gets no extra "not approved" line; "R:R là gì" planned as FAQ answers as the rules do', async () => {
+    const rsi = await run('RSI của FPT', plan(['indicator', 'FPT']));
+    expect(rsi.items.map((i) => i.intent)).toEqual(['technical']);
+    const rr = await run('R:R là gì?', plan(['faq', null, null, 'band-80']));
+    expect(rr.items).toMatchObject([{ intent: 'glossary', status: 'missing', reasonCode: 'not_approved' }]);
+  });
   it('G4: a named topic the plan drops is said to have no approved text', async () => {
     const reply = await run('khối ngoại FPT gần đây', plan(['price', 'FPT']));
     expect(reply.items.map((i) => i.reasonCode)).toContain('not_approved');

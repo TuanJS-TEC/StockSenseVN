@@ -430,7 +430,10 @@ export function createChatAssistant(deps) {
     // One knowledge answer per question (entries the question names by alias, FAQ topics of the plan left out), read for
     // the symbols of the parts that may hand over to it: a bare symbol, an unsupported part, or an "indicator" that names
     // no real indicator ("RS20 của FPT" is not RSI). Added once, where its first part is; at the end if no part took it.
-    const faqTopics = new Set(items.filter((item) => item.intent === 'faq').map((item) => item.topic));
+    // FAQ topics of the plan, and the indicator entries when an indicator part answers with data ("RSI của FPT"), are
+    // left out of the knowledge part.
+    const faqTopics = new Set([...items.filter((item) => item.intent === 'faq').map((item) => item.topic),
+      ...(items.some((item) => item.intent === 'indicator' && INDICATOR_WORDS.test(norm)) ? ['rsi', 'macd', 'moving-average'] : [])]);
     const handOff = (item) => item.symbol && item.known && (['clarify', 'unsupported'].includes(item.intent) || (item.intent === 'indicator' && !INDICATOR_WORDS.test(norm)));
     const handOffSymbols = [...new Set(items.filter(handOff).map((item) => item.symbol))];
     const planSymbols = [...new Set(items.filter((item) => item.symbol && item.known).map((item) => item.symbol))].slice(0, MAX_SYMBOLS);
@@ -498,6 +501,8 @@ export function createChatAssistant(deps) {
         // G2: a FAQ topic none of whose keywords is in the question (the plan schema only knows four topics): not served;
         // the store's own match for the question answers instead, if any.
         addKnowledge();
+      } else if (item.intent === 'faq' && glossaryTerm(norm)) {
+        parts.push(glossaryReply(glossaryTerm(norm), result)); // as the rules answer it ("R:R là gì")
       } else if (item.intent === 'faq') {
         if (!leftAdded) parts.push(notApprovedTopic(text) ? notApproved(result) : result('unanswered', UNANSWERED, [], { items: [{ intent: 'unanswered', status: 'unanswered', reasonCode: 'ungrounded_topic' }] }));
         leftAdded = true;
@@ -518,7 +523,7 @@ export function createChatAssistant(deps) {
     // the model cannot drop it; with the plan's symbols when the entry has per-symbol data.
     if (!knownAdded && (await knowledgeFor())) addKnowledge();
     // G4: an entry the question names by alias that has no approved text and no part above: say so rather than drop it.
-    else if (!knownAdded && !leftAdded && notApprovedTopic(text)) parts.push(notApproved(result));
+    else if (!knownAdded && !leftAdded && notApprovedTopic(text) && !faqTopics.has(notApprovedTopic(text))) parts.push(notApproved(result));
     const lead = parts.find((part) => !['clarify', 'unanswered', 'unknown_symbol'].includes(part.intent)) ?? parts[0];
     return { ...lead, content: parts.map((part) => part.content).join('\n\n'), citations: parts.flatMap((part) => part.citations), items: parts.flatMap(itemsOf) };
   }

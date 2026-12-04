@@ -30,6 +30,10 @@ pipeline {
     stage('Cài thư viện') {
       steps { sh 'npm ci --no-audit --no-fund' }
     }
+    stage('Kho tri thức') {
+      // Schemas, content hashes, approvals and publication of the chat knowledge store; any error fails the build.
+      steps { sh 'npm run kb:validate' }
+    }
     stage('Test') {
       steps {
         sh 'npx vitest run --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml'
