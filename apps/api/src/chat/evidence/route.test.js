@@ -176,3 +176,15 @@ describe('"chỉ T+5" / "đừng hiện T+2": no T+2, no added explanation', () 
     expect(reply.content).toContain('không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này');
   });
 });
+
+describe('a band without the close of its data session', () => {
+  it('shows the percents only, says why, and no price is made up', async () => {
+    const market = fixtureMarket();
+    const symbol = market.symbol;
+    market.symbol = async (s) => { const d = await symbol(s); return { ...d, forecasts: { ...d.forecasts, t2: { ...d.forecasts.t2, baseClose: null } } }; };
+    const reply = await bot({ plan: [row('forecast', 'FPT', 'T+2')], market }).assistant.answer({ user, question: 'Dự báo FPT T+2' });
+    expect(reply.content).toContain('Dải giá dự báo: −2,1% đến +2,0% (chưa có giá đóng cửa phiên dữ liệu để quy ra giá)');
+    expect(reply.content).not.toMatch(/\d{2}\.\d{3} đ/);
+    expect(reply.unsourced).toEqual([]);
+  });
+});
