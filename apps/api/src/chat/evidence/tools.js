@@ -70,7 +70,7 @@ export async function quotePart(part, { quotes, adapterTimeoutMs, question = '' 
     const fact = (field, value, unit) => ({ id: `${base}.${field}`, part: part.key, symbol: q.type, field, value, unit, kind: 'market', asOf: { observedAt: q.updatedAt },
       source: `quote:${source}/${q.type}/${q.updatedAt}`, status: value == null ? 'missing' : 'available' });
     return [fact('label', `${q.label} (${q.currency}/${q.unit})`, 'text'), fact('buy', q.buy, q.priceUnit ?? 'vnd'),
-      ...(fx ? [fact('transfer', q.transfer, q.priceUnit ?? 'vnd')] : []), fact('sell', q.sell, q.priceUnit ?? 'vnd'), fact('updated', q.updatedAt, q.updatedUnit ?? 'datetime')];
+      ...(fx ? [fact('transfer', q.transfer, q.priceUnit ?? 'vnd')] : []), fact('sell', q.sell, q.priceUnit ?? 'vnd'), fact('updated', q.updatedAt, 'datetime')];
   });
   // USD asked (or the default list): the SBV central rate too, as its own fact with the document it was published in.
   if (fx && quotes.central && items.some((q) => q.type === 'USD')) {
@@ -131,47 +131,6 @@ export async function ratesPart(part, { market, adapterTimeoutMs }) {
   return { status: 'served', reasonCode: null, freshness: 'current', facts: [fact('on_rate', ib.onRate, 'rate_pa'), fact('w1_rate', ib.w1Rate, 'rate_pa'), fact('rate_date', ib.date, 'date')],
     sources: [`interbank:${ib.date}`], line: missing,
     citations: [{ type: 'quote', label: 'Lãi suất liên ngân hàng VND do NHNN công bố (dữ liệu AI_Core/Finhay)', path: '/overview', url: null }] };
-}
-
-// SJC gold bar prices from SJC's own price service (the one its price-chart page calls). robots.txt: Allow /, content
-// signals search=yes, ai-train=no. Called directly, not through vnstock (whose licence grants no right on third-party
-// data). One copy kept 10 minutes. The service gives the day, not the time, of the prices.
-export const SJC_GOLD_URL = 'https://sjc.com.vn/GoldPrice/Services/PriceService.ashx';
-export function parseSjcGold(body) {
-  const data = typeof body === 'string' ? JSON.parse(body) : body;
-  const [d, m, y] = String(data?.currentDate ?? '').split('/');
-  if (!data?.success || !Array.isArray(data.data) || !data.data.length || !y) throw new Error('sjc gold: unexpected format');
-  const date = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
-  // Branches with the same buy/sell price share one line.
-  const groups = new Map();
-  for (const row of data.data) {
-    const buy = Number(row.BuyValue); const sell = Number(row.SellValue);
-    if (!(buy > 0 && sell > 0)) continue;
-    const k = `${row.TypeName}|${buy}|${sell}`;
-    if (!groups.has(k)) groups.set(k, { type: row.TypeName, buy, sell, branches: [] });
-    groups.get(k).branches.push(String(row.BranchName ?? '').trim());
-  }
-  return [...groups.values()].map((g, i) => ({ type: `SJC${i + 1}`, label: `${g.type} (${g.branches.length === data.data.length ? 'mọi chi nhánh SJC' : g.branches.join(', ')})`,
-    buy: g.buy, sell: g.sell, currency: 'VND', unit: 'lượng', updatedAt: date, updatedUnit: 'date' }));
-}
-export function createSjcGold({ fetch = globalThis.fetch, now = () => Date.now(), ttlMs = 10 * 60_000, timeoutMs = 4000 } = {}) {
-  let cached = null;
-  return {
-    async gold() {
-      if (!cached || now() - cached.at >= ttlMs) {
-        try {
-          const day = new Date(now()).toLocaleDateString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh' });
-          const res = await fetch(SJC_GOLD_URL, { method: 'POST', signal: AbortSignal.timeout(timeoutMs),
-            headers: { 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8', 'user-agent': 'StockSenseVN chat (gold price, 1 request / 10 min)' },
-            body: `method=GetSJCGoldPriceByDate&toDate=${day}` });
-          if (!res.ok) throw new Error(`sjc gold: HTTP ${res.status}`);
-          cached = { at: now(), items: parseSjcGold(await res.text()) };
-        } catch (error) { if (!cached) throw error; }
-      }
-      return { source: 'sjc', sourceLabel: 'Giá vàng SJC (sjc.com.vn)', url: 'https://sjc.com.vn/bieu-do-gia-vang',
-        note: 'Giá vàng miếng SJC theo bảng giá của SJC, đơn vị đồng/lượng; nguồn chỉ ghi ngày, không ghi giờ cập nhật.', items: cached.items };
-    },
-  };
 }
 
 // Vietcombank's public exchange-rate feed. The feed says "For reference only. Only one request every 5 minutes!": the
