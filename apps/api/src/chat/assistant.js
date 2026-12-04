@@ -237,9 +237,10 @@ export function createChatAssistant(deps) {
     }
     const hits = found.hits.filter((hit) => (!aliasOnly || hit.matchedBy !== 'lexical') && !exclude.has(hit.id));
     const ambiguous = found.ambiguous.filter((group) => !aliasOnly || group.span);
-    if ((!hits.length && !ambiguous.length) || !takeOver(hits)) {
-      // A topic the store covers only with unapproved text: say so instead of "no data" (alias matches only).
-      const pending = sayNotApproved && !hits.length && !ambiguous.length && notApprovedTopic(query);
+    // A topic the question names by alias that the store covers only with unapproved text: say so, instead of "no data"
+    // and instead of offering a weaker content-only match ("tin đột biến" is news-pulse, not the MA text that says "biến động").
+    const pending = sayNotApproved && !hits.length && !ambiguous.some((group) => group.span) && notApprovedTopic(query);
+    if (pending || (!hits.length && !ambiguous.length) || !takeOver(hits)) {
       log(pending ? 'not_approved' : 'not_found', pending ? [pending] : []);
       return pending ? notApproved(result) : null;
     }

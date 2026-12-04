@@ -198,6 +198,13 @@ live (chạy bằng chủ bảng `stocksense`, không cần superuser). Nhánh �
 Chưa đưa lên thư mục live vì ở đó có thay đổi chưa commit của một phiên khác. Sau deploy, chat trả "chưa có nội dung đã duyệt"
 cho các thuật ngữ từ §6 (R:R, RSI, MACD, giá trần…) cho tới khi chúng được duyệt.
 
+**Cập nhật 2026-12-04 (khuya, 2):** chủ dự án yêu cầu câu trả lời thuật ngữ mang tính giải thích (không để model tự sinh: thử
+qwen3.5-9b trả lời sai quy tắc giá trần/sàn/bước giá) và câu hỏi "của tôi" đọc dữ liệu riêng của người dùng. Đã thêm: 15 bài thuật
+ngữ bản 2 (công thức, ví dụ được test đối chiếu với `packages/core`), câu trả lời "R:R/cắt lỗ/giá vốn của tôi" từ Trade Plan và
+Portfolio. Chủ dự án duyệt "các bản 2": 16 mục (15 bài trên và `screener@2`); `volatility-level@2` chưa duyệt vì còn câu hỏi mở.
+Còn chưa duyệt: T+2/T+5, Trade Plan, Journal, Watchlist (bản 1) và các mục chưa từng phục vụ (ví dụ `news-pulse`). Chat phục vụ
+53 mục.
+
 **NO-GO cho production ở trạng thái hiện tại.** Candidate đạt các tiêu chí kỹ thuật trong phạm vi test, nhưng thiếu các điều kiện
 không phụ thuộc code:
 

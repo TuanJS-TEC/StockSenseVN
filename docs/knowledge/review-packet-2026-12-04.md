@@ -345,7 +345,7 @@ Dòng "Giá tăng … trong khi khối ngoại bán ròng" (hoặc ngược lạ
 
 ### average-cost@1 — Giá vốn bình quân
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:70c254205d5d7d48d728c94c828efc5d1a0d23d2cae7c5755e1007a3551bceaf`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:70c254205d5d7d48d728c94c828efc5d1a0d23d2cae7c5755e1007a3551bceaf`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -356,7 +356,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -367,7 +367,7 @@ Câu hỏi chưa rõ:
 
 ### average-cost@2 — Giá vốn bình quân
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:74a6e93449264a81df8bd3b2219dcc5c599932b1278a1c781970a5e71e8a7d8e`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:74a6e93449264a81df8bd3b2219dcc5c599932b1278a1c781970a5e71e8a7d8e`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8
 
 ```text
@@ -409,7 +409,7 @@ Câu hỏi chưa rõ:
 
 ### board-lot@1 — Lô giao dịch
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:4a2120d7fa9861c361ba98d625936942853bb29553564446b04a390287bcbb78`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:4a2120d7fa9861c361ba98d625936942853bb29553564446b04a390287bcbb78`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -421,7 +421,7 @@ Câu hỏi chưa rõ:
 - (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -432,7 +432,7 @@ Câu hỏi chưa rõ:
 
 ### board-lot@2 — Lô giao dịch
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:d7e722b20441a965a953f8129f2170b6a525b63f3fc5953ed97a5541c095931c`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:d7e722b20441a965a953f8129f2170b6a525b63f3fc5953ed97a5541c095931c`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/calc/riskReward.js#calculateRiskReward,BOARD_LOT @f7c0ba8
 
 ```text
@@ -469,7 +469,7 @@ Câu hỏi chưa rõ:
 
 ### ceiling-price@1 — Giá trần
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:cee271a38584bf450bd1abf7efcd6943c200a75d6b16d6985d8c6dd3aed7e0e7`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:cee271a38584bf450bd1abf7efcd6943c200a75d6b16d6985d8c6dd3aed7e0e7`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @89fdfe3
 
 ```text
@@ -480,7 +480,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -491,7 +491,7 @@ Câu hỏi chưa rõ:
 
 ### ceiling-price@2 — Giá trần
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:84089e998c58854ef2589c5bdc28e2f89557bb3be5bf8ab7c3433e860860d835`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:84089e998c58854ef2589c5bdc28e2f89557bb3be5bf8ab7c3433e860860d835`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,referencePrice,priceLimits @f7c0ba8
 
 ```text
@@ -1248,7 +1248,7 @@ Trên trang mã: "Đầy đủ" nghĩa là giá đã có phiên mới nhất và
 
 ### floor-price@1 — Giá sàn
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:ecfe86e94d52eadae3cdf9978f949295bb2d5f496aa4f89d3bb435753f993e6e`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:ecfe86e94d52eadae3cdf9978f949295bb2d5f496aa4f89d3bb435753f993e6e`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @89fdfe3
 
 ```text
@@ -1259,7 +1259,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1270,7 +1270,7 @@ Câu hỏi chưa rõ:
 
 ### floor-price@2 — Giá sàn
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:e8eeff6dcf4cee67f8158f9ba0cea031719137a62cf054979e16a02d8575fc30`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:e8eeff6dcf4cee67f8158f9ba0cea031719137a62cf054979e16a02d8575fc30`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,referencePrice,priceLimits @f7c0ba8
 
 ```text
@@ -1404,7 +1404,7 @@ Câu hỏi chưa rõ:
 
 ### macd@1 — MACD
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:20f16a522f557a845dc949dadb19a18465ab22290b12f8bd98b67f7363cba214`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:20f16a522f557a845dc949dadb19a18465ab22290b12f8bd98b67f7363cba214`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/indicators.js#rsi,macd,sma,ema @89fdfe3
 
 ```text
@@ -1414,7 +1414,7 @@ MACD = EMA12 − EMA26 của giá đóng cửa; đường tín hiệu là EMA9 c
 Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1425,7 +1425,7 @@ Câu hỏi chưa rõ:
 
 ### macd@2 — MACD
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:3f72c336e65a42d06d0cb2b0cc83b7453bc243c4daf7e480143411acce1a8cd6`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:3f72c336e65a42d06d0cb2b0cc83b7453bc243c4daf7e480143411acce1a8cd6`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/indicators.js#rsi,macd,sma,ema @f7c0ba8; apps/api/src/chat/assistant.js#adjusted @f7c0ba8
 
 ```text
@@ -1473,7 +1473,7 @@ Câu hỏi chưa rõ:
 
 ### market-breadth@1 — Độ rộng thị trường
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:a93af6c30440b8c58e4f5e5819d21b8bfc724184a37e7bfdcb58927aa25e402a`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:a93af6c30440b8c58e4f5e5819d21b8bfc724184a37e7bfdcb58927aa25e402a`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -1484,7 +1484,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1495,7 +1495,7 @@ Câu hỏi chưa rõ:
 
 ### market-breadth@2 — Độ rộng thị trường
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:173ebf8ff77c2b85cb4f70c6dfd0b09d8bb7c6d1ca7f6f399026ed9a53cfe135`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:173ebf8ff77c2b85cb4f70c6dfd0b09d8bb7c6d1ca7f6f399026ed9a53cfe135`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8
 
 ```text
@@ -1533,7 +1533,7 @@ Câu hỏi chưa rõ:
 
 ### moving-average@1 — Đường trung bình MA20, MA50
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:afa9c57da5694ef5128872675079d0daad4b119c34ffedd7ef62720946aad9e3`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:afa9c57da5694ef5128872675079d0daad4b119c34ffedd7ef62720946aad9e3`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/indicators.js#rsi,macd,sma,ema @89fdfe3
 
 ```text
@@ -1543,7 +1543,7 @@ MA20 và MA50 là trung bình giá đóng cửa 20 và 50 phiên gần nhất, g
 Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1554,7 +1554,7 @@ Câu hỏi chưa rõ:
 
 ### moving-average@2 — Đường trung bình MA20, MA50
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:3096b855f5fa5717fd93b000e4bdeab97e57ad23627926ff4487254c1026a86d`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:3096b855f5fa5717fd93b000e4bdeab97e57ad23627926ff4487254c1026a86d`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/indicators.js#rsi,macd,sma,ema @f7c0ba8; apps/api/src/chat/assistant.js#adjusted @f7c0ba8
 
 ```text
@@ -1658,7 +1658,7 @@ Trợ lý StockSense chỉ trả lời về dữ liệu và cách đọc các ch
 
 ### price-band-limit@1 — Biên độ dao động giá
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:f005d1649f742fc085792fa009f959212d94bbdee54b7c0f0ae65980102429ee`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:f005d1649f742fc085792fa009f959212d94bbdee54b7c0f0ae65980102429ee`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @89fdfe3
 
 ```text
@@ -1669,7 +1669,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1680,7 +1680,7 @@ Câu hỏi chưa rõ:
 
 ### price-band-limit@2 — Biên độ dao động giá
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:9c361118b26ff53035bfdaa24e54871ddd1746878188014db105f7fa66b543b2`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:9c361118b26ff53035bfdaa24e54871ddd1746878188014db105f7fa66b543b2`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,referencePrice,priceLimits @f7c0ba8
 
 ```text
@@ -1769,7 +1769,7 @@ Câu hỏi chưa rõ:
 
 ### reference-price@1 — Giá tham chiếu
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:cf7701a78e21a8a0d705d6eb83ba6470ff875f1d93ad01e867b80ccb0df6a063`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:cf7701a78e21a8a0d705d6eb83ba6470ff875f1d93ad01e867b80ccb0df6a063`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @89fdfe3
 
 ```text
@@ -1780,7 +1780,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1791,7 +1791,7 @@ Câu hỏi chưa rõ:
 
 ### reference-price@2 — Giá tham chiếu
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:c92b2baf88c93eddd95cc378a7735103be10d3fbd90e613cfff944994268620f`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:c92b2baf88c93eddd95cc378a7735103be10d3fbd90e613cfff944994268620f`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,referencePrice,priceLimits @f7c0ba8
 
 ```text
@@ -1854,7 +1854,7 @@ RS 20 (và RS 5) là hạng 1–99 của mức tăng/giảm 20 (5) phiên của 
 
 ### risk-reward@1 — Tỷ lệ R:R trong Trade Plan
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:620fe86ff822ac55f5785e533af07b8b121552d9ee2ec5f9e1b0e534ce8e9170`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:620fe86ff822ac55f5785e533af07b8b121552d9ee2ec5f9e1b0e534ce8e9170`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/calc/riskReward.js @89fdfe3
 
 ```text
@@ -1864,7 +1864,7 @@ R:R (tỷ lệ lợi nhuận/rủi ro) = (giá mục tiêu − giá vào) / (gi�
 Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1875,7 +1875,7 @@ Câu hỏi chưa rõ:
 
 ### risk-reward@2 — Tỷ lệ R:R (rủi ro / lợi nhuận)
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:5f7120eb063a1fe68fcbb4b8db2976c5e475c8257f999edf2872fd364024399b`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:5f7120eb063a1fe68fcbb4b8db2976c5e475c8257f999edf2872fd364024399b`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @504fb13; packages/core/src/calc/riskReward.js @504fb13
 
 ```text
@@ -1924,7 +1924,7 @@ Câu hỏi chưa rõ:
 
 ### rsi@1 — RSI (chỉ báo sức mạnh tương đối)
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:e1e29ea4ce4e313389e390527e6b352c7dc752ac695dbcd7d767c45fb212d693`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:e1e29ea4ce4e313389e390527e6b352c7dc752ac695dbcd7d767c45fb212d693`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/indicators.js#rsi,macd,sma,ema @89fdfe3
 
 ```text
@@ -1934,7 +1934,7 @@ RSI(14) là chỉ báo động lượng thang 0–100 tính từ mức tăng và
 Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -1945,7 +1945,7 @@ Câu hỏi chưa rõ:
 
 ### rsi@2 — RSI (chỉ báo sức mạnh tương đối)
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:9fe9942f3f5dc4c889728953a58d364fe742ebacee995481985b923bd2ee1269`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:9fe9942f3f5dc4c889728953a58d364fe742ebacee995481985b923bd2ee1269`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/indicators.js#rsi,macd,sma,ema @f7c0ba8; apps/api/src/chat/assistant.js#adjusted @f7c0ba8
 
 ```text
@@ -1994,7 +1994,7 @@ Câu hỏi chưa rõ:
 
 ### screener@1 — Screener (bộ lọc)
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:38272e409e4a8ab35dae07a20d3df432d225985743e4938c11a1c4f5176bba7c`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:38272e409e4a8ab35dae07a20d3df432d225985743e4938c11a1c4f5176bba7c`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -2016,7 +2016,7 @@ Câu hỏi chưa rõ:
 
 ### screener@2 — Screener (bộ lọc)
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:8f2beb3f08690e30244f6f562f0ed4aea1faeae5a3244ebc7d2546e4ade462d4`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:8f2beb3f08690e30244f6f562f0ed4aea1faeae5a3244ebc7d2546e4ade462d4`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -2069,7 +2069,7 @@ Câu hỏi chưa rõ:
 
 ### stop-loss@1 — Giá cắt lỗ
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:dfd865a8788cf1ccc45c03d4f83d4d606e304b6188b4b1d9749d29b82cbd293b`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:dfd865a8788cf1ccc45c03d4f83d4d606e304b6188b4b1d9749d29b82cbd293b`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -2080,7 +2080,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -2091,7 +2091,7 @@ Câu hỏi chưa rõ:
 
 ### stop-loss@2 — Giá cắt lỗ
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:3daf029b4c5945292c6f50b83fc3d073e0c6c0174c770a0c0bd4adf554cffb3b`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:3daf029b4c5945292c6f50b83fc3d073e0c6c0174c770a0c0bd4adf554cffb3b`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/calc/riskReward.js#calculateRiskReward,BOARD_LOT @f7c0ba8
 
 ```text
@@ -2140,7 +2140,7 @@ Câu hỏi chưa rõ:
 
 ### tick-size@1 — Bước giá
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:bf6dfaadf45bb56a13a087d5c89a9d3495c11e8e4ffef03b482adcec774e474e`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:bf6dfaadf45bb56a13a087d5c89a9d3495c11e8e4ffef03b482adcec774e474e`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @89fdfe3
 
 ```text
@@ -2151,7 +2151,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -2162,7 +2162,7 @@ Câu hỏi chưa rõ:
 
 ### tick-size@2 — Bước giá
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:99d3ba1373ebd4f7a2623cf492dc5f4961e468f902c594076689042dd75fa795`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:99d3ba1373ebd4f7a2623cf492dc5f4961e468f902c594076689042dd75fa795`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @f7c0ba8; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,referencePrice,priceLimits @f7c0ba8
 
 ```text
@@ -2228,7 +2228,7 @@ Câu hỏi chưa rõ:
 
 ### trading-value@1 — Giá trị giao dịch (GTGD)
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:ddb5770a98648f59f3b2cbbaadf5e09b7fecd212744331165e75ed4c31008105`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:ddb5770a98648f59f3b2cbbaadf5e09b7fecd212744331165e75ed4c31008105`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -2239,7 +2239,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -2250,7 +2250,7 @@ Câu hỏi chưa rõ:
 
 ### trading-value@2 — Giá trị giao dịch (GTGD)
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:673d7b8984f1b6fb5332f857e6d90ea69f8a9e3e484782bafc128e7a5a6cad62`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:673d7b8984f1b6fb5332f857e6d90ea69f8a9e3e484782bafc128e7a5a6cad62`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8
 
 ```text
@@ -2291,7 +2291,7 @@ Câu hỏi chưa rõ:
 
 ### volume@1 — Khối lượng giao dịch
 
-- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:891d7140975f7271511d3eb6c3cd3debde8096cba0d74246ab08c893e3a8117c`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:891d7140975f7271511d3eb6c3cd3debde8096cba0d74246ab08c893e3a8117c`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
 
 ```text
@@ -2302,7 +2302,7 @@ Câu hỏi chưa rõ:
 - (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
-Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -2313,7 +2313,7 @@ Câu hỏi chưa rõ:
 
 ### volume@2 — Khối lượng giao dịch
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:7a9dfb6e7c359144e45aaf74750732a484c576cf0dc4ed111e643b36143ddf29`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:7a9dfb6e7c359144e45aaf74750732a484c576cf0dc4ed111e643b36143ddf29`
 - Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @f7c0ba8
 
 ```text

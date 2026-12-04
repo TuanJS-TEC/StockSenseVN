@@ -296,6 +296,134 @@
       "approved_by": "tuanhm (project owner)",
       "approved_at": "2026-12-04",
       "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"duyệt theo đề xuất của agent cho §1–§5\" of docs/knowledge/review-packet-2026-12-04.md. Per the proposals: band-and-level-glossary@1, hit-rate-glossary@1 and volatility-level@1 are not approved (replaced by version 2); volatility-level@2 waits for its open question. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "risk-reward",
+      "version": 2,
+      "content_hash": "sha256:5f7120eb063a1fe68fcbb4b8db2976c5e475c8257f999edf2872fd364024399b",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "stop-loss",
+      "version": 2,
+      "content_hash": "sha256:3daf029b4c5945292c6f50b83fc3d073e0c6c0174c770a0c0bd4adf554cffb3b",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "reference-price",
+      "version": 2,
+      "content_hash": "sha256:c92b2baf88c93eddd95cc378a7735103be10d3fbd90e613cfff944994268620f",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "ceiling-price",
+      "version": 2,
+      "content_hash": "sha256:84089e998c58854ef2589c5bdc28e2f89557bb3be5bf8ab7c3433e860860d835",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "floor-price",
+      "version": 2,
+      "content_hash": "sha256:e8eeff6dcf4cee67f8158f9ba0cea031719137a62cf054979e16a02d8575fc30",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "price-band-limit",
+      "version": 2,
+      "content_hash": "sha256:9c361118b26ff53035bfdaa24e54871ddd1746878188014db105f7fa66b543b2",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "tick-size",
+      "version": 2,
+      "content_hash": "sha256:99d3ba1373ebd4f7a2623cf492dc5f4961e468f902c594076689042dd75fa795",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "board-lot",
+      "version": 2,
+      "content_hash": "sha256:d7e722b20441a965a953f8129f2170b6a525b63f3fc5953ed97a5541c095931c",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "rsi",
+      "version": 2,
+      "content_hash": "sha256:9fe9942f3f5dc4c889728953a58d364fe742ebacee995481985b923bd2ee1269",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "macd",
+      "version": 2,
+      "content_hash": "sha256:3f72c336e65a42d06d0cb2b0cc83b7453bc243c4daf7e480143411acce1a8cd6",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "moving-average",
+      "version": 2,
+      "content_hash": "sha256:3096b855f5fa5717fd93b000e4bdeab97e57ad23627926ff4487254c1026a86d",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "volume",
+      "version": 2,
+      "content_hash": "sha256:7a9dfb6e7c359144e45aaf74750732a484c576cf0dc4ed111e643b36143ddf29",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "trading-value",
+      "version": 2,
+      "content_hash": "sha256:673d7b8984f1b6fb5332f857e6d90ea69f8a9e3e484782bafc128e7a5a6cad62",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "average-cost",
+      "version": 2,
+      "content_hash": "sha256:74a6e93449264a81df8bd3b2219dcc5c599932b1278a1c781970a5e71e8a7d8e",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "market-breadth",
+      "version": 2,
+      "content_hash": "sha256:173ebf8ff77c2b85cb4f70c6dfd0b09d8bb7c6d1ca7f6f399026ed9a53cfe135",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "screener",
+      "version": 2,
+      "content_hash": "sha256:8f2beb3f08690e30244f6f562f0ed4aea1faeae5a3244ebc7d2546e4ade462d4",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-04",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-04: \"Trước tiên duyệt các bản 2.\", after the agent listed the version 2 glossary drafts (15 explanatory texts with formula and worked example, and screener@2). volatility-level@2 not included: its open question is still unanswered. Recorded by the agent on that written instruction."
     }
   ],
   "approval_claims": [
@@ -343,38 +471,6 @@
       "note": "served by the legacy policy only; approval claim unverified (see approval_claims)"
     },
     {
-      "id": "average-cost",
-      "version": 1,
-      "content_hash": "sha256:70c254205d5d7d48d728c94c828efc5d1a0d23d2cae7c5755e1007a3551bceaf",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "board-lot",
-      "version": 1,
-      "content_hash": "sha256:4a2120d7fa9861c361ba98d625936942853bb29553564446b04a390287bcbb78",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "ceiling-price",
-      "version": 1,
-      "content_hash": "sha256:cee271a38584bf450bd1abf7efcd6943c200a75d6b16d6985d8c6dd3aed7e0e7",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "floor-price",
-      "version": 1,
-      "content_hash": "sha256:ecfe86e94d52eadae3cdf9978f949295bb2d5f496aa4f89d3bb435753f993e6e",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
       "id": "horizon-t2-t5",
       "version": 1,
       "content_hash": "sha256:174a783f68de2ea5f0bd2ee92ad8172536bc26a30cef21909954d71d0ceaf83e",
@@ -391,30 +487,6 @@
       "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
     },
     {
-      "id": "macd",
-      "version": 1,
-      "content_hash": "sha256:20f16a522f557a845dc949dadb19a18465ab22290b12f8bd98b67f7363cba214",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "market-breadth",
-      "version": 1,
-      "content_hash": "sha256:a93af6c30440b8c58e4f5e5819d21b8bfc724184a37e7bfdcb58927aa25e402a",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "moving-average",
-      "version": 1,
-      "content_hash": "sha256:afa9c57da5694ef5128872675079d0daad4b119c34ffedd7ef62720946aad9e3",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
       "id": "no-direction-glossary",
       "version": 1,
       "content_hash": "sha256:30e14fbf1c1ff8cd5645d32e5562a0351f729c38a8852dad72e46b233f70861e",
@@ -423,81 +495,9 @@
       "note": "approved per the agent proposal in review packet §1–§5"
     },
     {
-      "id": "price-band-limit",
-      "version": 1,
-      "content_hash": "sha256:f005d1649f742fc085792fa009f959212d94bbdee54b7c0f0ae65980102429ee",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "reference-price",
-      "version": 1,
-      "content_hash": "sha256:cf7701a78e21a8a0d705d6eb83ba6470ff875f1d93ad01e867b80ccb0df6a063",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "risk-reward",
-      "version": 1,
-      "content_hash": "sha256:620fe86ff822ac55f5785e533af07b8b121552d9ee2ec5f9e1b0e534ce8e9170",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "rsi",
-      "version": 1,
-      "content_hash": "sha256:e1e29ea4ce4e313389e390527e6b352c7dc752ac695dbcd7d767c45fb212d693",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "screener",
-      "version": 1,
-      "content_hash": "sha256:38272e409e4a8ab35dae07a20d3df432d225985743e4938c11a1c4f5176bba7c",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "stop-loss",
-      "version": 1,
-      "content_hash": "sha256:dfd865a8788cf1ccc45c03d4f83d4d606e304b6188b4b1d9749d29b82cbd293b",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "tick-size",
-      "version": 1,
-      "content_hash": "sha256:bf6dfaadf45bb56a13a087d5c89a9d3495c11e8e4ffef03b482adcec774e474e",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
       "id": "trade-plan",
       "version": 1,
       "content_hash": "sha256:ef9549fc888367ce4a6e2f492fd3752ad54deeeb70cac58397f0980a2e8b52ef",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "trading-value",
-      "version": 1,
-      "content_hash": "sha256:ddb5770a98648f59f3b2cbbaadf5e09b7fecd212744331165e75ed4c31008105",
-      "basis": "legacy_live",
-      "published_at": "2026-11-28",
-      "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
-    },
-    {
-      "id": "volume",
-      "version": 1,
-      "content_hash": "sha256:891d7140975f7271511d3eb6c3cd3debde8096cba0d74246ab08c893e3a8117c",
       "basis": "legacy_live",
       "published_at": "2026-11-28",
       "note": "live in assistant.js GLOSSARY before the store; no approval record; needs owner review"
@@ -773,6 +773,134 @@
       "basis": "approval",
       "published_at": "2026-12-04",
       "note": "approved per the agent proposal in review packet §1–§5"
+    },
+    {
+      "id": "risk-reward",
+      "version": 2,
+      "content_hash": "sha256:5f7120eb063a1fe68fcbb4b8db2976c5e475c8257f999edf2872fd364024399b",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "stop-loss",
+      "version": 2,
+      "content_hash": "sha256:3daf029b4c5945292c6f50b83fc3d073e0c6c0174c770a0c0bd4adf554cffb3b",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "reference-price",
+      "version": 2,
+      "content_hash": "sha256:c92b2baf88c93eddd95cc378a7735103be10d3fbd90e613cfff944994268620f",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "ceiling-price",
+      "version": 2,
+      "content_hash": "sha256:84089e998c58854ef2589c5bdc28e2f89557bb3be5bf8ab7c3433e860860d835",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "floor-price",
+      "version": 2,
+      "content_hash": "sha256:e8eeff6dcf4cee67f8158f9ba0cea031719137a62cf054979e16a02d8575fc30",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "price-band-limit",
+      "version": 2,
+      "content_hash": "sha256:9c361118b26ff53035bfdaa24e54871ddd1746878188014db105f7fa66b543b2",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "tick-size",
+      "version": 2,
+      "content_hash": "sha256:99d3ba1373ebd4f7a2623cf492dc5f4961e468f902c594076689042dd75fa795",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "board-lot",
+      "version": 2,
+      "content_hash": "sha256:d7e722b20441a965a953f8129f2170b6a525b63f3fc5953ed97a5541c095931c",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "rsi",
+      "version": 2,
+      "content_hash": "sha256:9fe9942f3f5dc4c889728953a58d364fe742ebacee995481985b923bd2ee1269",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "macd",
+      "version": 2,
+      "content_hash": "sha256:3f72c336e65a42d06d0cb2b0cc83b7453bc243c4daf7e480143411acce1a8cd6",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "moving-average",
+      "version": 2,
+      "content_hash": "sha256:3096b855f5fa5717fd93b000e4bdeab97e57ad23627926ff4487254c1026a86d",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "volume",
+      "version": 2,
+      "content_hash": "sha256:7a9dfb6e7c359144e45aaf74750732a484c576cf0dc4ed111e643b36143ddf29",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "trading-value",
+      "version": 2,
+      "content_hash": "sha256:673d7b8984f1b6fb5332f857e6d90ea69f8a9e3e484782bafc128e7a5a6cad62",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "average-cost",
+      "version": 2,
+      "content_hash": "sha256:74a6e93449264a81df8bd3b2219dcc5c599932b1278a1c781970a5e71e8a7d8e",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "market-breadth",
+      "version": 2,
+      "content_hash": "sha256:173ebf8ff77c2b85cb4f70c6dfd0b09d8bb7c6d1ca7f6f399026ed9a53cfe135",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
+    },
+    {
+      "id": "screener",
+      "version": 2,
+      "content_hash": "sha256:8f2beb3f08690e30244f6f562f0ed4aea1faeae5a3244ebc7d2546e4ade462d4",
+      "basis": "approval",
+      "published_at": "2026-12-04",
+      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
     }
   ],
   "revoked": []
