@@ -266,15 +266,26 @@ export function createChatAssistant(deps) {
     return result(hits.length ? 'knowledge' : 'clarify', rendered.content, rendered.citations,
       { items: rendered.items, evidence: parts.map(({ text, ...meta }) => meta) });
   }
-  function notApprovedTopic(query) {
+  // An entry the question names by alias that the store covers only with unapproved text (perSymbol: one with data per
+  // symbol), else null.
+  function notApprovedTopic(query, perSymbol = false) {
     try {
       coverage ??= createCoverageIndex({ content: deps.knowledgeContent });
-      const hit = coverage.retrieve({ query }).hits.find((h) => h.matchedBy !== 'lexical');
-      return hit && !knowledge().entry(hit.id) ? hit.id : null;
+      const hit = coverage.retrieve({ query }).hits.find((h) => h.matchedBy !== 'lexical' && !knowledge().entry(h.id) && (!perSymbol || RUNTIME[h.id]?.needs === 'symbol'));
+      return hit ? hit.id : null;
     } catch { return null; }
   }
   const glossaryReply = (term, result) => (term.approved || policy === 'legacy'
     ? result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }]) : notApproved(result, 'glossary'));
+  // G1: the plan has no part for a data kind the rule clauses find next to a named, known symbol.
+  const PLAN_KIND = { forecast: ['forecast'], price: ['price'], news: ['news'], indicator: ['indicator'] };
+  function droppedPart(items, norm, known) {
+    const named = resolveSymbols({ text: norm.toUpperCase(), contextSymbol: null, known }).symbols;
+    return splitClauses(norm, { symbols: named }).some((clause) => clause.kinds.some((kind) => !items.some((item) => item.symbol === clause.symbol
+      && (PLAN_KIND[kind].includes(item.intent) || ['clarify', 'unsupported'].includes(item.intent) || (kind === 'indicator' && item.intent === 'indicator')))));
+  }
+  // G2: a planned FAQ topic counts only when one of its keywords is in the question.
+  const faqGrounded = (topic, norm) => { const entry = FAQ.find((e) => e.id === topic); return Boolean(entry && new RegExp(entry.pattern.source).test(norm)); };
   // Takes over a question with named symbols only for an entry whose data is per symbol (RS20 of FPT); a definition next
   // to a forecast ("FPT T+5, mức biến động là gì") stays with the forecast route.
   const symbolData = (hits) => hits.some((hit) => RUNTIME[hit.id]?.needs === 'symbol');
@@ -300,11 +311,14 @@ export function createChatAssistant(deps) {
     if (deps.planner?.mode === 'primary' && !isPersonal(norm) && !HISTORY.test(norm)) {
       const planned = await deps.planner.client.plan({ question: text, contextSymbol, priority: 'primary' });
       const checked = planned.ok ? validateQueryPlan(planned.raw, { question: text, contextSymbol, known: set }) : planned;
-      if (checked.ok && usefulPlan(checked.items)) {
+      // G1: a data part the rules find next to a named symbol (a forecast for "FPT T+2", a price, news, an indicator)
+      // that the plan has no part for: the model dropped it, so the rules answer the whole question.
+      const dropped = checked.ok && droppedPart(checked.items, norm, set);
+      if (checked.ok && usefulPlan(checked.items) && !dropped) {
         const reply = await executePlan(checked.items, { norm, text, requestId, result: (intent, content, citations, extra) => result(intent, content, citations, { engine: `planner:${deps.planner.model}@${PROMPT_VERSION}`, ...extra }) });
         return withItems(filterOutput(reply));
       }
-      plannerFallback = checked.ok ? 'no_symbol_plan' : checked.reason;
+      plannerFallback = !checked.ok ? checked.reason : dropped ? 'missing_part' : 'no_symbol_plan';
     }
     const named = resolveSymbols({ text, contextSymbol: null, known: set });
     const found = named.symbols;
@@ -386,12 +400,21 @@ export function createChatAssistant(deps) {
   // data for every named symbol; what is left of the question after the entry's words goes through the clause route.
   async function symbolKnowledge({ text, norm, found, unknown, faq, result, requestId }) {
     if (found.length > MAX_SYMBOLS) return null; // clauseReply asks to split the question
-    const known = await knowledgeAnswer({ query: text, symbols: found, result, requestId, route: 'rules_symbol', aliasOnly: true, takeOver: symbolData });
-    if (!known) return null;
-    const spans = known.evidence.filter((p) => p.kind === 'knowledge_definition').map((p) => knowledge().entry(p.id).entry.aliases)
+    let known = await knowledgeAnswer({ query: text, symbols: found, result, requestId, route: 'rules_symbol', aliasOnly: true, takeOver: symbolData });
+    // A per-symbol entry the store has only unapproved text for ("khối ngoại FPT" before approval): say so for that part.
+    const pending = !known && notApprovedTopic(text, true);
+    if (!known && !pending) return null;
+    if (pending) known = notApproved(result);
+    const ids = pending ? [pending] : known.evidence.filter((p) => p.kind === 'knowledge_definition').map((p) => p.id);
+    const spans = ids.map((id) => (pending ? coverage.entry(id) : knowledge().entry(id)).entry.aliases)
       .flat().map((alias) => normalize(alias)).sort((a, b) => b.length - a.length);
     let rest = norm;
     for (const alias of spans) rest = rest.replace(new RegExp(`(?<![a-z0-9])${alias.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![a-z0-9])`, 'g'), ' ');
+    // "Giá FPT và khối ngoại FPT": the symbol named again for the removed part is not a question of its own.
+    for (const symbol of found) {
+      let first = true;
+      rest = rest.replace(new RegExp(`(?<![a-z0-9])${symbol.toLowerCase()}(?![a-z0-9])`, 'g'), (m) => { if (first) { first = false; return m; } return ' '; });
+    }
     const clauses = splitClauses(rest, { symbols: found });
     if (!clauses.some((clause) => clause.kinds.length)) return known;
     const other = await clauseReply({ found: clauses.filter((clause) => clause.kinds.length).map((clause) => clause.symbol), unknown, norm: rest, faq }, result);
@@ -455,6 +478,10 @@ export function createChatAssistant(deps) {
         forecastDone = true;
       } else if (handOff(item) && item.intent === 'indicator' && covers(await knowledgeFor(), item.symbol)) {
         addKnowledge();
+      } else if (handOff(item) && item.intent === 'indicator' && notApprovedTopic(text, true)) {
+        // G3: "RS20 của FPT" planned as an indicator while RS20 has no approved text: never answer it with RSI.
+        if (!leftAdded) parts.push(notApproved(result));
+        leftAdded = true;
       } else if (['price', 'news', 'indicator'].includes(item.intent) && item.symbol) {
         const kind = item.intent;
         parts.push(await guarded(kind, [item.symbol], () => (kind === 'news' ? news(item.symbol, result) : kind === 'indicator' ? technical(item.symbol, result) : price(item.symbol, result))));
@@ -462,13 +489,21 @@ export function createChatAssistant(deps) {
         const horizons = new Set(item.targets.map((target) => items[target].horizon ?? 'both'));
         const text = [EXPLAIN_WIDTH, ...(horizons.size > 1 || horizons.has('both') ? [EXPLAIN_HORIZONS] : []), EXPLAIN_CAUSE].join(' ');
         parts.push(result('forecast_explanation', text, [], { items: [{ intent: 'forecast_explanation', status: 'served' }] }));
-      } else if (item.intent === 'faq') {
+      } else if (item.intent === 'faq' && faqGrounded(item.topic, norm)) {
         const reply = faqReply({ kind: 'match', entry: FAQ.find((entry) => entry.id === item.topic) }, norm, result);
         parts.push({ ...reply, items: [{ intent: 'faq', status: reply.intent === 'faq' && !reply.citations.length ? 'missing' : 'served' }] });
+      } else if (item.intent === 'faq' && await knowledgeFor()) {
+        // G2: a FAQ topic none of whose keywords is in the question (the plan schema only knows four topics): not served;
+        // the store's own match for the question answers instead, if any.
+        addKnowledge();
+      } else if (item.intent === 'faq') {
+        if (!leftAdded) parts.push(notApprovedTopic(text) ? notApproved(result) : result('unanswered', UNANSWERED, [], { items: [{ intent: 'unanswered', status: 'unanswered', reasonCode: 'ungrounded_topic' }] }));
+        leftAdded = true;
       } else if (item.intent === 'help') {
         parts.push(result('help', HELP, [], { items: [{ intent: 'help', status: 'served' }] }));
       } else if (item.intent === 'clarify') {
         if (handOff(item) && covers(await knowledgeFor(), item.symbol)) addKnowledge();
+        else if (handOff(item) && !leftAdded && notApprovedTopic(text, true)) { parts.push(notApproved(result)); leftAdded = true; }
         else parts.push(result('clarify', item.symbol ? ASK_WHAT(item.symbol) : 'Bạn muốn xem dữ liệu của mã nào?', [], { items: [{ intent: 'clarify', symbol: item.symbol, status: 'clarify' }] }));
       } else if (await knowledgeFor()) {
         addKnowledge();
@@ -480,6 +515,8 @@ export function createChatAssistant(deps) {
     // A store entry the question names by alias but the plan has no part for ("mức 50%" next to a forecast) is added, so
     // the model cannot drop it; with the plan's symbols when the entry has per-symbol data.
     if (!knownAdded && (await knowledgeFor())) addKnowledge();
+    // G4: an entry the question names by alias that has no approved text and no part above: say so rather than drop it.
+    else if (!knownAdded && !leftAdded && notApprovedTopic(text)) parts.push(notApproved(result));
     const lead = parts.find((part) => !['clarify', 'unanswered', 'unknown_symbol'].includes(part.intent)) ?? parts[0];
     return { ...lead, content: parts.map((part) => part.content).join('\n\n'), citations: parts.flatMap((part) => part.citations), items: parts.flatMap(itemsOf) };
   }

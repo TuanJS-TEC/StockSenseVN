@@ -1,0 +1,1082 @@
+# Review packet cho chủ dự án — kho tri thức chat
+
+Sinh bằng `node apps/api/src/knowledge/cli.mjs packet` từ 47 tệp phiên bản (43 id). Mục trùng chủ đề được gộp thành một nhóm; tổng số tệp không phải số nội dung độc lập.
+Trạng thái: **approval_unverified** = có claim duyệt, không tìm thấy bằng chứng gốc; **legacy_live** = đang phục vụ ở tuyến cũ, không có bản ghi duyệt; **draft** = nháp. Agent không điền ô quyết định.
+
+## 1. Dải giá 80% và độ phủ
+
+Các mục trong nhóm trả lời câu hỏi gần nhau: band-80, band-and-level-glossary, coverage-v1, coverage-nominal-vs-empirical. Nên quyết cùng lúc để không phục vụ hai cách nói khác nhau.
+
+### band-80@1 — Dải giá dự báo
+
+- Trạng thái: approval_unverified; hiển thị: public; hash: `sha256:63a9dad2e1bc2d38198145bc83d2d3cec3289302facefd63f2ba4c561427c315`
+- Nguồn: apps/api/src/chat/faq.js#FAQ @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py#Q,band @08f7c88; apps/api/src/chat/forecast-cards.js#BAND_NOTE @89fdfe3
+
+```text
+Dải giá dự báo là khoảng ước lượng cho giá đóng cửa sau 2 hoặc 5 phiên giao dịch, tính theo phần trăm so với giá đóng cửa của phiên dữ liệu. Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này. Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm. Mức biến động (thấp, bình thường, cao) được xếp theo lịch sử của chính mã, nên không dùng để so giữa hai mã.
+```
+
+Đề xuất của agent: Xác nhận đã duyệt (ghi bằng chứng) hoặc duyệt lại nguyên văn; nếu không, giữ không phục vụ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### band-and-level-glossary@1 — Dải giá 80% và mức biến động (thuật ngữ)
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:6553469f81e75d10c292e157a684f6b1a7ec58c1817eb3feb6c22fb828286cfd`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py#Q,risk_level @08f7c88
+
+```text
+Mỗi dự báo T+2/T+5 có hai phần.
+• Dải giá 80%: khoảng giá mà giá đóng cửa sau 2 (hoặc 5) phiên được ước lượng sẽ nằm trong đó khoảng 8 trên 10 lần, ghi theo % so với giá đóng cửa ngày dữ liệu. Ví dụ giá 20.000 đ, dải từ −3% đến +3% nghĩa là khoảng 19.400–20.600 đ. Khoảng 2 trên 10 lần giá vẫn ra ngoài dải. Dải càng rộng, giá càng có thể đi xa.
+• Mức biến động (thấp / bình thường / cao): độ dao động mô hình dự kiến cho mã, so với chính mã đó trong khoảng 250 phiên gần nhất. Thuộc nhóm 30% cao nhất là "cao", 30% thấp nhất là "thấp", còn lại "bình thường". Vì so với lịch sử của chính mã, không dùng mức này để so hai mã với nhau; muốn so thì xem độ rộng dải giá.
+Mô hình chỉ ước lượng giá có thể đi xa bao nhiêu, không dự báo giá sẽ tăng hay giảm.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (answer_short) Câu "khoảng 8 trên 10 lần" trình bày độ phủ danh nghĩa như tần suất sẽ xảy ra; độ phủ đo được của v1 là 74,3% (T+2) và 56,7% (T+5). Bản 2 (nháp) đề xuất câu thay thế.
+
+Đề xuất của agent: Không duyệt nguyên văn (D1: "khoảng 8 trên 10 lần" trình bày độ phủ danh nghĩa như tần suất). Thay bằng bản 2.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### band-and-level-glossary@2 — Dải giá 80% và mức biến động (thuật ngữ)
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:cf7f3cd6ef1ffb39fe13bc9d865135e667c0b2045cba0eeac2d9ac1ab0f33295`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/labels/forecast.js#RANGE_CAPTION @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py#Q,risk_level @08f7c88
+
+```text
+Mỗi dự báo T+2/T+5 có hai phần.
+• Dải giá 80%: khoảng ước lượng cho giá đóng cửa sau 2 (hoặc 5) phiên, ghi theo % so với giá đóng cửa ngày dữ liệu. Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này. Ví dụ giả định: giá 20.000 đ, dải từ −3% đến +3% nghĩa là khoảng 19.400–20.600 đ. Dải càng rộng, giá càng có thể đi xa.
+• Mức biến động (thấp / bình thường / cao): độ dao động mô hình dự kiến cho mã, so với chính mã đó trong khoảng 250 phiên gần nhất. Thuộc nhóm 30% cao nhất là "cao", 30% thấp nhất là "thấp", còn lại "bình thường". Vì so với lịch sử của chính mã, không dùng mức này để so hai mã với nhau; muốn so thì xem độ rộng dải giá.
+Mô hình chỉ ước lượng giá có thể đi xa bao nhiêu, không dự báo giá sẽ tăng hay giảm.
+```
+
+Khác với band-and-level-glossary@1:
+
+```diff
+- • Dải giá 80%: khoảng giá mà giá đóng cửa sau 2 (hoặc 5) phiên được ước lượng sẽ nằm trong đó khoảng 8 trên 10 lần, ghi theo % so với giá đóng cửa ngày dữ liệu.
+- Ví dụ giá 20.000 đ, dải từ −3% đến +3% nghĩa là khoảng 19.400–20.600 đ.
+- Khoảng 2 trên 10 lần giá vẫn ra ngoài dải.
++ • Dải giá 80%: khoảng ước lượng cho giá đóng cửa sau 2 (hoặc 5) phiên, ghi theo % so với giá đóng cửa ngày dữ liệu.
++ Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này.
++ Ví dụ giả định: giá 20.000 đ, dải từ −3% đến +3% nghĩa là khoảng 19.400–20.600 đ.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### coverage-v1@1 — Độ phủ thực tế của dải (rangecast-v1)
+
+- Trạng thái: approval_unverified; hiển thị: public; hash: `sha256:fb82b99f068e2b7fc7e7aa170dba6db3f7203556adf4fc39238b25f3fbf492a5`
+- Nguồn: apps/api/src/chat/faq.js#FAQ @89fdfe3; docs/superpowers/specs/2026-11-30-stocksense-chat-grounded-revision.md @89fdfe3
+
+```text
+Kết quả đo trên rangecast-v1: với các phiên dự báo 12–25/11/2026 và giá đóng cửa đến 27/11, giá đóng cửa sau h phiên nằm trong dải ở T+2 là 78/105 lần (74,3%), ở T+5 là 34/60 lần (56,7%). Cách tính: lợi suất giá đóng cửa sau h phiên so với dải đã đẩy lên web, gồm cả đợt đẩy muộn. Dải được thiết kế với mức bao phủ mục tiêu 80%; số trên là quan sát trên một mẫu nhỏ, không bảo đảm cho dự báo sau. Không dùng để mô tả rangecast-v2.
+```
+
+Đề xuất của agent: Xác nhận đã duyệt (ghi bằng chứng) hoặc duyệt lại nguyên văn; nếu không, giữ không phục vụ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### coverage-nominal-vs-empirical@1 — Độ phủ danh nghĩa, độ phủ thực tế, xác suất và độ chính xác
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:98a1edfe2b1ff9ce0bee99ffaad60f0fb482405df656db2ae6e80563b7825638`
+- Nguồn: AI_Core:ai_core/models/rangecast/rangecast.py#Q @08f7c88; AI_Core:ai_core/fusion/stocksense.py#COVERAGE @08f7c88; packages/core/src/labels/forecast.js#RANGE_CAPTION @89fdfe3
+
+```text
+Dải 80% có độ phủ danh nghĩa 80%: nó được thiết kế (từ phân vị 10% và 90%) để chứa giá đóng cửa đích khoảng 80% số lần về lâu dài. Đó không phải tỷ lệ đã quan sát, không phải xác suất giá tăng, không phải độ chính xác của dự báo và không phải xác suất có lãi. Độ phủ thực tế là số đo trên các dự báo đã đến hạn; số duy nhất đã công bố là của rangecast-v1 và không dùng cho rangecast-v2.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 2. Mức biến động và chip nén/giãn
+
+Các mục trong nhóm trả lời câu hỏi gần nhau: volatility-level, volatility-regime. Nên quyết cùng lúc để không phục vụ hai cách nói khác nhau.
+
+### volatility-level@1 — Mức biến động
+
+- Trạng thái: approval_unverified; hiển thị: public; hash: `sha256:955c057e641a98adc6083346ecab884b637f47fca70820f627393a771021d4f9`
+- Nguồn: apps/api/src/chat/faq.js#FAQ @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py#sigma_percentile,risk_level @08f7c88
+
+```text
+Mức biến động (thấp, bình thường, cao) cho biết độ dao động mô hình dự kiến cho một mã ở kỳ hạn T+2 hoặc T+5, so với chính mã đó trong khoảng 250 phiên gần nhất. Vì so với lịch sử của chính mã, mức này không dùng để so hai mã với nhau và không phải tín hiệu tăng hay giảm; muốn so hai mã thì xem độ rộng dải giá.
+```
+
+Đề xuất của agent: Thay bằng bản 2 (thêm mặc định "bình thường" khi thiếu khoảng 60 phiên).
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### volatility-level@2 — Mức biến động
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:aacbb38e62a3d17c853cb37872dae015bb210a9e675e7c79590417a66dc8cb53`
+- Nguồn: apps/api/src/chat/faq.js#FAQ @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py#sigma_percentile,risk_level @08f7c88; AI_Core:ai_core/models/rangecast/rangecast.py#risk_level,RISK_MIN @08f7c88
+
+```text
+Mức biến động (thấp, bình thường, cao) cho biết độ dao động mô hình dự kiến cho một mã ở kỳ hạn T+2 hoặc T+5, so với chính mã đó trong tối đa 250 phiên gần nhất: thuộc 30% cao nhất là cao, 30% thấp nhất là thấp, còn lại bình thường. Khi mã chưa có đủ khoảng 60 phiên để so, mô hình ghi "bình thường" theo mặc định. Vì so với lịch sử của chính mã, mức này không dùng để so hai mã với nhau và không phải tín hiệu tăng hay giảm; muốn so hai mã thì xem độ rộng dải giá.
+```
+
+Khác với volatility-level@1:
+
+```diff
+- Mức biến động (thấp, bình thường, cao) cho biết độ dao động mô hình dự kiến cho một mã ở kỳ hạn T+2 hoặc T+5, so với chính mã đó trong khoảng 250 phiên gần nhất.
++ Mức biến động (thấp, bình thường, cao) cho biết độ dao động mô hình dự kiến cho một mã ở kỳ hạn T+2 hoặc T+5, so với chính mã đó trong tối đa 250 phiên gần nhất: thuộc 30% cao nhất là cao, 30% thấp nhất là thấp, còn lại bình thường.
++ Khi mã chưa có đủ khoảng 60 phiên để so, mô hình ghi "bình thường" theo mặc định.
+```
+
+Câu hỏi chưa rõ:
+- (implementation_definition) Web không phân biệt "bình thường" thật với "bình thường" do thiếu lịch sử: sigma_pct là NULL trong cả hai trường hợp (thiếu lịch sử) và (dòng lưu trước migration 035), nên chưa thể ghi chú riêng trên thẻ. Cần quyết định có thêm cờ ở AI_Core hay không.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### volatility-regime@1 — Chip "Biến động đang nén" / "Biến động giãn mạnh"
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:1d21e6a27d3e562066e432b741fbcc95835c56451aa3ae17a2d8df02eafe7ddf`
+- Nguồn: packages/core/src/labels/forecast.js#volatilityRegime @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py#sigma_percentile,RISK_WINDOW,RISK_MIN @08f7c88; apps/web/src/components/forecast.jsx#ForecastCard @89fdfe3
+
+```text
+"Biến động đang nén" hiện khi độ biến động mô hình dự kiến cho kỳ hạn đó nằm trong 15% thấp nhất so với khoảng 250 phiên gần nhất của chính mã; "Biến động giãn mạnh" khi nằm trong 15% cao nhất. Đây là hai đầu của cùng thang với mức biến động thấp/bình thường/cao, không phải Bollinger squeeze và không cho biết giá sẽ tăng hay giảm.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 3. Không dự báo hướng
+
+Các mục trong nhóm trả lời câu hỏi gần nhau: no-direction, no-direction-glossary. Nên quyết cùng lúc để không phục vụ hai cách nói khác nhau.
+
+### no-direction@1 — Vì sao không dự báo tăng hay giảm
+
+- Trạng thái: approval_unverified; hiển thị: public; hash: `sha256:8310760496aa26a3dd8519c698dbeca251d1c2fda81eaa521017faf945e1bb0e`
+- Nguồn: apps/api/src/chat/faq.js#FAQ @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py @08f7c88
+
+```text
+Mô hình hiện tại chỉ ước lượng giá có thể đi xa bao nhiêu sau 2 hoặc 5 phiên, dưới dạng một dải giá; nó không dự báo chiều tăng hay giảm. Vì vậy hệ thống không hiện nhãn Tăng/Đi ngang/Giảm hay xác suất, độ tin cậy cho từng hướng.
+```
+
+Đề xuất của agent: Xác nhận đã duyệt (ghi bằng chứng) hoặc duyệt lại nguyên văn; nếu không, giữ không phục vụ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### no-direction-glossary@1 — Không có Tăng/Đi ngang/Giảm (thuật ngữ)
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:30e14fbf1c1ff8cd5645d32e5562a0351f729c38a8852dad72e46b233f70861e`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Mô hình hiện tại không dự báo Tăng/Đi ngang/Giảm, không có xác suất hay độ tin cậy cho từng hướng. Mỗi kỳ hạn T+2/T+5 chỉ có mức biến động và dải giá 80%.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 4. Lịch sử dự báo và hit rate
+
+Các mục trong nhóm trả lời câu hỏi gần nhau: forecast-history, hit-rate-glossary. Nên quyết cùng lúc để không phục vụ hai cách nói khác nhau.
+
+### forecast-history@1 — Lịch sử dự báo (Trúng / Trượt)
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:5dd0abb3447eefd20c1c44bd368905923300916a8b34d045327bf48bce227327`
+- Nguồn: apps/api/src/market/repository.js#historyItem,forecastHistory @89fdfe3; apps/web/src/features/symbol-detail/SymbolQuickView.jsx#ForecastHistory @89fdfe3; apps/api/src/chat/assistant.js#forecastHistoryReply @89fdfe3
+
+```text
+Lịch sử dự báo trên trang mã chấm từng dải đã đẩy của mô hình đang chạy: giá đóng cửa phiên đích (phiên thứ 2 hoặc 5 sau ngày dữ liệu) nằm trong dải là Trúng, ngoài dải là Trượt, chưa tới phiên đích là Chưa đến hạn. Tỷ lệ Trúng của một mã dựa trên ít dải và dùng giá chưa điều chỉnh, nên không thay cho độ phủ của mô hình.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### hit-rate-glossary@1 — Hit rate (thuật ngữ)
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:d7f0439441fd635b7dbff58bb1e53981da5297a44362ae1991de98be4bbabb91`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Hit rate là tỷ lệ dải đã chứa giá đóng cửa thực tế, trên các dự báo đã đến hạn. Hệ thống chưa có số này cho mô hình đang chạy.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (answer_short) Câu "Hệ thống chưa có số này" mâu thuẫn với web: trang mã đã có "Lịch sử dự báo" chấm Trúng/Trượt từng dải (market.forecastHistory). Bản 2 (nháp) đề xuất câu thay thế.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+
+Đề xuất của agent: Không duyệt nguyên văn (D2: "Hệ thống chưa có số này" sai với Lịch sử dự báo trên web). Thay bằng bản 2.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### hit-rate-glossary@2 — Hit rate (thuật ngữ)
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:d9fb6da79bb5372349a97d65259136ef1fe44029cb9e721f08c1df75f1460599`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; apps/api/src/market/repository.js#historyItem,forecastHistory @89fdfe3
+
+```text
+Hit rate là tỷ lệ dải đã chứa giá đóng cửa thực tế, trên các dự báo đã đến hạn. Trang mã có bảng Lịch sử dự báo chấm từng dải là Trúng hoặc Trượt; số dải của một mã còn ít nên tỷ lệ đó không thay cho độ phủ của mô hình.
+```
+
+Khác với hit-rate-glossary@1:
+
+```diff
+- Hệ thống chưa có số này cho mô hình đang chạy.
++ Trang mã có bảng Lịch sử dự báo chấm từng dải là Trúng hoặc Trượt; số dải của một mã còn ít nên tỷ lệ đó không thay cho độ phủ của mô hình.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 5. Dòng tiền
+
+Các mục trong nhóm trả lời câu hỏi gần nhau: investor-net-flows, flow-divergence. Nên quyết cùng lúc để không phục vụ hai cách nói khác nhau.
+
+### investor-net-flows@1 — Dòng tiền khối ngoại và tự doanh
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:380029fb82f9d5df1a1b1a2f83ff1253307abe783ea8ddd697fafbd8808accc8`
+- Nguồn: apps/api/src/market/netflows.js#flowSignals,investorSignals @89fdfe3; packages/core/src/labels/forecast.js#flowCaption,streakText @89fdfe3; apps/web/src/features/symbol-detail/SymbolQuickView.jsx#FlowsBlock @89fdfe3; AI_Core:ai_core/fusion/stocksense_flows.py @08f7c88
+
+```text
+Dòng tiền khối ngoại (nhà đầu tư nước ngoài) và tự doanh (công ty chứng khoán) là giá trị mua trừ bán của từng nhóm, nguồn Finhay. Web hiện ròng 5 và 20 phiên, tỷ lệ ròng 20 phiên (giá trị ròng chia tổng mua và bán) và chuỗi phiên mua hoặc bán ròng liên tiếp. Đây là mô tả dòng tiền đã qua; tự doanh thường có số chậm hơn khối ngoại một ngày.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### flow-divergence@1 — Phân kỳ giá và khối ngoại
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:5c08a9f003e8b91a31f9d06028dbdf1e97014cab53f3e59efe9e575cb8e86cdd`
+- Nguồn: apps/api/src/market/netflows.js#flowSignals @89fdfe3; packages/core/src/labels/forecast.js#divergenceText @89fdfe3
+
+```text
+Dòng "Giá tăng … trong khi khối ngoại bán ròng" (hoặc ngược lại) hiện khi trong 20 phiên giá đổi ít nhất 2% và tỷ lệ ròng của khối ngoại có độ lớn ít nhất 5% theo chiều ngược lại. Nó chỉ ghi nhận hai số khác chiều, không dự báo giá đảo chiều.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 6. Giá vốn bình quân
+
+### average-cost@1 — Giá vốn bình quân
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:70c254205d5d7d48d728c94c828efc5d1a0d23d2cae7c5755e1007a3551bceaf`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Giá vốn bình quân gia quyền = tổng tiền mua (kèm phí) / tổng khối lượng đang nắm; dùng để tính lãi/lỗ tạm tính trong Portfolio.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 7. Lô giao dịch
+
+### board-lot@1 — Lô giao dịch
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:4a2120d7fa9861c361ba98d625936942853bb29553564446b04a390287bcbb78`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Cổ phiếu HOSE/HNX giao dịch theo lô 100 cổ phiếu, nên khối lượng tối đa trong Trade Plan được làm tròn xuống bội số của 100.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 8. Giá trần
+
+### ceiling-price@1 — Giá trần
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:cee271a38584bf450bd1abf7efcd6943c200a75d6b16d6985d8c6dd3aed7e0e7`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @89fdfe3
+
+```text
+Giá trần là mức giá cao nhất được đặt trong phiên: tham chiếu × (1 + biên độ), làm tròn theo bước giá. Trên bảng giá, giá trần màu tím.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 9. Nguồn dữ liệu của StockSense
+
+### data-sources@1 — Nguồn dữ liệu của StockSense
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:498b0f22b566064c64831be30abe2b2823ec3e69f52000702cc19b978ebcbf4f`
+- Nguồn: apps/api/src/chat/assistant.js#price @89fdfe3; packages/core/src/labels/forecast.js#flowCaption @89fdfe3; apps/api/src/market/interbank.js @89fdfe3; apps/api/src/chat/news-links.js#NEWS_LINK_HOSTS @89fdfe3
+
+```text
+Giá cuối ngày lấy từ SSI. Dải giá, mức biến động và mức 20/50/80 do mô hình AI_Core tính. Dòng tiền khối ngoại, tự doanh và lãi suất liên ngân hàng lấy từ Finhay qua AI_Core. Tin tức lấy từ các trang tin hệ thống thu, chấm cảm xúc bằng mô hình của AI_Core; chat chỉ mở link bài gốc của cafef.vn và vietstock.vn.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Chưa có văn bản cho biết điều khoản sử dụng dữ liệu SSI/Finhay cho phép nêu tên nguồn với khách; cần chủ dự án xác nhận.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 10. Trạng thái dữ liệu: Đầy đủ, Dữ liệu cũ, Thiếu tin, dự báo cũ
+
+### data-status@1 — Trạng thái dữ liệu: Đầy đủ, Dữ liệu cũ, Thiếu tin, dự báo cũ
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:59065f2a6a01063e50146dda6dee00e919340cb393baad3247ae33602d5df353`
+- Nguồn: apps/api/src/market/repository.js#symbol (dataFlags, dataStatus) @89fdfe3; apps/web/src/features/symbol-detail/SymbolDetailPage.jsx#DataStatusChips @89fdfe3; apps/api/src/market/repository.js#forecastJoin @89fdfe3; apps/api/src/market/session-band.js#forecastState @89fdfe3
+
+```text
+Trên trang mã: "Đầy đủ" nghĩa là giá đã có phiên mới nhất và có tin trong khoảng ngày mặc định. "Dữ liệu cũ" là giá của mã chưa có phiên mới nhất của thị trường. "Thiếu tin" là không có bài nào trong khoảng ngày đã kiểm. "Chưa theo dõi tin" là hệ thống không thu tin cho mã đó. Dự báo "cũ" là dự báo gần nhất (tối đa 7 ngày, cùng mô hình) khi mã không có trong lô mới nhất; luôn ghi kèm ngày.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 11. Giá sàn
+
+### floor-price@1 — Giá sàn
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:ecfe86e94d52eadae3cdf9978f949295bb2d5f496aa4f89d3bb435753f993e6e`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @89fdfe3
+
+```text
+Giá sàn là mức giá thấp nhất được đặt trong phiên: tham chiếu × (1 − biên độ), làm tròn theo bước giá. Trên bảng giá, giá sàn màu xanh lam.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 12. Kỳ hạn T+2 và T+5
+
+### horizon-t2-t5@1 — Kỳ hạn T+2 và T+5
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:174a783f68de2ea5f0bd2ee92ad8172536bc26a30cef21909954d71d0ceaf83e`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/calendar.js#addTradingSessions @89fdfe3
+
+```text
+T+2 và T+5 là hai kỳ hạn dự báo: 2 và 5 phiên giao dịch sau ngày dữ liệu T (bỏ qua cuối tuần và ngày nghỉ lễ). Với mỗi kỳ hạn, hệ thống cho mức biến động và dải giá 80%, không dự báo chiều tăng giảm.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 13. Đèn thanh khoản liên ngân hàng
+
+### interbank-liquidity-light@1 — Đèn thanh khoản liên ngân hàng
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:a74fd616987ccca6059364b0ffdbddff36f79080e5ac974d8a194d80e7f21aea`
+- Nguồn: apps/api/src/market/interbank.js#interbankLight @89fdfe3; packages/core/src/labels/forecast.js#LIQUIDITY_TEXT @89fdfe3; apps/web/src/features/market-overview/OverviewPage.jsx @89fdfe3; AI_Core:ai_core/fusion/finhay.py#sync_interbank (HayInsights macro/interbank-rates/vn) @08f7c88
+
+```text
+Đèn thanh khoản so lãi suất liên ngân hàng qua đêm mới nhất với các ngày công bố trước đó (tối đa 249 ngày, web ghi số ngày đã dùng): phân vị từ 80 trở lên hiện là "căng", từ 40 trở xuống là "dồi dào", còn lại là mức thường gặp. Hai ngưỡng này là quy tắc hiển thị hiện hành, chưa được kiểm định như tín hiệu; đèn mô tả bối cảnh tiền tệ, không phải tín hiệu cho từng cổ phiếu.
+```
+
+Câu hỏi chưa rõ:
+- (sources) Dữ liệu lấy từ Finhay/HayInsights (macro/interbank-rates/vn); nguồn mô tả là lãi suất NHNN nhưng chưa đối chiếu với công bố gốc của NHNN. Web ghi "Nguồn: NHNN qua Finhay".
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 14. Journal (nhật ký)
+
+### journal@1 — Journal (nhật ký)
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:70ec4af35d194cb5dceb9e7159e0835b7422f89199c9e62858ae9010151ec2ae`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Journal là nhật ký quyết định: tự tạo khi bạn đóng Trade Plan, hoặc ghi thủ công; có ghi chú, thẻ, bài học và thống kê theo kỳ.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 15. Mức giá 20% / 50% / 80%
+
+### levels-20-50-80@1 — Mức giá 20% / 50% / 80%
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:a8427e6777640b5ec0aa94acf1a7a5014c12ffa60c2e9238c656fadee8a5f408`
+- Nguồn: AI_Core:ai_core/models/rangecast/levels.py#P,z_levels,level_pcts @08f7c88; packages/core/src/labels/forecast.js#LEVELS_CAPTION,levelPrices @89fdfe3; apps/api/src/market/repository.js#levelsOf @89fdfe3; AI_Core:docs/reports/rangelevels_report.md @08f7c88
+
+```text
+Mức 20% / 50% / 80% là ba giá đóng cửa mà, về lâu dài, khoảng 20%, 50% và 80% số phiên đích đóng cửa bằng hoặc thấp hơn mức đó (kiểm trên dữ liệu quá khứ, gộp nhiều giai đoạn; trong từng quý có thể lệch hơn 10 điểm %). Khoảng giữa mức 20% và mức 80% có độ phủ danh nghĩa 60%, hẹp hơn dải 80%. Đây không phải giá mục tiêu hay tín hiệu tăng/giảm.
+```
+
+Câu hỏi chưa rõ:
+- (interpretation) Nhãn mức 50% trên web đổi trong candidate thành "Mức 50% — trung vị của phân phối giá dự báo" (apps/web/src/components/forecast.jsx#Levels), thay cho "Trung vị lịch sử gần đây". Cần chủ dự án duyệt nhãn này cùng bài.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 16. MACD
+
+### macd@1 — MACD
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:20f16a522f557a845dc949dadb19a18465ab22290b12f8bd98b67f7363cba214`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/indicators.js#rsi,macd,sma,ema @89fdfe3
+
+```text
+MACD = EMA12 − EMA26 của giá đóng cửa; đường tín hiệu là EMA9 của MACD; histogram là MACD − tín hiệu. Dùng để mô tả xu hướng và động lượng.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 17. Độ rộng thị trường
+
+### market-breadth@1 — Độ rộng thị trường
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:a93af6c30440b8c58e4f5e5819d21b8bfc724184a37e7bfdcb58927aa25e402a`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Độ rộng thị trường là số mã tăng, đứng giá và giảm trong phiên; trên StockSense tính trên các mã đang theo dõi.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 18. Đường trung bình MA20, MA50
+
+### moving-average@1 — Đường trung bình MA20, MA50
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:afa9c57da5694ef5128872675079d0daad4b119c34ffedd7ef62720946aad9e3`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/indicators.js#rsi,macd,sma,ema @89fdfe3
+
+```text
+MA20 và MA50 là trung bình giá đóng cửa 20 và 50 phiên gần nhất, giúp nhìn xu hướng ngắn và trung hạn trên biểu đồ nến.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 19. Dòng "Tin 24h" dưới thẻ dự báo
+
+### news-context-line@1 — Dòng "Tin 24h" dưới thẻ dự báo
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:0a2a4cc55e53a0e4f9bc226edfaa80dd4d41fdebd7f869ff6a41020a90b7e367`
+- Nguồn: packages/core/src/labels/forecast.js#newsContext @89fdfe3; apps/api/src/market/repository.js#forecastOf @89fdfe3; AI_Core:ai_core/fusion/news_snapshot.py @08f7c88
+
+```text
+Dòng "Tin 24h" cho biết tông chung của tin về mã trong 24 giờ trước mốc dự báo (tích cực, trung tính hay tiêu cực, kèm điểm từ −1 đến +1) và tông đó cùng chiều hay trái chiều với biến động giá trong ngày. Nó không nói tin là nguyên nhân và không dự báo chiều giá.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 20. Nhịp tin (Tin đột biến)
+
+### news-pulse@1 — Nhịp tin (Tin đột biến)
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:a566f55fb492a1278f26382ebeb054e5ee7a91298344eafeec054d81f08482f4`
+- Nguồn: apps/api/src/market/nlp-news.js#newsPulse @89fdfe3; apps/api/src/market/repository.js#symbol (pulse) @89fdfe3; apps/web/src/features/symbol-detail/SymbolQuickView.jsx#NewsPulse @89fdfe3
+
+```text
+Nhịp tin so số bài viết gắn trực tiếp với mã trong 24 giờ qua với trung bình mỗi ngày của khoảng 30 ngày trước đó; "Tin đột biến" khi có từ 3 bài trở lên và gấp ít nhất 3 lần mức thường. Dòng này cũng cho biết cảm xúc tin 24 giờ tích cực hơn hay tiêu cực hơn trước. Nó đo mức độ được nhắc đến, không đánh giá tác động lên giá.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 21. Vì sao trợ lý không khuyến nghị mua/bán
+
+### no-advice-policy@1 — Vì sao trợ lý không khuyến nghị mua/bán
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:a87129b38b50286e9d40e53c5ecf7f2db31b4857e0a65a7ac36cda50ecf7f40a`
+- Nguồn: apps/api/src/chat/assistant.js#ORDER_PATTERNS,OUTPUT_BLOCKLIST,REFUSAL @89fdfe3; docs/superpowers/specs/2026-11-30-stocksense-chat-grounded-revision.md @89fdfe3
+
+```text
+Trợ lý StockSense chỉ trả lời về dữ liệu và cách đọc các chỉ số trên web; nó không đưa lệnh, lời khuyên mua hay bán, giá kỳ vọng cho một mã hay tư vấn đầu tư cá nhân. Câu hỏi có kèm yêu cầu tư vấn bị từ chối cả câu; bạn có thể hỏi riêng phần dữ liệu. Mọi thông tin chỉ mang tính tham khảo.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 22. Biên độ dao động giá
+
+### price-band-limit@1 — Biên độ dao động giá
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:f005d1649f742fc085792fa009f959212d94bbdee54b7c0f0ae65980102429ee`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @89fdfe3
+
+```text
+Biên độ dao động giá trong ngày: HOSE ±7%, HNX ±10%, UPCoM ±15% so với giá tham chiếu.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 23. Nhãn "Chỉ giá"
+
+### price-only-symbol@1 — Nhãn "Chỉ giá"
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:051997f4a9cd430c2fa2748da23aa35060600cad10906a36f983833b22c71d12`
+- Nguồn: packages/core/src/market/symbolGroups.js#NOT_ANALYSED @89fdfe3; apps/web/src/features/market-overview/OverviewPage.jsx @89fdfe3; apps/api/src/chat/forecast-cards.js#renderCard (not_modelled) @89fdfe3
+
+```text
+"Chỉ giá" đánh dấu mã hệ thống đang hiển thị giá nhưng chưa áp dụng mô hình dự báo: không có dải T+2/T+5, mức biến động hay mức giá 20/50/80 cho mã này. Đây là phạm vi của hệ thống, không phải đánh giá về cổ phiếu.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 24. Mô hình rangecast (dải giá và mức biến động)
+
+### rangecast-method@1 — Mô hình rangecast (dải giá và mức biến động)
+
+- Trạng thái: draft; hiển thị: internal; hash: `sha256:f2fdc22b402b8993a333817d4c7da31637fd13498371fd7c8b1467fe9df75b96`
+- Nguồn: AI_Core:ai_core/models/rangecast/rangecast.py @08f7c88; AI_Core:CLAUDE.md @08f7c88; AI_Core:docs/reports/rangecast31_report.md @08f7c88
+
+```text
+Dải giá T+2/T+5 do mô hình rangecast của AI_Core tính: mô hình ước lượng độ lớn dao động giá trong 2 hoặc 5 phiên từ biến động gần đây của mã và của thị trường, rồi lấy khoảng giữa 80% các sai lệch đã quan sát gần đây làm dải. Mô hình không ước lượng chiều tăng giảm.
+```
+
+Câu hỏi chưa rõ:
+- (visibility) Để internal: chủ dự án quyết định mức chi tiết phương pháp được công bố cho khách (tên mô hình, kiểm định, số mã).
+
+Đề xuất của agent: Giữ internal cho tới khi chủ dự án chọn mức chi tiết được công bố.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 25. Giá tham chiếu
+
+### reference-price@1 — Giá tham chiếu
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:cf7701a78e21a8a0d705d6eb83ba6470ff875f1d93ad01e867b80ccb0df6a063`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @89fdfe3
+
+```text
+Giá tham chiếu (TC) là mốc tính biên độ trong phiên: HOSE và HNX lấy giá đóng cửa phiên trước, UPCoM lấy giá bình quân phiên trước. Trên bảng giá, TC màu vàng.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 26. RS 5 và RS 20 (sức mạnh tương đối so với VN30)
+
+### relative-strength-rs@1 — RS 5 và RS 20 (sức mạnh tương đối so với VN30)
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:a019c3d01471686c6b663cef1ba8017464c2ccccf5be3ed991875e2aacbbcd81`
+- Nguồn: apps/api/src/market/relative-strength.js#relativeStrength,percentileRank @89fdfe3; apps/web/src/features/screener/ScreenerPage.jsx @89fdfe3
+
+```text
+RS 20 (và RS 5) là hạng 1–99 của mức tăng/giảm 20 (5) phiên của mã so với chỉ số VN30, xếp trong các mã StockSense đang theo dõi; 99 là mạnh nhất. Nó khác RSI: RSI đo động lượng của riêng một mã, còn RS so với VN30 và với các mã khác. RS mô tả quá khứ, không phải tín hiệu mua bán.
+```
+
+Đề xuất của agent: Duyệt nguyên văn hoặc sửa.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 27. Tỷ lệ R:R trong Trade Plan
+
+### risk-reward@1 — Tỷ lệ R:R trong Trade Plan
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:620fe86ff822ac55f5785e533af07b8b121552d9ee2ec5f9e1b0e534ce8e9170`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/calc/riskReward.js @89fdfe3
+
+```text
+R:R (tỷ lệ lợi nhuận/rủi ro) = (giá mục tiêu − giá vào) / (giá vào − giá cắt lỗ) trong Trade Plan do bạn tự lập. Ví dụ vào 56.000, cắt lỗ 53.000, mục tiêu 62.000 thì R:R = 6.000 / 3.000 = 2.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 28. RSI (chỉ báo sức mạnh tương đối)
+
+### rsi@1 — RSI (chỉ báo sức mạnh tương đối)
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:e1e29ea4ce4e313389e390527e6b352c7dc752ac695dbcd7d767c45fb212d693`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/indicators.js#rsi,macd,sma,ema @89fdfe3
+
+```text
+RSI(14) là chỉ báo động lượng thang 0–100 tính từ mức tăng và giảm trung bình 14 phiên. Theo quy ước, trên 70 thường gọi là vùng quá mua, dưới 30 là vùng quá bán; đây chỉ là mô tả kỹ thuật, không phải tín hiệu giao dịch.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 29. Screener (bộ lọc)
+
+### screener@1 — Screener (bộ lọc)
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:38272e409e4a8ab35dae07a20d3df432d225985743e4938c11a1c4f5176bba7c`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Screener là công cụ sàng lọc mã theo sàn, ngành, giá, % thay đổi và thanh khoản; kết quả là danh sách sàng lọc, không phải bảng xếp hạng nên mua.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+
+Đề xuất của agent: Không duyệt nguyên văn (D5: cụm "nên mua"). Thay bằng bản 2.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### screener@2 — Screener (bộ lọc)
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:8f2beb3f08690e30244f6f562f0ed4aea1faeae5a3244ebc7d2546e4ade462d4`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Screener là công cụ sàng lọc mã theo sàn, ngành, giá, % thay đổi và thanh khoản; kết quả là danh sách sàng lọc, không phải bảng xếp hạng mã đáng mua.
+```
+
+Khác với screener@1:
+
+```diff
+- Screener là công cụ sàng lọc mã theo sàn, ngành, giá, % thay đổi và thanh khoản; kết quả là danh sách sàng lọc, không phải bảng xếp hạng nên mua.
++ Screener là công cụ sàng lọc mã theo sàn, ngành, giá, % thay đổi và thanh khoản; kết quả là danh sách sàng lọc, không phải bảng xếp hạng mã đáng mua.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Bản 1 chứa cụm "nên mua" nên bộ lọc đầu ra (assistant.js#OUTPUT_BLOCKLIST) thay câu trả lời bằng câu từ chối; bản 2 chỉ đổi cụm đó. Cần chủ dự án duyệt.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 30. Nhịp phiên (bình thường / mạnh / rất mạnh)
+
+### session-pulse@1 — Nhịp phiên (bình thường / mạnh / rất mạnh)
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:e8fd221d3af48988e7a1c61cb9df2ee8c952143035c05ce62348cc8b123f0a44`
+- Nguồn: packages/core/src/market/sessionBand.js#pulseLevel,PULSE_TEXT @89fdfe3; apps/worker/src/jobs/session-profile.js#buildProfile @89fdfe3; apps/api/src/server.js#PULSE_MIN_ADV20_VALUE @89fdfe3
+
+```text
+Nhịp phiên so mức thay đổi giá trong phiên với độ dao động ngày thường của chính mã (độ lệch chuẩn 250 phiên): dưới 1 lần là bình thường, 1–2 lần là mạnh, từ 2 lần là rất mạnh. Hệ thống không xếp mức đầu phiên, khi giá chạm trần/sàn, khi mã chưa đủ 250 phiên hoặc thanh khoản quá thấp. Đây là mô tả biến động hôm nay, không phải dự báo.
+```
+
+Câu hỏi chưa rõ:
+- (implementation_definition) Tên trường sigmaPct trong hồ sơ nhịp là σ250 tính bằng %, còn forecasts.<h>.sigmaPct là phân vị: hai nghĩa khác nhau cùng tên. Không ảnh hưởng nội dung bài, nhưng dễ gây nhầm khi nối dữ liệu.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 31. Giá cắt lỗ
+
+### stop-loss@1 — Giá cắt lỗ
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:dfd865a8788cf1ccc45c03d4f83d4d606e304b6188b4b1d9749d29b82cbd293b`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Giá cắt lỗ là mức giá bạn tự đặt trong Trade Plan để giới hạn khoản lỗ tối đa. Khoảng cách từ giá vào tới giá cắt lỗ là "rủi ro 1R" dùng để tính R:R và khối lượng.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 32. Bước giá
+
+### tick-size@1 — Bước giá
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:bf6dfaadf45bb56a13a087d5c89a9d3495c11e8e4ffef03b482adcec774e474e`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3; packages/core/src/market/priceBoard.js#PRICE_BAND_PERCENT,tickSize,priceLimits @89fdfe3
+
+```text
+Bước giá trên HOSE: 10 đ (giá dưới 10.000), 50 đ (10.000–49.950), 100 đ (từ 50.000). HNX và UPCoM: 100 đ.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (sources) Chưa đối chiếu với văn bản quy chế chính thức của sở giao dịch; code chỉ cho biết StockSenseVN đang tính thế nào.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 33. Trade Plan
+
+### trade-plan@1 — Trade Plan
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:ef9549fc888367ce4a6e2f492fd3752ad54deeeb70cac58397f0980a2e8b52ef`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Trade Plan là kế hoạch do bạn tự lập: mã, vùng giá vào, giá cắt lỗ, giá kỳ vọng và lý do. Hệ thống chỉ tính R:R, khoảng cách % và khối lượng theo mức rủi ro bạn chọn, không tự đặt lệnh.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 34. Giá trị giao dịch (GTGD)
+
+### trading-value@1 — Giá trị giao dịch (GTGD)
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:ddb5770a98648f59f3b2cbbaadf5e09b7fecd212744331165e75ed4c31008105`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Giá trị giao dịch (GTGD) là tổng tiền khớp lệnh trong phiên; GTGD bình quân 20 phiên dùng để đánh giá thanh khoản.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 35. Khối lượng giao dịch
+
+### volume@1 — Khối lượng giao dịch
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:891d7140975f7271511d3eb6c3cd3debde8096cba0d74246ab08c893e3a8117c`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Khối lượng là tổng số cổ phiếu khớp lệnh trong phiên.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 36. Watchlist
+
+### watchlist@1 — Watchlist
+
+- Trạng thái: legacy_live; hiển thị: public; hash: `sha256:dc9d832083345a6a6640c673443091b06af550f0e3d4710c50aee5e197394aac`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @89fdfe3
+
+```text
+Watchlist là danh sách tối đa 10 mã bạn theo dõi, kèm cảnh báo theo mốc giá.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt.
+- (implementation_definition) Chưa ghi nơi tính trong code.
+
+Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+

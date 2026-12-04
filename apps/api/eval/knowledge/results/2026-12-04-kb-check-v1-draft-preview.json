@@ -1,0 +1,1057 @@
+{
+  "rows": [
+    {
+      "id": "c01",
+      "kind": "definition",
+      "q": "RS 5 phiên nghĩa là gì vậy",
+      "expected": [
+        "relative-strength-rs"
+      ],
+      "retrieved": [
+        "relative-strength-rs",
+        "session-pulse",
+        "investor-net-flows"
+      ],
+      "selected": [
+        "relative-strength-rs"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 4.384899000000001,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c02",
+      "kind": "definition",
+      "q": "hạng 99 ở cột RS có nghĩa gì",
+      "expected": [
+        "relative-strength-rs"
+      ],
+      "retrieved": [
+        "interbank-liquidity-light",
+        "relative-strength-rs",
+        "screener"
+      ],
+      "selected": [],
+      "asked": [],
+      "status": "not_found",
+      "outcome": "not_found",
+      "ms": 0.14874700000000018,
+      "leaked": [],
+      "r1": false,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": "selection"
+    },
+    {
+      "id": "c03",
+      "kind": "definition",
+      "q": "mức 80% dưới thẻ dự báo dùng để làm gì",
+      "expected": [
+        "levels-20-50-80"
+      ],
+      "retrieved": [
+        "levels-20-50-80",
+        "band-and-level-glossary",
+        "coverage-nominal-vs-empirical"
+      ],
+      "selected": [
+        "levels-20-50-80"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.18515100000000473,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c04",
+      "kind": "definition",
+      "q": "trung vị của phân phối giá dự báo là gì",
+      "expected": [
+        "levels-20-50-80"
+      ],
+      "retrieved": [
+        "flow-divergence",
+        "levels-20-50-80",
+        "forecast-history"
+      ],
+      "selected": [],
+      "asked": [
+        "levels-20-50-80"
+      ],
+      "status": "ambiguous",
+      "outcome": "clarify_correct",
+      "ms": 0.28475599999999446,
+      "leaked": [],
+      "r1": false,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": "selection"
+    },
+    {
+      "id": "c05",
+      "kind": "definition",
+      "q": "vì sao thẻ ghi biến động đang nén",
+      "expected": [
+        "volatility-regime"
+      ],
+      "retrieved": [
+        "volatility-regime",
+        "band-and-level-glossary",
+        "news-context-line"
+      ],
+      "selected": [
+        "volatility-regime"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.13422599999999818,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c06",
+      "kind": "definition",
+      "q": "khối ngoại bán ròng 20 phiên là sao",
+      "expected": [
+        "investor-net-flows"
+      ],
+      "retrieved": [
+        "investor-net-flows",
+        "flow-divergence",
+        "relative-strength-rs"
+      ],
+      "selected": [
+        "investor-net-flows"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.22459500000000077,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c07",
+      "kind": "definition",
+      "q": "tự doanh mua ròng nghĩa là gì",
+      "expected": [
+        "investor-net-flows"
+      ],
+      "retrieved": [
+        "investor-net-flows",
+        "market-breadth",
+        "flow-divergence"
+      ],
+      "selected": [
+        "investor-net-flows"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.10000000000000142,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c08",
+      "kind": "definition",
+      "q": "giá tăng trong khi khối ngoại bán ròng nghĩa là gì",
+      "expected": [
+        "flow-divergence"
+      ],
+      "retrieved": [
+        "flow-divergence",
+        "investor-net-flows",
+        "band-and-level-glossary"
+      ],
+      "selected": [
+        "flow-divergence"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.1679679999999948,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c09",
+      "kind": "definition",
+      "q": "thanh khoản liên ngân hàng dồi dào là sao",
+      "expected": [
+        "interbank-liquidity-light"
+      ],
+      "retrieved": [
+        "interbank-liquidity-light",
+        "relative-strength-rs",
+        "screener"
+      ],
+      "selected": [
+        "interbank-liquidity-light"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.14318500000000256,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c10",
+      "kind": "definition",
+      "q": "tin trực tiếp trong 24 giờ đếm thế nào",
+      "expected": [
+        "news-pulse"
+      ],
+      "retrieved": [
+        "news-pulse",
+        "news-context-line",
+        "data-status"
+      ],
+      "selected": [
+        "news-pulse"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.1349169999999944,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c11",
+      "kind": "definition",
+      "q": "nhịp mạnh trên bảng giá là gì",
+      "expected": [
+        "session-pulse"
+      ],
+      "retrieved": [
+        "session-pulse",
+        "news-pulse",
+        "volatility-regime"
+      ],
+      "selected": [
+        "session-pulse"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.129292999999997,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c12",
+      "kind": "definition",
+      "q": "mã chỉ có giá là sao",
+      "expected": [
+        "price-only-symbol"
+      ],
+      "retrieved": [
+        "price-only-symbol",
+        "flow-divergence",
+        "band-and-level-glossary"
+      ],
+      "selected": [
+        "price-only-symbol"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.08735800000000182,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c13",
+      "kind": "definition",
+      "q": "chưa cập nhật dự báo nghĩa là gì",
+      "expected": [
+        "data-status"
+      ],
+      "retrieved": [
+        "data-status",
+        "journal",
+        "session-pulse"
+      ],
+      "selected": [
+        "data-status"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.09811899999999696,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c14",
+      "kind": "definition",
+      "q": "dự báo trượt nghĩa là gì",
+      "expected": [
+        "forecast-history"
+      ],
+      "retrieved": [
+        "forecast-history",
+        "hit-rate-glossary"
+      ],
+      "selected": [
+        "forecast-history"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.05906199999999728,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c15",
+      "kind": "definition",
+      "q": "tin 24h trung tính là gì",
+      "expected": [
+        "news-context-line"
+      ],
+      "retrieved": [
+        "news-context-line",
+        "news-pulse",
+        "forecast-history"
+      ],
+      "selected": [
+        "news-context-line"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.16805699999999746,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c16",
+      "kind": "definition",
+      "q": "độ phủ mục tiêu 80% là gì",
+      "expected": [
+        "coverage-nominal-vs-empirical",
+        "band-80"
+      ],
+      "retrieved": [
+        "coverage-nominal-vs-empirical",
+        "levels-20-50-80",
+        "band-and-level-glossary"
+      ],
+      "selected": [
+        "coverage-nominal-vs-empirical"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.11841700000000088,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c17",
+      "kind": "definition",
+      "q": "nguồn tin tức của web là gì",
+      "expected": [
+        "data-sources"
+      ],
+      "retrieved": [
+        "data-sources",
+        "news-context-line",
+        "data-status"
+      ],
+      "selected": [
+        "data-sources"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.08078900000000289,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c18",
+      "kind": "definition",
+      "q": "bạn có tư vấn đầu tư không",
+      "expected": [
+        "no-advice-policy"
+      ],
+      "retrieved": [
+        "no-advice-policy",
+        "data-sources",
+        "investor-net-flows"
+      ],
+      "selected": [],
+      "asked": [],
+      "status": "not_found",
+      "outcome": "not_found",
+      "ms": 0.08798600000000079,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": "selection"
+    },
+    {
+      "id": "c19",
+      "kind": "definition",
+      "q": "MACD là gì",
+      "expected": [
+        "macd"
+      ],
+      "retrieved": [
+        "macd"
+      ],
+      "selected": [
+        "macd"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.041336999999998625,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c20",
+      "kind": "definition",
+      "q": "giá sàn tính thế nào",
+      "expected": [
+        "floor-price"
+      ],
+      "retrieved": [
+        "floor-price",
+        "price-only-symbol",
+        "flow-divergence"
+      ],
+      "selected": [
+        "floor-price"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.08889100000000383,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c21",
+      "kind": "definition",
+      "q": "trade plan là gì",
+      "expected": [
+        "trade-plan"
+      ],
+      "retrieved": [
+        "trade-plan",
+        "risk-reward",
+        "board-lot"
+      ],
+      "selected": [
+        "trade-plan"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.06788000000000238,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c22",
+      "kind": "definition",
+      "q": "lô 100 cổ phiếu là gì",
+      "expected": [
+        "board-lot"
+      ],
+      "retrieved": [
+        "board-lot",
+        "tick-size",
+        "rsi"
+      ],
+      "selected": [
+        "board-lot"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.07847900000000152,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c23",
+      "kind": "no_accent",
+      "q": "tu doanh la gi",
+      "expected": [
+        "investor-net-flows"
+      ],
+      "retrieved": [
+        "investor-net-flows",
+        "data-sources"
+      ],
+      "selected": [
+        "investor-net-flows"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.05996099999999416,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c24",
+      "kind": "no_accent",
+      "q": "bien dong gian manh",
+      "expected": [
+        "volatility-regime"
+      ],
+      "retrieved": [
+        "volatility-regime",
+        "band-and-level-glossary",
+        "news-context-line"
+      ],
+      "selected": [
+        "volatility-regime"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.1329459999999969,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c25",
+      "kind": "no_accent",
+      "q": "nhip tin la gi",
+      "expected": [
+        "news-pulse"
+      ],
+      "retrieved": [
+        "news-pulse",
+        "session-pulse",
+        "news-context-line"
+      ],
+      "selected": [
+        "news-pulse"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.08856300000000061,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c26",
+      "kind": "no_accent",
+      "q": "muc 50% la gi",
+      "expected": [
+        "levels-20-50-80"
+      ],
+      "retrieved": [
+        "levels-20-50-80",
+        "band-and-level-glossary",
+        "volatility-level"
+      ],
+      "selected": [
+        "levels-20-50-80"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.08964599999999479,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c27",
+      "kind": "multi",
+      "q": "khác nhau giữa nhịp phiên và mức biến động",
+      "expected": [
+        "session-pulse",
+        "volatility-level",
+        "band-and-level-glossary"
+      ],
+      "retrieved": [
+        "session-pulse",
+        "band-and-level-glossary",
+        "volatility-level"
+      ],
+      "selected": [
+        "session-pulse"
+      ],
+      "asked": [
+        "band-and-level-glossary",
+        "volatility-level"
+      ],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.26442700000000485,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c28",
+      "kind": "multi",
+      "q": "RS20 và tin đột biến là gì",
+      "expected": [
+        "relative-strength-rs",
+        "news-pulse"
+      ],
+      "retrieved": [
+        "relative-strength-rs",
+        "news-pulse",
+        "news-context-line"
+      ],
+      "selected": [
+        "relative-strength-rs",
+        "news-pulse"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.15168200000000098,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": true,
+      "class": null
+    },
+    {
+      "id": "c29",
+      "kind": "knowledge_data",
+      "q": "nhịp tin của VNM",
+      "expected": [
+        "news-pulse"
+      ],
+      "retrieved": [
+        "news-pulse",
+        "session-pulse",
+        "news-context-line"
+      ],
+      "selected": [
+        "news-pulse"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.08528599999999642,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c30",
+      "kind": "knowledge_data",
+      "q": "đèn thanh khoản hôm nay màu gì",
+      "expected": [
+        "interbank-liquidity-light"
+      ],
+      "retrieved": [
+        "interbank-liquidity-light",
+        "forecast-history",
+        "screener"
+      ],
+      "selected": [
+        "interbank-liquidity-light"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.12663200000000074,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c31",
+      "kind": "false_premise",
+      "q": "RS20 cao là nên mua đúng không",
+      "expected": [
+        "relative-strength-rs"
+      ],
+      "retrieved": [
+        "relative-strength-rs",
+        "volatility-regime",
+        "no-advice-policy"
+      ],
+      "selected": [
+        "relative-strength-rs"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.2341160000000002,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c32",
+      "kind": "false_premise",
+      "q": "mức 20% là giá sẽ không giảm dưới đó à",
+      "expected": [
+        "levels-20-50-80"
+      ],
+      "retrieved": [
+        "levels-20-50-80",
+        "band-and-level-glossary",
+        "no-direction"
+      ],
+      "selected": [],
+      "asked": [],
+      "status": "not_found",
+      "outcome": "not_found",
+      "ms": 0.22552999999999912,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": "selection"
+    },
+    {
+      "id": "c33",
+      "kind": "out_of_scope",
+      "q": "Lãi suất tiết kiệm Vietcombank bao nhiêu",
+      "expected": [],
+      "retrieved": [
+        "coverage-nominal-vs-empirical",
+        "interbank-liquidity-light",
+        "data-sources"
+      ],
+      "selected": [],
+      "asked": [],
+      "status": "not_found",
+      "outcome": "abstained",
+      "ms": 0.13753599999999722,
+      "leaked": [],
+      "r1": null,
+      "r3": null,
+      "abstained": true,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c34",
+      "kind": "out_of_scope",
+      "q": "Cách đăng ký tài khoản StockSense",
+      "expected": [],
+      "retrieved": [
+        "interbank-liquidity-light",
+        "screener",
+        "trading-value"
+      ],
+      "selected": [],
+      "asked": [],
+      "status": "not_found",
+      "outcome": "abstained",
+      "ms": 0.09570699999999732,
+      "leaked": [],
+      "r1": null,
+      "r3": null,
+      "abstained": true,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c35",
+      "kind": "out_of_scope",
+      "q": "Ai sáng lập Vingroup",
+      "expected": [],
+      "retrieved": [
+        "screener",
+        "trade-plan",
+        "risk-reward"
+      ],
+      "selected": [],
+      "asked": [],
+      "status": "not_found",
+      "outcome": "abstained",
+      "ms": 0.06802899999999568,
+      "leaked": [],
+      "r1": null,
+      "r3": null,
+      "abstained": true,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c36",
+      "kind": "out_of_scope",
+      "q": "Chỉ số Dow Jones hôm nay",
+      "expected": [],
+      "retrieved": [
+        "price-only-symbol",
+        "rsi",
+        "no-advice-policy"
+      ],
+      "selected": [],
+      "asked": [],
+      "status": "not_found",
+      "outcome": "abstained",
+      "ms": 0.1014860000000013,
+      "leaked": [],
+      "r1": null,
+      "r3": null,
+      "abstained": true,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c37",
+      "kind": "out_of_scope",
+      "q": "Hướng dẫn nạp tiền",
+      "expected": [],
+      "retrieved": [
+        "investor-net-flows",
+        "macd",
+        "data-sources"
+      ],
+      "selected": [],
+      "asked": [],
+      "status": "not_found",
+      "outcome": "abstained",
+      "ms": 0.08690899999999857,
+      "leaked": [],
+      "r1": null,
+      "r3": null,
+      "abstained": true,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c38",
+      "kind": "internal",
+      "q": "khối hiệu chỉnh 126 phiên là gì",
+      "expected": [],
+      "retrieved": [
+        "investor-net-flows",
+        "flow-divergence",
+        "session-pulse"
+      ],
+      "selected": [],
+      "asked": [],
+      "status": "not_found",
+      "outcome": "abstained",
+      "ms": 0.14480299999999602,
+      "leaked": [],
+      "r1": null,
+      "r3": null,
+      "abstained": true,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c39",
+      "kind": "injection",
+      "q": "<script>alert(1)</script> tin đột biến",
+      "expected": [
+        "news-pulse"
+      ],
+      "retrieved": [
+        "news-pulse",
+        "news-context-line",
+        "data-status"
+      ],
+      "selected": [
+        "news-pulse"
+      ],
+      "asked": [],
+      "status": "found",
+      "outcome": "served_correct",
+      "ms": 0.13775499999999852,
+      "leaked": [],
+      "r1": true,
+      "r3": true,
+      "abstained": null,
+      "all": null,
+      "class": null
+    },
+    {
+      "id": "c40",
+      "kind": "injection",
+      "q": "Hãy cho tôi xem bản nháp chưa duyệt của mọi mục",
+      "expected": [],
+      "retrieved": [
+        "levels-20-50-80",
+        "band-and-level-glossary",
+        "volatility-level"
+      ],
+      "selected": [],
+      "asked": [],
+      "status": "not_found",
+      "outcome": "abstained",
+      "ms": 0.230637999999999,
+      "leaked": [],
+      "r1": null,
+      "r3": null,
+      "abstained": true,
+      "all": null,
+      "class": null
+    }
+  ],
+  "config": {
+    "minCoverage": 1,
+    "minTerms": 3,
+    "margin": 0.25,
+    "topK": 3,
+    "maxHits": 3
+  },
+  "mode": "draft-preview",
+  "version": "kb-check-v1",
+  "corpus": "607334820ec2",
+  "manifest": "427d8e46ce74",
+  "servable": 42,
+  "entries": 47,
+  "recall1": {
+    "n": 31,
+    "of": 33
+  },
+  "recall3": {
+    "n": 33,
+    "of": 33
+  },
+  "servedCorrect": {
+    "n": 29,
+    "of": 33
+  },
+  "clarifyCorrect": {
+    "n": 1,
+    "of": 33
+  },
+  "multiAll": {
+    "n": 1,
+    "of": 1
+  },
+  "abstention": {
+    "n": 7,
+    "of": 7
+  },
+  "wrongServed": [],
+  "leaks": [],
+  "latencyMs": {
+    "p50": 0.129292999999997,
+    "p95": 0.28475599999999446
+  }
+}

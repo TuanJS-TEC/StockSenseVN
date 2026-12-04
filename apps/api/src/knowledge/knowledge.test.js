@@ -198,6 +198,13 @@ describe('chat with the knowledge store', () => {
     }
     expect((await live.answer({ user, question: 'Thời tiết hôm nay thế nào' })).intent).toBe('no_data');
   });
+  it('approved_only: a per-symbol topic without approved text says so, and the rest of the question is still answered', async () => {
+    const live = createChatAssistant({ market, now: () => NOW });
+    const alone = await live.answer({ user, question: 'khối ngoại FPT gần đây' });
+    expect(alone.content).toBe('Hệ thống chưa có nội dung đã duyệt cho câu hỏi này.');
+    const mixed = await live.answer({ user, question: 'Giá FPT và khối ngoại FPT' });
+    expect(mixed.items.map((i) => `${i.intent}:${i.status}`)).toEqual(['price:missing', 'knowledge:missing']);
+  });
   it('legacy (rollback): the texts live before the store answer as before', async () => {
     const reply = await createChatAssistant({ market, now: () => NOW, knowledgePolicy: 'legacy' }).answer({ user, question: 'R:R là gì?' });
     expect(reply.intent).toBe('glossary');
@@ -322,5 +329,39 @@ describe('mixed questions: rules and planner reach the same parts', () => {
     const reply = await run('Hit rate FPT T+5', null, { market: { ...market, forecastHistory: async () => ({ modelVersion: 'rangecast-v2', items: few }) } });
     expect(reply.content).toContain('nằm trong dải 1/2 lần, các dải có ngày dữ liệu 10/11/2026–11/11/2026; ngoài ra 1 dải chưa đến hạn, 1 dải thiếu giá phiên dữ liệu.');
     expect(reply.content).not.toMatch(/\d+,\d%/);
+  });
+});
+
+describe('planner guards against plans seen from Bonsai on staging (2026-12-04, published-only)', () => {
+  const plan = (...rows) => ({ plan: async () => ({ ok: true, raw: JSON.stringify({ items: rows.map(([intent, symbol = null, horizon = null, topic = null]) => ({ intent, symbol, horizon, targets: [], topic })) }) }) });
+  const DETAIL = { symbol: 'FPT', analysisEnabled: true, relativeStrength: { asOf: '2026-12-03', excess5: 1, excess20: 2, rs5: 50, rs20: 70 },
+    forecasts: { t2: { riskLevel: 'low', range: { lowPct: -0.03, highPct: 0.03, coverage: 0.8, levelPcts: [-0.01, 0, 0.01] }, sigmaPct: 40, dataDate: '2026-12-03', baseClose: 100_000, stale: false, batchId: 9, modelVersion: 'rangecast-v2', target: { date: '2026-12-07', status: 'confirmed' } }, t5: null } };
+  const bars = Array.from({ length: 60 }, (_, i) => ({ date: `2026-10-${String((i % 28) + 1).padStart(2, '0')}`, open: 100, high: 101, low: 99, close: 100 + (i % 5), volume: 1000 }));
+  const market = { board: async () => ({ date: '2026-12-03', items: [{ symbol: 'FPT', exchange: 'HOSE' }] }), symbol: async (s) => (s === 'FPT' ? DETAIL : null),
+    calendar: async () => ({ days: [], ranges: [] }), status: async () => ({ state: 'live' }), prices: async () => ({ items: bars }), nlpNews: async () => ({ items: [] }),
+    forecastHistory: async () => ({ modelVersion: 'rangecast-v2', items: [] }), summary: async () => ({ indices: [] }) };
+  const user = { id: 'u', role: 'trader' };
+  const run = (question, planner) => createChatAssistant({ market, now: () => NOW, planner: { mode: 'primary', client: planner, model: 'm' } }).answer({ user, question });
+
+  it('G3: RS20 planned as an indicator is never answered with RSI while RS20 has no approved text', async () => {
+    const reply = await run('RS20 là gì và RS20 của FPT hiện tại bao nhiêu?', plan(['faq', null, null, 'volatility-level'], ['indicator', 'FPT']));
+    expect(reply.content).not.toContain('RSI(14)');
+    expect(reply.content).toContain('Hệ thống chưa có nội dung đã duyệt cho câu hỏi này.');
+  });
+  it('G1: a plan that drops the forecast of "FPT T+2" falls back to the rules, which keep it', async () => {
+    const reply = await run('Dải 80% của FPT T+2 là gì, mức 50% nghĩa là gì?', plan(['faq', null, null, 'band-80'], ['faq', null, null, 'band-80']));
+    expect(reply.plannerFallback).toBe('missing_part');
+    expect(reply.items.map((i) => `${i.intent}:${i.symbol ?? ''}:${i.horizon ?? ''}`)).toContain('forecast:FPT:t2');
+  });
+  it('G2: a FAQ topic the question does not name is not served', async () => {
+    for (const q of ['R:R là gì?', 'Screener là gì', 'tin đột biến là gì']) {
+      const reply = await run(q, plan(['faq', null, null, 'band-80']));
+      expect(reply.citations.map((c) => c.ref)).not.toContain('faq:band-80@1');
+      expect(reply.items.some((i) => i.reasonCode === 'not_approved' || i.reasonCode === 'ungrounded_topic')).toBe(true);
+    }
+  });
+  it('G4: a named topic the plan drops is said to have no approved text', async () => {
+    const reply = await run('khối ngoại FPT gần đây', plan(['price', 'FPT']));
+    expect(reply.items.map((i) => i.reasonCode)).toContain('not_approved');
   });
 });
