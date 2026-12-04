@@ -6,19 +6,20 @@ const SESSION = '11111111-1111-4111-8111-111111111111';
 const CLIENT = '22222222-2222-4222-8222-222222222222';
 function harness({ admit = { kind: 'admitted', admissionId: 'a1' }, answer, save } = {}) {
   const calls = [];
+  const saved = [];
   const chat = {
     assertSession: async () => { calls.push('assertSession'); },
     getAnswer: async (userId, id) => { calls.push(`getAnswer:${id}`); return { id, content: 'stored' }; },
-    addExchange: async () => { calls.push('save'); if (save) throw save; return { message: { id: 'm1', content: 'new' } }; },
+    recordAnswer: async (...args) => { calls.push('save'); saved.push(args); if (save) throw save; return { message: { id: `m${saved.length}`, role: 'assistant', status: 'complete' } }; },
   };
   const quota = {
     admit: async (input) => { calls.push(`admit:${input.clientMessageId}`); return admit; },
     complete: async (id, messageId) => { calls.push(`complete:${id}:${messageId}`); },
     refund: async (id) => { calls.push(`refund:${id}`); },
   };
-  const assistant = { answer: async () => { calls.push('answer'); if (answer) throw answer; return { content: 'a', items: [], overallStatus: 'complete' }; } };
-  const run = (body = { content: 'Giá FPT', clientMessageId: CLIENT }) => handleChatMessage({ chat, quota, assistant, user: { id: 'u1' }, sessionId: SESSION, body, now: 0, requestId: 'r1', elapsed: () => 5 });
-  return { calls, run };
+  const assistant = { answer: async () => { calls.push('answer'); if (answer) throw answer; return { content: 'Câu trả lời A', citations: [{ type: 'faq', label: 'L' }], items: [], overallStatus: 'complete' }; } };
+  const run = (body = { content: 'Giá FPT', clientMessageId: CLIENT }, set = {}) => handleChatMessage({ chat, quota, assistant, user: { id: 'u1' }, sessionId: SESSION, body, now: 0, requestId: 'r1', elapsed: () => 5, ...set });
+  return { calls, run, saved, setAdmit: (next) => { admit = next; } };
 }
 
 describe('handleChatMessage: validate, own session, admit, answer, save, complete', () => {
@@ -26,14 +27,29 @@ describe('handleChatMessage: validate, own session, admit, answer, save, complet
     const { calls, run } = harness();
     const { message } = await run();
     expect(calls).toEqual(['assertSession', `admit:${CLIENT}`, 'answer', 'save', 'complete:a1:m1']);
-    expect(message).toMatchObject({ id: 'm1', requestId: 'r1', overallStatus: 'complete', items: [] });
+    expect(message).toMatchObject({ id: 'm1', requestId: 'r1', overallStatus: 'complete', items: [], content: 'Câu trả lời A' });
+  });
+  it('hands the repository no question text: the answer goes back to the client only', async () => {
+    const { run, saved } = harness();
+    await run({ content: 'Số tài khoản của tôi là 0123456789, giá FPT?', clientMessageId: CLIENT });
+    expect(JSON.stringify(saved)).not.toContain('0123456789');
+    expect(JSON.stringify(saved)).not.toContain('Câu trả lời A');
+    expect(saved[0].length).toBe(4); // userId, sessionId, reply metadata source, meta
+  });
+  it('replays a resent answer from process memory, without answering again', async () => {
+    const h = harness();
+    const first = (await h.run()).message;
+    h.setAdmit({ kind: 'replay', messageId: first.id });
+    expect((await h.run()).message).toEqual(first);
+    expect(h.calls.filter((call) => call === 'answer')).toHaveLength(1);
+    expect(h.calls.some((call) => call.startsWith('getAnswer'))).toBe(false);
   });
   it('rejects a bad body before anything else (422)', async () => {
     const { calls, run } = harness();
     await expect(run({ content: 'x', clientMessageId: 'not-a-uuid' })).rejects.toMatchObject({ statusCode: 422 });
     expect(calls).toEqual([]);
   });
-  it('replays the stored answer without answering again (Review Focus 3)', async () => {
+  it('replays an answer stored before migration 038 without answering again (Review Focus 3)', async () => {
     const { calls, run } = harness({ admit: { kind: 'replay', messageId: 'm0' } });
     expect((await run()).message).toEqual({ id: 'm0', content: 'stored' });
     expect(calls).not.toContain('answer');

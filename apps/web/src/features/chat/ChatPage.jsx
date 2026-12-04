@@ -5,6 +5,12 @@ import { Disclaimer, Icon } from '../../app/icons.jsx';
 import { contextFromSearch } from './context.js';
 
 const suggestions = ['Giá FPT hôm nay?', 'Dự báo T+5 của VCB', 'Tin mới về HPG', 'VN-Index hôm nay thế nào?', 'Danh mục của tôi', 'R:R là gì?'];
+// The server keeps no chat text (2026-12-04): this tab keeps the conversation in sessionStorage, so it survives a reload
+// of the same tab and is gone when the tab closes. Sessions written before that still load their old history from the API.
+const LOCAL = (sessionId) => `stocksense.chat.${sessionId}`;
+const loadLocal = (sessionId) => { try { return JSON.parse(sessionStorage.getItem(LOCAL(sessionId)) ?? 'null'); } catch { return null; } };
+const saveLocal = (sessionId, items) => { try { sessionStorage.setItem(LOCAL(sessionId), JSON.stringify(items)); } catch { /* full or blocked: memory only */ } };
+const dropLocal = (sessionId) => { try { sessionStorage.removeItem(LOCAL(sessionId)); } catch { /* nothing kept */ } };
 const time = new Intl.DateTimeFormat('vi-VN', { timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 
 // FR-M12: chat answers built from StockSense data with citations; order/advice requests are refused.
@@ -36,6 +42,8 @@ export function ChatPage() {
 
   useEffect(() => {
     if (!selectedId) { setMessages([]); return; }
+    const local = loadLocal(selectedId);
+    if (local) { setMessages(local); return; }
     let current = true;
     api.chat.messages(selectedId).then((result) => { if (current) setMessages(result.items); })
       .catch((e) => { if (current) setError(e.message || 'Không tải được lịch sử chat.'); });
@@ -77,18 +85,21 @@ export function ChatPage() {
       const same = pending.current?.sessionId === sessionId && pending.current.question === question && pending.current.contextSymbol === contextSymbol;
       // Not crypto.randomUUID(): browsers only provide it on HTTPS or localhost, and the LAN site is plain HTTP.
       if (!same) pending.current = { sessionId, question, contextSymbol, id: '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)) };
-      await api.chat.sendMessage(sessionId, question, contextSymbol, pending.current.id);
+      const sent = await api.chat.sendMessage(sessionId, question, contextSymbol, pending.current.id);
+      const asked = { id: pending.current.id, role: 'user', content: question, status: 'complete', citations: [], created_at: new Date().toISOString() };
       pending.current = null;
       setDraft('');
-      const [history] = await Promise.all([api.chat.messages(sessionId), refreshSessions(sessionId)]);
-      setMessages(history.items);
+      const next = [...(sessionId === selectedId ? messages : (loadLocal(sessionId) ?? [])), asked, sent.message];
+      saveLocal(sessionId, next);
+      setMessages(next);
+      await refreshSessions(sessionId);
     } catch (e) { setError(e.message || 'Chat hiện chưa khả dụng.'); }
     finally { setBusy(false); }
   }
 
   async function removeSession(id) {
     setBusy(true); setError('');
-    try { await api.chat.deleteSession(id); await refreshSessions(selectedId === id ? '' : selectedId); }
+    try { await api.chat.deleteSession(id); dropLocal(id); await refreshSessions(selectedId === id ? '' : selectedId); }
     catch (e) { setError(e.message || 'Không xóa được phiên chat.'); }
     finally { setBusy(false); }
   }
