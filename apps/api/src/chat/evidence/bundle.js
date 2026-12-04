@@ -38,7 +38,7 @@ export function priceFacts({ symbol, info, bars, latestSession = null }) {
     ...['open', 'high', 'low', 'close'].map((field) => fact(field, quote[field], 'vnd', { priceBasis: 'unadjusted' })),
     ...(prev ? [fact('prev_close', prev.close, 'vnd', { priceBasis: 'unadjusted', asOf: { session: prev.date }, source: `price:${symbol}/${prev.date}` })] : []),
     derived('reference', quote.reference, 'vnd', 'exchange_reference', [`${part}.prev_close`], 'bước giá của sàn'),
-    derived('change', quote.change, 'vnd', 'change_vs_reference', [`${part}.close`, `${part}.reference`], 'không làm tròn'),
+    derived('change', quote.change, 'vnd_change', 'change_vs_reference', [`${part}.close`, `${part}.reference`], 'không làm tròn'),
     derived('change_pct', quote.changePercent, 'pct', 'change_vs_reference', [`${part}.close`, `${part}.reference`], '2 chữ số thập phân'),
     fact('volume', quote.volume, 'shares'),
     fact('turnover', quote.turnover, 'vnd_total'),

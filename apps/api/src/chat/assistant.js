@@ -14,7 +14,7 @@ import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
 import { newsLink } from './news-links.js';
 import { NOT_SYMBOL_DATA, splitClauses } from './clauses.js';
 import { withBudget } from './budget.js';
-import { DIRECTION_NOTE, NO_DATA } from './texts.js';
+import { DIRECTION_NOTE, NO_DATA, normalize } from './texts.js';
 import { PLAN_VERSION, PROMPT_VERSION, validateQueryPlan } from './planner/plan.js';
 import { FAQ } from './faq.js';
 import { defaultRange } from '../market/nlp-news.js';
@@ -45,10 +45,7 @@ const adjusted = (bars) => bars.map((bar) => ({ ...bar, close: bar.adjClose ?? b
 const weekday = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('vi-VN', { weekday: 'long', timeZone: 'UTC' }).replace(/^T/, 't');
 const billions = (value) => (value == null ? '—' : `${dec.format(value / 1e9)} tỷ đ`);
 
-// Lowercase without Vietnamese diacritics, so "giá" and "gia" match the same patterns.
-export function normalize(text) {
-  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
-}
+export { normalize };
 
 // FR-M12-03: requests for orders, buy/sell advice, price targets or personal advice.
 const ORDER_PATTERNS = [
