@@ -19,6 +19,12 @@ describe('knowledge store', () => {
     expect(kb.companyNamed('HPG', 'hoa phat lam gi')).toBe(true);
     expect(kb.companyNamed('FPT', 'Tập đoàn FPT kinh doanh gì')).toBe(true);
   });
+  it('finds VN30 profiles by brand or Vietnamese name, without accents too', () => {
+    expect(kb.companyNamed('MWG', 'Thế Giới Di Động kinh doanh gì?')).toBe(true);
+    expect(kb.companyNamed('VCB', 'vietcombank la ngan hang gi')).toBe(true);
+    expect(kb.companyNamed('CTG', 'Ngân hàng Công Thương làm gì')).toBe(true);
+    expect(kb.companyNamed('TCB', 'Ngân hàng Công Thương làm gì')).toBe(false);
+  });
   it('never takes a near name for another company', () => {
     expect(kb.companyNamed('HPG', 'Hoàng Phát làm gì?')).toBe(false);
     expect(kb.companyNamed('HPG', 'Hòa Phát Đạt làm gì?')).toBe(true); // shortcut: an alias inside a longer name still matches; the planner symbol must agree
@@ -49,13 +55,17 @@ describe('knowledge store', () => {
   });
 });
 
-describe('knowledge store kb-2026-12-04.3: sources and content checks', () => {
+describe('knowledge store kb-2026-12-04.4: sources and content checks', () => {
   const store = JSON.parse(readFileSync(new URL('./kb.json', import.meta.url), 'utf8'));
   it('is the candidate package, every entry pending review', () => {
-    expect(store.version).toBe('kb-2026-12-04.3');
+    expect(store.version).toBe('kb-2026-12-04.4');
     expect(store.entries.every((e) => e.status === 'draft' && !e.approvedBy && !e.approvedHash)).toBe(true);
-    expect(Object.fromEntries(store.entries.map((e) => [e.id, e.version]))).toEqual({ 'company-fpt': 1, 'company-hpg': 1, 'term-eps': 2, 'term-pe': 2, 'term-pb': 2, 'term-roe': 2,
-      'term-roa': 2, 'term-margin': 2, 'term-revenue': 2, 'term-profit': 2, 'term-vnindex': 2, 'term-vn30': 2, 'term-coverage': 1, 'doc-band-levels': 1 });
+    const companies = ['ACB', 'BID', 'BSR', 'CTG', 'FPT', 'HPG', 'LPB', 'MWG', 'SAB', 'SSB', 'SSI', 'STB', 'TCB', 'VCB', 'VRE'];
+    expect(Object.fromEntries(store.entries.map((e) => [e.id, e.version]))).toEqual({ ...Object.fromEntries(companies.map((c) => [`company-${c.toLowerCase()}`, 1])),
+      'term-eps': 2, 'term-pe': 2, 'term-pb': 2, 'term-roe': 2, 'term-roa': 2, 'term-margin': 2, 'term-revenue': 2, 'term-profit': 2, 'term-vnindex': 2, 'term-vn30': 2,
+      'term-coverage': 1, 'doc-band-levels': 1 });
+    // Every company profile cites at least one page of the company's own site.
+    for (const e of store.entries.filter((x) => x.type === 'company')) expect(e.sources.some((src) => src.kind === 'official' && src.url?.startsWith('https://')), e.id).toBe(true);
   });
   it('no source is pending, a third-party copy, unnumbered or an official page without https', () => {
     for (const e of store.entries) for (const s of e.sources) expect(sourceProblems(s), `${e.id}: ${s.label}`).toEqual([]);

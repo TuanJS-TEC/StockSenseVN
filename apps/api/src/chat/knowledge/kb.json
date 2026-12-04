@@ -1,5 +1,5 @@
 {
- "version": "kb-2026-12-04.3",
+ "version": "kb-2026-12-04.4",
  "note": "Kho kiến thức công khai cho beta. Chỉ mục status=approved có approvedHash trùng hash nội dung hiện tại mới được phục vụ (sửa chữ sau khi duyệt = gỡ khỏi phục vụ tới khi duyệt lại). Nội dung là bản nháp để chủ dự án đối chiếu với nguồn; model không viết hay sửa nội dung này lúc chạy. Metadata do agent ghi không thay thế phê duyệt.",
  "entries": [
   {
@@ -79,6 +79,525 @@
      "accessedAt": "2026-12-04",
      "kind": "official",
      "quote": "Hiện nay, Tập đoàn hoạt động trong 05 lĩnh vực … Sản xuất thép là lĩnh vực cốt lõi … Ngày 15/11/2007, Hòa Phát chính thức niêm yết cổ phiếu"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-acb",
+   "type": "company",
+   "title": "ACB",
+   "aliases": [
+    "ACB",
+    "Ngân hàng Á Châu",
+    "Ngân hàng TMCP Á Châu",
+    "Ngân hàng thương mại cổ phần Á Châu"
+   ],
+   "symbol": "ACB",
+   "exchange": "HOSE",
+   "legalName": "Ngân hàng thương mại cổ phần Á Châu",
+   "sector": "Ngân hàng",
+   "content": {
+    "summary": "ACB chính thức đi vào hoạt động ngày 04/06/1993. Ngành nghề kinh doanh theo trang tổng quan: huy động vốn, cho vay, chiết khấu, hùn vốn và liên doanh theo luật định, dịch vụ thanh toán. Khách hàng cá nhân và doanh nghiệp vừa và nhỏ là hai mảng ưu tiên chính. Năm 2020 ACB chuyển niêm yết từ HNX sang HOSE.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính. Trang không ghi mã chứng khoán; ngày niêm yết lần đầu ghi không thống nhất (tháng 10/2006 và 21/11/2006)."
+   },
+   "sources": [
+    {
+     "label": "ACB – Tổng quan về ACB",
+     "url": "https://acb.com.vn/tong-quan-ve-acb",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Ngày thành lập: 04/06/1993 … ACB chuyển niêm yết cổ phiếu sang Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE)"
+    },
+    {
+     "label": "ACB – Về chúng tôi",
+     "url": "https://acb.com.vn/ve-chung-toi",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Ngân hàng thương mại cổ phần Á Châu (ACB)"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-bid",
+   "type": "company",
+   "title": "BIDV",
+   "aliases": [
+    "BID",
+    "BIDV",
+    "Ngân hàng Đầu tư và Phát triển Việt Nam",
+    "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam"
+   ],
+   "symbol": "BID",
+   "exchange": null,
+   "legalName": "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam",
+   "sector": "Ngân hàng",
+   "content": {
+    "summary": "BIDV hoạt động trong các lĩnh vực ngân hàng, bảo hiểm, chứng khoán và đầu tư tài chính. Lịch sử theo trang của ngân hàng: Ngân hàng Kiến thiết Việt Nam (1957–1981), Ngân hàng Đầu tư và Phát triển Việt Nam (1990–2012), ngân hàng thương mại cổ phần từ 2012 sau cổ phần hóa.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính. Trang không ghi sàn niêm yết và ngày niêm yết; mã BID chỉ xuất hiện ở mục \"Cổ phiếu BID\"."
+   },
+   "sources": [
+    {
+     "label": "BIDV – Về BIDV",
+     "url": "https://bidv.com.vn/vn/ve-bidv",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Lĩnh vực hoạt động kinh doanh: Ngân hàng, Bảo hiểm, Chứng khoán, Đầu tư tài chính"
+    },
+    {
+     "label": "BIDV – Quan hệ nhà đầu tư",
+     "url": "https://bidv.com.vn/vn/quan-he-nha-dau-tu",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Cổ phiếu BID"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-bsr",
+   "type": "company",
+   "title": "Lọc hóa dầu Bình Sơn",
+   "aliases": [
+    "BSR",
+    "Bình Sơn",
+    "Lọc hóa dầu Bình Sơn",
+    "Lọc hoá dầu Bình Sơn",
+    "Tổng Công ty Lọc hóa dầu Việt Nam"
+   ],
+   "symbol": "BSR",
+   "exchange": null,
+   "legalName": null,
+   "sector": "Năng lượng – lọc hóa dầu",
+   "content": {
+    "summary": "BSR tự giới thiệu là một trong những đơn vị hàng đầu trong ngành năng lượng – lọc hóa dầu tại Việt Nam. Sản phẩm: xăng, nhiên liệu phản lực, khí hóa lỏng, dầu, hạt nhựa, lưu huỳnh; dịch vụ: cung cấp nguồn nhân lực, đào tạo, phòng thí nghiệm kiểm nghiệm hóa dầu.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính. Trang dùng hai tên (\"Công ty cổ phần Lọc hoá dầu Bình Sơn\" ở chân trang, \"Tổng Công ty Lọc hóa dầu Việt Nam\" ở tiêu đề) nên tên pháp lý để trống cho người duyệt; trang không ghi sàn, ngày niêm yết; ngày 09/5/2008 có thể là của đơn vị tiền thân."
+   },
+   "sources": [
+    {
+     "label": "BSR – Trang chủ",
+     "url": "https://bsr.com.vn/",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "một trong những đơn vị hàng đầu trong ngành năng lượng - lọc hóa dầu tại Việt Nam"
+    },
+    {
+     "label": "BSR – Về BSR",
+     "url": "https://bsr.com.vn/ve-bsr",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "tiền thân là Công ty TNHH một thành viên Lọc hóa dầu Bình Sơn"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-ctg",
+   "type": "company",
+   "title": "VietinBank",
+   "aliases": [
+    "CTG",
+    "VietinBank",
+    "Ngân hàng Công Thương",
+    "Ngân hàng TMCP Công Thương Việt Nam",
+    "Ngân hàng Thương mại Cổ phần Công Thương Việt Nam"
+   ],
+   "symbol": "CTG",
+   "exchange": "HOSE",
+   "legalName": "Ngân hàng Thương mại Cổ phần Công Thương Việt Nam",
+   "sector": "Ngân hàng",
+   "content": {
+    "summary": "VietinBank được thành lập ngày 26/3/1988 trên cơ sở tách ra từ Ngân hàng Nhà nước Việt Nam. Hoạt động chính: huy động tiền gửi, cho vay, thanh toán giữa tổ chức và cá nhân, giao dịch ngoại tệ, tài trợ thương mại quốc tế, chiết khấu và các dịch vụ ngân hàng khác được phép. Cổ phiếu CTG được HOSE chấp thuận niêm yết từ ngày 16/7/2009.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính."
+   },
+   "sources": [
+    {
+     "label": "VietinBank – Thông tin chung",
+     "url": "https://vietinbank.vn/vi/ve-chung-toi/thong-tin-chung",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Tên đăng ký tiếng Việt: NGÂN HÀNG THƯƠNG MẠI CỔ PHẦN CÔNG THƯƠNG VIỆT NAM … Mã cổ phiếu: CTG"
+    },
+    {
+     "label": "VietinBank – Hoạt động chính",
+     "url": "https://vietinbank.vn/vi/ve-chung-toi/hoat-dong-chinh",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Hoạt động chính của Ngân hàng TMCP Công Thương Việt Nam là thực hiện các giao dịch ngân hàng"
+    },
+    {
+     "label": "VietinBank – Lịch sử xây dựng và phát triển",
+     "url": "https://vietinbank.vn/vi/ve-chung-toi/lich-su-xay-dung-va-pt",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "được thành lập vào ngày 26/3/1988 … chấp thuận niêm yết từ ngày 16/7/2009"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-lpb",
+   "type": "company",
+   "title": "LPBank",
+   "aliases": [
+    "LPB",
+    "LPBank",
+    "Ngân hàng Lộc Phát",
+    "Ngân hàng Lộc Phát Việt Nam",
+    "Ngân hàng TMCP Lộc Phát Việt Nam",
+    "LienVietBank"
+   ],
+   "symbol": "LPB",
+   "exchange": null,
+   "legalName": "Ngân hàng Thương mại Cổ phần Lộc Phát Việt Nam",
+   "sector": "Ngân hàng",
+   "content": {
+    "summary": "LPBank cung cấp các giải pháp tài chính cho khách hàng cá nhân, doanh nghiệp và đối tác; chiến lược kinh doanh \"Bán lẻ – Dịch vụ – Kinh doanh đa năng\". Tiền thân là Ngân hàng TMCP Liên Việt (LienVietBank), thành lập theo Giấy phép số 91/GP-NHNN ngày 28/03/2008.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính. Trang không ghi mã chứng khoán, sàn và ngày niêm yết."
+   },
+   "sources": [
+    {
+     "label": "LPBank – Về LPBank",
+     "url": "https://lpbank.com.vn/ve-lpbank",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Ngân hàng Thương mại Cổ phần Lộc Phát Việt Nam (LPBank) … tiền thân là Ngân hàng Thương mại Cổ phần Liên Việt"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-mwg",
+   "type": "company",
+   "title": "Thế Giới Di Động",
+   "aliases": [
+    "MWG",
+    "Thế Giới Di Động",
+    "Thegioididong",
+    "Công ty Cổ phần Đầu tư Thế Giới Di Động",
+    "Điện Máy Xanh",
+    "Bách Hóa Xanh"
+   ],
+   "symbol": "MWG",
+   "exchange": "HOSE",
+   "legalName": "Công ty Cổ phần Đầu tư Thế Giới Di Động",
+   "sector": "Bán lẻ",
+   "content": {
+    "summary": "MWG tự giới thiệu là tập đoàn bán lẻ đa ngành hàng đầu Việt Nam, với các chuỗi thegioididong.com, Điện Máy Xanh, Bách Hóa Xanh, An Khang và Erablue (Indonesia). Thành lập năm 2004 (Công ty TNHH Thế Giới Di Động), chuyển sang công ty cổ phần năm 2007; niêm yết trên HOSE ngày 14/07/2014 với mã MWG.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính. Trang không nêu mảng nào là cốt lõi."
+   },
+   "sources": [
+    {
+     "label": "MWG – Giới thiệu",
+     "url": "https://mwg.vn/gioi-thieu",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "là tập đoàn bán lẻ đa ngành hàng đầu Việt Nam … Ngày 14/07/2014, niêm yết thành công"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-sab",
+   "type": "company",
+   "title": "Sabeco",
+   "aliases": [
+    "SAB",
+    "Sabeco",
+    "SABECO",
+    "Bia Sài Gòn",
+    "Tổng Công ty cổ phần Bia - Rượu - Nước giải khát Sài Gòn"
+   ],
+   "symbol": "SAB",
+   "exchange": "HOSE",
+   "legalName": "Tổng Công ty cổ phần Bia - Rượu - Nước giải khát Sài Gòn",
+   "sector": "Đồ uống (bia)",
+   "content": {
+    "summary": "SABECO sản xuất và kinh doanh bia, đồ uống với các thương hiệu Bia Saigon, 333, Bia Lạc Việt; tầm nhìn phát triển thành tập đoàn công nghiệp đồ uống hàng đầu Việt Nam. Nguồn gốc từ xưởng bia nhỏ lập tại Sài Gòn năm 1875. Cổ phiếu niêm yết trên Sở Giao dịch Chứng khoán TP.HCM với mã SAB.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính. Trang không ghi ngày niêm yết; năm 1875 là năm của xưởng bia đầu tiên, không phải năm thành lập tổng công ty."
+   },
+   "sources": [
+    {
+     "label": "SABECO – Giới thiệu",
+     "url": "https://www.sabeco.com.vn/gioi-thieu",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Chính thức niêm yết cổ phiếu trên SGDCK TP.HCM … Mã chứng khoán: SAB"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-ssb",
+   "type": "company",
+   "title": "SeABank",
+   "aliases": [
+    "SSB",
+    "SeABank",
+    "Ngân hàng Đông Nam Á",
+    "Ngân hàng TMCP Đông Nam Á",
+    "Ngân hàng Thương mại Cổ phần Đông Nam Á"
+   ],
+   "symbol": "SSB",
+   "exchange": "HOSE",
+   "legalName": "Ngân hàng Thương mại Cổ phần Đông Nam Á",
+   "sector": "Ngân hàng",
+   "content": {
+    "summary": "SeABank (Ngân hàng TMCP Đông Nam Á) thành lập từ năm 1994, trụ sở chính tại Hà Nội; cung cấp giải pháp tài chính cho khách hàng cá nhân và doanh nghiệp. Cổ phiếu niêm yết trên HOSE với mã SSB.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính. Trang không ghi ngày niêm yết."
+   },
+   "sources": [
+    {
+     "label": "SeABank – Giới thiệu",
+     "url": "https://www.seabank.com.vn/gioi-thieu",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Thành lập từ năm 1994"
+    },
+    {
+     "label": "SeABank – Nhà đầu tư",
+     "url": "https://www.seabank.com.vn/nha-dau-tu",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "SeABank (HOSE: SSB)"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-ssi",
+   "type": "company",
+   "title": "Chứng khoán SSI",
+   "aliases": [
+    "SSI",
+    "Chứng khoán SSI",
+    "Công ty Cổ phần Chứng khoán SSI"
+   ],
+   "symbol": "SSI",
+   "exchange": "HOSE",
+   "legalName": "Công ty Cổ phần Chứng khoán SSI",
+   "sector": "Chứng khoán",
+   "content": {
+    "summary": "SSI được thành lập tháng 12/1999, hoạt động trong chứng khoán, quỹ đầu tư, ngân hàng đầu tư và dịch vụ tài chính: môi giới cho nhà đầu tư, huy động vốn, tư vấn và tài chính doanh nghiệp. Cổ phiếu niêm yết trên HOSE.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính. Trang không ghi ngày niêm yết."
+   },
+   "sources": [
+    {
+     "label": "SSI – Tổng quan",
+     "url": "https://www.ssi.com.vn/ve-ssi/tong-quan",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Công ty Cổ phần Chứng khoán SSI (SSI – HOSE) được thành lập vào tháng 12 năm 1999."
+    },
+    {
+     "label": "SSI – Trang chủ",
+     "url": "https://www.ssi.com.vn/",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Chứng khoán, quỹ đầu tư, ngân hàng đầu tư và dịch vụ tài chính trong một hệ sinh thái."
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-stb",
+   "type": "company",
+   "title": "Sacombank",
+   "aliases": [
+    "STB",
+    "Sacombank",
+    "Ngân hàng Sài Gòn Thương Tín",
+    "Ngân hàng TMCP Sài Gòn Thương Tín"
+   ],
+   "symbol": "STB",
+   "exchange": null,
+   "legalName": null,
+   "sector": "Ngân hàng",
+   "content": {
+    "summary": "Sacombank cung cấp sản phẩm cho khách hàng cá nhân (tài khoản, thẻ, tiết kiệm, vay, bảo hiểm) và doanh nghiệp (tín dụng, bảo lãnh, tiền gửi có kỳ hạn, tài trợ thương mại và thanh toán quốc tế). Cổ phiếu có mã STB.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính. Chân trang ghi \"NGÂN HÀNG TMCP SÀI GÒN TÀI LỘC\", khác tên \"Sài Gòn Thương Tín\" trong danh mục mã của hệ thống: người duyệt xác nhận tên pháp lý. Trang không cho đọc được sàn, ngày niêm yết, năm thành lập."
+   },
+   "sources": [
+    {
+     "label": "Sacombank – Trang chủ",
+     "url": "https://www.sacombank.com.vn/",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "NGÂN HÀNG TMCP SÀI GÒN TÀI LỘC"
+    },
+    {
+     "label": "Sacombank – Nhà đầu tư",
+     "url": "https://www.sacombank.com.vn/trang-chu/nha-dau-tu.html",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Cổ phiếu STB"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-tcb",
+   "type": "company",
+   "title": "Techcombank",
+   "aliases": [
+    "TCB",
+    "Techcombank",
+    "Ngân hàng Kỹ thương",
+    "Ngân hàng TMCP Kỹ thương Việt Nam",
+    "Ngân hàng Thương mại cổ phần Kỹ thương Việt Nam"
+   ],
+   "symbol": "TCB",
+   "exchange": "HOSE",
+   "legalName": "Ngân hàng Thương mại cổ phần Kỹ thương Việt Nam",
+   "sector": "Ngân hàng",
+   "content": {
+    "summary": "Techcombank thành lập năm 1993 với vốn điều lệ 20 tỉ đồng; phục vụ khách hàng cá nhân, doanh nghiệp vừa và nhỏ, doanh nghiệp lớn và định chế tài chính. Năm 2018 chính thức niêm yết trên Sở Giao dịch Chứng khoán TP.HCM với mã cổ phiếu TCB.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính. Trang chỉ ghi năm niêm yết (2018), không ghi ngày."
+   },
+   "sources": [
+    {
+     "label": "Techcombank – Về chúng tôi",
+     "url": "https://techcombank.com/ve-chung-toi",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Thành lập với vốn điều lệ 20 tỉ đồng … niêm yết trên sàn Sở Giao dịch chứng khoán TP Hồ Chí Minh, với mã cổ phiếu TCB"
+    },
+    {
+     "label": "Techcombank – Nhà đầu tư",
+     "url": "https://techcombank.com/nha-dau-tu",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Ngân hàng Thương mại cổ phần Kỹ thương Việt Nam"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-vcb",
+   "type": "company",
+   "title": "Vietcombank",
+   "aliases": [
+    "VCB",
+    "Vietcombank",
+    "Ngân hàng Ngoại thương",
+    "Ngân hàng TMCP Ngoại thương Việt Nam"
+   ],
+   "symbol": "VCB",
+   "exchange": "HOSE",
+   "legalName": "Ngân hàng TMCP Ngoại thương Việt Nam",
+   "sector": "Ngân hàng",
+   "content": {
+    "summary": "Vietcombank được thành lập và chính thức đi vào hoạt động ngày 01/04/1963; ngày nay là ngân hàng đa năng, hoạt động đa lĩnh vực, giữ vai trò ngân hàng đối ngoại chủ lực. Cổ phiếu VCB niêm yết và giao dịch trên HOSE từ ngày 30/06/2009.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính."
+   },
+   "sources": [
+    {
+     "label": "Vietcombank – Về Vietcombank",
+     "url": "https://www.vietcombank.com.vn/vi-VN/Ve-Vietcombank",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "được thành lập và chính thức đi vào hoạt động ngày 01/04/1963 … cổ phiếu VCB chính thức được niêm yết"
+    },
+    {
+     "label": "Vietcombank – Nhà đầu tư",
+     "url": "https://www.vietcombank.com.vn/vi-VN/Nha-dau-tu",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-vre",
+   "type": "company",
+   "title": "Vincom Retail",
+   "aliases": [
+    "VRE",
+    "Vincom Retail",
+    "Công ty Cổ phần Vincom Retail"
+   ],
+   "symbol": "VRE",
+   "exchange": null,
+   "legalName": "Công ty Cổ phần Vincom Retail",
+   "sector": "Bất động sản bán lẻ",
+   "content": {
+    "summary": "Vincom Retail phát triển hệ sinh thái bất động sản bán lẻ gồm các trung tâm thương mại Vincom Center, Vincom Mega Mall, Vincom Plaza, Vincom+ và Vincom Collection; lĩnh vực kinh doanh ghi trên trang là kinh doanh bất động sản. Giấy chứng nhận đăng ký doanh nghiệp cấp lần đầu ngày 11/04/2012.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang của doanh nghiệp, không phải số liệu tài chính. Trang không xác nhận mã chứng khoán, sàn và ngày niêm yết."
+   },
+   "sources": [
+    {
+     "label": "Vincom – Giới thiệu",
+     "url": "https://vincom.com.vn/gioi-thieu",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Vincom Retail phát triển hệ sinh thái bất động sản bán lẻ gồm các TTTM"
     }
    ],
    "period": null,

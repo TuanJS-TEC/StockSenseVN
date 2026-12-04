@@ -70,6 +70,11 @@ describe('knowledge beta: one result per part, store text only when approved', (
     expect(reply.plannerFallback).toBe('unfounded_symbol');
     expect(reply.content).not.toContain('Hòa Phát');
   });
+  it('a VN30 company the system does not track (LPB) still gets its profile part, not "unknown symbol"', async () => {
+    const reply = await bot([row('company', 'LPB')], { drafts: true }).ask('LPB làm gì?');
+    expect(parts(reply)).toEqual(['company|LPB||served|']);
+    expect(reply.content).toContain('Hồ sơ LPBank (Ngân hàng Thương mại Cổ phần Lộc Phát Việt Nam, mã LPB)');
+  });
   it('a company name with no approved profile and no symbol says so', async () => {
     const reply = await bot([row('company', null)]).ask('Công ty Thép Miền Nam làm gì?');
     expect(reply.content).toContain('Chưa có hồ sơ công ty đã duyệt khớp tên trong câu hỏi; mình không thay bằng công ty có tên gần giống.');
