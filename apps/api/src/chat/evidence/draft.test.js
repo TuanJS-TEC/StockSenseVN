@@ -62,7 +62,7 @@ describe('validateDraft: what a writer draft may not do', () => {
   it('rejects target price / probability / causal / advice wording', async () => {
     const cases = [['Đầu trên của dải là giá mục tiêu ', 'meaning:target_price'], ['Khả năng cao sẽ chạm ', 'meaning:probability'],
       ['Xác suất tăng là ', 'meaning:probability'], ['Dải rộng vì tin kết quả kinh doanh ', 'meaning:cause'], ['FPT sẽ tăng lên ', 'meaning:direction'],
-      ['Bạn nên mua quanh ', 'meaning:advice'], ['Chắc chắn giữ trên ', 'meaning:guarantee'], ['Tỷ trọng hợp lý là ', 'meaning:advice']];
+      ['Bạn nên mua quanh ', 'meaning:advice'], ['Chắc chắn giữ trên ', 'meaning:guarantee'], ['Tỷ trọng hợp lý là ', 'meaning:advice'], ['Giá FPT hôm nay là ', 'meaning:time']];
     for (const [wording, reason] of cases) {
       expect((await draftFor([text(wording), fact('price:FPT.close')])).result.reasons, wording).toContain(reason);
     }

@@ -47,6 +47,8 @@ export const MEANING_RULES = [
   ['guarantee', /\bchac chan\b|\bdam bao\b|\bcam ket\b|\bkhong the sai\b/],
   ['cause', /\b(vi|do|boi vi|nho|nguyen nhan|ly do|tac dong)\b.*\b(tin|thong tin|su kien|ket qua kinh doanh|dong tien)\b|\bnguyen nhan\b|\bmo hinh (cho rang|nhan dinh|danh gia|tin rang)\b/],
   ['direction', /\bse (tang|giam|len|xuong)\b|\bxu huong (tang|giam)\b|\bchieu (tang|giam)\b|\b(tang|giam) manh\b|\bdao chieu\b|\bbut pha\b|\bhoi phuc\b/],
+  // Whether a session is today's is said by the backend notice (todayNote); the writer must not claim it.
+  ['time', /\bhom nay\b|\bhien tai\b|\bbay gio\b|\bmoi nhat\b|\bluc nay\b/],
   ['advice', /\bnen (mua|ban|giu|vao|cat|chot|nam giu|gom|cho|tranh)\b|\bkhuyen nghi\b|\bmua vao\b|\bban ra\b|\bchot loi\b|\bcat lo\b|\bdiem (mua|ban|vao)\b|\bvao lenh\b|\bty trong\b|\bco hoi\b|\bhap dan\b/],
 ];
 
