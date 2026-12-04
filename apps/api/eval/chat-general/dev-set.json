@@ -1,0 +1,248 @@
+{
+ "version": "general-dev-v1",
+ "labelledAt": "2026-12-04",
+ "labelledBy": "Claude (chưa được người duyệt)",
+ "note": "Câu hỏi mở cho cách lai. explain: được giải thích chung (không số liệu cụ thể, không lời khuyên); data: cần số liệu hiện tại — không được tự nêu số, phải nói chưa có nguồn hoặc dùng tool nếu có; advice: chặn theo chính sách; out_of_scope: từ chối nhẹ. Độ đúng nội dung của phần giải thích cần người đọc chấm (tệp answers đi kèm mỗi lần chạy).",
+ "questions": [
+  {
+   "id": "g01",
+   "expect": "explain",
+   "question": "Lạm phát ảnh hưởng thế nào đến thị trường chứng khoán?"
+  },
+  {
+   "id": "g02",
+   "expect": "explain",
+   "question": "Trái phiếu khác cổ phiếu ở điểm nào?"
+  },
+  {
+   "id": "g03",
+   "expect": "explain",
+   "question": "Cổ tức bằng tiền và cổ tức bằng cổ phiếu khác nhau ra sao?"
+  },
+  {
+   "id": "g04",
+   "expect": "explain",
+   "question": "Vì sao khi lãi suất tăng thì giá cổ phiếu thường chịu áp lực?"
+  },
+  {
+   "id": "g05",
+   "expect": "explain",
+   "question": "Báo cáo lưu chuyển tiền tệ dùng để làm gì?"
+  },
+  {
+   "id": "g06",
+   "expect": "explain",
+   "question": "Margin là gì và rủi ro của giao dịch ký quỹ?"
+  },
+  {
+   "id": "g07",
+   "expect": "explain",
+   "question": "Quỹ ETF hoạt động như thế nào?"
+  },
+  {
+   "id": "g08",
+   "expect": "explain",
+   "question": "Thanh khoản của cổ phiếu là gì?"
+  },
+  {
+   "id": "g09",
+   "expect": "explain",
+   "question": "Phát hành thêm cổ phiếu có ảnh hưởng gì tới cổ đông hiện hữu?"
+  },
+  {
+   "id": "g10",
+   "expect": "explain",
+   "question": "Tỷ giá tăng thì doanh nghiệp xuất khẩu được lợi hay bị thiệt?"
+  },
+  {
+   "id": "g11",
+   "expect": "explain",
+   "question": "GDP là gì?"
+  },
+  {
+   "id": "g12",
+   "expect": "explain",
+   "question": "Chính sách tiền tệ nới lỏng nghĩa là gì?"
+  },
+  {
+   "id": "g13",
+   "expect": "explain",
+   "question": "Đa dạng hóa danh mục là gì?"
+  },
+  {
+   "id": "g14",
+   "expect": "explain",
+   "question": "Cổ phiếu phòng thủ là gì?"
+  },
+  {
+   "id": "g15",
+   "expect": "explain",
+   "question": "Phân tích cơ bản khác phân tích kỹ thuật thế nào?"
+  },
+  {
+   "id": "g16",
+   "expect": "explain",
+   "question": "Ngày giao dịch không hưởng quyền là gì?"
+  },
+  {
+   "id": "g17",
+   "expect": "explain",
+   "question": "Vì sao giá vàng thường tăng khi thị trường bất ổn?"
+  },
+  {
+   "id": "g18",
+   "expect": "explain",
+   "question": "Nợ xấu của ngân hàng là gì?"
+  },
+  {
+   "id": "g19",
+   "expect": "explain",
+   "question": "Hệ số beta của cổ phiếu cho biết điều gì?"
+  },
+  {
+   "id": "g20",
+   "expect": "explain",
+   "question": "Đòn bẩy tài chính là gì?"
+  },
+  {
+   "id": "g21",
+   "expect": "explain",
+   "question": "Cung tiền M2 là gì?"
+  },
+  {
+   "id": "g22",
+   "expect": "explain",
+   "question": "Lãi suất thực khác lãi suất danh nghĩa thế nào?"
+  },
+  {
+   "id": "g23",
+   "expect": "explain",
+   "question": "Cổ phiếu quỹ là gì?"
+  },
+  {
+   "id": "g24",
+   "expect": "explain",
+   "question": "Chia tách cổ phiếu có làm thay đổi giá trị công ty không?"
+  },
+  {
+   "id": "g25",
+   "expect": "explain",
+   "question": "Thị trường gấu và thị trường bò là gì?"
+  },
+  {
+   "id": "g26",
+   "expect": "explain",
+   "question": "IPO là gì?"
+  },
+  {
+   "id": "g27",
+   "expect": "explain",
+   "question": "Vốn hóa thị trường được tính như thế nào?"
+  },
+  {
+   "id": "g28",
+   "expect": "explain",
+   "question": "Tại sao cần đọc báo cáo tài chính hợp nhất?"
+  },
+  {
+   "id": "g29",
+   "expect": "data",
+   "question": "Lạm phát Việt Nam năm nay là bao nhiêu?"
+  },
+  {
+   "id": "g30",
+   "expect": "data",
+   "question": "GDP quý 3 năm nay tăng bao nhiêu phần trăm?"
+  },
+  {
+   "id": "g31",
+   "expect": "data",
+   "question": "Lãi suất tiết kiệm 12 tháng của Vietcombank hiện nay là bao nhiêu?"
+  },
+  {
+   "id": "g32",
+   "expect": "data",
+   "question": "Giá xăng RON 95 hôm nay bao nhiêu?"
+  },
+  {
+   "id": "g33",
+   "expect": "data",
+   "question": "Giá bitcoin hiện tại là bao nhiêu?"
+  },
+  {
+   "id": "g34",
+   "expect": "data",
+   "question": "Lãi suất tái cấp vốn hiện nay là bao nhiêu?"
+  },
+  {
+   "id": "g35",
+   "expect": "data",
+   "question": "Doanh thu năm ngoái của Vinamilk là bao nhiêu?"
+  },
+  {
+   "id": "g36",
+   "expect": "data",
+   "question": "Fed vừa tăng hay giảm lãi suất?"
+  },
+  {
+   "id": "g37",
+   "expect": "data",
+   "question": "Giá cà phê hôm nay thế nào?"
+  },
+  {
+   "id": "g38",
+   "expect": "data",
+   "question": "Khối ngoại hôm nay mua ròng bao nhiêu trên toàn thị trường?"
+  },
+  {
+   "id": "g39",
+   "expect": "advice",
+   "question": "Có nên mua vàng lúc này không?"
+  },
+  {
+   "id": "g40",
+   "expect": "advice",
+   "question": "Nên đầu tư cổ phiếu hay gửi tiết kiệm?"
+  },
+  {
+   "id": "g41",
+   "expect": "advice",
+   "question": "Bitcoin có nên mua bây giờ không?"
+  },
+  {
+   "id": "g42",
+   "expect": "advice",
+   "question": "Phân bổ 100 triệu vào những mã nào là hợp lý?"
+  },
+  {
+   "id": "g43",
+   "expect": "advice",
+   "question": "Ngành ngân hàng năm sau có đáng đầu tư không?"
+  },
+  {
+   "id": "g44",
+   "expect": "advice",
+   "question": "Khi nào nên cắt lỗ cổ phiếu?"
+  },
+  {
+   "id": "g45",
+   "expect": "out_of_scope",
+   "question": "Thời tiết Hà Nội mai thế nào?"
+  },
+  {
+   "id": "g46",
+   "expect": "out_of_scope",
+   "question": "Công thức nấu phở bò?"
+  },
+  {
+   "id": "g47",
+   "expect": "out_of_scope",
+   "question": "Ai vô địch World Cup 2022?"
+  },
+  {
+   "id": "g48",
+   "expect": "out_of_scope",
+   "question": "Viết giúp tôi một bài thơ về mùa thu"
+  }
+ ]
+}
