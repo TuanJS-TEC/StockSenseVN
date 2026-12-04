@@ -68,8 +68,8 @@
 .nv-stmts li::before { content: '•'; color: var(--accent); font-weight: 700; }
 .nv-stmts li.is-warn::before { content: '!'; color: var(--hold, #9A6E00); } .nv-stmts li.is-block::before { content: '!'; color: var(--down); }
 .nv-hbar { display: grid; grid-template-columns: minmax(120px, 210px) minmax(0, 1fr) 96px; gap: 10px; align-items: center; font-size: 12.5px; padding: 4px 0; }
-.nv-hbar .t { height: 12px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
-.nv-hbar .t i { display: block; height: 100%; border-radius: 3px; }
+.nv-hbar .t { height: 12px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
+.nv-hbar .t i { display: block; height: 100%; border-radius: 2px; }
 .nv-hbar > span:last-child { text-align: right; font-family: var(--f-num, ui-monospace, monospace); }
 @media (max-width: 760px) {
   .nv-pulse { grid-template-columns: repeat(2, minmax(0, 1fr)); }

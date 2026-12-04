@@ -198,7 +198,8 @@ export const mockApi = {
   },
   market: {
     async status() { await delay(); return structuredClone(marketMock.status); },
-    async summary() { await delay(); return structuredClone(marketMock.summary); },
+    // The interbank cell is part of the live overview; the demo carries one so the layout matches production.
+    async summary() { await delay(); return { ...structuredClone(marketMock.summary), interbank: { light: 'normal', onRate: 5.3, change: 1.15, w1Rate: 5.25, date: '2026-10-06', percentile: 63 } }; },
     async symbols() { await delay(); return structuredClone(marketMock.symbols); },
     // Demo electronic board: fixture closes only, no order book or intraday feed.
     async live() {

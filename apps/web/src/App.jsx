@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useAuth } from './auth/AuthContext.jsx';
 import { LoginPage } from './features/auth/LoginPage.jsx';
+import { Landing } from './features/landing/Landing.jsx';
 import { OverviewPage } from './features/market-overview/OverviewPage.jsx';
 import { AppShell } from './app/AppShell.jsx';
 import { RequireCapability } from './app/RequireCapability.jsx';
@@ -74,15 +75,16 @@ export function App() {
 
   // Links from emails must work even when this browser is already signed in to another account;
   // otherwise the token would be dropped by the redirect above.
-  if (pathname === '/verify-email') return <VerifyEmailPage />;
-  if (pathname === '/reset-password') return <ResetPasswordPage />;
+  if (pathname === '/verify-email') return <Landing><VerifyEmailPage /></Landing>;
+  if (pathname === '/reset-password') return <Landing><ResetPasswordPage /></Landing>;
 
+  // Signed out: "/" is the landing page; every other address opens it with the matching form on top.
   if (!user) {
-    if (pathname === '/forgot-password') return <ForgotPasswordPage />;
-    if (pathname === '/reset-password') return <ResetPasswordPage />;
-    if (pathname === '/register') return <RegisterPage />;
-    if (pathname === '/verify-email') return <VerifyEmailPage />;
-    return <LoginPage />;
+    const form = pathname === '/' ? null
+      : pathname === '/forgot-password' ? <ForgotPasswordPage />
+        : pathname === '/register' ? <RegisterPage />
+          : <LoginPage />;
+    return <Landing>{form}</Landing>;
   }
 
   if (user.must_change_password) return <ChangePasswordPage mandatory />;

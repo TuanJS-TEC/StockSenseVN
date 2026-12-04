@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/index.js';
 import { navigate } from '../../app/navigation.js';
-import { AuthLayout } from './AuthLayout.jsx';
 
 // A token is single-use: React may run the effect twice (StrictMode), so share one request per token
 // instead of letting a second call report "already used" over a successful verification.
@@ -44,7 +43,7 @@ export function VerifyEmailPage() {
     }
   }
 
-  return <AuthLayout><section className="card public-auth-card">
+  return <section className="card public-auth-card">
     <h1>Xác thực email</h1>
 
     {status === 'verifying' && <p className="muted">Đang xác thực email…</p>}
@@ -68,5 +67,5 @@ export function VerifyEmailPage() {
       </form>
       <button className="text-button" type="button" onClick={() => navigate('/login')}>Quay lại đăng nhập</button>
     </>}
-  </section></AuthLayout>;
+  </section>;
 }

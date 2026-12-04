@@ -76,7 +76,7 @@ function LevelDonut({ horizon, counts, total }) {
   });
   const label = horizon.toUpperCase().replace('T', 'T+');
   return <figure className="lv-donut" aria-label={`Dự báo ${label}: ${parts.map((part) => `${name(part.level)} ${part.count}`).join(', ')}`}>
-    <svg viewBox="0 0 64 64" width="64" height="64">
+    <svg viewBox="0 0 64 64" width="96" height="96">
       <circle cx="32" cy="32" r={r} fill="none" className="lv-track" strokeWidth={width} />
       {parts.map((part) => <circle key={part.level} cx="32" cy="32" r={r} fill="none" className={`lv-seg lv-${part.level}`} strokeWidth={width}
         strokeDasharray={`${part.dash} ${length - part.dash}`} strokeDashoffset={part.offset} transform="rotate(-90 32 32)">
@@ -220,7 +220,9 @@ export function OverviewPage() {
         <div className="breadth"><i className="bg-up" style={{ flex: breadth.advances }} /><i className="bg-hold" style={{ flex: breadth.nochanges }} /><i className="bg-down" style={{ flex: breadth.declines }} /></div>
         {market.live && <div className="small muted">tăng · đứng · giảm, {liveStamp(market.live)}</div>}</div>
       {data.summary.interbank && <Liquidity rate={data.summary.interbank} />}
-      <div className="lv-cell"><div className="k">Mức biến động T+2 / T+5 ({analysed || '—'} mã)</div>{canReadSymbols ? <LevelShare items={items} /> : <div className="small muted">Không áp dụng cho vai trò này</div>}</div>
+    </section>
+    <section className="card lv-cell"><div className="card-h"><h2>Mức biến động dự báo</h2><span className="small muted">T+2 / T+5 · {analysed || '—'} mã</span></div>
+      {canReadSymbols ? <LevelShare items={items} /> : <div className="small muted">Không áp dụng cho vai trò này</div>}
     </section>
     {UI_FOCUS && canReadSymbols && <Brief status={data.status} market={market} />}
 
