@@ -63,6 +63,14 @@ HTTP, DB, ghi lịch sử. (3) Mô hình không có "xác suất lớp tăng"; c
    metadata như shadow. Bộ chấm mới `eval/chat-evidence`: dev + holdout tách file, nhãn do Claude soạn, **chưa người duyệt**.
    Bộ 60 câu giữ nguyên làm regression, chạy cả khi cờ bật.
 
+### Bổ sung sau khi đo (2026-12-04, xem `docs/reports/2026-12-04-chat-evidence-slice-1.md`)
+
+- Luật `ref` (prompt-v3r4) chỉ gửi khi câu có cụm trỏ về câu trước ("mã thứ…", "lúc nãy", "vừa rồi", "ở trên"): gửi cho mọi
+  câu làm Bonsai bỏ mã đã nêu (regression 60 câu 56 → 54). Câu khác dùng nguyên prompt-v3.
+- Câu hỏi xác suất / tỷ lệ thắng / khả năng tăng giảm / cam kết: backend thêm vế "chưa trả lời" (luật cố định), không dựa vào model.
+- Validator thêm: từ gợi ý gần nhất trước một khối số phải hợp loại dữ kiện (`meaning:mislabel`), mỗi fact dùng một lần,
+  mỗi mã có dữ liệu phải được nêu tên, writer không nói "hôm nay/hiện tại/mới nhất". Renderer chèn khoảng trắng giữa chữ và số.
+
 ## 4. Ngoài phạm vi lát 1
 
 Tin tức, chỉ báo, tín hiệu swing, so sánh, hồ sơ người dùng, danh mục, RAG, khuyến nghị. Prompt injection qua nội dung
