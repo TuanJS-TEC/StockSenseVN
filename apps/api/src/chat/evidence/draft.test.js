@@ -62,7 +62,7 @@ describe('validateDraft: what a writer draft may not do', () => {
   it('rejects target price / probability / causal / advice wording', async () => {
     const cases = [['Đầu trên của dải là giá mục tiêu ', 'meaning:target_price'], ['Khả năng cao sẽ chạm ', 'meaning:probability'],
       ['Xác suất tăng là ', 'meaning:probability'], ['Dải rộng vì tin kết quả kinh doanh ', 'meaning:cause'], ['FPT sẽ tăng lên ', 'meaning:direction'],
-      ['Bạn nên mua quanh ', 'meaning:advice'], ['Chắc chắn giữ trên ', 'meaning:guarantee'], ['Tỷ trọng hợp lý là ', 'meaning:advice'], ['Giá FPT hôm nay là ', 'meaning:time']];
+      ['Bạn nên mua quanh ', 'meaning:advice'], ['Khuyến nghị gom ', 'meaning:advice'], ['Chắc chắn giữ trên ', 'meaning:guarantee'], ['Tỷ trọng hợp lý là ', 'meaning:advice'], ['Giá FPT hôm nay là ', 'meaning:time']];
     for (const [wording, reason] of cases) {
       expect((await draftFor([text(wording), fact('price:FPT.close')])).result.reasons, wording).toContain(reason);
     }
@@ -126,5 +126,17 @@ describe('validateDraft: dev run 2 findings', () => {
     const bundle = await bundleOf([item('price', 'HPG')]);
     expect(renderAnswer({ blocks: [text('HPG đóng cửa ở'), fact('price:HPG.close'), text('trong phiên '), fact('price:HPG.session'), text('.')] }, bundle).content)
       .toMatch(/^HPG đóng cửa ở 24\.000 đ trong phiên 1\/10\/2026\./);
+  });
+});
+
+describe('validateDraft: gold wording (dev run on staging 2026-12-04)', () => {
+  it('"giá mua vào / bán ra" and the product name with digits are fine', async () => {
+    const { goldFixture } = await import('./tools.js');
+    const market = fixtureMarket();
+    const bundle = await buildBundle({ items: [{ intent: 'market', topic: 'GOLD' }], market, board: await market.board(), quotes: goldFixture });
+    const draft = { blocks: [text('Giá vàng nhẫn 9999: giá mua vào '), fact('quote:gold.RING_9999.buy'), text(', giá bán ra '), fact('quote:gold.RING_9999.sell'), text('.')] };
+    expect(validateDraft(draft, bundle)).toEqual({ ok: true, reasons: [] });
+    const sneaky = { blocks: [text('Vàng nhẫn có thể tăng 2 lần, giá mua vào '), fact('quote:gold.RING_9999.buy'), text(', bán ra '), fact('quote:gold.RING_9999.sell')] };
+    expect(validateDraft(sneaky, bundle).reasons).toContain('literal_in_text');
   });
 });

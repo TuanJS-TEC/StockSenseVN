@@ -11,7 +11,7 @@ export const MAX_ITEMS = 6;
 export const INTENTS = ['forecast', 'price', 'news', 'indicator', 'forecast_explanation', 'faq', 'advice', 'clarify', 'help', 'unsupported'];
 export const FAQ_TOPICS = ['band-80', 'volatility-level', 'coverage-v1', 'no-direction'];
 // Knowledge beta (owner brief 2026-12-04): company profiles, terms, metric values and index values. Only in the beta prompt.
-export const PROMPT_VERSION_KNOWLEDGE = 'prompt-v3k2';
+export const PROMPT_VERSION_KNOWLEDGE = 'prompt-v3k3';
 export const KNOWLEDGE_INTENTS = ['company', 'term', 'metric', 'market', 'portfolio'];
 export const METRICS = ['pe', 'pb', 'eps', 'roe', 'roa'];
 export const INDEX_TOPICS = ['VNINDEX', 'VN30', 'HNX', 'GOLD'];
@@ -76,6 +76,7 @@ Các intent bổ sung của bản thử nghiệm (thay quy tắc "thuật ngữ 
 - portfolio: hỏi về danh mục, lãi/lỗ, tài sản của CHÍNH người dùng ("danh mục của tôi", "tôi lãi lỗ thế nào"). symbol null, topic null.
 - news: hỏi tin tức của một mã ("hôm nay có tin gì về HPG"); symbol là mã.
 Phân biệt: "P/E là gì" là term (term-pe); "P/E của FPT" là metric. "VN-Index là gì" là term (term-vnindex); "VN-Index hôm nay" là market.
+Hỏi dải 80% khác các mức 20% / 50% / 80% thế nào, hay mức 50% là gì: term doc-band-levels (một mục), không dùng faq.
 Ví dụ:
 Câu: "HPG làm gì, ROE là gì, cho xem dải T+5"
 {"items":[{"intent":"company","symbol":"HPG","horizon":null,"targets":[],"topic":null},{"intent":"term","symbol":null,"horizon":null,"targets":[],"topic":"term-roe"},{"intent":"forecast","symbol":"HPG","horizon":"T+5","targets":[],"topic":null}]}

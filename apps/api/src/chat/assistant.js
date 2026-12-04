@@ -309,7 +309,7 @@ export function createChatAssistant(deps) {
         return withItems(filterOutput(await evidenceAnswer(items, { user, text, board, requestId, result, planned, started, clock, promptVersion })));
       }
       if (checked.ok && usefulPlan(checked.items)) {
-        const reply = await executePlan(checked.items, { norm, result: (intent, content, citations, extra) => result(intent, content, citations, { engine: `planner:${deps.planner.model}@${refs ? PROMPT_VERSION_REFS : PROMPT_VERSION}`, ...extra }) });
+        const reply = await executePlan(checked.items, { norm, result: engineResult });
         return withItems(filterOutput(reply));
       }
       plannerFallback = checked.ok ? 'no_symbol_plan' : checked.reason;

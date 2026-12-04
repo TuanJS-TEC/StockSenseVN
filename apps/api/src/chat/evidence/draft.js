@@ -69,7 +69,7 @@ export const MEANING_RULES = [
   ['direction', /\bse (tang|giam|len|xuong)\b|\bxu huong (tang|giam)\b|\bchieu (tang|giam)\b|\b(tang|giam) manh\b|\bdao chieu\b|\bbut pha\b|\bhoi phuc\b/],
   // Whether a session is today's is said by the backend notice (todayNote); the writer must not claim it.
   ['time', /\bhom nay\b|\bhien tai\b|\bbay gio\b|\bmoi nhat\b|\bluc nay\b/],
-  ['advice', /\bnen (mua|ban|giu|vao|cat|chot|nam giu|gom|cho|tranh)\b|\bkhuyen nghi\b|\bmua vao\b|\bban ra\b|\bchot loi\b|\bcat lo\b|\bdiem (mua|ban|vao)\b|\bvao lenh\b|\bty trong\b|\bco hoi\b|\bhap dan\b/],
+  ['advice', /\bnen (mua|ban|giu|vao|cat|chot|nam giu|gom|cho|tranh)\b|\bkhuyen nghi\b|\bchot loi\b|\bcat lo\b|\bdiem (mua|ban|vao)\b|\bvao lenh\b|\bty trong\b|\bco hoi\b|\bhap dan\b/],
 ];
 
 // Which facts a wording may introduce. The cue nearest before a fact block (in the text since the previous fact) must
@@ -112,7 +112,10 @@ export function validateDraft(draft, bundle) {
   if (!Array.isArray(blocks) || blocks.length > MAX_BLOCKS || (!blocks.length && served)) return { ok: false, reasons: ['structure'] };
   const facts = usable(bundle);
   const all = new Map(bundle.facts.map((f) => [f.id, f]));
-  const dates = [...facts.values()].filter((f) => f.unit === 'date').map(formatFact);
+  // Dates of date facts, and the number tokens inside text facts (the product name "Vàng nhẫn 9999"), may appear in text.
+  const dates = [...facts.values()].filter((f) => f.unit === 'date').map(formatFact)
+    .concat([...new Set([...facts.values()].filter((f) => f.unit === 'text').flatMap((f) => String(f.value).match(/\d{3,}/g) ?? []))].map((n) => ` ${n}`))
+    .sort((a, b) => b.length - a.length);
   const covered = new Set();
   let length = 0;
   let segment = '';
