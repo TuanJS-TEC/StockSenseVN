@@ -1,0 +1,72 @@
+{
+  "id": "journal",
+  "version": 2,
+  "category": "product",
+  "title": "Journal (nhật ký)",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "journal",
+    "nhat ky"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Journal là nhật ký quyết định giao dịch của bạn, để nhìn lại mình đã làm gì và học được gì.\n• Tự tạo khi bạn đóng một Trade Plan: ghi lý do đóng, giá thoát, lãi/lỗ và R thực tế\n• Ghi thủ công: mã, tiêu đề, nội dung, thẻ, bài học và ngày quyết định\n• Lọc theo thẻ, theo kết quả (lãi, lỗ, hòa vốn) hoặc tìm theo chữ\n\nR thực tế = (giá thoát − giá vào) / (giá vào − giá cắt lỗ). Ví dụ vào 56.000, cắt lỗ 53.000, thoát ở 59.000 thì R thực tế = 3.000 / 3.000 = 1R: bạn lãi đúng bằng mức rủi ro đã đặt.\n\nThống kê theo tuần, tháng hoặc quý: số kế hoạch đã đóng, số có lãi, lỗ, hòa vốn, và R:R kế hoạch trung bình so với R thực tế trung bình, cho biết bạn thường thoát sớm hay muộn so với kế hoạch. Hỏi \"Nhật ký của tôi\" để xem nhật ký của bạn.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    },
+    {
+      "type": "repo",
+      "title": "Journal",
+      "ref": "apps/api/src/journal/repository.js#list,create,stats,periodStats",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    },
+    {
+      "type": "repo",
+      "title": "Bản ghi khi đóng kế hoạch",
+      "ref": "apps/api/src/plans/repository.js#close",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-05",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "implementation_definition",
+      "question": "Chưa ghi nơi tính trong code."
+    },
+    {
+      "field": "approval",
+      "question": "Bản 2 (05/12/2026): giải thích dễ hiểu kèm cách hệ thống xử lý và ví dụ. Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "journal",
+      "nhat ky",
+      "nhat ky giao dich"
+    ],
+    "order": 18
+  }
+}

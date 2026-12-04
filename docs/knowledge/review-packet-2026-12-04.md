@@ -1,6 +1,6 @@
 # Review packet cho chủ dự án — kho tri thức chat
 
-Sinh bằng `node apps/api/src/knowledge/cli.mjs packet` từ 88 tệp phiên bản (69 id). Mục trùng chủ đề được gộp thành một nhóm; tổng số tệp không phải số nội dung độc lập.
+Sinh bằng `node apps/api/src/knowledge/cli.mjs packet` từ 92 tệp phiên bản (69 id). Mục trùng chủ đề được gộp thành một nhóm; tổng số tệp không phải số nội dung độc lập.
 Trạng thái: **approval_unverified** = có claim duyệt, không tìm thấy bằng chứng gốc; **legacy_live** = đang phục vụ ở tuyến cũ, không có bản ghi duyệt; **draft** = nháp. Agent không điền ô quyết định.
 
 ## 1. Dải giá 80% và độ phủ
@@ -1330,6 +1330,47 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
+### horizon-t2-t5@2 — Kỳ hạn T+2 và T+5
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:1831b89a9ae1b371c5917af5b675e7fd086bab34f5d1a7b3cf2d31682aa59f95`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @65012d2; packages/core/src/market/calendar.js#addTradingSessions @65012d2; packages/core/src/market/calendar.js#addTradingDays @65012d2; packages/core/src/market/settlement.js#DEFAULT_SETTLEMENT_DAYS @65012d2
+
+```text
+T+2 và T+5 là hai kỳ hạn dự báo của StockSense. T là phiên dữ liệu (phiên có giá đóng cửa mới nhất mà dự báo dùng); T+2 là phiên giao dịch thứ 2 sau đó, T+5 là phiên thứ 5, bỏ qua thứ Bảy, Chủ nhật và ngày nghỉ lễ.
+
+Ví dụ: dữ liệu phiên thứ Năm 03/12/2026 thì T+2 là thứ Hai 07/12/2026 và T+5 là thứ Năm 10/12/2026.
+
+Với mỗi kỳ hạn, hệ thống cho dải giá 80%, mức biến động và các mức giá 20/50/80% của giá đóng cửa phiên đích; hệ thống không dự báo giá sẽ tăng hay giảm.
+
+Đừng nhầm với "T+2" của chu kỳ thanh toán: cổ phiếu mua ở phiên T về tài khoản sau 2 ngày làm việc. Kỳ hạn T+2 của dự báo chỉ là phiên đích của dự báo. Hỏi "Dự báo T+5 của FPT" để xem dự báo của một mã.
+```
+
+Khác với horizon-t2-t5@1:
+
+```diff
+- T+2 và T+5 là hai kỳ hạn dự báo: 2 và 5 phiên giao dịch sau ngày dữ liệu T (bỏ qua cuối tuần và ngày nghỉ lễ).
+- Với mỗi kỳ hạn, hệ thống cho mức biến động và dải giá 80%, không dự báo chiều tăng giảm.
++ T+2 và T+5 là hai kỳ hạn dự báo của StockSense.
++ T là phiên dữ liệu (phiên có giá đóng cửa mới nhất mà dự báo dùng); T+2 là phiên giao dịch thứ 2 sau đó, T+5 là phiên thứ 5, bỏ qua thứ Bảy, Chủ nhật và ngày nghỉ lễ.
++ Ví dụ: dữ liệu phiên thứ Năm 03/12/2026 thì T+2 là thứ Hai 07/12/2026 và T+5 là thứ Năm 10/12/2026.
++ Với mỗi kỳ hạn, hệ thống cho dải giá 80%, mức biến động và các mức giá 20/50/80% của giá đóng cửa phiên đích; hệ thống không dự báo giá sẽ tăng hay giảm.
++ Đừng nhầm với "T+2" của chu kỳ thanh toán: cổ phiếu mua ở phiên T về tài khoản sau 2 ngày làm việc.
++ Kỳ hạn T+2 của dự báo chỉ là phiên đích của dự báo.
++ Hỏi "Dự báo T+5 của FPT" để xem dự báo của một mã.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Bản 2 (05/12/2026): giải thích dễ hiểu kèm cách hệ thống xử lý và ví dụ. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
 ## 39. Đèn thanh khoản liên ngân hàng
 
 ### interbank-liquidity-light@1 — Đèn thanh khoản liên ngân hàng
@@ -1369,6 +1410,49 @@ Câu hỏi chưa rõ:
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
 Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### journal@2 — Journal (nhật ký)
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:27fc4a40832be184d4f376ba46c52c2adc40b25a32756e749ea769549965fdbd`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @65012d2; apps/api/src/journal/repository.js#list,create,stats,periodStats @65012d2; apps/api/src/plans/repository.js#close @65012d2
+
+```text
+Journal là nhật ký quyết định giao dịch của bạn, để nhìn lại mình đã làm gì và học được gì.
+• Tự tạo khi bạn đóng một Trade Plan: ghi lý do đóng, giá thoát, lãi/lỗ và R thực tế
+• Ghi thủ công: mã, tiêu đề, nội dung, thẻ, bài học và ngày quyết định
+• Lọc theo thẻ, theo kết quả (lãi, lỗ, hòa vốn) hoặc tìm theo chữ
+
+R thực tế = (giá thoát − giá vào) / (giá vào − giá cắt lỗ). Ví dụ vào 56.000, cắt lỗ 53.000, thoát ở 59.000 thì R thực tế = 3.000 / 3.000 = 1R: bạn lãi đúng bằng mức rủi ro đã đặt.
+
+Thống kê theo tuần, tháng hoặc quý: số kế hoạch đã đóng, số có lãi, lỗ, hòa vốn, và R:R kế hoạch trung bình so với R thực tế trung bình, cho biết bạn thường thoát sớm hay muộn so với kế hoạch. Hỏi "Nhật ký của tôi" để xem nhật ký của bạn.
+```
+
+Khác với journal@1:
+
+```diff
+- Journal là nhật ký quyết định: tự tạo khi bạn đóng Trade Plan, hoặc ghi thủ công; có ghi chú, thẻ, bài học và thống kê theo kỳ.
++ Journal là nhật ký quyết định giao dịch của bạn, để nhìn lại mình đã làm gì và học được gì.
++ • Tự tạo khi bạn đóng một Trade Plan: ghi lý do đóng, giá thoát, lãi/lỗ và R thực tế
++ • Ghi thủ công: mã, tiêu đề, nội dung, thẻ, bài học và ngày quyết định
++ • Lọc theo thẻ, theo kết quả (lãi, lỗ, hòa vốn) hoặc tìm theo chữ
++ R thực tế = (giá thoát − giá vào) / (giá vào − giá cắt lỗ).
++ Ví dụ vào 56.000, cắt lỗ 53.000, thoát ở 59.000 thì R thực tế = 3.000 / 3.000 = 1R: bạn lãi đúng bằng mức rủi ro đã đặt.
++ Thống kê theo tuần, tháng hoặc quý: số kế hoạch đã đóng, số có lãi, lỗ, hòa vốn, và R:R kế hoạch trung bình so với R thực tế trung bình, cho biết bạn thường thoát sớm hay muộn so với kế hoạch.
++ Hỏi "Nhật ký của tôi" để xem nhật ký của bạn.
+```
+
+Câu hỏi chưa rõ:
+- (implementation_definition) Chưa ghi nơi tính trong code.
+- (approval) Bản 2 (05/12/2026): giải thích dễ hiểu kèm cách hệ thống xử lý và ví dụ. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|
@@ -2224,6 +2308,55 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
+### trade-plan@2 — Trade Plan
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:ebfc5f1462405cd375130b67f427453b222108ecfc7b3a225fb15fbe54b14857`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @65012d2; apps/api/src/plans/repository.js#TRANSITIONS,CLOSE_REASONS,close @65012d2; apps/worker/src/jobs/price-alerts.js @65012d2; packages/core/src/calc/riskReward.js#calculateRiskReward @65012d2
+
+```text
+Trade Plan là kế hoạch giao dịch bạn tự lập trước khi vào lệnh: mã, vùng giá vào, giá cắt lỗ, giá kỳ vọng, khối lượng, ngày hết hạn và lý do.
+
+Hệ thống tính giúp R:R, khoảng cách % tới giá cắt lỗ và giá kỳ vọng, và khối lượng tối đa theo vốn và % rủi ro bạn chọn. Hệ thống không tự đặt lệnh.
+
+Vòng đời của một kế hoạch:
+• Nháp → Chờ vào → Đang mở → Đã đóng; kế hoạch chưa đóng có thể hủy
+• Theo giá phiên, hệ thống báo khi giá chạm vùng vào (kế hoạch chờ vào), chạm cắt lỗ hoặc chạm giá kỳ vọng (kế hoạch đang mở)
+• Kế hoạch nháp hoặc chờ vào quá ngày hết hạn được tự hủy với lý do "hết hạn", kèm thông báo
+• Khi đóng, bạn nhập giá thoát và lý do; hệ thống tính lãi/lỗ và ghi một bản vào Journal
+
+Trade Plan do bạn tự lập và tự chịu trách nhiệm. Hỏi "Trade Plan của tôi" hoặc "R:R của tôi" để xem kế hoạch của bạn.
+```
+
+Khác với trade-plan@1:
+
+```diff
+- Trade Plan là kế hoạch do bạn tự lập: mã, vùng giá vào, giá cắt lỗ, giá kỳ vọng và lý do.
+- Hệ thống chỉ tính R:R, khoảng cách % và khối lượng theo mức rủi ro bạn chọn, không tự đặt lệnh.
++ Trade Plan là kế hoạch giao dịch bạn tự lập trước khi vào lệnh: mã, vùng giá vào, giá cắt lỗ, giá kỳ vọng, khối lượng, ngày hết hạn và lý do.
++ Hệ thống tính giúp R:R, khoảng cách % tới giá cắt lỗ và giá kỳ vọng, và khối lượng tối đa theo vốn và % rủi ro bạn chọn.
++ Hệ thống không tự đặt lệnh.
++ Vòng đời của một kế hoạch:
++ • Nháp → Chờ vào → Đang mở → Đã đóng; kế hoạch chưa đóng có thể hủy
++ • Theo giá phiên, hệ thống báo khi giá chạm vùng vào (kế hoạch chờ vào), chạm cắt lỗ hoặc chạm giá kỳ vọng (kế hoạch đang mở)
++ • Kế hoạch nháp hoặc chờ vào quá ngày hết hạn được tự hủy với lý do "hết hạn", kèm thông báo
++ • Khi đóng, bạn nhập giá thoát và lý do; hệ thống tính lãi/lỗ và ghi một bản vào Journal
++ Trade Plan do bạn tự lập và tự chịu trách nhiệm.
++ Hỏi "Trade Plan của tôi" hoặc "R:R của tôi" để xem kế hoạch của bạn.
+```
+
+Câu hỏi chưa rõ:
+- (implementation_definition) Chưa ghi nơi tính trong code.
+- (approval) Bản 2 (05/12/2026): giải thích dễ hiểu kèm cách hệ thống xử lý và ví dụ. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
 ## 60. Giá trị giao dịch (GTGD)
 
 ### trading-value@1 — Giá trị giao dịch (GTGD)
@@ -2363,6 +2496,46 @@ Câu hỏi chưa rõ:
 - (implementation_definition) Chưa ghi nơi tính trong code.
 
 Đề xuất của agent: Duyệt nguyên văn nếu đúng; các nguồn và câu hỏi chưa rõ ở dưới.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+### watchlist@2 — Watchlist
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:9a718af7eeb125e7687ae9880717961605f8bd35f6e1260928c4b898a2bf9e10`
+- Nguồn: apps/api/src/chat/assistant.js#GLOSSARY @65012d2; apps/api/src/watchlist/repository.js#add @65012d2; apps/worker/src/jobs/price-alerts.js @65012d2; db/migrations/005_watchlist_alerts.sql @65012d2
+
+```text
+Watchlist là danh sách các mã bạn muốn theo dõi, tối đa 10 mã, kèm giá đóng cửa gần nhất.
+
+Bạn có thể đặt quy tắc cảnh báo giá cho từng mã: giá lên trên hoặc xuống dưới một ngưỡng. Hệ thống so theo giá đóng cửa: chỉ báo khi giá đóng cửa vượt qua ngưỡng (phiên trước còn ở phía bên kia), không báo lặp lại mỗi phiên khi giá vẫn ở bên đó.
+
+Ví dụ: ngưỡng "lên trên 60.000", phiên trước đóng cửa 59.500, phiên này 60.200 thì có cảnh báo; phiên sau đóng cửa 60.500 thì không báo thêm.
+
+Cảnh báo chỉ là thông báo về mức giá bạn tự đặt, không phải tín hiệu giao dịch. Hỏi "Watchlist của tôi" để xem danh sách của bạn.
+```
+
+Khác với watchlist@1:
+
+```diff
+- Watchlist là danh sách tối đa 10 mã bạn theo dõi, kèm cảnh báo theo mốc giá.
++ Watchlist là danh sách các mã bạn muốn theo dõi, tối đa 10 mã, kèm giá đóng cửa gần nhất.
++ Bạn có thể đặt quy tắc cảnh báo giá cho từng mã: giá lên trên hoặc xuống dưới một ngưỡng.
++ Hệ thống so theo giá đóng cửa: chỉ báo khi giá đóng cửa vượt qua ngưỡng (phiên trước còn ở phía bên kia), không báo lặp lại mỗi phiên khi giá vẫn ở bên đó.
++ Ví dụ: ngưỡng "lên trên 60.000", phiên trước đóng cửa 59.500, phiên này 60.200 thì có cảnh báo; phiên sau đóng cửa 60.500 thì không báo thêm.
++ Cảnh báo chỉ là thông báo về mức giá bạn tự đặt, không phải tín hiệu giao dịch.
++ Hỏi "Watchlist của tôi" để xem danh sách của bạn.
+```
+
+Câu hỏi chưa rõ:
+- (implementation_definition) Chưa ghi nơi tính trong code.
+- (approval) Bản 2 (05/12/2026): giải thích dễ hiểu kèm cách hệ thống xử lý và ví dụ. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
 
 | Quyết định của chủ dự án | |
 |---|---|

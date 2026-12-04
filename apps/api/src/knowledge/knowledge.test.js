@@ -9,6 +9,7 @@ import { evaluate, HOLDOUT } from '../../eval/knowledge/run.mjs';
 import { calculateRiskReward } from '@stocksense/core/calc';
 import { priceLimits, referencePrice, tickSize } from '@stocksense/core/price-board';
 import { sma } from '@stocksense/core/indicators';
+import { addTradingDays } from '@stocksense/core/calendar';
 
 const CONTENT = readContent();
 const clone = (content = CONTENT) => structuredClone(content);
@@ -502,5 +503,28 @@ describe('glossary version 2 (drafts of 2026-12-04): every worked example is wha
     for (const { entry } of CONTENT.entries.filter(({ entry }) => entry.version === 2 && entry.legacy?.kind === 'glossary')) {
       expect(entry.legacy.keys).toEqual(expect.arrayContaining(find(CONTENT, `${entry.id}@1`).legacy.keys));
     }
+  });
+});
+
+describe('glossary version 2 for T+2/T+5, Trade Plan, Journal, Watchlist (drafts of 2026-12-05)', () => {
+  const text = (id) => find(CONTENT, `${id}@2`).answer_short;
+  it('T+2/T+5: the example dates are what the trading calendar gives (Thursday 03/12/2026, no holiday that week)', () => {
+    expect([new Date('2026-12-03T00:00:00Z').getUTCDay(), addTradingDays('2026-12-03', 2, []), addTradingDays('2026-12-03', 5, [])]).toEqual([4, '2026-12-07', '2026-12-10']);
+    expect(text('horizon-t2-t5')).toContain('thứ Năm 03/12/2026 thì T+2 là thứ Hai 07/12/2026 và T+5 là thứ Năm 10/12/2026');
+    expect(text('horizon-t2-t5')).toContain('không dự báo giá sẽ tăng hay giảm');
+  });
+  it('Journal: realized R as the close of a plan computes it', () => {
+    const [entry, stop, exit] = [56_000, 53_000, 59_000];
+    expect((exit - entry) / Math.abs(entry - stop)).toBe(1);
+    expect(text('journal')).toContain('R thực tế = 3.000 / 3.000 = 1R');
+  });
+  it('Watchlist: a crossing alert fires once, as the price-alert job tests it (previous below, close at or above)', () => {
+    const crossedAbove = (previous, close, level) => previous < level && close >= level;
+    expect([crossedAbove(59_500, 60_200, 60_000), crossedAbove(60_200, 60_500, 60_000)]).toEqual([true, false]);
+    expect(text('watchlist')).toContain('tối đa 10 mã');
+  });
+  it('Trade Plan: the lifecycle it describes is the one the API allows', () => {
+    expect(text('trade-plan')).toContain('Nháp → Chờ vào → Đang mở → Đã đóng');
+    expect(text('trade-plan')).toContain('Hệ thống không tự đặt lệnh');
   });
 });

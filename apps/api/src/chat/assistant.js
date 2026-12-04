@@ -116,13 +116,15 @@ const WIDE_BAND = 'Hệ thống không có cơ chế giải thích đã duyệt 
 // Questions about the user's own data: answered from templates, never sent to the planner (spec 2026-11-30 §5).
 const MINE = /\b(toi|cua minh|minh)\b/;
 const MY = /\bcua (toi|minh)\b/;
+// "Tôi không hiểu Trade Plan" asks what Trade Plan means: a definition question is about the user's data only with "của tôi/của mình".
+const mine = (norm) => MINE.test(norm) && (MY.test(norm) || !DEFINITION.test(norm));
 const MY_PLAN_TERM = /(^|[^a-z0-9])(r:r|r\/r|rr|risk ?\/? ?reward|ty le (loi nhuan|rui ro)( ?\/ ?| )(rui ro|loi nhuan)|cat lo|stop ?loss)([^a-z0-9]|$)/;
 const PLAN_STATUS = { draft: 'nháp', planned: 'chờ vào', active: 'đang mở', closed: 'đã đóng', cancelled: 'đã hủy' };
 const PERSONAL = {
   portfolio: (norm) => /\b(danh muc|portfolio|vi the|lai lo|loi lo|tai san cua toi)\b/.test(norm),
-  plans: (norm) => /\b(trade plan|ke hoach)\b/.test(norm) && MINE.test(norm),
-  journal: (norm) => /\b(nhat ky|journal)\b/.test(norm) && MINE.test(norm),
-  watchlist: (norm) => /\b(watchlist|danh sach theo doi|dang theo doi)\b/.test(norm) && MINE.test(norm),
+  plans: (norm) => /\b(trade plan|ke hoach)\b/.test(norm) && mine(norm),
+  journal: (norm) => /\b(nhat ky|journal)\b/.test(norm) && mine(norm),
+  watchlist: (norm) => /\b(watchlist|danh sach theo doi|dang theo doi)\b/.test(norm) && mine(norm),
   // "R:R của tôi", "cắt lỗ của mình", "giá vốn FPT của tôi": the user's own numbers, explained. Only "của tôi/của mình":
   // "Tôi không hiểu ý nghĩa của R:R" asks what R:R means and gets the glossary text.
   planTerms: (norm) => MY.test(norm) && MY_PLAN_TERM.test(norm),

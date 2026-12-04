@@ -1,0 +1,76 @@
+{
+  "id": "horizon-t2-t5",
+  "version": 2,
+  "category": "forecast",
+  "title": "Kỳ hạn T+2 và T+5",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "ky han"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "T+2 và T+5 là hai kỳ hạn dự báo của StockSense. T là phiên dữ liệu (phiên có giá đóng cửa mới nhất mà dự báo dùng); T+2 là phiên giao dịch thứ 2 sau đó, T+5 là phiên thứ 5, bỏ qua thứ Bảy, Chủ nhật và ngày nghỉ lễ.\n\nVí dụ: dữ liệu phiên thứ Năm 03/12/2026 thì T+2 là thứ Hai 07/12/2026 và T+5 là thứ Năm 10/12/2026.\n\nVới mỗi kỳ hạn, hệ thống cho dải giá 80%, mức biến động và các mức giá 20/50/80% của giá đóng cửa phiên đích; hệ thống không dự báo giá sẽ tăng hay giảm.\n\nĐừng nhầm với \"T+2\" của chu kỳ thanh toán: cổ phiếu mua ở phiên T về tài khoản sau 2 ngày làm việc. Kỳ hạn T+2 của dự báo chỉ là phiên đích của dự báo. Hỏi \"Dự báo T+5 của FPT\" để xem dự báo của một mã.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    },
+    {
+      "type": "repo",
+      "title": "Phiên đáo hạn",
+      "ref": "packages/core/src/market/calendar.js#addTradingSessions",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    },
+    {
+      "type": "repo",
+      "title": "Lịch phiên giao dịch",
+      "ref": "packages/core/src/market/calendar.js#addTradingDays",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    },
+    {
+      "type": "repo",
+      "title": "Chu kỳ thanh toán",
+      "ref": "packages/core/src/market/settlement.js#DEFAULT_SETTLEMENT_DAYS",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-05",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản 2 (05/12/2026): giải thích dễ hiểu kèm cách hệ thống xử lý và ví dụ. Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "t+2",
+      "t+5",
+      "ky han",
+      "ky han du bao"
+    ],
+    "order": 13
+  }
+}

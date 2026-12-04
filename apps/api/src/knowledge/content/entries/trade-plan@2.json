@@ -1,0 +1,79 @@
+{
+  "id": "trade-plan",
+  "version": 2,
+  "category": "product",
+  "title": "Trade Plan",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "trade plan",
+    "ke hoach giao dich"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Trade Plan là kế hoạch giao dịch bạn tự lập trước khi vào lệnh: mã, vùng giá vào, giá cắt lỗ, giá kỳ vọng, khối lượng, ngày hết hạn và lý do.\n\nHệ thống tính giúp R:R, khoảng cách % tới giá cắt lỗ và giá kỳ vọng, và khối lượng tối đa theo vốn và % rủi ro bạn chọn. Hệ thống không tự đặt lệnh.\n\nVòng đời của một kế hoạch:\n• Nháp → Chờ vào → Đang mở → Đã đóng; kế hoạch chưa đóng có thể hủy\n• Theo giá phiên, hệ thống báo khi giá chạm vùng vào (kế hoạch chờ vào), chạm cắt lỗ hoặc chạm giá kỳ vọng (kế hoạch đang mở)\n• Kế hoạch nháp hoặc chờ vào quá ngày hết hạn được tự hủy với lý do \"hết hạn\", kèm thông báo\n• Khi đóng, bạn nhập giá thoát và lý do; hệ thống tính lãi/lỗ và ghi một bản vào Journal\n\nTrade Plan do bạn tự lập và tự chịu trách nhiệm. Hỏi \"Trade Plan của tôi\" hoặc \"R:R của tôi\" để xem kế hoạch của bạn.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    },
+    {
+      "type": "repo",
+      "title": "Trade Plan",
+      "ref": "apps/api/src/plans/repository.js#TRANSITIONS,CLOSE_REASONS,close",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    },
+    {
+      "type": "repo",
+      "title": "Cảnh báo kế hoạch và hết hạn",
+      "ref": "apps/worker/src/jobs/price-alerts.js",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    },
+    {
+      "type": "repo",
+      "title": "Công thức R:R và khối lượng",
+      "ref": "packages/core/src/calc/riskReward.js#calculateRiskReward",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-05",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "implementation_definition",
+      "question": "Chưa ghi nơi tính trong code."
+    },
+    {
+      "field": "approval",
+      "question": "Bản 2 (05/12/2026): giải thích dễ hiểu kèm cách hệ thống xử lý và ví dụ. Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "trade plan",
+      "ke hoach giao dich"
+    ],
+    "order": 17
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "id": "watchlist",
+  "version": 2,
+  "category": "product",
+  "title": "Watchlist",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "watchlist"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Watchlist là danh sách các mã bạn muốn theo dõi, tối đa 10 mã, kèm giá đóng cửa gần nhất.\n\nBạn có thể đặt quy tắc cảnh báo giá cho từng mã: giá lên trên hoặc xuống dưới một ngưỡng. Hệ thống so theo giá đóng cửa: chỉ báo khi giá đóng cửa vượt qua ngưỡng (phiên trước còn ở phía bên kia), không báo lặp lại mỗi phiên khi giá vẫn ở bên đó.\n\nVí dụ: ngưỡng \"lên trên 60.000\", phiên trước đóng cửa 59.500, phiên này 60.200 thì có cảnh báo; phiên sau đóng cửa 60.500 thì không báo thêm.\n\nCảnh báo chỉ là thông báo về mức giá bạn tự đặt, không phải tín hiệu giao dịch. Hỏi \"Watchlist của tôi\" để xem danh sách của bạn.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    },
+    {
+      "type": "repo",
+      "title": "Watchlist",
+      "ref": "apps/api/src/watchlist/repository.js#add",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    },
+    {
+      "type": "repo",
+      "title": "Cảnh báo giá",
+      "ref": "apps/worker/src/jobs/price-alerts.js",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    },
+    {
+      "type": "repo",
+      "title": "Quy tắc cảnh báo",
+      "ref": "db/migrations/005_watchlist_alerts.sql",
+      "revision": "65012d2",
+      "section": null,
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-05",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "implementation_definition",
+      "question": "Chưa ghi nơi tính trong code."
+    },
+    {
+      "field": "approval",
+      "question": "Bản 2 (05/12/2026): giải thích dễ hiểu kèm cách hệ thống xử lý và ví dụ. Chờ duyệt nguyên văn."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "watchlist",
+      "danh sach theo doi"
+    ],
+    "order": 19
+  }
+}

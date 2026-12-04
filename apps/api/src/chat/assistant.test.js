@@ -795,3 +795,13 @@ describe('trading rules named with an exchange are glossary questions', () => {
     expect((await ask('VN-Index hôm nay thế nào?')).intent).toBe('market');
   });
 });
+
+describe('a definition question with "tôi" is not a question about the user\'s data', () => {
+  it('"Tôi không hiểu Trade Plan" gets the glossary; "Trade Plan của tôi" and "Tôi muốn xem kế hoạch" the user\'s plans', async () => {
+    expect((await ask('Tôi không hiểu Trade Plan')).intent).toBe('glossary');
+    expect((await ask('Tôi không hiểu Journal là gì')).intent).toBe('glossary');
+    expect((await ask('Trade Plan của tôi')).intent).toBe('plans');
+    expect((await ask('Tôi muốn xem kế hoạch')).intent).toBe('plans');
+    expect((await ask('Watchlist của mình')).intent).toBe('watchlist');
+  });
+});
