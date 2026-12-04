@@ -4,7 +4,6 @@ import { RANGE_CAPTION } from '@stocksense/core/labels';
 import { dismissProps, useModalDialog } from '../../app/Modal.jsx';
 import { navigate } from '../../app/navigation.js';
 import { Market, Newcomers, Sources, Tested } from './Evidence.jsx';
-import { ForecastFan } from './ForecastFan.jsx';
 import { HeroVideo, jumpTo, useScenes } from './scenes.jsx';
 import './landing.css';
 
@@ -59,16 +58,14 @@ export function Landing({ children }) {
     <main>
       <section className="lp-hero">
         <HeroVideo />
-        <div>
-          <h1><span>Giá có thể</span> <span>đi xa</span> <span>đến đâu?</span></h1>
-          <p>StockSense VN ước lượng mức biến động và dải giá 80% của cổ phiếu Việt Nam sau 2 và 5 phiên. Hệ thống không dự báo giá tăng hay giảm.</p>
+        <h1><span>Giá có thể</span> <span>đi xa</span> <span>đến đâu?</span></h1>
+        <div className="lp-hero-foot">
+          <div>
+            <p>StockSense VN ước lượng mức biến động và dải giá 80% của cổ phiếu Việt Nam sau 2 và 5 phiên. Hệ thống không dự báo giá tăng hay giảm.</p>
+            <p className="lp-note">Mô hình đang thử nghiệm. {DISCLAIMER}</p>
+          </div>
           <div className="lp-cta"><SignUp /><a className="lp-btn" href="#du-bao">Xem cách đọc dự báo</a></div>
-          <p className="lp-note">Mô hình đang thử nghiệm. {DISCLAIMER}</p>
         </div>
-        <figure>
-          <ForecastFan />
-          <figcaption>Minh họa bằng dữ liệu mô phỏng, không phải một mã cổ phiếu thật.</figcaption>
-        </figure>
       </section>
 
       <Market />
