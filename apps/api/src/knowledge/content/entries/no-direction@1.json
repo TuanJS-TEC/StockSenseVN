@@ -1,0 +1,61 @@
+{
+  "id": "no-direction",
+  "version": 1,
+  "category": "forecast",
+  "title": "Vì sao không dự báo tăng hay giảm",
+  "status": "in_review",
+  "visibility": "public",
+  "aliases": [
+    "khong du bao tang giam",
+    "du bao tang giam",
+    "tang giam",
+    "tang hay giam",
+    "chieu tang giam"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Mô hình hiện tại chỉ ước lượng giá có thể đi xa bao nhiêu sau 2 hoặc 5 phiên, dưới dạng một dải giá; nó không dự báo chiều tăng hay giảm. Vì vậy hệ thống không hiện nhãn Tăng/Đi ngang/Giảm hay xác suất, độ tin cậy cho từng hướng.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "FAQ chat",
+      "ref": "apps/api/src/chat/faq.js#FAQ",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Mô hình dải, không có hướng",
+      "ref": "AI_Core:ai_core/models/rangecast/rangecast.py",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-11-30",
+  "review_after": "2027-03-01",
+  "unresolved": [],
+  "legacy": {
+    "kind": "faq",
+    "keys": [
+      "khong du bao tang giam",
+      "du bao tang giam",
+      "tang giam",
+      "tang hay giam",
+      "chieu tang giam"
+    ],
+    "topic": "direction",
+    "answers_why": true
+  }
+}

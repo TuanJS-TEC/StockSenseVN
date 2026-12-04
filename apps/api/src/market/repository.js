@@ -516,6 +516,8 @@ function levelsOf(value, low, high) {
 export const forecastOf = (row, h) => (row[`${h}_level`] ? { riskLevel: row[`${h}_level`],
   range: { lowPct: number(row[`${h}_low`]), highPct: number(row[`${h}_high`]), coverage: number(row[`${h}_coverage`]),
     levelPcts: levelsOf(row[`${h}_levels`], number(row[`${h}_low`]), number(row[`${h}_high`])) },
+  // A percentile 0–100 of the model's σ̂ within the symbol's last 250 (AI_Core rangecast.sigma_percentile), not a σ in %:
+  // the session pulse's σ in % is profile.sigma250Pct. Public field, kept as is (docs/reports/2026-12-04-knowledge-candidate.md, D4).
   sigmaPct: number(row[`${h}_sigma_pct`]),
   // news_status NULL: stored before migration 027, when every pushed row had a news snapshot.
   news: { status: row[`${h}_news_status`] ?? 'ok', hasNews: Boolean(row[`${h}_has_news`]), sentiment24h: number(row[`${h}_sentiment`]), riskFlags: row[`${h}_flags`] ?? [] },

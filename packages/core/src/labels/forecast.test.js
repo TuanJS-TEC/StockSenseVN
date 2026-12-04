@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { divergenceText, flowCaption, getVolatilityLabel, LIQUIDITY_TEXT, streakText, volatilityRegime, LEVELS_CAPTION, levelPrices, newsContext, rangePrices, RANGE_CAPTION } from './forecast.js';
+import { divergenceText, flowCaption, getVolatilityLabel, LIQUIDITY_TEXT, liquidityText, streakText, volatilityRegime, LEVELS_CAPTION, levelPrices, newsContext, rangePrices, RANGE_CAPTION } from './forecast.js';
 
 describe('volatility level and price range (rangecast)', () => {
   it('names the three levels and falls back for an unknown one', () => {
@@ -83,5 +83,14 @@ describe('net flows and liquidity copy', () => {
       tight: 'Cao so với 1 năm qua — thanh khoản hệ thống đang căng', none: 'Chưa đủ lịch sử để so sánh' });
     const all = [flowCaption('2026-12-02'), ...Object.values(LIQUIDITY_TEXT), streakText({ side: 'buy', sessions: 2 })].join(' ');
     expect(all).not.toMatch(/MUA|BÁN/);
+  });
+});
+
+describe('liquidityText (D6): the window it names is the one compared', () => {
+  it('names the number of earlier published days, never "1 năm"', () => {
+    expect(liquidityText('tight', 120)).toBe('Cao so với 120 ngày công bố trước đó — thanh khoản hệ thống đang căng');
+    expect(liquidityText('easy', 249)).toContain('249 ngày công bố trước đó');
+    expect(liquidityText(null, 30)).toBe('Chưa đủ lịch sử để so sánh (cần ít nhất 60 ngày công bố)');
+    for (const light of ['easy', 'normal', 'tight']) expect(liquidityText(light, 200)).not.toMatch(/năm/);
   });
 });

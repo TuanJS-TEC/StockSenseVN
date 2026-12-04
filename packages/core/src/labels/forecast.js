@@ -97,6 +97,14 @@ export function divergenceText(flows) {
     ? `Giá tăng ${viPct(flows.priceChange20)} trong 20 phiên trong khi khối ngoại bán ròng`
     : `Giá giảm ${viPct(flows.priceChange20)} trong 20 phiên trong khi khối ngoại mua ròng`;
 }
+// The window is the number of earlier published days actually compared (interbankLight.historyDays), not always a year.
+// The 40/80 cuts are the current display rule, not a tested signal.
+export function liquidityText(light, historyDays) {
+  const days = `${historyDays} ngày công bố trước đó`;
+  return { easy: `Thấp so với ${days} — thanh khoản hệ thống dồi dào`, normal: `Ở mức thường gặp trong ${days}`,
+    tight: `Cao so với ${days} — thanh khoản hệ thống đang căng` }[light] ?? 'Chưa đủ lịch sử để so sánh (cần ít nhất 60 ngày công bố)';
+}
+// Deprecated: says "1 năm" whatever the history; kept for older clients. Use liquidityText.
 export const LIQUIDITY_TEXT = Object.freeze({
   easy: 'Thấp so với 1 năm qua — thanh khoản hệ thống dồi dào',
   normal: 'Ở mức thường gặp trong 1 năm qua',

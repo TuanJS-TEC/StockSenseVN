@@ -1,0 +1,117 @@
+{
+  "id": "interbank-liquidity-light",
+  "version": 1,
+  "category": "indicator",
+  "title": "Đèn thanh khoản liên ngân hàng",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "den thanh khoan",
+    "thanh khoan lien ngan hang",
+    "lai suat lien ngan hang",
+    "lai suat qua dem",
+    "thanh khoan he thong",
+    "lien ngan hang"
+  ],
+  "example_questions": [
+    "Đèn thanh khoản liên ngân hàng là gì?",
+    "Lãi suất qua đêm liên ngân hàng hôm nay?",
+    "Thanh khoản hệ thống đang căng nghĩa là sao?"
+  ],
+  "definition": "Lãi suất liên ngân hàng qua đêm là lãi suất các ngân hàng cho nhau vay kỳ hạn một đêm; lãi suất cao thường đi cùng thanh khoản hệ thống căng hơn.",
+  "implementation_definition": "Trang tổng quan xếp lãi suất qua đêm của ngày công bố mới nhất theo phân vị so với các ngày công bố trước đó (tối đa 249, cần ít nhất 60; API trả số ngày đã dùng trong historyDays): phân vị ≥ 80 là \"cao — căng\", ≤ 40 là \"thấp — dồi dào\", còn lại là \"mức thường gặp\". Hai ngưỡng 40 và 80 là quy tắc hiển thị hiện hành, chưa được kiểm định như tín hiệu. Kèm lãi suất 1 tuần và thay đổi so với ngày công bố trước.",
+  "formula": null,
+  "parameters": [
+    {
+      "name": "ngưỡng căng",
+      "value": 80,
+      "unit": "phân vị",
+      "source_ref": "apps/api/src/market/interbank.js#interbankLight"
+    },
+    {
+      "name": "ngưỡng dồi dào",
+      "value": 40,
+      "unit": "phân vị",
+      "source_ref": "apps/api/src/market/interbank.js#interbankLight"
+    },
+    {
+      "name": "lịch sử",
+      "value": 249,
+      "unit": "ngày công bố",
+      "source_ref": "apps/api/src/market/interbank.js#HISTORY"
+    },
+    {
+      "name": "lịch sử tối thiểu",
+      "value": 60,
+      "unit": "ngày công bố",
+      "source_ref": "apps/api/src/market/interbank.js#MIN_HISTORY"
+    }
+  ],
+  "unit": "%/năm (lãi suất); phân vị 0–100",
+  "interpretation": null,
+  "limitations": [
+    "Ngưỡng không đối xứng (40 và 80) và chưa được kiểm định.",
+    "Cửa sổ là số ngày công bố thực có (60–249), không phải luôn là một năm.",
+    "Là bối cảnh vĩ mô, không gắn với một mã."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "tín hiệu thị trường tăng/giảm",
+      "why": "Hệ thống không kiểm định đèn này với giá cổ phiếu."
+    }
+  ],
+  "answer_short": "Đèn thanh khoản so lãi suất liên ngân hàng qua đêm mới nhất với các ngày công bố trước đó (tối đa 249 ngày, web ghi số ngày đã dùng): phân vị từ 80 trở lên hiện là \"căng\", từ 40 trở xuống là \"dồi dào\", còn lại là mức thường gặp. Hai ngưỡng này là quy tắc hiển thị hiện hành, chưa được kiểm định như tín hiệu; đèn mô tả bối cảnh tiền tệ, không phải tín hiệu cho từng cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Cách tính",
+      "ref": "apps/api/src/market/interbank.js#interbankLight",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Câu chữ",
+      "ref": "packages/core/src/labels/forecast.js#LIQUIDITY_TEXT",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Hiển thị",
+      "ref": "apps/web/src/features/market-overview/OverviewPage.jsx",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Nguồn lãi suất",
+      "ref": "AI_Core:ai_core/fusion/finhay.py#sync_interbank (HayInsights macro/interbank-rates/vn)",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "data-sources"
+  ],
+  "required_runtime_fields": [
+    {
+      "path": "interbank",
+      "kind": "observed",
+      "adapter": "market.summary"
+    }
+  ],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Dữ liệu lấy từ Finhay/HayInsights (macro/interbank-rates/vn); nguồn mô tả là lãi suất NHNN nhưng chưa đối chiếu với công bố gốc của NHNN. Web ghi \"Nguồn: NHNN qua Finhay\"."
+    }
+  ]
+}

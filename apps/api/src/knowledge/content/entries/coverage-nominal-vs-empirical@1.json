@@ -1,0 +1,83 @@
+{
+  "id": "coverage-nominal-vs-empirical",
+  "version": 1,
+  "category": "methodology",
+  "title": "Độ phủ danh nghĩa, độ phủ thực tế, xác suất và độ chính xác",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "do phu danh nghia",
+    "do phu muc tieu",
+    "bao phu danh nghia",
+    "xac suat co lai",
+    "ty le co lai",
+    "do chinh xac cua du bao",
+    "80% co phai xac suat"
+  ],
+  "example_questions": [
+    "Dải 80% có phải xác suất 80% có lãi không?",
+    "Độ phủ danh nghĩa khác độ phủ thực tế thế nào?",
+    "Dự báo chính xác bao nhiêu phần trăm?"
+  ],
+  "definition": "Độ phủ danh nghĩa là tỷ lệ một khoảng được thiết kế để chứa kết quả. Độ phủ thực tế là tỷ lệ đo được trên các dự báo đã đến hạn. Xác suất tăng, độ chính xác (accuracy) và tỷ lệ có lãi là các đại lượng khác.",
+  "implementation_definition": "Dải của rangecast là Q10–Q90 nên độ phủ danh nghĩa là 80% (cột coverage = 0,8). Độ phủ thực tế duy nhất đã công bố là của rangecast-v1 (xem mục độ phủ v1). Mô hình không cho xác suất tăng/giảm, không có accuracy theo hướng và không tính lãi/lỗ của người dùng.",
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": "Một dải 80% nằm đúng hay sai chỉ nói về độ rộng ước lượng, không nói mua ở đâu thì có lãi.",
+  "limitations": [
+    "Số mẫu đã đến hạn còn nhỏ; tỷ lệ trúng của vài chục dải dao động mạnh quanh độ phủ thật."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "xác suất có lãi",
+      "why": "Dải không gắn với giá mua của ai; nằm trong dải không đồng nghĩa có lãi."
+    },
+    {
+      "term": "xác suất tăng",
+      "why": "Dải hai phía quanh giá đóng cửa; mô hình không ước lượng chiều."
+    },
+    {
+      "term": "accuracy",
+      "why": "Accuracy là tỷ lệ đoán đúng nhãn (ví dụ tăng/giảm); hệ thống không còn nhãn hướng."
+    }
+  ],
+  "answer_short": "Dải 80% có độ phủ danh nghĩa 80%: nó được thiết kế (từ phân vị 10% và 90%) để chứa giá đóng cửa đích khoảng 80% số lần về lâu dài. Đó không phải tỷ lệ đã quan sát, không phải xác suất giá tăng, không phải độ chính xác của dự báo và không phải xác suất có lãi. Độ phủ thực tế là số đo trên các dự báo đã đến hạn; số duy nhất đã công bố là của rangecast-v1 và không dùng cho rangecast-v2.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Q và COVERAGE",
+      "ref": "AI_Core:ai_core/models/rangecast/rangecast.py#Q",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "COVERAGE đẩy lên web",
+      "ref": "AI_Core:ai_core/fusion/stocksense.py#COVERAGE",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Câu 80% bắt buộc",
+      "ref": "packages/core/src/labels/forecast.js#RANGE_CAPTION",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "band-80",
+    "coverage-v1",
+    "levels-20-50-80",
+    "forecast-history"
+  ],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": []
+}

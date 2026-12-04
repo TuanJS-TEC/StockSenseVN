@@ -1,0 +1,59 @@
+{
+  "id": "risk-reward",
+  "version": 1,
+  "category": "product",
+  "title": "Tỷ lệ R:R trong Trade Plan",
+  "status": "in_review",
+  "visibility": "public",
+  "aliases": [
+    "ty le loi nhuan rui ro"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "R:R (tỷ lệ lợi nhuận/rủi ro) = (giá mục tiêu − giá vào) / (giá vào − giá cắt lỗ) trong Trade Plan do bạn tự lập. Ví dụ vào 56.000, cắt lỗ 53.000, mục tiêu 62.000 thì R:R = 6.000 / 3.000 = 2.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Công thức R:R",
+      "ref": "packages/core/src/calc/riskReward.js",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-11-28",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "ty le loi nhuan rui ro",
+      "r:r",
+      "rr"
+    ],
+    "order": 0
+  }
+}

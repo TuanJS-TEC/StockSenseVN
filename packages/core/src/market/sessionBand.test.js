@@ -50,7 +50,7 @@ describe('NV1 band in VND (BR-M15-01, BR-M15-02)', () => {
 });
 
 describe('NV1 session pulse (BR-M15-03..05)', () => {
-  const base = { reference: 45_700, ceiling: 48_850, floor: 42_550, sigmaPct: 1.6, adv20Value: 200e9, minAdv20Value: 10e9, minutes: 13 * 60 + 45 };
+  const base = { reference: 45_700, ceiling: 48_850, floor: 42_550, sigma250Pct: 1.6, adv20Value: 200e9, minAdv20Value: 10e9, minutes: 13 * 60 + 45 };
 
   it('ranks |Δ%| against σ250 and skips ATO / the first 15 minutes', () => {
     expect(pulseLevel({ ...base, price: 45_550 }).key).toBe('normal');

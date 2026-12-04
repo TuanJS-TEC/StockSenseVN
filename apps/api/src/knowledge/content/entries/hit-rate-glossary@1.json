@@ -1,0 +1,59 @@
+{
+  "id": "hit-rate-glossary",
+  "version": 1,
+  "category": "forecast",
+  "title": "Hit rate (thuật ngữ)",
+  "status": "in_review",
+  "visibility": "public",
+  "aliases": [
+    "hit rate",
+    "ty le dung"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Hit rate là tỷ lệ dải đã chứa giá đóng cửa thực tế, trên các dự báo đã đến hạn. Hệ thống chưa có số này cho mô hình đang chạy.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-11-28",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt."
+    },
+    {
+      "field": "answer_short",
+      "question": "Câu \"Hệ thống chưa có số này\" mâu thuẫn với web: trang mã đã có \"Lịch sử dự báo\" chấm Trúng/Trượt từng dải (market.forecastHistory). Bản 2 (nháp) đề xuất câu thay thế."
+    },
+    {
+      "field": "implementation_definition",
+      "question": "Chưa ghi nơi tính trong code."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "hit rate",
+      "ty le dung"
+    ],
+    "order": 16
+  }
+}

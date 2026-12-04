@@ -3,7 +3,7 @@ import { api } from '../../api/index.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { hasCapability } from '@stocksense/core/access';
 import { forecastStateNote } from '@stocksense/core/disclaimer';
-import { getVolatilityLabel, LIQUIDITY_TEXT } from '@stocksense/core/labels';
+import { getVolatilityLabel, liquidityText } from '@stocksense/core/labels';
 import { priceTone } from '@stocksense/core/price-board';
 import { NOT_ANALYSED, SYMBOL_GROUPS, inGroup, openSymbol, pickSymbol } from '../../app/symbolAccess.js';
 import { useSymbolFocus } from '../../app/symbolFocus.js';
@@ -113,8 +113,8 @@ function Liquidity({ rate: r }) {
   return <div><div className="k">Thanh khoản liên ngân hàng</div>
     <div className="v num" style={{ fontSize: 16 }}>{r.light && <i className={`dot ${LIGHT_CLASS[r.light]}`} style={{ display: 'inline-block', boxShadow: 'none' }} aria-hidden="true" />} Qua đêm {rate(r.onRate)}
       {r.change != null && <span className="small muted"> ({r.change > 0 ? '+' : ''}{String(r.change).replace('.', ',')} điểm %)</span>}</div>
-    <div className="small">{LIQUIDITY_TEXT[r.light ?? 'none']}{r.w1Rate != null && ` · 1 tuần ${rate(r.w1Rate)}`}</div>
-    <div className="small muted">Nguồn: NHNN qua Finhay, ngày {formatDay(r.date)}{r.percentile != null && `; phân vị ${r.percentile} trong 250 phiên gần nhất`}.</div></div>;
+    <div className="small">{liquidityText(r.light, r.historyDays)}{r.w1Rate != null && ` · 1 tuần ${rate(r.w1Rate)}`}</div>
+    <div className="small muted">Nguồn: NHNN qua Finhay, ngày {formatDay(r.date)}{r.percentile != null && `; phân vị ${r.percentile} so với ${r.historyDays} ngày công bố trước đó`}.</div></div>;
 }
 
 // Focus layout: a bulletin-style headline and summary written from the indices, breadth, movers and T+5 levels.

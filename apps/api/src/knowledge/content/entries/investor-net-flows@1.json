@@ -1,0 +1,93 @@
+{
+  "id": "investor-net-flows",
+  "version": 1,
+  "category": "indicator",
+  "title": "Dòng tiền khối ngoại và tự doanh",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "khoi ngoai",
+    "tu doanh",
+    "mua ban rong",
+    "mua rong",
+    "ban rong",
+    "dong tien khoi ngoai",
+    "kn rong",
+    "ty le rong",
+    "chuoi mua rong",
+    "chuoi ban rong"
+  ],
+  "example_questions": [
+    "Khối ngoại mua ròng 20 phiên là gì?",
+    "Tỷ lệ ròng 20 phiên tính thế nào?",
+    "Khối ngoại FPT gần đây thế nào?",
+    "Tự doanh là gì?"
+  ],
+  "definition": "Giá trị ròng của một nhóm nhà đầu tư là giá trị mua trừ giá trị bán khớp lệnh trong phiên. Khối ngoại là nhà đầu tư nước ngoài; tự doanh là bộ phận tự doanh của công ty chứng khoán.",
+  "implementation_definition": "Nguồn Finhay qua AI_Core. Ròng 5 và 20 phiên là tổng giá trị ròng trên 5/20 phiên của chính mã (phiên nguồn không có số tính là 0). Tỷ lệ ròng 20 phiên = giá trị ròng / (tổng mua + tổng bán) 20 phiên × 100. Chuỗi là số phiên liên tiếp cùng dấu với phiên mới nhất.",
+  "formula": "tỷ lệ ròng 20 = ròng_20 / (mua_20 + bán_20) × 100",
+  "parameters": [],
+  "unit": "đồng (web hiện tỷ đồng); tỷ lệ tính bằng %",
+  "interpretation": null,
+  "limitations": [
+    "Finhay công bố tự doanh chậm hơn khối ngoại một ngày, nên hai dòng có thể có ngày khác nhau.",
+    "Nguồn sửa số các ngày gần đây; giá trị có thể thay đổi sau khi đã hiện.",
+    "Chỉ mô tả dòng tiền đã qua."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "tín hiệu giá sẽ tăng",
+      "why": "Hệ thống không kiểm định dòng tiền như yếu tố dự báo giá."
+    }
+  ],
+  "answer_short": "Dòng tiền khối ngoại (nhà đầu tư nước ngoài) và tự doanh (công ty chứng khoán) là giá trị mua trừ bán của từng nhóm, nguồn Finhay. Web hiện ròng 5 và 20 phiên, tỷ lệ ròng 20 phiên (giá trị ròng chia tổng mua và bán) và chuỗi phiên mua hoặc bán ròng liên tiếp. Đây là mô tả dòng tiền đã qua; tự doanh thường có số chậm hơn khối ngoại một ngày.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Cách tính",
+      "ref": "apps/api/src/market/netflows.js#flowSignals,investorSignals",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Câu chữ",
+      "ref": "packages/core/src/labels/forecast.js#flowCaption,streakText",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Bảng trên web",
+      "ref": "apps/web/src/features/symbol-detail/SymbolQuickView.jsx#FlowsBlock",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Đẩy dữ liệu",
+      "ref": "AI_Core:ai_core/fusion/stocksense_flows.py",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "flow-divergence",
+    "data-sources"
+  ],
+  "required_runtime_fields": [
+    {
+      "path": "flows",
+      "kind": "observed",
+      "adapter": "market.symbol"
+    }
+  ],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": []
+}

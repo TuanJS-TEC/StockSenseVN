@@ -1,0 +1,87 @@
+{
+  "id": "relative-strength-rs",
+  "version": 1,
+  "category": "indicator",
+  "title": "RS 5 và RS 20 (sức mạnh tương đối so với VN30)",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "rs20",
+    "rs 20",
+    "rs 20 phien",
+    "rs5",
+    "rs 5 phien",
+    "suc manh tuong doi so voi vn30",
+    "relative strength"
+  ],
+  "example_questions": [
+    "RS20 là gì?",
+    "RS 20 phiên trong screener nghĩa là gì?",
+    "RS20 của FPT bao nhiêu?",
+    "RS20 có phải RSI không?"
+  ],
+  "definition": "Sức mạnh tương đối (relative strength) so sánh lợi suất của một cổ phiếu với một chỉ số tham chiếu trong cùng khoảng thời gian.",
+  "implementation_definition": "StockSenseVN lấy lợi suất 5 và 20 phiên của mã (giá điều chỉnh nếu cả hai đầu đều có) trừ lợi suất VN30 trên cùng hai ngày, ra điểm %, rồi xếp hạng 1–99 trong các mã đang theo dõi có số đo (99 = mạnh nhất, bằng nhau cùng hạng).",
+  "formula": "chênh lệch_h = (giá_cuối / giá_đầu − VN30_cuối / VN30_đầu) × 100; RS_h = 1 + round(98 × số mã có chênh lệch thấp hơn / (số mã − 1))",
+  "parameters": [
+    {
+      "name": "kỳ",
+      "value": [
+        5,
+        20
+      ],
+      "unit": "phiên",
+      "source_ref": "apps/api/src/market/relative-strength.js#HORIZONS"
+    }
+  ],
+  "unit": "hạng 1–99; chênh lệch tính bằng điểm %",
+  "interpretation": "RS20 = 90 nghĩa là trong 20 phiên qua mã tăng nhiều hơn (hoặc giảm ít hơn) VN30 so với khoảng 90% các mã đang theo dõi. Đây là mô tả quá khứ.",
+  "limitations": [
+    "Chỉ xếp hạng trong các mã StockSense theo dõi, không phải toàn thị trường.",
+    "Mã có phiên mới nhất cũ hơn chỉ số thì không có RS.",
+    "Cần ít nhất hai mã có số đo."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "RSI",
+      "why": "RSI(14) là chỉ báo động lượng 0–100 từ mức tăng/giảm trung bình của chính mã; RS so lợi suất với VN30 và xếp hạng giữa các mã."
+    },
+    {
+      "term": "tín hiệu mua",
+      "why": "RS chỉ mô tả lợi suất đã qua so với chỉ số."
+    }
+  ],
+  "answer_short": "RS 20 (và RS 5) là hạng 1–99 của mức tăng/giảm 20 (5) phiên của mã so với chỉ số VN30, xếp trong các mã StockSense đang theo dõi; 99 là mạnh nhất. Nó khác RSI: RSI đo động lượng của riêng một mã, còn RS so với VN30 và với các mã khác. RS mô tả quá khứ, không phải tín hiệu mua bán.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Cách tính",
+      "ref": "apps/api/src/market/relative-strength.js#relativeStrength,percentileRank",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Tiêu đề cột",
+      "ref": "apps/web/src/features/screener/ScreenerPage.jsx",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "rsi"
+  ],
+  "required_runtime_fields": [
+    {
+      "path": "relativeStrength",
+      "kind": "derived",
+      "adapter": "market.symbol"
+    }
+  ],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": []
+}

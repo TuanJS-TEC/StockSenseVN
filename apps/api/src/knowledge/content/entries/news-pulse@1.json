@@ -1,0 +1,92 @@
+{
+  "id": "news-pulse",
+  "version": 1,
+  "category": "indicator",
+  "title": "Nhịp tin (Tin đột biến)",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "nhip tin",
+    "tin dot bien",
+    "so tin 24 gio",
+    "tin truc tiep",
+    "cam xuc tich cuc hon",
+    "cam xuc tieu cuc hon"
+  ],
+  "example_questions": [
+    "Tin đột biến là gì?",
+    "Nhịp tin của SSI thế nào?",
+    "Cảm xúc tích cực hơn nghĩa là sao?"
+  ],
+  "definition": null,
+  "implementation_definition": "Đếm bài gắn trực tiếp với mã trong 24 giờ qua và so với trung bình mỗi ngày của khoảng 30 ngày trước đó (số bài từ 31 ngày trước đến 24 giờ trước, chia 30). \"Tin đột biến\" khi có ít nhất 3 bài trong 24 giờ và gấp ít nhất 3 lần trung bình (hoặc trung bình bằng 0). Độ lệch cảm xúc = điểm trung bình 24 giờ trừ điểm trung bình trước đó, bỏ bài bị đánh dấu không chắc chắn.",
+  "formula": null,
+  "parameters": [
+    {
+      "name": "số bài tối thiểu",
+      "value": 3,
+      "unit": "bài",
+      "source_ref": "apps/api/src/market/nlp-news.js#newsPulse"
+    },
+    {
+      "name": "bội số",
+      "value": 3,
+      "unit": "lần",
+      "source_ref": "apps/api/src/market/nlp-news.js#newsPulse"
+    }
+  ],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Chỉ tính bài gắn trực tiếp với mã trong nguồn hệ thống thu.",
+    "Mã không được theo dõi tin thì không có nhịp tin."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "tin tốt/xấu cho giá",
+      "why": "Số lượng bài và độ lệch cảm xúc không phải dự báo tác động lên giá."
+    }
+  ],
+  "answer_short": "Nhịp tin so số bài viết gắn trực tiếp với mã trong 24 giờ qua với trung bình mỗi ngày của khoảng 30 ngày trước đó; \"Tin đột biến\" khi có từ 3 bài trở lên và gấp ít nhất 3 lần mức thường. Dòng này cũng cho biết cảm xúc tin 24 giờ tích cực hơn hay tiêu cực hơn trước. Nó đo mức độ được nhắc đến, không đánh giá tác động lên giá.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Cách tính",
+      "ref": "apps/api/src/market/nlp-news.js#newsPulse",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Truy vấn",
+      "ref": "apps/api/src/market/repository.js#symbol (pulse)",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Hiển thị",
+      "ref": "apps/web/src/features/symbol-detail/SymbolQuickView.jsx#NewsPulse",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "news-context-line",
+    "session-pulse"
+  ],
+  "required_runtime_fields": [
+    {
+      "path": "newsPulse",
+      "kind": "derived",
+      "adapter": "market.symbol"
+    }
+  ],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": []
+}

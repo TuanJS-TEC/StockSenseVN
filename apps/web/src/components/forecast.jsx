@@ -16,7 +16,8 @@ export function MiniLab({ forecast }) {
 // The 20/50/80% levels on a bar spanning the band, in neutral colours: they describe spread, not a direction or a target.
 function Levels({ band, prices }) {
   const at = (v) => `${band.high > band.low ? ((v - band.low) / (band.high - band.low)) * 100 : 50}%`;
-  const names = ['20%', 'Trung vị lịch sử gần đây', '80%'];
+  // The 50% level is the median of the forecast close distribution (AI_Core levels.py, z50 on the calibration block).
+  const names = ['20%', 'Mức 50% — trung vị của phân phối giá dự báo', '80%'];
   return <div className="lv">
     <div className="lv-bar" aria-hidden="true">{prices.map((v, i) => <i key={i} className={i === 1 ? 'mid' : ''} style={{ left: at(v) }} />)}</div>
     <div className="small num">{prices.map((v, i) => <span key={i}>{i > 0 && ' · '}{names[i]}: <b>{price.format(v)}</b></span>)}</div>

@@ -1,0 +1,82 @@
+{
+  "id": "forecast-history",
+  "version": 1,
+  "category": "forecast",
+  "title": "Lịch sử dự báo (Trúng / Trượt)",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "lich su du bao",
+    "trung truot",
+    "du bao trung",
+    "du bao truot",
+    "ket qua du bao cu",
+    "chua den han",
+    "thieu gia goc"
+  ],
+  "example_questions": [
+    "Lịch sử dự báo Trúng/Trượt tính thế nào?",
+    "Chưa đến hạn nghĩa là gì?",
+    "Thế nào là dự báo trúng?"
+  ],
+  "definition": null,
+  "implementation_definition": "Trang mã và chat (candidate) đọc cùng nguồn market.forecastHistory: tối đa 120 dải của phiên bản mô hình đang phục vụ, mỗi dải quy ra giá bằng giá đóng cửa phiên dữ liệu và so với giá đóng cửa phiên đích (phiên giao dịch thứ 2 hoặc thứ 5 của chính mã sau phiên dữ liệu). Trúng: giá đích nằm trong dải; Trượt: ngoài dải; Chưa đến hạn: chưa có phiên đích; Thiếu giá gốc: thiếu giá phiên dữ liệu. Chat bỏ dải trùng (cùng ngày dữ liệu và kỳ hạn), chỉ đếm Trúng/Trượt, ghi tử số/mẫu số và khoảng ngày; chỉ ghi phần trăm khi có từ 20 dải được chấm.",
+  "formula": null,
+  "parameters": [
+    {
+      "name": "số dải tối đa",
+      "value": 120,
+      "unit": "dòng",
+      "source_ref": "apps/api/src/market/repository.js#forecastHistory"
+    }
+  ],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Dùng giá đóng cửa không điều chỉnh: chia tách hay cổ tức trong kỳ có thể biến Trúng thành Trượt.",
+    "Chỉ gồm phiên bản mô hình đang phục vụ; dải của phiên bản cũ không được tính.",
+    "Số dải của một mã ít; tỷ lệ Trúng của một mã không phải độ phủ của mô hình, không phải xác suất tăng hay tỷ lệ có lãi."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "tỷ lệ có lãi",
+      "why": "Trúng chỉ nghĩa là giá đích nằm trong dải."
+    }
+  ],
+  "answer_short": "Lịch sử dự báo trên trang mã chấm từng dải đã đẩy của mô hình đang chạy: giá đóng cửa phiên đích (phiên thứ 2 hoặc 5 sau ngày dữ liệu) nằm trong dải là Trúng, ngoài dải là Trượt, chưa tới phiên đích là Chưa đến hạn. Tỷ lệ Trúng của một mã dựa trên ít dải và dùng giá chưa điều chỉnh, nên không thay cho độ phủ của mô hình.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Chấm từng dải",
+      "ref": "apps/api/src/market/repository.js#historyItem,forecastHistory",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Bảng trên web",
+      "ref": "apps/web/src/features/symbol-detail/SymbolQuickView.jsx#ForecastHistory",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Câu trả lời chat (candidate)",
+      "ref": "apps/api/src/chat/assistant.js#forecastHistoryReply",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "coverage-nominal-vs-empirical",
+    "hit-rate-glossary"
+  ],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": []
+}

@@ -1,0 +1,49 @@
+{
+  "id": "screener",
+  "version": 2,
+  "category": "product",
+  "title": "Screener (bộ lọc)",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "screener"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Screener là công cụ sàng lọc mã theo sàn, ngành, giá, % thay đổi và thanh khoản; kết quả là danh sách sàng lọc, không phải bảng xếp hạng mã đáng mua.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản 1 chứa cụm \"nên mua\" nên bộ lọc đầu ra (assistant.js#OUTPUT_BLOCKLIST) thay câu trả lời bằng câu từ chối; bản 2 chỉ đổi cụm đó. Cần chủ dự án duyệt."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "screener"
+    ],
+    "order": 20
+  }
+}

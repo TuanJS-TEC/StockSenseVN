@@ -1,0 +1,81 @@
+{
+  "id": "flow-divergence",
+  "version": 1,
+  "category": "indicator",
+  "title": "Phân kỳ giá và khối ngoại",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "phan ky gia va khoi ngoai",
+    "gia tang khoi ngoai ban rong",
+    "gia giam khoi ngoai mua rong",
+    "phan ky khoi ngoai",
+    "gia tang trong khi khoi ngoai ban rong",
+    "gia giam trong khi khoi ngoai mua rong"
+  ],
+  "example_questions": [
+    "Giá tăng trong khi khối ngoại bán ròng nghĩa là gì?",
+    "Phân kỳ khối ngoại là gì?"
+  ],
+  "definition": null,
+  "implementation_definition": "Hiện khi giá thay đổi ít nhất 2% trong 20 phiên, tỷ lệ ròng 20 phiên của khối ngoại có độ lớn ít nhất 5% và hai bên khác dấu.",
+  "formula": null,
+  "parameters": [
+    {
+      "name": "ngưỡng giá",
+      "value": 2,
+      "unit": "%",
+      "source_ref": "apps/api/src/market/netflows.js#flowSignals"
+    },
+    {
+      "name": "ngưỡng tỷ lệ ròng",
+      "value": 5,
+      "unit": "%",
+      "source_ref": "apps/api/src/market/netflows.js#flowSignals"
+    }
+  ],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Giá dùng giá đóng cửa không điều chỉnh: cổ tức trong 20 phiên có thể tạo ra mức giảm giả."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "dự báo đảo chiều",
+      "why": "Chỉ ghi nhận hai chuỗi số khác chiều trong quá khứ."
+    }
+  ],
+  "answer_short": "Dòng \"Giá tăng … trong khi khối ngoại bán ròng\" (hoặc ngược lại) hiện khi trong 20 phiên giá đổi ít nhất 2% và tỷ lệ ròng của khối ngoại có độ lớn ít nhất 5% theo chiều ngược lại. Nó chỉ ghi nhận hai số khác chiều, không dự báo giá đảo chiều.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Điều kiện",
+      "ref": "apps/api/src/market/netflows.js#flowSignals",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Câu chữ",
+      "ref": "packages/core/src/labels/forecast.js#divergenceText",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "investor-net-flows"
+  ],
+  "required_runtime_fields": [
+    {
+      "path": "flows.divergence",
+      "kind": "derived",
+      "adapter": "market.symbol"
+    }
+  ],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": []
+}

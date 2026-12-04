@@ -13,7 +13,8 @@ export function interbankLight(rows) {
   const onRate = Number(latest.on_rate);
   const history = earlier.slice(0, HISTORY).map((row) => Number(row.on_rate));
   const percentile = history.length < MIN_HISTORY ? null : Math.round((100 * history.filter((rate) => rate < onRate).length) / history.length);
-  return { date: latest.trade_date, onRate, w1Rate: latest.w1_rate == null ? null : Number(latest.w1_rate),
+  // historyDays: how many earlier published days the percentile is taken over (60 to 249), so the copy can say it.
+  return { date: latest.trade_date, onRate, historyDays: history.length, w1Rate: latest.w1_rate == null ? null : Number(latest.w1_rate),
     change: earlier.length ? round2(onRate - Number(earlier[0].on_rate)) : null, percentile,
     light: percentile == null ? null : percentile >= 80 ? 'tight' : percentile <= 40 ? 'easy' : 'normal' };
 }

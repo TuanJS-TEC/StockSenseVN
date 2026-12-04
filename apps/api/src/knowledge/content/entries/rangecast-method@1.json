@@ -1,0 +1,97 @@
+{
+  "id": "rangecast-method",
+  "version": 1,
+  "category": "methodology",
+  "title": "Mô hình rangecast (dải giá và mức biến động)",
+  "status": "draft",
+  "visibility": "internal",
+  "aliases": [
+    "rangecast",
+    "mo hinh rangecast",
+    "mo hinh har",
+    "mo hinh du bao dai gia",
+    "cach mo hinh tinh dai"
+  ],
+  "example_questions": [
+    "Mô hình dải giá hoạt động thế nào?",
+    "rangecast-v2 là gì?"
+  ],
+  "definition": null,
+  "implementation_definition": "AI_Core rangecast: một hồi quy HAR gộp các mã dự báo độ lớn biến động σ̂ của h phiên (T+2, T+5) từ biến động ngày/tuần/tháng của mã và trung bình thị trường; hai cận dải là giá × exp(z10 × σ̂) và giá × exp(z90 × σ̂), z là phân vị thực nghiệm của r/σ̂ trên 126 phiên mới nhất không dùng để hồi quy, giới hạn trong biên độ dao động cộng dồn qua h phiên. Mức biến động xếp σ̂ hôm nay so với tối đa 249 giá trị trước của chính mã (≥ 70 cao, ≤ 30 thấp).",
+  "formula": null,
+  "parameters": [
+    {
+      "name": "phân vị dải",
+      "value": [
+        0.1,
+        0.9
+      ],
+      "unit": null,
+      "source_ref": "AI_Core:ai_core/models/rangecast/rangecast.py#Q"
+    },
+    {
+      "name": "khối hiệu chỉnh",
+      "value": 126,
+      "unit": "phiên",
+      "source_ref": "AI_Core:ai_core/models/rangecast/rangecast.py#HOLD"
+    },
+    {
+      "name": "ngưỡng mức",
+      "value": [
+        30,
+        70
+      ],
+      "unit": "phân vị",
+      "source_ref": "AI_Core:ai_core/models/rangecast/rangecast.py#RISK_LOW,RISK_HIGH"
+    }
+  ],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "rangecast-v2 chạy thật từ 2026-11-28; kiểm định R13 chỉ đạt trên vùng phát triển, chưa phải xác nhận độc lập.",
+    "Cần đủ 28/31 mã mới có lô dự báo."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Dải giá T+2/T+5 do mô hình rangecast của AI_Core tính: mô hình ước lượng độ lớn dao động giá trong 2 hoặc 5 phiên từ biến động gần đây của mã và của thị trường, rồi lấy khoảng giữa 80% các sai lệch đã quan sát gần đây làm dải. Mô hình không ước lượng chiều tăng giảm.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Mô hình",
+      "ref": "AI_Core:ai_core/models/rangecast/rangecast.py",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Phiên bản chạy thật",
+      "ref": "AI_Core:CLAUDE.md",
+      "revision": "08f7c88",
+      "section": "rangecast-v2",
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Báo cáo R13",
+      "ref": "AI_Core:docs/reports/rangecast31_report.md",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "band-80",
+    "volatility-level",
+    "levels-20-50-80"
+  ],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "visibility",
+      "question": "Để internal: chủ dự án quyết định mức chi tiết phương pháp được công bố cho khách (tên mô hình, kiểm định, số mã)."
+    }
+  ]
+}

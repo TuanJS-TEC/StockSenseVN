@@ -1,0 +1,119 @@
+{
+  "id": "levels-20-50-80",
+  "version": 1,
+  "category": "forecast",
+  "title": "Mức giá 20% / 50% / 80%",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "muc 20/50/80",
+    "muc 20 50 80",
+    "muc gia 20%",
+    "muc 50%",
+    "muc 80%",
+    "muc gia 20/50/80",
+    "trung vi lich su gan day",
+    "cac muc gia trong dai"
+  ],
+  "example_questions": [
+    "Mức 20/50/80 là gì?",
+    "Mức 50% trong dải giá nghĩa là gì?",
+    "Các mức giá 20% 50% 80% của FPT?"
+  ],
+  "definition": "Mức p% của một phân phối là giá trị mà xác suất kết quả bằng hoặc thấp hơn nó là p% (phân vị p).",
+  "implementation_definition": "Với mỗi mã và kỳ hạn T+2/T+5, AI_Core tính ba giá đóng cửa ở phân vị 20%, 50%, 80% của phân phối giá đóng cửa sau 2 hoặc 5 phiên, cùng nguồn với hai cận của dải: mức = giá đóng cửa × exp(z_p × σ̂), z_p là phân vị thực nghiệm của r/σ̂ trên khối hiệu chỉnh. Các mức được giữ trong dải; web chỉ hiện khi ba mức tăng dần, nằm trong dải và có giá đóng cửa của phiên dữ liệu.",
+  "formula": "mức_p = giá đóng cửa phiên dữ liệu × exp(z_p × σ̂), p ∈ {0,2; 0,5; 0,8}",
+  "parameters": [
+    {
+      "name": "p",
+      "value": [
+        0.2,
+        0.5,
+        0.8
+      ],
+      "unit": null,
+      "source_ref": "AI_Core:ai_core/models/rangecast/levels.py#P"
+    }
+  ],
+  "unit": "đồng (giá), lưu dạng tỷ suất so với giá đóng cửa phiên dữ liệu",
+  "interpretation": "Về lâu dài, khoảng 20%, 50%, 80% số phiên đích đóng cửa bằng hoặc thấp hơn mức tương ứng. Khoảng giữa mức 20% và mức 80% có độ phủ danh nghĩa 60%, không phải 80%.",
+  "limitations": [
+    "Kiểm định R16 (2026-12-03) đạt khi gộp 6 giai đoạn; trong từng quý có ô lệch tới khoảng 14 điểm %, nên chỉ đọc như tỷ lệ dài hạn.",
+    "Mã khách (ngoài 31 mã của mô hình) không có mức giá.",
+    "Không có mức khi chưa có giá đóng cửa của phiên dữ liệu hoặc khi ba mức không hợp lệ."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "giá mục tiêu",
+      "why": "Mức là phân vị của phân phối dự báo, không phải mức giá kỳ vọng đạt tới hay khuyến nghị."
+    },
+    {
+      "term": "xác suất tăng",
+      "why": "Mức 50% là trung vị; nó không cho biết xác suất giá cao hơn giá hiện tại."
+    },
+    {
+      "term": "dải 80%",
+      "why": "Dải 80% là Q10–Q90; mức 20% và 80% là Q20 và Q80, khoảng giữa chúng có độ phủ danh nghĩa 60%."
+    }
+  ],
+  "answer_short": "Mức 20% / 50% / 80% là ba giá đóng cửa mà, về lâu dài, khoảng 20%, 50% và 80% số phiên đích đóng cửa bằng hoặc thấp hơn mức đó (kiểm trên dữ liệu quá khứ, gộp nhiều giai đoạn; trong từng quý có thể lệch hơn 10 điểm %). Khoảng giữa mức 20% và mức 80% có độ phủ danh nghĩa 60%, hẹp hơn dải 80%. Đây không phải giá mục tiêu hay tín hiệu tăng/giảm.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Định nghĩa mức giá",
+      "ref": "AI_Core:ai_core/models/rangecast/levels.py#P,z_levels,level_pcts",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Câu chữ web",
+      "ref": "packages/core/src/labels/forecast.js#LEVELS_CAPTION,levelPrices",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Kiểm hợp lệ trước khi hiện",
+      "ref": "apps/api/src/market/repository.js#levelsOf",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Kết quả R16",
+      "ref": "AI_Core:docs/reports/rangelevels_report.md",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "band-80",
+    "coverage-nominal-vs-empirical"
+  ],
+  "required_runtime_fields": [
+    {
+      "path": "forecasts.<h>.range.levelPcts",
+      "kind": "model_output",
+      "adapter": "market.symbol"
+    },
+    {
+      "path": "forecasts.<h>.baseClose",
+      "kind": "observed",
+      "adapter": "market.symbol"
+    }
+  ],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "interpretation",
+      "question": "Nhãn mức 50% trên web đổi trong candidate thành \"Mức 50% — trung vị của phân phối giá dự báo\" (apps/web/src/components/forecast.jsx#Levels), thay cho \"Trung vị lịch sử gần đây\". Cần chủ dự án duyệt nhãn này cùng bài."
+    }
+  ]
+}

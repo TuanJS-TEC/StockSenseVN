@@ -31,7 +31,7 @@ export function computePulse(row, data, indexChangePct, now = Date.now()) {
   const profile = data?.profile ?? null;
   const minutes = vnMinutes(now);
   const level = pulseLevel({ price: row?.price, reference: row?.reference, ceiling: row?.ceiling, floor: row?.floor, minutes, session: row?.session,
-    sigmaPct: profile?.sigma250Pct, adv20Value: profile?.adv20Value, minAdv20Value: data?.minAdv20Value, sessions: profile?.sessions ?? 0 });
+    sigma250Pct: profile?.sigma250Pct, adv20Value: profile?.adv20Value, minAdv20Value: data?.minAdv20Value, sessions: profile?.sessions ?? 0 });
   const changePct = row?.price > 0 && row?.reference > 0 ? (row.price / row.reference - 1) * 100 : null;
   const volume = level.key === 'warming' ? null : relativeVolume(row?.volume, minutes, profile);
   const excess = profile?.betaSessions >= 60 ? excessMove(changePct, profile.beta250, indexChangePct) : null;

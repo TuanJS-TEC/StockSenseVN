@@ -1,0 +1,98 @@
+{
+  "id": "session-pulse",
+  "version": 1,
+  "category": "indicator",
+  "title": "Nhịp phiên (bình thường / mạnh / rất mạnh)",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "nhip phien",
+    "nhip manh",
+    "nhip rat manh",
+    "muc nhip",
+    "nhip hom nay",
+    "chua du 250 phien",
+    "thanh khoan thap khong xep muc"
+  ],
+  "example_questions": [
+    "Nhịp phiên rất mạnh là gì?",
+    "Vì sao bảng giá ghi chưa đủ 250 phiên?",
+    "Nhịp mạnh tính thế nào?"
+  ],
+  "definition": null,
+  "implementation_definition": "Trong phiên, z = |% thay đổi so với tham chiếu| / σ250, với σ250 là độ lệch chuẩn lợi suất ngày (giá điều chỉnh) 250 phiên gần nhất của mã, tính bằng %. z < 1 là bình thường, 1–2 là mạnh, ≥ 2 là rất mạnh. Không xếp mức trước 9:30 hoặc phiên ATO, khi giá chạm trần/sàn, khi mã chưa đủ 250 phiên, hoặc khi giá trị giao dịch bình quân 20 phiên dưới ngưỡng cấu hình.",
+  "formula": "z = |giá / tham chiếu − 1| × 100 / σ250",
+  "parameters": [
+    {
+      "name": "ngưỡng mạnh",
+      "value": 1,
+      "unit": "σ",
+      "source_ref": "packages/core/src/market/sessionBand.js#pulseLevel"
+    },
+    {
+      "name": "ngưỡng rất mạnh",
+      "value": 2,
+      "unit": "σ",
+      "source_ref": "packages/core/src/market/sessionBand.js#pulseLevel"
+    },
+    {
+      "name": "cửa sổ σ",
+      "value": 250,
+      "unit": "phiên",
+      "source_ref": "apps/worker/src/jobs/session-profile.js#buildProfile"
+    }
+  ],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Dữ liệu trong phiên; chat không đọc bảng giá trực tuyến nên không trả được nhịp hiện tại.",
+    "Giá chạm trần/sàn làm % thay đổi đánh giá thấp áp lực thật."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "mức biến động của dự báo",
+      "why": "Nhịp phiên đo biến động đã xảy ra hôm nay; mức biến động là độ dao động mô hình dự kiến cho T+2/T+5."
+    }
+  ],
+  "answer_short": "Nhịp phiên so mức thay đổi giá trong phiên với độ dao động ngày thường của chính mã (độ lệch chuẩn 250 phiên): dưới 1 lần là bình thường, 1–2 lần là mạnh, từ 2 lần là rất mạnh. Hệ thống không xếp mức đầu phiên, khi giá chạm trần/sàn, khi mã chưa đủ 250 phiên hoặc thanh khoản quá thấp. Đây là mô tả biến động hôm nay, không phải dự báo.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Xếp mức",
+      "ref": "packages/core/src/market/sessionBand.js#pulseLevel,PULSE_TEXT",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "σ250, β",
+      "ref": "apps/worker/src/jobs/session-profile.js#buildProfile",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Ngưỡng thanh khoản",
+      "ref": "apps/api/src/server.js#PULSE_MIN_ADV20_VALUE",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "volatility-level",
+    "news-pulse"
+  ],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "implementation_definition",
+      "question": "Tên trường sigmaPct trong hồ sơ nhịp là σ250 tính bằng %, còn forecasts.<h>.sigmaPct là phân vị: hai nghĩa khác nhau cùng tên. Không ảnh hưởng nội dung bài, nhưng dễ gây nhầm khi nối dữ liệu."
+    }
+  ]
+}

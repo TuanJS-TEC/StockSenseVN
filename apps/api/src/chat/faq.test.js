@@ -20,7 +20,7 @@ describe('FAQ store: keyword search, versioned entries', () => {
     expect(hit.kind).toBe('choose');
     expect(hit.entries.map((entry) => entry.id).sort()).toEqual(['coverage-v1', 'volatility-level']);
   });
-  it('every entry carries its metadata and is approved by the owner', () => {
+  it('every entry carries its metadata; the owner approval is claimed (approvedBy), not on record', () => {
     for (const entry of FAQ) {
       expect(Object.keys(entry).sort()).toEqual(['approvedBy', 'id', 'keywords', 'sources', 'text', 'title', 'topic', 'updatedAt', 'version']);
       expect(entry.approvedBy).toBe('owner');
@@ -39,6 +39,8 @@ describe('FAQ store: keyword search, versioned entries', () => {
     const draft = answerFaq(entry, { allowDrafts: true });
     expect(draft.text.startsWith('[Bản nháp chưa duyệt]')).toBe(true);
     expect(draft.citation).toMatchObject({ type: 'faq', ref: 'faq:band-80@1' });
-    expect(answerFaq({ ...entry, approvedBy: 'owner' }, { allowDrafts: false }).text).toBe(entry.text);
+    // An approval only claimed (approvedBy set, no approval on record) is served by the legacy policy, not by approved_only.
+    expect(answerFaq({ ...entry, approvedBy: 'owner' }, { allowDrafts: false, policy: 'legacy' }).text).toBe(entry.text);
+    expect(answerFaq({ ...entry, approvedBy: 'owner' }, { allowDrafts: false }).served).toBe(false);
   });
 });

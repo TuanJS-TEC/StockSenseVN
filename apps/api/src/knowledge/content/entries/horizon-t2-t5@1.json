@@ -1,0 +1,59 @@
+{
+  "id": "horizon-t2-t5",
+  "version": 1,
+  "category": "forecast",
+  "title": "Kỳ hạn T+2 và T+5",
+  "status": "in_review",
+  "visibility": "public",
+  "aliases": [
+    "ky han"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "T+2 và T+5 là hai kỳ hạn dự báo: 2 và 5 phiên giao dịch sau ngày dữ liệu T (bỏ qua cuối tuần và ngày nghỉ lễ). Với mỗi kỳ hạn, hệ thống cho mức biến động và dải giá 80%, không dự báo chiều tăng giảm.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Phiên đáo hạn",
+      "ref": "packages/core/src/market/calendar.js#addTradingSessions",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-11-28",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "t+2",
+      "t+5",
+      "ky han"
+    ],
+    "order": 13
+  }
+}

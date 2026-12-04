@@ -1,0 +1,57 @@
+{
+  "id": "no-direction-glossary",
+  "version": 1,
+  "category": "forecast",
+  "title": "Không có Tăng/Đi ngang/Giảm (thuật ngữ)",
+  "status": "in_review",
+  "visibility": "public",
+  "aliases": [
+    "di ngang",
+    "xac suat",
+    "do tin cay"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Mô hình hiện tại không dự báo Tăng/Đi ngang/Giảm, không có xác suất hay độ tin cậy cho từng hướng. Mỗi kỳ hạn T+2/T+5 chỉ có mức biến động và dải giá 80%.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-11-28",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt."
+    },
+    {
+      "field": "implementation_definition",
+      "question": "Chưa ghi nơi tính trong code."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "di ngang",
+      "xac suat",
+      "do tin cay"
+    ],
+    "order": 15
+  }
+}

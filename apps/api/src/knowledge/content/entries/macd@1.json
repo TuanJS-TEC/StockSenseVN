@@ -1,0 +1,57 @@
+{
+  "id": "macd",
+  "version": 1,
+  "category": "indicator",
+  "title": "MACD",
+  "status": "in_review",
+  "visibility": "public",
+  "aliases": [
+    "macd"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "MACD = EMA12 − EMA26 của giá đóng cửa; đường tín hiệu là EMA9 của MACD; histogram là MACD − tín hiệu. Dùng để mô tả xu hướng và động lượng.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Thuật ngữ chat (GLOSSARY)",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Chỉ báo kỹ thuật trong code",
+      "ref": "packages/core/src/market/indicators.js#rsi,macd,sma,ema",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-11-28",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Nội dung đang chạy từ trước khi có kho, chưa có bằng chứng chủ dự án duyệt."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "macd"
+    ],
+    "order": 9
+  }
+}

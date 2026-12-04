@@ -39,3 +39,11 @@ describe('interbank on the market summary', () => {
     expect(summary.interbank).toBeNull();
   });
 });
+
+describe('interbankLight history window (D6)', () => {
+  it('reports how many earlier published days the percentile used, capped at 249', () => {
+    expect(interbankLight(rows(50, hundred)).historyDays).toBe(100);
+    expect(interbankLight(rows(50, Array.from({ length: 400 }, (_, i) => i))).historyDays).toBe(249);
+    expect(interbankLight(rows(50, hundred.slice(0, 59)))).toMatchObject({ historyDays: 59, percentile: null });
+  });
+});

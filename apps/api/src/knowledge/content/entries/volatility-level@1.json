@@ -1,0 +1,59 @@
+{
+  "id": "volatility-level",
+  "version": 1,
+  "category": "forecast",
+  "title": "Mức biến động",
+  "status": "in_review",
+  "visibility": "public",
+  "aliases": [
+    "muc bien dong",
+    "bien dong cao",
+    "bien dong thap",
+    "bien dong binh thuong"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Mức biến động (thấp, bình thường, cao) cho biết độ dao động mô hình dự kiến cho một mã ở kỳ hạn T+2 hoặc T+5, so với chính mã đó trong khoảng 250 phiên gần nhất. Vì so với lịch sử của chính mã, mức này không dùng để so hai mã với nhau và không phải tín hiệu tăng hay giảm; muốn so hai mã thì xem độ rộng dải giá.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "FAQ chat",
+      "ref": "apps/api/src/chat/faq.js#FAQ",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Mức biến động",
+      "ref": "AI_Core:ai_core/models/rangecast/rangecast.py#sigma_percentile,risk_level",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-11-30",
+  "review_after": "2027-03-01",
+  "unresolved": [],
+  "legacy": {
+    "kind": "faq",
+    "keys": [
+      "muc bien dong",
+      "bien dong cao",
+      "bien dong thap",
+      "bien dong binh thuong"
+    ],
+    "topic": "volatility",
+    "answers_why": false
+  }
+}

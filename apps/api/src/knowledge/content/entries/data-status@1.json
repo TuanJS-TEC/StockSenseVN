@@ -1,0 +1,94 @@
+{
+  "id": "data-status",
+  "version": 1,
+  "category": "product",
+  "title": "Trạng thái dữ liệu: Đầy đủ, Dữ liệu cũ, Thiếu tin, dự báo cũ",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "du lieu cu",
+    "thieu tin",
+    "chua theo doi tin",
+    "du bao cu",
+    "trang thai du lieu",
+    "chip day du",
+    "chua cap nhat",
+    "chua co du bao"
+  ],
+  "example_questions": [
+    "Chip Dữ liệu cũ nghĩa là gì?",
+    "Vì sao có chữ dự báo cũ?",
+    "Thiếu tin là sao?"
+  ],
+  "definition": null,
+  "implementation_definition": "Trang mã hiện \"Đầy đủ\" khi giá không cũ, có tin trong khoảng ngày mặc định và mã được theo dõi tin. \"Dữ liệu cũ\": phiên giá mới nhất của mã cũ hơn phiên mới nhất của thị trường. \"Thiếu tin\": mã được theo dõi tin nhưng không có bài nào trong khoảng ngày mặc định. \"Chưa theo dõi tin\": hệ thống không thu tin cho mã. Dự báo \"cũ\": mã không có trong lô mới nhất nên hiện dự báo gần nhất cùng phiên bản mô hình trong 7 ngày, kèm ngày.",
+  "formula": null,
+  "parameters": [
+    {
+      "name": "dự báo cũ giữ tối đa",
+      "value": 7,
+      "unit": "ngày",
+      "source_ref": "apps/api/src/market/repository.js#forecastJoin"
+    }
+  ],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "\"Thiếu tin\" chỉ nói về khoảng ngày đã kiểm, không phải mã không có tin nào."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Trên trang mã: \"Đầy đủ\" nghĩa là giá đã có phiên mới nhất và có tin trong khoảng ngày mặc định. \"Dữ liệu cũ\" là giá của mã chưa có phiên mới nhất của thị trường. \"Thiếu tin\" là không có bài nào trong khoảng ngày đã kiểm. \"Chưa theo dõi tin\" là hệ thống không thu tin cho mã đó. Dự báo \"cũ\" là dự báo gần nhất (tối đa 7 ngày, cùng mô hình) khi mã không có trong lô mới nhất; luôn ghi kèm ngày.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Cờ dữ liệu",
+      "ref": "apps/api/src/market/repository.js#symbol (dataFlags, dataStatus)",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Chip trên web",
+      "ref": "apps/web/src/features/symbol-detail/SymbolDetailPage.jsx#DataStatusChips",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Dự báo cũ",
+      "ref": "apps/api/src/market/repository.js#forecastJoin",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Trạng thái dải",
+      "ref": "apps/api/src/market/session-band.js#forecastState",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "price-only-symbol"
+  ],
+  "required_runtime_fields": [
+    {
+      "path": "dataFlags",
+      "kind": "observed",
+      "adapter": "market.symbol"
+    },
+    {
+      "path": "forecasts.<h>.stale",
+      "kind": "observed",
+      "adapter": "market.symbol"
+    }
+  ],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": []
+}

@@ -100,16 +100,16 @@ export function relativeVolume(volume, minutes, profile) {
 
 // UC-33: level of today's move against the symbol's own 250-session volatility (BR-M15-03/04/05).
 // Inputs are plain numbers so web (live ticks) and API (tests) share one rule.
-export function pulseLevel({ price, reference, ceiling, floor, minutes, session = null, sigmaPct, adv20Value, minAdv20Value, sessions = 250 }) {
+export function pulseLevel({ price, reference, ceiling, floor, minutes, session = null, sigma250Pct, adv20Value, minAdv20Value, sessions = 250 }) {
   if (!(price > 0) || !(reference > 0)) return { key: 'no_trade' };
   // SSI also reports PRE after the close (waiting for the next day): only the morning counts as warming up.
   if (session === 'ATO' || minutes < 9 * 60 + 30) return { key: 'warming' };
   if (ceiling > 0 && price >= ceiling) return { key: 'limit_up' };
   if (floor > 0 && price <= floor) return { key: 'limit_down' };
-  if (!(sigmaPct > 0) || sessions < 250) return { key: 'no_history' };
+  if (!(sigma250Pct > 0) || sessions < 250) return { key: 'no_history' };
   if (minAdv20Value > 0 && !(adv20Value >= minAdv20Value)) return { key: 'illiquid' };
   const changePct = (price / reference - 1) * 100;
-  const z = Math.abs(changePct) / sigmaPct;
+  const z = Math.abs(changePct) / sigma250Pct;
   return { key: z < 1 ? 'normal' : z < 2 ? 'strong' : 'very_strong', z, changePct };
 }
 

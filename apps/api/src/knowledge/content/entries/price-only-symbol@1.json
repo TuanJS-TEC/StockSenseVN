@@ -1,0 +1,71 @@
+{
+  "id": "price-only-symbol",
+  "version": 1,
+  "category": "product",
+  "title": "Nhãn \"Chỉ giá\"",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "chi gia",
+    "chua phan tich",
+    "chua ho tro phan tich sau",
+    "ma chi co gia",
+    "khong co du bao"
+  ],
+  "example_questions": [
+    "Nhãn Chỉ giá là gì?",
+    "Vì sao mã này không có dự báo?",
+    "Chưa phân tích nghĩa là sao?"
+  ],
+  "definition": null,
+  "implementation_definition": "Mã có analysis_enabled = false hiện nhãn \"Chỉ giá\" và câu \"Hệ thống chưa hỗ trợ phân tích sâu mã này\": có giá cuối ngày nhưng không có dự báo T+2/T+5, mức biến động hay mức giá 20/50/80.",
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Danh sách mã thay đổi theo cấu hình; không ghi danh sách trong bài này."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "\"Chỉ giá\" đánh dấu mã hệ thống đang hiển thị giá nhưng chưa áp dụng mô hình dự báo: không có dải T+2/T+5, mức biến động hay mức giá 20/50/80 cho mã này. Đây là phạm vi của hệ thống, không phải đánh giá về cổ phiếu.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Câu chữ",
+      "ref": "packages/core/src/market/symbolGroups.js#NOT_ANALYSED",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Hiển thị",
+      "ref": "apps/web/src/features/market-overview/OverviewPage.jsx",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Thẻ chat",
+      "ref": "apps/api/src/chat/forecast-cards.js#renderCard (not_modelled)",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "data-status"
+  ],
+  "required_runtime_fields": [
+    {
+      "path": "analysisEnabled",
+      "kind": "observed",
+      "adapter": "market.symbol"
+    }
+  ],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": []
+}

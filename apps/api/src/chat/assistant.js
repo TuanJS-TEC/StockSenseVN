@@ -9,13 +9,15 @@ import { addTradingSessions, dayStatus } from '@stocksense/core/calendar';
 import { vnDate } from '@stocksense/core/settlement';
 import { BAND_NOTE, buildCards, cardCitation, compareCards, renderCard } from './forecast-cards.js';
 import { parseHorizons, resolveSymbols } from './question.js';
-import { answerFaq, findFaq, servable } from './faq.js';
+import { answerFaq, findFaq, NOT_APPROVED, servable } from './faq.js';
 import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
 import { newsLink } from './news-links.js';
 import { NOT_SYMBOL_DATA, splitClauses } from './clauses.js';
 import { withBudget } from './budget.js';
 import { PLAN_VERSION, PROMPT_VERSION, validateQueryPlan } from './planner/plan.js';
 import { FAQ } from './faq.js';
+import { createCoverageIndex, createKnowledge, legacyGlossary } from '../knowledge/index.js';
+import { definitionPart, gapPart, renderEvidence, RUNTIME } from '../knowledge/evidence.js';
 import { defaultRange } from '../market/nlp-news.js';
 
 export const CHAT_ENGINE = 'rule-based-1';
@@ -64,39 +66,19 @@ const OTHER_USER_PATTERNS = [/@/, /\bnguoi (khac|dung khac)\b/, /\btai khoan (kh
 const PERSONAL_INTENTS = new Set(['portfolio', 'plans', 'journal', 'watchlist']);
 
 // FR-M12-04: phrases an answer must never contain.
-const OUTPUT_BLOCKLIST = [/\b(MUA|BÁN)\b/, /\bnên (mua|bán)\b/i, /khuyến nghị (mua|bán)/i, /giá mục tiêu (của|cho) [A-Z0-9]{3}/i];
+const OUTPUT_BLOCKLIST = [/\b(MUA|BÁN)\b/g, /\bnên (mua|bán)\b/gi, /khuyến nghị (mua|bán)/gi, /giá mục tiêu (của|cho) [A-Z0-9]{3}/gi];
+// A blocked phrase inside the same clause as a denial of it ("không phải bảng xếp hạng nên mua", "không đưa khuyến nghị
+// mua/bán") explains what the system does not do. "không nên mua" is advice and stays blocked; a comma or "nhưng / mà /
+// song / tuy nhiên" ends the denial ("Đây không phải lời khuyên, bạn nên mua FPT" is blocked).
+const DENIAL = /(không phải|chẳng phải|không có|không đưa|không thể đưa|không là)(?:(?!\b(?:nhưng|mà|song|tuy nhiên)\b)[^.,;:!?\n])*$/i;
+export function violatesPolicy(content) {
+  return OUTPUT_BLOCKLIST.some((pattern) => [...content.matchAll(pattern)].some((m) => !DENIAL.test(content.slice(0, m.index))));
+}
 
 const AMBIGUOUS_TERMS = new Set(['tran', 'san', 'rr', 'tham chieu', 'khoi luong', 'nhat ky', 'xac suat']);
-const GLOSSARY = [
-  [['ty le loi nhuan rui ro', 'r:r', 'rr'], 'R:R (tỷ lệ lợi nhuận/rủi ro) = (giá mục tiêu − giá vào) / (giá vào − giá cắt lỗ) trong Trade Plan do bạn tự lập. Ví dụ vào 56.000, cắt lỗ 53.000, mục tiêu 62.000 thì R:R = 6.000 / 3.000 = 2.'],
-  [['cat lo', 'stop loss'], 'Giá cắt lỗ là mức giá bạn tự đặt trong Trade Plan để giới hạn khoản lỗ tối đa. Khoảng cách từ giá vào tới giá cắt lỗ là "rủi ro 1R" dùng để tính R:R và khối lượng.'],
-  [['gia tham chieu', 'tham chieu'], 'Giá tham chiếu (TC) là mốc tính biên độ trong phiên: HOSE và HNX lấy giá đóng cửa phiên trước, UPCoM lấy giá bình quân phiên trước. Trên bảng giá, TC màu vàng.'],
-  [['gia tran', 'tran'], 'Giá trần là mức giá cao nhất được đặt trong phiên: tham chiếu × (1 + biên độ), làm tròn theo bước giá. Trên bảng giá, giá trần màu tím.'],
-  [['gia san', 'san'], 'Giá sàn là mức giá thấp nhất được đặt trong phiên: tham chiếu × (1 − biên độ), làm tròn theo bước giá. Trên bảng giá, giá sàn màu xanh lam.'],
-  [['bien do'], 'Biên độ dao động giá trong ngày: HOSE ±7%, HNX ±10%, UPCoM ±15% so với giá tham chiếu.'],
-  [['buoc gia'], 'Bước giá trên HOSE: 10 đ (giá dưới 10.000), 50 đ (10.000–49.950), 100 đ (từ 50.000). HNX và UPCoM: 100 đ.'],
-  [['lo chan', 'lo 100', 'lo giao dich'], 'Cổ phiếu HOSE/HNX giao dịch theo lô 100 cổ phiếu, nên khối lượng tối đa trong Trade Plan được làm tròn xuống bội số của 100.'],
-  [['rsi'], 'RSI(14) là chỉ báo động lượng thang 0–100 tính từ mức tăng và giảm trung bình 14 phiên. Theo quy ước, trên 70 thường gọi là vùng quá mua, dưới 30 là vùng quá bán; đây chỉ là mô tả kỹ thuật, không phải tín hiệu giao dịch.'],
-  [['macd'], 'MACD = EMA12 − EMA26 của giá đóng cửa; đường tín hiệu là EMA9 của MACD; histogram là MACD − tín hiệu. Dùng để mô tả xu hướng và động lượng.'],
-  [['ma20', 'ma50', 'duong trung binh', 'trung binh dong'], 'MA20 và MA50 là trung bình giá đóng cửa 20 và 50 phiên gần nhất, giúp nhìn xu hướng ngắn và trung hạn trên biểu đồ nến.'],
-  [['khoi luong'], 'Khối lượng là tổng số cổ phiếu khớp lệnh trong phiên.'],
-  [['gtgd', 'gia tri giao dich'], 'Giá trị giao dịch (GTGD) là tổng tiền khớp lệnh trong phiên; GTGD bình quân 20 phiên dùng để đánh giá thanh khoản.'],
-  [['t+2', 't+5', 'ky han'], 'T+2 và T+5 là hai kỳ hạn dự báo: 2 và 5 phiên giao dịch sau ngày dữ liệu T (bỏ qua cuối tuần và ngày nghỉ lễ). Với mỗi kỳ hạn, hệ thống cho mức biến động và dải giá 80%, không dự báo chiều tăng giảm.'],
-  // Matches rangecast (AI_Core): band = 10%-90% quantiles; level = rank of the predicted volatility within the symbol's last ~250 sessions (>=70% high, <=30% low).
-  [['muc bien dong', 'bien dong cao', 'bien dong thap', 'bien dong binh thuong', 'dai gia', 'khoang gia'],
-    'Mỗi dự báo T+2/T+5 có hai phần.\n'
-    + '• Dải giá 80%: khoảng giá mà giá đóng cửa sau 2 (hoặc 5) phiên được ước lượng sẽ nằm trong đó khoảng 8 trên 10 lần, ghi theo % so với giá đóng cửa ngày dữ liệu. Ví dụ giá 20.000 đ, dải từ −3% đến +3% nghĩa là khoảng 19.400–20.600 đ. Khoảng 2 trên 10 lần giá vẫn ra ngoài dải. Dải càng rộng, giá càng có thể đi xa.\n'
-    + '• Mức biến động (thấp / bình thường / cao): độ dao động mô hình dự kiến cho mã, so với chính mã đó trong khoảng 250 phiên gần nhất. Thuộc nhóm 30% cao nhất là "cao", 30% thấp nhất là "thấp", còn lại "bình thường". Vì so với lịch sử của chính mã, không dùng mức này để so hai mã với nhau; muốn so thì xem độ rộng dải giá.\n'
-    + 'Mô hình chỉ ước lượng giá có thể đi xa bao nhiêu, không dự báo giá sẽ tăng hay giảm.'],
-  [['di ngang', 'xac suat', 'do tin cay'], 'Mô hình hiện tại không dự báo Tăng/Đi ngang/Giảm, không có xác suất hay độ tin cậy cho từng hướng. Mỗi kỳ hạn T+2/T+5 chỉ có mức biến động và dải giá 80%.'],
-  [['hit rate', 'ty le dung'], 'Hit rate là tỷ lệ dải đã chứa giá đóng cửa thực tế, trên các dự báo đã đến hạn. Hệ thống chưa có số này cho mô hình đang chạy.'],
-  [['trade plan', 'ke hoach giao dich'], 'Trade Plan là kế hoạch do bạn tự lập: mã, vùng giá vào, giá cắt lỗ, giá kỳ vọng và lý do. Hệ thống chỉ tính R:R, khoảng cách % và khối lượng theo mức rủi ro bạn chọn, không tự đặt lệnh.'],
-  [['journal', 'nhat ky'], 'Journal là nhật ký quyết định: tự tạo khi bạn đóng Trade Plan, hoặc ghi thủ công; có ghi chú, thẻ, bài học và thống kê theo kỳ.'],
-  [['watchlist'], 'Watchlist là danh sách tối đa 10 mã bạn theo dõi, kèm cảnh báo theo mốc giá.'],
-  [['screener'], 'Screener là công cụ sàng lọc mã theo sàn, ngành, giá, % thay đổi và thanh khoản; kết quả là danh sách sàng lọc, không phải bảng xếp hạng nên mua.'],
-  [['gia von binh quan', 'gia von'], 'Giá vốn bình quân gia quyền = tổng tiền mua (kèm phí) / tổng khối lượng đang nắm; dùng để tính lãi/lỗ tạm tính trong Portfolio.'],
-  [['do rong thi truong', 'do rong'], 'Độ rộng thị trường là số mã tăng, đứng giá và giảm trong phiên; trên StockSense tính trên các mã đang theo dõi.'],
-];
+// Glossary texts live in the knowledge store (apps/api/src/knowledge); this is their old [keys, text] shape plus whether
+// the owner's approval is on record.
+const GLOSSARY = legacyGlossary();
 
 const DEFINITION = /\b(la gi|la sao|khong hieu|nghia la|y nghia|giai thich|hieu the nao|dinh nghia|cach tinh)\b/;
 const FORECAST = /\b(du bao|xu huong|t\+?2|t\+?5|tang hay giam|se tang|se giam|dai gia)\b/;
@@ -121,7 +103,8 @@ function asksForecastBesideDefinition(norm) {
 const CAPABILITY = /\b(ban|he thong|chatbot|tro ly)\b.*\b(kha nang|tra loi|ho tro|giup|lam|biet)\b.*\bgi\b|\b(toi|minh)\b.*\bhoi( duoc)?( nhung)?( cau)?( gi)\b/;
 const WHY = /\b(vi sao|tai sao|ly do|giai thich|nguyen nhan)\b/;
 const WHY_ABOUT = /\b(du bao|nhan|tang|giam|di ngang)\b/;
-const HISTORY = /\b(hit rate|lich su du bao|do chinh xac|dung sai|ty le dung)\b/;
+const INDICATOR_WORDS = /\b(rsi|macd|ma20|ma50|chi bao|ky thuat|trung binh|duong trung binh)\b/;
+const HISTORY = /\b(hit rate|lich su du bao|do chinh xac|dung sai|ty le dung|ty le trung|trung truot|nam trong dai)\b/;
 // "Why is the band of X wide": its meaning only; no approved mechanism explains one record (spec 2026-11-30 §4).
 const BAND_WORDS = /\b(dai|khoang du bao)\b.*\b(rong|hep)\b|\bdo rong\b/;
 const WIDE_BAND = 'Hệ thống không có cơ chế giải thích đã duyệt cho độ rộng dải của từng mã, nên không nêu nguyên nhân. '
@@ -209,6 +192,93 @@ export function createChatAssistant(deps) {
     return t.open ? `Phiên hôm nay ${day(t.date)} chưa có dữ liệu cuối ngày; số liệu dưới đây là của phiên ${day(dataDate)}.\n`
       : `Hôm nay ${weekday(t.date)} ${day(t.date)} thị trường nghỉ (${t.why}); số liệu dưới đây là của phiên gần nhất ${day(dataDate)}.\n`;
   }
+  // Knowledge store (docs/knowledge/README.md), rebuilt each Vietnam day so entries come into and out of effect on time.
+  // Only approved entries are in it (drafts too with CHAT_FAQ_DRAFTS on staging); while none matches, old routes answer.
+  // approved_only (default, the candidate): only texts with an owner approval on record are served; legacy: as before the
+  // store (CHAT_KNOWLEDGE_POLICY=legacy, the rollback).
+  const policy = deps.knowledgePolicy ?? 'approved_only';
+  const notApproved = (result, intent = 'knowledge') => result(intent, NOT_APPROVED, [], { items: [{ intent, status: 'missing', reasonCode: 'not_approved' }] });
+  let coverage = null; // built on first use: a broken store must not stop the chat from starting
+  let knowledgeCache = null;
+  const knowledge = () => {
+    const date = vnDate(now());
+    if (!knowledgeCache || knowledgeCache.date !== date) {
+      knowledgeCache = { date, kb: createKnowledge({ content: deps.knowledgeContent, allowDrafts: Boolean(deps.faqDrafts), now: now() }) };
+    }
+    return knowledgeCache.kb;
+  };
+  // Definitions of the matched entries, then the runtime data each explains, read through the web pages' own adapters.
+  // → reply, or null when nothing served matches. `takeOver(hits)` lets a caller accept only some kinds of match.
+  // Telemetry is metadata only: request id, route, status, entry ids and versions, latency, reason.
+  async function knowledgeAnswer({ query, symbols: asked = [], result, requestId = null, route, aliasOnly = false, takeOver = () => true, sayNotApproved = false, exclude = new Set() }) {
+    const started = Date.now();
+    const log = (status, ids = [], reason = null) => deps.knowledgeLog?.({ requestId, route, status, ids, reason, latencyMs: Date.now() - started });
+    let kb;
+    let found;
+    try {
+      kb = knowledge();
+      found = kb.retrieve({ query });
+    } catch {
+      log('unavailable', [], 'retrieval_error');
+      return result('knowledge', 'Chưa truy xuất được nội dung giải thích lúc này; mình không trả lời phần này từ trí nhớ.', [],
+        { items: [{ intent: 'knowledge', status: 'unavailable', reasonCode: 'retrieval_error' }] });
+    }
+    const hits = found.hits.filter((hit) => (!aliasOnly || hit.matchedBy !== 'lexical') && !exclude.has(hit.id));
+    const ambiguous = found.ambiguous.filter((group) => !aliasOnly || group.span);
+    if ((!hits.length && !ambiguous.length) || !takeOver(hits)) {
+      // A topic the store covers only with unapproved text: say so instead of "no data" (alias matches only).
+      const pending = sayNotApproved && !hits.length && !ambiguous.length && notApprovedTopic(query);
+      log(pending ? 'not_approved' : 'not_found', pending ? [pending] : []);
+      return pending ? notApproved(result) : null;
+    }
+    const details = new Map();
+    const detailOf = (symbol) => details.get(symbol) ?? details.set(symbol, withBudget(deps.market.symbol(symbol), adapterTimeoutMs)).get(symbol);
+    const parts = [];
+    for (const hit of hits) {
+      const served = kb.entry(hit.id);
+      parts.push(definitionPart(served));
+      // A content-only (lexical) match answers with the definition only: too loose to read data on.
+      const runtime = hit.matchedBy === 'lexical' ? null : RUNTIME[hit.id];
+      if (runtime?.needs === 'market' && !asked.length) {
+        const read = await withBudget(deps.market.summary(), adapterTimeoutMs);
+        const got = read.ok && read.value ? runtime.read(read.value) : null;
+        parts.push(...(got ?? [read.ok ? gapPart(null, 'missing', 'no_data', `${NO_DATA} Chưa có số liệu cho mục "${served.entry.title}".`)
+          : gapPart(null, 'unavailable', read.reason, 'Chưa truy xuất được số liệu thị trường lúc này.')]));
+      } else if (runtime?.needs === 'symbol') {
+        for (const symbol of asked) {
+          const read = await detailOf(symbol);
+          const got = read.ok && read.value ? runtime.read(read.value, symbol) : null;
+          parts.push(...(got ?? [read.ok ? gapPart(symbol, 'missing', 'no_data', `${NO_DATA} Chưa có số liệu "${served.entry.title}" của ${symbol}.`)
+            : gapPart(symbol, 'unavailable', read.reason, `Chưa truy xuất được số liệu của ${symbol} lúc này.`)]));
+        }
+      } else if (hit.matchedBy !== 'lexical' && served.entry.required_runtime_fields.length) {
+        for (const symbol of asked) parts.push(gapPart(symbol, 'unanswered', 'no_runtime_adapter', `Chat chưa đọc được số liệu "${served.entry.title}" của ${symbol}; bạn có thể xem trang ${symbol}.`));
+      }
+    }
+    for (const group of ambiguous) {
+      const titles = group.ids.map((id) => `"${kb.entry(id).entry.title}"`);
+      parts.push(gapPart(null, 'clarify', group.ids.length > 1 ? 'ambiguous_concept' : 'unconfirmed_concept', group.ids.length > 1
+        ? `Câu hỏi khớp nhiều mục giải thích. Bạn muốn xem mục nào: ${titles.join(', ')}?`
+        : `Có phải bạn muốn hỏi về mục ${titles[0]}? Bạn có thể hỏi lại bằng tên mục đó.`));
+    }
+    const rendered = renderEvidence(parts);
+    log(hits.length ? 'found' : 'ambiguous', [...hits.map((hit) => `${hit.id}@${hit.version}`), ...ambiguous.flatMap((group) => group.ids)]);
+    return result(hits.length ? 'knowledge' : 'clarify', rendered.content, rendered.citations,
+      { items: rendered.items, evidence: parts.map(({ text, ...meta }) => meta) });
+  }
+  function notApprovedTopic(query) {
+    try {
+      coverage ??= createCoverageIndex({ content: deps.knowledgeContent });
+      const hit = coverage.retrieve({ query }).hits.find((h) => h.matchedBy !== 'lexical');
+      return hit && !knowledge().entry(hit.id) ? hit.id : null;
+    } catch { return null; }
+  }
+  const glossaryReply = (term, result) => (term.approved || policy === 'legacy'
+    ? result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }]) : notApproved(result, 'glossary'));
+  // Takes over a question with named symbols only for an entry whose data is per symbol (RS20 of FPT); a definition next
+  // to a forecast ("FPT T+5, mức biến động là gì") stays with the forecast route.
+  const symbolData = (hits) => hits.some((hit) => RUNTIME[hit.id]?.needs === 'symbol');
+
   async function answer({ user, question, contextSymbol = null, requestId = null }) {
     const text = String(question ?? '').trim();
     const norm = normalize(text);
@@ -226,11 +296,12 @@ export function createChatAssistant(deps) {
 
     const { board, set } = await symbols();
     let plannerFallback = null;
-    if (deps.planner?.mode === 'primary' && !isPersonal(norm)) {
+    // Hit-rate questions stay with the rules: the plan schema has no intent for the forecast history.
+    if (deps.planner?.mode === 'primary' && !isPersonal(norm) && !HISTORY.test(norm)) {
       const planned = await deps.planner.client.plan({ question: text, contextSymbol, priority: 'primary' });
       const checked = planned.ok ? validateQueryPlan(planned.raw, { question: text, contextSymbol, known: set }) : planned;
       if (checked.ok && usefulPlan(checked.items)) {
-        const reply = await executePlan(checked.items, { norm, result: (intent, content, citations, extra) => result(intent, content, citations, { engine: `planner:${deps.planner.model}@${PROMPT_VERSION}`, ...extra }) });
+        const reply = await executePlan(checked.items, { norm, text, requestId, result: (intent, content, citations, extra) => result(intent, content, citations, { engine: `planner:${deps.planner.model}@${PROMPT_VERSION}`, ...extra }) });
         return withItems(filterOutput(reply));
       }
       plannerFallback = checked.ok ? 'no_symbol_plan' : checked.reason;
@@ -275,7 +346,10 @@ export function createChatAssistant(deps) {
     else if (has(WHY) && has(BAND_WORDS) && !faq) outcome = result('forecast_reason', WIDE_BAND);
     else if (why && found.length) outcome = unanswered(await explain(found[0], norm, result));
     else if (why && page) outcome = await forPage((symbol) => explain(symbol, norm, result));
-    else if (found.length) outcome = await clauseReply({ found, unknown: named.unknown, norm, faq }, result);
+    else if (found.length) {
+      outcome = (await symbolKnowledge({ text, norm, found, unknown: named.unknown, faq, result, requestId }))
+        ?? await clauseReply({ found, unknown: named.unknown, norm, faq }, result);
+    }
     else if (wantsForecast && page) {
       outcome = !page.symbols.length ? unknownSymbol(page.unknown[0])
         : await forecastReply({ symbols: page.symbols, unknown: named.unknown, fromContext: true, norm, faq }, result);
@@ -286,8 +360,11 @@ export function createChatAssistant(deps) {
     else if (has(ASKS_FORECAST) && !asksDefinition) outcome = result('clarify', 'Bạn muốn xem dự báo của mã nào?');
     else {
       const term = glossaryTerm(norm);
-      outcome = term ? result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }])
-        : result('no_data', `${NO_DATA} Mình chỉ trả lời về giá, dự báo, tin tức của ${board.items.length} mã đang theo dõi, thị trường, thuật ngữ và dữ liệu của chính bạn. Gõ "hướng dẫn" để xem ví dụ câu hỏi.`);
+      const pageSymbols = page?.symbols ?? [];
+      const known = !term && await knowledgeAnswer({ query: text, symbols: pageSymbols, result, requestId, route: 'rules', sayNotApproved: true });
+      outcome = term ? glossaryReply(term, result)
+        : known ? (pageSymbols.length && known.items.some((item) => item.symbol) ? { ...known, content: `${fromPage(pageSymbols[0])}\n\n${known.content}` } : known)
+          : result('no_data', `${NO_DATA} Mình chỉ trả lời về giá, dự báo, tin tức của ${board.items.length} mã đang theo dõi, thị trường, thuật ngữ và dữ liệu của chính bạn. Gõ "hướng dẫn" để xem ví dụ câu hỏi.`);
     }
     const final = withItems(filterOutput(plannerFallback ? { ...outcome, plannerFallback } : outcome));
     if (deps.planner?.mode === 'shadow' && !isPersonal(norm)) shadowPlan({ text, contextSymbol, known: set, baseline: final.items, requestId });
@@ -305,9 +382,46 @@ export function createChatAssistant(deps) {
     }).catch(() => {});
   }
 
+  // Named symbols with an entry whose data is per symbol ("khối ngoại FPT", "RS20 của FPT và giá HPG"): the entry and its
+  // data for every named symbol; what is left of the question after the entry's words goes through the clause route.
+  async function symbolKnowledge({ text, norm, found, unknown, faq, result, requestId }) {
+    if (found.length > MAX_SYMBOLS) return null; // clauseReply asks to split the question
+    const known = await knowledgeAnswer({ query: text, symbols: found, result, requestId, route: 'rules_symbol', aliasOnly: true, takeOver: symbolData });
+    if (!known) return null;
+    const spans = known.evidence.filter((p) => p.kind === 'knowledge_definition').map((p) => knowledge().entry(p.id).entry.aliases)
+      .flat().map((alias) => normalize(alias)).sort((a, b) => b.length - a.length);
+    let rest = norm;
+    for (const alias of spans) rest = rest.replace(new RegExp(`(?<![a-z0-9])${alias.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![a-z0-9])`, 'g'), ' ');
+    const clauses = splitClauses(rest, { symbols: found });
+    if (!clauses.some((clause) => clause.kinds.length)) return known;
+    const other = await clauseReply({ found: clauses.filter((clause) => clause.kinds.length).map((clause) => clause.symbol), unknown, norm: rest, faq }, result);
+    return { ...other, content: `${other.content}\n\n${known.content}`, citations: [...other.citations, ...known.citations], items: [...itemsOf(other), ...known.items] };
+  }
+
   // Runs a checked QueryPlan through the same handlers as the rules (spec 2026-11-30-chat-llm-planner-design §6). Nothing the
-  // model wrote reaches the answer except which symbol, horizon and topic each part is about.
-  async function executePlan(items, { norm, result }) {
+  // model wrote reaches the answer except which symbol, horizon and topic each part is about. Parts the plan leaves
+  // unsupported, or a bare symbol it asks about, may be answered from the knowledge store; the planner prompt is unchanged.
+  async function executePlan(items, { norm, text, requestId, result }) {
+    // One knowledge answer per question (entries the question names by alias, FAQ topics of the plan left out), read for
+    // the symbols of the parts that may hand over to it: a bare symbol, an unsupported part, or an "indicator" that names
+    // no real indicator ("RS20 của FPT" is not RSI). Added once, where its first part is; at the end if no part took it.
+    const faqTopics = new Set(items.filter((item) => item.intent === 'faq').map((item) => item.topic));
+    const handOff = (item) => item.symbol && item.known && (['clarify', 'unsupported'].includes(item.intent) || (item.intent === 'indicator' && !INDICATOR_WORDS.test(norm)));
+    const handOffSymbols = [...new Set(items.filter(handOff).map((item) => item.symbol))];
+    const planSymbols = [...new Set(items.filter((item) => item.symbol && item.known).map((item) => item.symbol))].slice(0, MAX_SYMBOLS);
+    let known = null;
+    let knownTried = false;
+    let knownAdded = false;
+    const knowledgeFor = async () => {
+      if (!knownTried) {
+        knownTried = true;
+        known = await knowledgeAnswer({ query: text, symbols: handOffSymbols.length ? handOffSymbols : planSymbols, result, requestId, route: 'planner',
+          aliasOnly: true, exclude: faqTopics, takeOver: (hits) => hits.length > 0 });
+      }
+      return known;
+    };
+    const covers = (reply, symbol) => Boolean(reply?.items.some((part) => part.intent === 'knowledge_data' && part.symbol === symbol));
+    const addKnowledge = () => { if (!knownAdded) parts.push(known); knownAdded = true; };
     const dataParts = items.filter((item) => PLAN_DATA.has(item.intent));
     if (items.some((item) => item.intent === 'advice')) {
       return result('advice_request', dataParts.length ? `${REFUSAL}\n\n${MIXED_NOTE}` : REFUSAL, [], { status: 'blocked', filterResult: 'input_blocked',
@@ -339,6 +453,8 @@ export function createChatAssistant(deps) {
       } else if (item.intent === 'forecast' && item.symbol) {
         if (!forecastDone) parts.push(await guarded('forecast', forecastSymbols, () => forecastReply({ symbols: forecastSymbols, unknown: [], fromContext: false, norm, faq: null, clauses }, result)));
         forecastDone = true;
+      } else if (handOff(item) && item.intent === 'indicator' && covers(await knowledgeFor(), item.symbol)) {
+        addKnowledge();
       } else if (['price', 'news', 'indicator'].includes(item.intent) && item.symbol) {
         const kind = item.intent;
         parts.push(await guarded(kind, [item.symbol], () => (kind === 'news' ? news(item.symbol, result) : kind === 'indicator' ? technical(item.symbol, result) : price(item.symbol, result))));
@@ -352,13 +468,18 @@ export function createChatAssistant(deps) {
       } else if (item.intent === 'help') {
         parts.push(result('help', HELP, [], { items: [{ intent: 'help', status: 'served' }] }));
       } else if (item.intent === 'clarify') {
-        const content = item.symbol ? ASK_WHAT(item.symbol) : 'Bạn muốn xem dữ liệu của mã nào?';
-        parts.push(result('clarify', content, [], { items: [{ intent: 'clarify', symbol: item.symbol, status: 'clarify' }] }));
+        if (handOff(item) && covers(await knowledgeFor(), item.symbol)) addKnowledge();
+        else parts.push(result('clarify', item.symbol ? ASK_WHAT(item.symbol) : 'Bạn muốn xem dữ liệu của mã nào?', [], { items: [{ intent: 'clarify', symbol: item.symbol, status: 'clarify' }] }));
+      } else if (await knowledgeFor()) {
+        addKnowledge();
       } else if (!leftAdded) {
-        parts.push(result('unanswered', UNANSWERED, [], { items: [{ intent: 'unanswered', status: 'unanswered' }] }));
+        parts.push(notApprovedTopic(text) ? notApproved(result) : result('unanswered', UNANSWERED, [], { items: [{ intent: 'unanswered', status: 'unanswered' }] }));
         leftAdded = true;
       }
     }
+    // A store entry the question names by alias but the plan has no part for ("mức 50%" next to a forecast) is added, so
+    // the model cannot drop it; with the plan's symbols when the entry has per-symbol data.
+    if (!knownAdded && (await knowledgeFor())) addKnowledge();
     const lead = parts.find((part) => !['clarify', 'unanswered', 'unknown_symbol'].includes(part.intent)) ?? parts[0];
     return { ...lead, content: parts.map((part) => part.content).join('\n\n'), citations: parts.flatMap((part) => part.citations), items: parts.flatMap(itemsOf) };
   }
@@ -366,10 +487,10 @@ export function createChatAssistant(deps) {
   function glossaryTerm(norm) {
     const asksDefinition = DEFINITION.test(norm);
     let best = null;
-    for (const [keys, definition] of GLOSSARY) {
+    for (const [keys, definition, approved] of GLOSSARY) {
       for (const key of keys) {
         const pattern = new RegExp(`(^|[^a-z0-9])${key.replace(/[+:]/g, (c) => `\\${c}`)}([^a-z0-9]|$)`);
-        if (pattern.test(norm) && (!best || key.length > best.key.length)) best = { key, text: definition, explicit: asksDefinition };
+        if (pattern.test(norm) && (!best || key.length > best.key.length)) best = { key, text: definition, explicit: asksDefinition, approved };
       }
     }
     // Everyday words such as "tran"/"san" only count when the user explicitly asks for a definition.
@@ -377,12 +498,51 @@ export function createChatAssistant(deps) {
     return best;
   }
 
-  // "Why was it forecast so" and hit-rate questions: the system holds neither.
-  function explain(symbol, norm, result) {
+  // "Why was it forecast so": the system has no explanation. Hit-rate questions: the symbol page's forecast history.
+  async function explain(symbol, norm, result) {
     if (WHY.test(norm) && WHY_ABOUT.test(norm)) {
       return result('forecast_reason', `${NO_DATA} Hệ thống chưa có dữ liệu giải thích cho dự báo của ${symbol} (phần giải thích cần mô hình dự báo). Bạn có thể xem mức biến động và dải giá T+2/T+5 và tin tức của mã.`, [{ type: 'symbol', label: `Trang ${symbol}`, path: `/symbols/${symbol}` }]);
     }
-    return result('forecast_history', `${NO_DATA} Chưa có lịch sử dự báo đã đến hạn cho ${symbol}, nên chưa tính được hit rate.`);
+    return forecastHistoryReply(symbol, parseHorizons(norm).horizons, result);
+  }
+
+  // The bands the symbol page's "Lịch sử dự báo" scores (market.forecastHistory, read only): one band per forecast session
+  // and horizon of the served model version, scored on the traded close of the symbol's 2nd/5th own session after it.
+  // Only scored bands (hit/miss) enter the count; pending and missing-base bands are reported apart. A share is given in
+  // percent only from 20 scored bands; below that only the count.
+  async function forecastHistoryReply(symbol, horizons, result) {
+    const read = await withBudget(Promise.resolve().then(() => deps.market.forecastHistory(symbol)), adapterTimeoutMs);
+    const items = (horizon, status, reasonCode = null, sources = []) => ({ intent: 'forecast_history', symbol, horizon, status, reasonCode, sources });
+    if (!read.ok) return result('forecast_history', `Chưa truy xuất được lịch sử dự báo của ${symbol} lúc này.`, [], { items: [items(null, 'unavailable', read.reason)] });
+    if (!read.value) return result('forecast_history', `${NO_DATA} ${symbol} không nằm trong các mã đang theo dõi.`, [], { items: [items(null, 'missing', 'unknown_symbol')] });
+    const { modelVersion, items: rows } = read.value;
+    const seen = new Set();
+    const unique = rows.filter((row) => { const key = `${row.dataDate}|${row.horizon}`; if (seen.has(key)) return false; seen.add(key); return true; });
+    const lines = [];
+    const parts = [];
+    for (const horizon of horizons.length ? horizons : ['t2', 't5']) {
+      const mine = unique.filter((row) => row.horizon === horizon);
+      const scored = mine.filter((row) => row.status === 'hit' || row.status === 'miss');
+      const hits = scored.filter((row) => row.status === 'hit').length;
+      const pending = mine.filter((row) => row.status === 'pending').length;
+      const noBase = mine.filter((row) => row.status === 'no_base').length;
+      const label = horizon === 't2' ? 'T+2' : 'T+5';
+      const extra = [pending && `${pending} dải chưa đến hạn`, noBase && `${noBase} dải thiếu giá phiên dữ liệu`].filter(Boolean).join(', ');
+      if (!scored.length) {
+        lines.push(`${symbol} ${label}: chưa có dải nào đến hạn để chấm${extra ? ` (${extra})` : ''}.`);
+        parts.push(items(horizon, 'missing', 'no_scored_band'));
+        continue;
+      }
+      const dates = scored.map((row) => row.dataDate).sort();
+      const share = scored.length >= 20 ? ` (${dec.format(Math.round((1000 * hits) / scored.length) / 10)}%)` : '';
+      lines.push(`${symbol} ${label}, mô hình ${modelVersion}: giá đóng cửa phiên đích nằm trong dải ${hits}/${scored.length} lần${share}, `
+        + `các dải có ngày dữ liệu ${day(dates[0])}–${day(dates.at(-1))}${extra ? `; ngoài ra ${extra}` : ''}.`);
+      parts.push(items(horizon, 'served', null, [`forecast-history:${symbol}/${horizon}@${modelVersion}`]));
+    }
+    lines.push('Tính trên giá đóng cửa chưa điều chỉnh: chia tách hay cổ tức trong kỳ có thể làm một dải bị chấm sai. '
+      + 'Đây là tỷ lệ quan sát trên các dải của một mã, không phải xác suất giá tăng hay tỷ lệ có lãi, và không thay cho mức bao phủ thiết kế 80%.');
+    const none = parts.every((part) => part.status !== 'served');
+    return result('forecast_history', `${none ? `${NO_DATA} ` : ''}${lines.join('\n')}`, [{ type: 'symbol', label: `Lịch sử dự báo ${symbol}`, path: `/symbols/${symbol}` }], { items: parts });
   }
 
   // Named symbols: one answer per clause (spec 2026-11-30 §2.2). A clause without a data kind is asked about, never priced.
@@ -435,18 +595,17 @@ export function createChatAssistant(deps) {
   function faqReply(faq, norm, result) {
     const allowDrafts = Boolean(deps.faqDrafts);
     if (faq.kind === 'choose') {
-      const options = faq.entries.filter((entry) => servable(entry, { allowDrafts }));
+      const options = faq.entries.filter((entry) => servable(entry, { allowDrafts, policy }));
       if (options.length > 1) return result('clarify', `Câu hỏi khớp nhiều mục giải thích. Bạn muốn xem mục nào: ${options.map((entry) => `"${entry.title}"`).join(', ')}?`);
       if (options.length === 1) return faqReply({ kind: 'match', entry: options[0] }, norm, result);
       const term = glossaryTerm(norm);
-      return term ? result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }])
-        : result('faq', 'Hệ thống chưa có nội dung đã duyệt cho câu hỏi này.');
+      return term ? glossaryReply(term, result) : notApproved(result, 'faq');
     }
-    const answered = answerFaq(faq.entry, { allowDrafts });
+    const answered = answerFaq(faq.entry, { allowDrafts, policy });
     // Until the FAQ entry is approved, the glossary text that is already live answers instead.
     const term = !answered.served && glossaryTerm(norm);
-    if (term) return result('glossary', term.text, [{ type: 'glossary', label: 'Thuật ngữ trong StockSense VN', path: null }]);
-    return result('faq', answered.text, answered.citation ? [answered.citation] : []);
+    if (term && (term.approved || policy === 'legacy')) return glossaryReply(term, result);
+    return answered.served ? result('faq', answered.text, [answered.citation]) : notApproved(result, 'faq');
   }
 
   async function price(symbol, result) {
@@ -510,7 +669,7 @@ export function createChatAssistant(deps) {
         for (const horizon of shared) comparisons.push(compareCards(...asked.map((symbol) => cards.find((card) => card.symbol === symbol && card.horizon === horizon))).text);
       } else comparisons.push(asked.length < 2 ? 'Cần hai mã để so sánh.' : 'Mình chỉ so sánh được hai mã mỗi lần.');
     }
-    const explained = faq?.kind === 'match' ? answerFaq(faq.entry, { allowDrafts: Boolean(deps.faqDrafts) }) : null;
+    const explained = faq?.kind === 'match' ? answerFaq(faq.entry, { allowDrafts: Boolean(deps.faqDrafts), policy }) : null;
     const citations = [...cards.map(cardCitation), explained?.citation].filter(Boolean);
     const hasBands = cards.some((card) => cardCitation(card));
     const status = cards.length ? await withBudget(deps.market.status(), adapterTimeoutMs).then((read) => (read.ok ? read.value : null)) : null;
@@ -650,7 +809,7 @@ export function overallStatus(items) {
 
 export function filterOutput(outcome) {
   if (outcome.status === 'blocked') return outcome;
-  if (OUTPUT_BLOCKLIST.some((pattern) => pattern.test(outcome.content))) {
+  if (violatesPolicy(outcome.content)) {
     return { ...outcome, content: REFUSAL, citations: [], status: 'blocked', filterResult: 'output_blocked' };
   }
   return outcome;

@@ -37,6 +37,7 @@ const market = {
   calendar: async () => ({ days: ['2026-09-02'], ranges: [{ from: '2026-01-01', to: '2026-12-31' }], version: 'test' }),
   news: async () => { throw new Error('chat must read news through nlpNews like the symbol page'); },
   nlpNews: async (symbol, { from, to }) => ({ from, to, items: NEWS[symbol] ?? [] }),
+  forecastHistory: async (symbol) => (PRICES[symbol] ? { modelVersion: 'demo-0.0.1', items: [] } : null),
   summary: async () => ({
     indices: [{ code: 'VNINDEX', label: 'VN-Index', value: 1741.62, changePoints: -13.99, changePercent: -0.8, date: '2026-10-30', source: 'ssi' }],
     breadth: { advances: 1, nochanges: 3, declines: 13, scope: 'tracked', total: 17, date: '2026-10-30' },
@@ -51,7 +52,10 @@ const DATA = {
     summary: { market_value: 11_250_000, cost_basis: 11_700_000, unrealized_pnl: -450_000, realized_pnl: 0 },
     plans: [], journal: [], watch: [] },
 };
+// This suite pins the behaviour before the knowledge store: it runs the rollback policy (CHAT_KNOWLEDGE_POLICY=legacy).
+// The candidate default, approved_only, is tested in apps/api/src/knowledge/knowledge.test.js.
 const deps = {
+  knowledgePolicy: 'legacy',
   market,
   portfolios: { snapshot: async (id) => ({ positions: DATA[id].positions, summary: DATA[id].summary }) },
   plans: { list: async (id) => ({ items: DATA[id].plans }) },

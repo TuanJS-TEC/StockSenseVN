@@ -1,0 +1,76 @@
+{
+  "id": "band-and-level-glossary",
+  "version": 2,
+  "category": "forecast",
+  "title": "Dải giá 80% và mức biến động (thuật ngữ)",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "muc bien dong",
+    "bien dong cao",
+    "bien dong thap",
+    "bien dong binh thuong",
+    "dai gia",
+    "khoang gia"
+  ],
+  "example_questions": [
+    "Dải giá và mức biến động là gì?"
+  ],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Mỗi dự báo T+2/T+5 có hai phần.\n• Dải giá 80%: khoảng ước lượng cho giá đóng cửa sau 2 (hoặc 5) phiên, ghi theo % so với giá đóng cửa ngày dữ liệu. Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này. Ví dụ giả định: giá 20.000 đ, dải từ −3% đến +3% nghĩa là khoảng 19.400–20.600 đ. Dải càng rộng, giá càng có thể đi xa.\n• Mức biến động (thấp / bình thường / cao): độ dao động mô hình dự kiến cho mã, so với chính mã đó trong khoảng 250 phiên gần nhất. Thuộc nhóm 30% cao nhất là \"cao\", 30% thấp nhất là \"thấp\", còn lại \"bình thường\". Vì so với lịch sử của chính mã, không dùng mức này để so hai mã với nhau; muốn so thì xem độ rộng dải giá.\nMô hình chỉ ước lượng giá có thể đi xa bao nhiêu, không dự báo giá sẽ tăng hay giảm.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Bản 1",
+      "ref": "apps/api/src/chat/assistant.js#GLOSSARY",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Câu 80% bắt buộc",
+      "ref": "packages/core/src/labels/forecast.js#RANGE_CAPTION",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Dải Q10–Q90, mức 30/70",
+      "ref": "AI_Core:ai_core/models/rangecast/rangecast.py#Q,risk_level",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "band-80",
+    "volatility-level",
+    "coverage-nominal-vs-empirical"
+  ],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "muc bien dong",
+      "bien dong cao",
+      "bien dong thap",
+      "bien dong binh thuong",
+      "dai gia",
+      "khoang gia"
+    ],
+    "order": 14
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "data-sources",
+  "version": 1,
+  "category": "policy",
+  "title": "Nguồn dữ liệu của StockSense",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "nguon du lieu",
+    "du lieu lay tu dau",
+    "nguon gia",
+    "nguon tin tuc",
+    "nguon dong tien"
+  ],
+  "example_questions": [
+    "Dữ liệu giá lấy từ đâu?",
+    "Nguồn dữ liệu của StockSense là gì?",
+    "Tin tức lấy từ nguồn nào?"
+  ],
+  "definition": null,
+  "implementation_definition": "Giá cuối ngày: SSI. Dự báo dải giá, mức biến động, mức 20/50/80: AI_Core (rangecast). Dòng tiền khối ngoại/tự doanh và lãi suất liên ngân hàng: Finhay qua AI_Core. Tin tức: bài từ các nguồn hệ thống thu (link bài gốc chỉ cho cafef.vn và vietstock.vn), được AI_Core chấm cảm xúc.",
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Dữ liệu cuối ngày được cập nhật sau giờ đóng cửa; trong phiên, số liệu cuối ngày là của phiên trước."
+  ],
+  "not_equivalent_to": [],
+  "answer_short": "Giá cuối ngày lấy từ SSI. Dải giá, mức biến động và mức 20/50/80 do mô hình AI_Core tính. Dòng tiền khối ngoại, tự doanh và lãi suất liên ngân hàng lấy từ Finhay qua AI_Core. Tin tức lấy từ các trang tin hệ thống thu, chấm cảm xúc bằng mô hình của AI_Core; chat chỉ mở link bài gốc của cafef.vn và vietstock.vn.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Nguồn giá trong câu trả lời",
+      "ref": "apps/api/src/chat/assistant.js#price",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Nguồn dòng tiền",
+      "ref": "packages/core/src/labels/forecast.js#flowCaption",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Lãi suất",
+      "ref": "apps/api/src/market/interbank.js",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Link tin",
+      "ref": "apps/api/src/chat/news-links.js#NEWS_LINK_HOSTS",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": [
+    {
+      "field": "sources",
+      "question": "Chưa có văn bản cho biết điều khoản sử dụng dữ liệu SSI/Finhay cho phép nêu tên nguồn với khách; cần chủ dự án xác nhận."
+    }
+  ]
+}

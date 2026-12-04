@@ -1,0 +1,61 @@
+{
+  "id": "coverage-v1",
+  "version": 1,
+  "category": "methodology",
+  "title": "Độ phủ thực tế của dải (rangecast-v1)",
+  "status": "in_review",
+  "visibility": "public",
+  "aliases": [
+    "do phu thuc te",
+    "do phu",
+    "ty le bao phu",
+    "bao phu thuc te",
+    "coverage"
+  ],
+  "example_questions": [],
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [],
+  "not_equivalent_to": [],
+  "answer_short": "Kết quả đo trên rangecast-v1: với các phiên dự báo 12–25/11/2026 và giá đóng cửa đến 27/11, giá đóng cửa sau h phiên nằm trong dải ở T+2 là 78/105 lần (74,3%), ở T+5 là 34/60 lần (56,7%). Cách tính: lợi suất giá đóng cửa sau h phiên so với dải đã đẩy lên web, gồm cả đợt đẩy muộn. Dải được thiết kế với mức bao phủ mục tiêu 80%; số trên là quan sát trên một mẫu nhỏ, không bảo đảm cho dự báo sau. Không dùng để mô tả rangecast-v2.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "FAQ chat",
+      "ref": "apps/api/src/chat/faq.js#FAQ",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "spec",
+      "title": "Đặc tả chat bản sửa, mục 4",
+      "ref": "docs/superpowers/specs/2026-11-30-stocksense-chat-grounded-revision.md",
+      "revision": "89fdfe3",
+      "section": "4",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-11-30",
+  "review_after": "2027-03-01",
+  "unresolved": [],
+  "legacy": {
+    "kind": "faq",
+    "keys": [
+      "do phu thuc te",
+      "do phu",
+      "ty le bao phu",
+      "bao phu thuc te",
+      "coverage"
+    ],
+    "topic": "coverage",
+    "answers_why": false
+  }
+}

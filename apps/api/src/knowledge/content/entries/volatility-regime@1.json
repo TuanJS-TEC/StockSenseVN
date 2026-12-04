@@ -1,0 +1,108 @@
+{
+  "id": "volatility-regime",
+  "version": 1,
+  "category": "forecast",
+  "title": "Chip \"Biến động đang nén\" / \"Biến động giãn mạnh\"",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "bien dong dang nen",
+    "bien dong gian manh",
+    "squeeze",
+    "volatility squeeze",
+    "nen bien dong",
+    "chip nen"
+  ],
+  "example_questions": [
+    "Biến động đang nén là gì?",
+    "Squeeze trên thẻ dự báo nghĩa là gì?",
+    "Biến động giãn mạnh nghĩa là sao?"
+  ],
+  "definition": null,
+  "implementation_definition": "Thẻ dự báo hiện chip khi phân vị độ biến động mô hình dự báo (sigma_pct) của kỳ hạn đó ở mức cực: ≤ 15 là \"Biến động đang nén\", ≥ 85 là \"Biến động giãn mạnh\". sigma_pct là thứ hạng (0–100) của σ̂ hôm nay so với tối đa 249 giá trị σ̂ trước đó của chính mã.",
+  "formula": "sigma_pct = 100 × (số giá trị σ̂ trước đó nhỏ hơn σ̂ hôm nay) / (số giá trị σ̂ trước đó)",
+  "parameters": [
+    {
+      "name": "ngưỡng nén",
+      "value": 15,
+      "unit": "phân vị",
+      "source_ref": "packages/core/src/labels/forecast.js#volatilityRegime"
+    },
+    {
+      "name": "ngưỡng giãn",
+      "value": 85,
+      "unit": "phân vị",
+      "source_ref": "packages/core/src/labels/forecast.js#volatilityRegime"
+    },
+    {
+      "name": "cửa sổ",
+      "value": 250,
+      "unit": "phiên",
+      "source_ref": "AI_Core:ai_core/models/rangecast/rangecast.py#RISK_WINDOW"
+    },
+    {
+      "name": "lịch sử tối thiểu",
+      "value": 60,
+      "unit": "phiên",
+      "source_ref": "AI_Core:ai_core/models/rangecast/rangecast.py#RISK_MIN"
+    }
+  ],
+  "unit": null,
+  "interpretation": "Nén nghĩa là mô hình dự kiến dao động hiện thấp hơn phần lớn một năm qua của chính mã; giãn mạnh là cao hơn phần lớn. Chip chỉ là hai đầu cực của cùng thang với mức biến động thấp/bình thường/cao (cắt ở 30 và 70).",
+  "limitations": [
+    "So với lịch sử của chính mã, không so được giữa hai mã.",
+    "Không có chip khi mã có dưới khoảng 60 giá trị σ̂ trước đó.",
+    "Không cho biết chiều giá sẽ đi."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "Bollinger squeeze / TTM squeeze",
+      "why": "Không dùng dải Bollinger hay Keltner; đây là phân vị của độ biến động do mô hình HAR dự báo."
+    },
+    {
+      "term": "tín hiệu sắp bùng nổ giá",
+      "why": "Hệ thống không kiểm định chip này như tín hiệu về hướng hay độ lớn biến động sau đó."
+    }
+  ],
+  "answer_short": "\"Biến động đang nén\" hiện khi độ biến động mô hình dự kiến cho kỳ hạn đó nằm trong 15% thấp nhất so với khoảng 250 phiên gần nhất của chính mã; \"Biến động giãn mạnh\" khi nằm trong 15% cao nhất. Đây là hai đầu của cùng thang với mức biến động thấp/bình thường/cao, không phải Bollinger squeeze và không cho biết giá sẽ tăng hay giảm.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Ngưỡng chip",
+      "ref": "packages/core/src/labels/forecast.js#volatilityRegime",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "sigma_percentile",
+      "ref": "AI_Core:ai_core/models/rangecast/rangecast.py#sigma_percentile,RISK_WINDOW,RISK_MIN",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Thẻ dự báo",
+      "ref": "apps/web/src/components/forecast.jsx#ForecastCard",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "volatility-level"
+  ],
+  "required_runtime_fields": [
+    {
+      "path": "forecasts.<h>.sigmaPct",
+      "kind": "model_output",
+      "adapter": "market.symbol"
+    }
+  ],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": []
+}

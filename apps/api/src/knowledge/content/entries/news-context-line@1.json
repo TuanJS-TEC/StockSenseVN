@@ -1,0 +1,83 @@
+{
+  "id": "news-context-line",
+  "version": 1,
+  "category": "forecast",
+  "title": "Dòng \"Tin 24h\" dưới thẻ dự báo",
+  "status": "draft",
+  "visibility": "public",
+  "aliases": [
+    "tin 24h",
+    "cung chieu voi bien dong gia",
+    "trai chieu voi bien dong gia",
+    "khong co tin trong 72 gio",
+    "chua tong hop tin"
+  ],
+  "example_questions": [
+    "Tin 24h tích cực cùng chiều nghĩa là gì?",
+    "Trái chiều với biến động giá là sao?",
+    "Không có tin trong 72 giờ là gì?"
+  ],
+  "definition": null,
+  "implementation_definition": "AI_Core chụp tin tại 15:00 phiên dự báo: has_news là có bài trong 72 giờ, sentiment_24h là điểm cảm xúc trung bình (thang −1 đến +1) của bài trong 24 giờ. Web: không có bài trong 72 giờ thì ghi \"Không có tin trong 72 giờ\"; có bài 72 giờ nhưng không có điểm 24 giờ thì ghi như vậy; còn lại ghi \"Tin 24h\" với điểm, |điểm| < 0,1 là trung tính, và so dấu với biến động giá trong ngày (\"cùng chiều\"/\"trái chiều\"). Mã ngoài phạm vi tin hoặc thiếu dữ liệu tin thì dòng nói rõ.",
+  "formula": null,
+  "parameters": [
+    {
+      "name": "ngưỡng trung tính",
+      "value": 0.1,
+      "unit": "điểm cảm xúc",
+      "source_ref": "packages/core/src/labels/forecast.js#NEUTRAL"
+    }
+  ],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Chỉ mô tả tin và giá có cùng chiều hay không; trong kiểm định của AI_Core tin không dự báo được chiều giá."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "nguyên nhân biến động",
+      "why": "Cùng chiều không chứng minh tin gây ra biến động."
+    }
+  ],
+  "answer_short": "Dòng \"Tin 24h\" cho biết tông chung của tin về mã trong 24 giờ trước mốc dự báo (tích cực, trung tính hay tiêu cực, kèm điểm từ −1 đến +1) và tông đó cùng chiều hay trái chiều với biến động giá trong ngày. Nó không nói tin là nguyên nhân và không dự báo chiều giá.",
+  "answer_detail": null,
+  "sources": [
+    {
+      "type": "repo",
+      "title": "Câu chữ",
+      "ref": "packages/core/src/labels/forecast.js#newsContext",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "news_status",
+      "ref": "apps/api/src/market/repository.js#forecastOf",
+      "revision": "89fdfe3",
+      "section": null,
+      "checked_at": "2026-12-04"
+    },
+    {
+      "type": "repo",
+      "title": "Cửa sổ 72 giờ và 24 giờ",
+      "ref": "AI_Core:ai_core/fusion/news_snapshot.py",
+      "revision": "08f7c88",
+      "section": null,
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "related_ids": [
+    "news-pulse"
+  ],
+  "required_runtime_fields": [
+    {
+      "path": "forecasts.<h>.news",
+      "kind": "derived",
+      "adapter": "market.symbol"
+    }
+  ],
+  "effective_from": "2026-12-04",
+  "review_after": "2027-03-01",
+  "unresolved": []
+}
