@@ -9,6 +9,7 @@ import { DIRECTION_NOTE, NO_DATA, UNANSWERED } from '../texts.js';
 import { formatFact } from './render.js';
 import { newsPart, portfolioPart, quoteGroup, quotePart, ratesPart } from './tools.js';
 import { published } from '../knowledge/retriever.js';
+import { generalPart } from './general.js';
 
 export const FORMULAS = {
   exchange_reference: { id: 'exchange_reference', version: 1, text: 'giá tham chiếu theo quy tắc sàn từ giá đóng cửa phiên trước (đã điều chỉnh sự kiện quyền)' },
@@ -89,7 +90,7 @@ const sessionsLabel = (horizon) => `T+${SESSIONS[horizon]}`;
 export const TOOL_GROUP = { price: 'market', market: 'market', forecast: 'forecast', company: 'knowledge', term: 'knowledge', metric: 'knowledge',
   news: 'news', quote: 'gold', portfolio: 'portfolio' };
 export async function buildBundle({ items, market, board, todayNote = async () => '', today = null, adapterTimeoutMs = 2000, knowledge = null, allowDrafts = false, question = '',
-  now = Date.now(), quotes = null, portfolio = null, disabled = new Set() }) {
+  now = Date.now(), quotes = null, portfolio = null, disabled = new Set(), general = null }) {
   const parts = [];
   const add = (part) => { if (!parts.some((p) => p.key === part.key)) parts.push(part); };
   let defaultHorizon = false;
@@ -97,6 +98,7 @@ export async function buildBundle({ items, market, board, todayNote = async () =
     if (item.intent === 'company') { add({ key: `company:${item.symbol ?? `?${parts.length}`}`, intent: 'company', symbol: item.symbol ?? null, horizon: null, factless: true }); continue; }
     if (item.intent === 'term') { add({ key: `term:${item.topic ?? `?${parts.length}`}`, intent: 'term', symbol: null, horizon: null, topic: item.topic ?? null, factless: true }); continue; }
     if (item.intent === 'metric') { add({ key: `metric:${item.symbol}:${item.topic}`, intent: 'metric', symbol: item.symbol, horizon: null, topic: item.topic, factless: true }); continue; }
+    if (item.intent === 'general') { add({ key: `general:${parts.length}`, intent: 'general', symbol: null, horizon: null, factless: true, group: 'general' }); continue; }
     if (item.intent === 'market' && item.topic === 'RATES') { add({ key: 'rates:interbank', intent: 'rates', symbol: null, horizon: null, topic: 'RATES', group: 'rates' }); continue; }
     if (item.intent === 'market' && (item.topic === 'GOLD' || item.topic === 'FX')) { add({ key: `quote:${item.topic.toLowerCase()}`, intent: 'quote', symbol: null, horizon: null, topic: item.topic, group: quoteGroup(item.topic) }); continue; }
     if (item.intent === 'market') { add({ key: `market:${item.topic ?? 'all'}`, intent: 'market', symbol: null, horizon: null, topic: item.topic ?? null }); continue; }
@@ -128,6 +130,7 @@ export async function buildBundle({ items, market, board, todayNote = async () =
   for (const part of parts) {
     const group = part.group ?? TOOL_GROUP[part.intent];
     if (disabled.has(group)) { Object.assign(part, { status: 'unavailable', reasonCode: 'disabled', line: `Công cụ ${group} đang tắt trong bản thử nghiệm.`, factless: true }); continue; }
+    if (part.intent === 'general') { const { timing, ...rest } = await generalPart({ general, question, known: new Set(board.items.map((i) => i.symbol)) }); Object.assign(part, rest, { generalTiming: timing }); continue; }
     if (part.intent === 'news') { Object.assign(part, await newsPart(part, { market, now, question, adapterTimeoutMs })); continue; }
     if (part.intent === 'quote' || part.intent === 'portfolio' || part.intent === 'rates') {
       const got = part.intent === 'quote' ? await quotePart(part, { quotes, adapterTimeoutMs, question })
@@ -167,7 +170,14 @@ export async function buildBundle({ items, market, board, todayNote = async () =
         if (due) notices.push(`${part.symbol} ${sessionsLabel(part.horizon)}: ${due}.`);
       }
     } else if (part.intent === 'company' || part.intent === 'term') {
+      // A plan's term id counts only when the question names that entry; else the question's own alias decides.
+      if (part.intent === 'term' && part.topic && knowledge && !knowledge.mentions(part.topic, question)) part.topic = null;
       Object.assign(part, knowledgePart(part, { knowledge, allowDrafts, question }));
+      // No published entry for a term: the general explanation answers instead, when it is on.
+      if (part.intent === 'term' && part.status !== 'served' && general) {
+        const { timing, ...rest } = await generalPart({ general, question, known: new Set(board.items.map((i) => i.symbol)) });
+        Object.assign(part, rest, { intent: 'general', generalTiming: timing, factless: true });
+      }
     } else if (part.intent === 'metric') {
       Object.assign(part, { status: 'missing', reasonCode: 'no_verified_source',
         line: `Chưa có số ${METRIC_LABEL[part.topic]} đã xác minh cho ${part.symbol}: cần ${METRIC_NEEDS[part.topic]}. Mình không dùng số từ hồ sơ công ty hay báo cáo cũ để gọi là "hiện tại".` });

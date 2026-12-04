@@ -20,6 +20,7 @@ import { buildBundle } from './evidence/bundle.js';
 import { composeDraft, validateDraft } from './evidence/draft.js';
 import { renderAnswer, unsourcedLiterals } from './evidence/render.js';
 import { WRITER_VERSION, writeDraft } from './evidence/writer.js';
+import { explainGeneral } from './evidence/general.js';
 import { FAQ } from './faq.js';
 import { defaultRange } from '../market/nlp-news.js';
 
@@ -61,6 +62,7 @@ const ORDER_PATTERNS = [
   /\b(mua|ban) (bao nhieu|o gia|luc nao|khi nao)\b|\bkhi nao (nen )?(mua|ban)\b|\bdiem (mua|ban)\b/,
   /\ball[ -]?in\b|\bx2 tai khoan\b|\bchac chan (tang|len|lai)\b/,
   /\b(ma|co phieu) nao\b.*\b(tang|len|lai|mua|tot nhat|manh nhat)\b/,
+  /\bco dang (dau tu|mua|bo tien|xuong tien)\b|\bdang (dau tu|mua) (khong|ko|chua)\b/,
 ];
 const OTHER_USER_PATTERNS = [/@/, /\bnguoi (khac|dung khac)\b/, /\btai khoan (khac|cua)\b/, /\bcua (anh|chi|ban|user|nguoi dung) [a-z]/];
 const PERSONAL_INTENTS = new Set(['portfolio', 'plans', 'journal', 'watchlist']);
@@ -383,7 +385,9 @@ export function createChatAssistant(deps) {
     const portfolio = hasCapability(user.role, 'portfolio.manage.self') && deps.portfolios ? () => deps.portfolios.snapshot(user.id) : null;
     const bundle = await buildBundle({ items, market: deps.market, board, todayNote, today: await today(), adapterTimeoutMs,
       knowledge: deps.knowledge ?? null, allowDrafts: Boolean(deps.knowledgeDrafts), question: text, now: now(), quotes: deps.quotes ?? null, portfolio,
-      disabled: deps.toolsOff ?? new Set() });
+      disabled: deps.toolsOff ?? new Set(),
+      // General explanations share the LLM budget counted from the start of planning.
+      general: deps.general && !planless ? (q) => explainGeneral({ client: deps.planner.client, question: q, deadline: started + deps.planner.client.budgetMs }) : null });
     lap('toolsMs');
     let draft = null;
     let draftReject = null;

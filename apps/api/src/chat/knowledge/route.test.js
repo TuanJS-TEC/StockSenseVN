@@ -92,3 +92,19 @@ describe('knowledge beta: one result per part, store text only when approved', (
     expect(calls[0]).not.toHaveProperty('termIds');
   });
 });
+
+describe('knowledge beta: a term id the question does not name is not used; unpublished terms fall back to the general explanation', () => {
+  it('"Hệ số beta là gì?" planned as term-roe → not ROE; with general on, the explanation answers', async () => {
+    const calls = [];
+    const client = { budgetMs: 6000, now: () => performance.now(),
+      plan: async () => ({ ok: true, raw: JSON.stringify({ items: [row('term', null, null, 'term-roe')] }), waitMs: 0, inferenceMs: 1 }),
+      complete: async (input) => { calls.push(input); return { ok: true, raw: JSON.stringify({ kind: 'explanation', text: 'Hệ số beta đo mức biến động của một cổ phiếu so với thị trường chung.' }), waitMs: 0, inferenceMs: 5 }; } };
+    const assistant = createChatAssistant({ market: fixtureMarket(), ...noPersonalData, now: EVAL_NOW, planner: { mode: 'primary', client, model: 'bonsai-test' },
+      evidence: { writer: 'off', allows: () => true, betaOnly: true }, knowledge: loadKnowledge(), general: true });
+    const reply = await assistant.answer({ user, question: 'Hệ số beta của cổ phiếu cho biết điều gì?', beta: true });
+    expect(reply.content).not.toContain('ROE');
+    expect(reply.items.map((i) => `${i.intent}:${i.status}`)).toEqual(['general:served']);
+    expect(reply.content).toContain('chưa được kiểm chứng');
+    expect(calls[0].messages[1].content).toBe('Câu hỏi: "Hệ số beta của cổ phiếu cho biết điều gì?"');
+  });
+});

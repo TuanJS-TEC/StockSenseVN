@@ -11,8 +11,8 @@ export const MAX_ITEMS = 6;
 export const INTENTS = ['forecast', 'price', 'news', 'indicator', 'forecast_explanation', 'faq', 'advice', 'clarify', 'help', 'unsupported'];
 export const FAQ_TOPICS = ['band-80', 'volatility-level', 'coverage-v1', 'no-direction'];
 // Knowledge beta (owner brief 2026-12-04): company profiles, terms, metric values and index values. Only in the beta prompt.
-export const PROMPT_VERSION_KNOWLEDGE = 'prompt-v3k5';
-export const KNOWLEDGE_INTENTS = ['company', 'term', 'metric', 'market', 'portfolio'];
+export const PROMPT_VERSION_KNOWLEDGE = 'prompt-v3k6';
+export const KNOWLEDGE_INTENTS = ['company', 'term', 'metric', 'market', 'portfolio', 'general'];
 export const METRICS = ['pe', 'pb', 'eps', 'roe', 'roa'];
 export const INDEX_TOPICS = ['VNINDEX', 'VN30', 'HNX', 'GOLD', 'FX', 'RATES'];
 const HORIZONS = { 'T+2': 't2', 'T+5': 't5' };
@@ -75,6 +75,8 @@ Các intent bổ sung của bản thử nghiệm (thay quy tắc "thuật ngữ 
 - market: hỏi giá trị hoặc biến động chỉ số thị trường ("VN-Index hôm nay bao nhiêu"). "topic": VNINDEX, VN30, HNX, hoặc null khi hỏi chung thị trường. Hỏi giá vàng: market với topic GOLD. Hỏi tỷ giá, giá ngoại tệ (đô la Mỹ, euro, yên…): market với topic FX. Hỏi lãi suất (liên ngân hàng, qua đêm, lãi suất ngân hàng): market với topic RATES.
 - portfolio: hỏi về danh mục, lãi/lỗ, tài sản của CHÍNH người dùng ("danh mục của tôi", "tôi lãi lỗ thế nào"). symbol null, topic null.
 - news: hỏi tin tức của một mã ("hôm nay có tin gì về HPG"); symbol là mã.
+- general: hỏi kiến thức chung về kinh tế, tài chính, chứng khoán (khái niệm, cơ chế, quan hệ, cách đọc) không có trong danh sách thuật ngữ và không cần số liệu hiện tại ("lạm phát ảnh hưởng cổ phiếu thế nào", "trái phiếu khác cổ phiếu ra sao"). symbol null, topic null.
+- Hỏi số liệu hay sự kiện hiện tại mà không có intent nào ở trên (lạm phát năm nay, GDP quý này, lãi suất tiết kiệm của một ngân hàng, giá xăng, giá bitcoin, doanh thu của một công ty): unsupported. Câu ngoài kinh tế, tài chính, chứng khoán: unsupported.
 Phân biệt: "P/E là gì" là term (term-pe); "P/E của FPT" là metric. "VN-Index là gì" là term (term-vnindex); "VN-Index hôm nay" là market.
 Hỏi dải 80% khác các mức 20% / 50% / 80% thế nào, hay mức 50% là gì: term doc-band-levels (một mục), không dùng faq.
 Ví dụ:

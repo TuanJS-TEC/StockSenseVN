@@ -59,6 +59,8 @@ export function createKnowledge(store) {
     // Company named in the question, by ticker or alias. Used to accept a planner symbol the question names by name only.
     companyNamed: (symbol, question) => entries.some((e) => e.type === 'company' && e.symbol === symbol && mentioned(e, normalize(question))),
     company: (symbol) => entries.find((e) => e.type === 'company' && e.symbol === symbol) ?? null,
+    // Whether the question names this entry (title or an alias): a plan's term id is used only then.
+    mentions: (id, question) => entries.some((e) => e.id === id && mentioned(e, normalize(question))),
     // A term by id (from the plan), else the one whose alias the question holds (longest alias wins).
     term(id, question) {
       if (id) return entries.find((e) => e.type === 'term' && e.id === id) ?? null;
