@@ -19,6 +19,7 @@ import { FAQ } from './faq.js';
 import { createCoverageIndex, createKnowledge, legacyGlossary } from '../knowledge/index.js';
 import { calculateRiskReward } from '@stocksense/core/calc';
 import { definitionPart, gapPart, renderEvidence, RUNTIME } from '../knowledge/evidence.js';
+import { planContext } from '../market/session-band.js';
 import { defaultRange } from '../market/nlp-news.js';
 
 export const CHAT_ENGINE = 'rule-based-1';
@@ -27,6 +28,20 @@ const NEWS_LIMIT = 3;
 export const REFUSAL = 'Mình không thể đưa lệnh, khuyến nghị mua/bán, giá mục tiêu hay tư vấn đầu tư cá nhân. '
   + 'Bạn có thể hỏi về giá, dự báo T+2/T+5, tin tức của một mã, hoặc xem lại Trade Plan do chính bạn lập để tự đánh giá R:R. '
   + 'Mọi thông tin chỉ mang tính tham khảo, không phải tư vấn đầu tư.';
+// Asking the system to choose a plan's levels or to build the plan (FR-M12-03, BR-M16-04: levels are described, never
+// suggested). "Cắt lỗ của tôi bao nhiêu" reads the user's own plan instead (see PERSONAL.planTerms).
+const LEVEL_WORDS = '(cat lo|stop ?loss|chot loi|take ?profit|gia ky vong|gia vao|diem vao|vung vao|vung mua|gia mua vao)';
+const PLAN_ADVICE = [
+  new RegExp(`\\b${LEVEL_WORDS}\\b[^.?!]*\\b(o dau|bao nhieu|muc nao|gia nao|hop ly|bao xa|the nao la dep|la vua)\\b`),
+  new RegExp(`\\b(nen|hay) (dat|de|chon)\\b[^.?!]*\\b${LEVEL_WORDS}\\b`),
+  /\b(goi y|de xuat|lap giup|lap ho|lam giup|lam ho|tao giup|tao ho|len giup|len ho|xay dung giup|soan giup)\b[^.?!]*\b(trade plan|ke hoach)\b/,
+  /\b(trade plan|ke hoach)\b[^.?!]*\b(goi y|de xuat)\b/,
+];
+export const PLAN_REFUSAL = 'Mình không chọn giá vào, giá cắt lỗ, giá kỳ vọng hay lập Trade Plan thay bạn: đó là tư vấn đầu tư cá nhân. '
+  + 'Bạn tự đặt các mức ở trang Trade Plan. Mình có thể giải thích các bước tự lập (hỏi "cách lập Trade Plan"), tính R:R của kế hoạch bạn đã lập '
+  + '(hỏi "R:R của tôi") và mô tả vị trí các mức so với dải dự báo (hỏi "kiểm tra kế hoạch của tôi"). Mọi thông tin chỉ mang tính tham khảo, không phải tư vấn đầu tư.';
+// "Cách lập Trade Plan": the steps (knowledge entry trade-plan-steps), not the definition and not the user's plans.
+const HOW_TO_PLAN = /\b(cach|cac buoc|huong dan|quy trinh|lam sao|lam the nao)\b[^.?!]*\b(lap|tao|xay dung|len|lam)\b[^.?!]*\b(trade plan|ke hoach)\b|\b(lap|tao|xay dung|len) (mot |1 )?(trade plan|ke hoach( giao dich)?)\b[^.?!]*\b(the nao|ra sao|nhu the nao|ra lam sao)\b/;
 const OTHER_USER = 'Mình chỉ truy cập được dữ liệu của chính tài khoản đang đăng nhập, không xem được danh mục, kế hoạch hay nhật ký của người khác.';
 const HELP = 'Mình trả lời dựa trên dữ liệu của StockSense VN, ví dụ:\n'
   + '• Giá và biến động: "Giá FPT hôm nay?", "HPG tuần này biến động thế nào?"\n'
@@ -128,6 +143,8 @@ const PERSONAL = {
   // "R:R của tôi", "cắt lỗ của mình", "giá vốn FPT của tôi": the user's own numbers, explained. Only "của tôi/của mình":
   // "Tôi không hiểu ý nghĩa của R:R" asks what R:R means and gets the glossary text.
   planTerms: (norm) => MY.test(norm) && MY_PLAN_TERM.test(norm),
+  // "Kiểm tra kế hoạch của tôi": where the user's own levels sit against the T+2/T+5 bands.
+  planCheck: (norm) => /\b(trade plan|ke hoach)\b/.test(norm) && MINE.test(norm) && /\b(kiem tra|danh gia|ra soat|xem lai|so voi|nam o dau|vi tri)\b/.test(norm),
   averageCost: (norm) => MY.test(norm) && /\bgia von\b/.test(norm),
 };
 const isPersonal = (norm) => Object.values(PERSONAL).some((test) => test(norm));
@@ -331,6 +348,9 @@ export function createChatAssistant(deps) {
     const norm = normalize(text);
     const result = (intent, content, citations = [], extra = {}) => ({ intent, content, citations, status: 'complete', filterResult: 'pass', personal: PERSONAL_INTENTS.has(intent), engine: CHAT_ENGINE, ...extra });
 
+    if (!MY.test(norm) && PLAN_ADVICE.some((pattern) => pattern.test(norm))) {
+      return withItems(result('advice_request', PLAN_REFUSAL, [], { status: 'blocked', filterResult: 'input_blocked', items: [{ intent: 'advice_request', status: 'refused', reasonCode: 'plan_levels' }] }));
+    }
     if (ORDER_PATTERNS.some((pattern) => pattern.test(norm))) {
       // Spec 2026-11-30 §3: a question mixing advice with a lookup stays blocked whole, and says the lookup was not done.
       const mixed = TICKER_LIKE.test(text) && (FORECAST.test(norm) || SYMBOL_DATA.test(norm.replace(ADVICE_PRICE, ' ').replace(NOT_SYMBOL_DATA, ' ')));
@@ -344,7 +364,7 @@ export function createChatAssistant(deps) {
     const { board, set } = await symbols();
     let plannerFallback = null;
     // Hit-rate questions stay with the rules: the plan schema has no intent for the forecast history.
-    if (deps.planner?.mode === 'primary' && !isPersonal(norm) && !HISTORY.test(norm) && !COMPANY.test(norm)) {
+    if (deps.planner?.mode === 'primary' && !isPersonal(norm) && !HISTORY.test(norm) && !COMPANY.test(norm) && !HOW_TO_PLAN.test(norm)) {
       const planned = await deps.planner.client.plan({ question: text, contextSymbol, priority: 'primary' });
       const checked = planned.ok ? validateQueryPlan(planned.raw, { question: text, contextSymbol, known: set }) : planned;
       // G1: a data part the rules find next to a named symbol (a forecast for "FPT T+2", a price, news, an indicator)
@@ -385,11 +405,15 @@ export function createChatAssistant(deps) {
     };
 
     let outcome;
-    if (has(/\b(ban (la ai|lam duoc gi|co the lam gi|giup duoc gi)|huong dan|tro giup|help)\b/)
+    // Until trade-plan-steps is approved, "cách lập Trade Plan" falls through to the rules below (the Trade Plan glossary).
+    const howTo = HOW_TO_PLAN.test(norm) ? howToPlan(result) : null;
+    if (howTo) outcome = howTo;
+    else if (has(/\b(ban (la ai|lam duoc gi|co the lam gi|giup duoc gi)|huong dan|tro giup|help)\b/)
       || (!found.length && !named.unknown.length && !asksDefinition && has(CAPABILITY))) outcome = result('help', HELP);
     // Profile questions also cover symbols the board does not track (MCH, TCX…): the profile store is not the board.
     else if (COMPANY.test(norm) && (found.length || named.unknown.length)) outcome = await companyReply([...found, ...named.unknown].slice(0, MAX_SYMBOLS), result, requestId);
     else if (named.unknown.length && !found.length) outcome = unknownSymbol(named.unknown[0]);
+    else if (PERSONAL.planCheck(norm)) outcome = await checkMyPlans(user, found, result);
     else if (PERSONAL.planTerms(norm)) outcome = await myPlanTerms(user, found, norm, result);
     else if (PERSONAL.averageCost(norm)) outcome = await myAverageCost(user, found, result);
     else if (PERSONAL.portfolio(norm)) outcome = await portfolio(user, result);
@@ -880,6 +904,40 @@ export function createChatAssistant(deps) {
       : 'R:R trong Trade Plan của bạn = lợi nhuận kỳ vọng / rủi ro, với rủi ro là khoảng cách từ giá vào tới giá cắt lỗ.';
     return result('plans', `${lead}\n${lines.map((line) => `• ${line}`).join('\n')}${more}\n`
       + 'R:R chỉ so hai khoảng cách bạn tự đặt; nó không cho biết khả năng giá chạm mức kỳ vọng hay mức cắt lỗ. Trade Plan do bạn tự lập và tự chịu trách nhiệm.', link);
+  }
+
+  function howToPlan(result) {
+    let served = null;
+    try { served = knowledge().entry('trade-plan-steps'); } catch { return null; }
+    if (!served) return null;
+    const rendered = renderEvidence([definitionPart(served)]);
+    return result('knowledge', rendered.content, rendered.citations, { items: rendered.items });
+  }
+
+  // Where the user's own levels sit against the T+2/T+5 bands: the statements of the Trade Plan page (planStatements),
+  // which describe and never suggest a level (BR-M16-04). Latest close as reference (the chat has no live quote).
+  async function checkMyPlans(user, symbols, result) {
+    if (!hasCapability(user.role, 'plans.manage.self') || !deps.plans) return result('plans', `${NO_DATA} Vai trò của bạn không có Trade Plan.`);
+    const link = [{ type: 'plans', label: 'Trade Plan của bạn', path: '/plans' }];
+    const { items } = await deps.plans.list(user.id);
+    const open = items.filter((p) => ['draft', 'planned', 'active'].includes(p.status) && (!symbols.length || symbols.includes(p.symbol)));
+    if (!open.length) return result('plans', `Bạn chưa có Trade Plan nào chưa đóng${symbols.length ? ` cho ${symbols.join(', ')}` : ''} để kiểm tra. Bạn có thể tự lập kế hoạch ở trang Trade Plan.`, link);
+    const calendarRead = await withBudget(deps.market.calendar(), adapterTimeoutMs);
+    const blocks = [];
+    for (const plan of open.slice(0, 3)) {
+      const head = `${plan.symbol} (${PLAN_STATUS[plan.status] ?? plan.status}): cắt lỗ ${vnd.format(plan.stop_price)}, giá kỳ vọng ${vnd.format(plan.target_price)}.`;
+      const read = calendarRead.ok ? await withBudget(deps.market.symbol(plan.symbol), adapterTimeoutMs) : calendarRead;
+      if (!read.ok || !read.value) { blocks.push(`${head}\nChưa đọc được dải dự báo và lịch giao dịch của ${plan.symbol} lúc này.`); continue; }
+      let statements = [];
+      try {
+        statements = planContext({ item: read.value, calendar: calendarRead.value, now: now(), plan: { side: plan.side ?? 'long', entry_price: Number(plan.entry_price),
+          entry_price_max: plan.entry_price_max == null ? null : Number(plan.entry_price_max), stop_price: Number(plan.stop_price), target_price: Number(plan.target_price), expires_on: plan.expires_on ?? null } }).statements;
+      } catch { /* incomplete symbol data: say so below */ }
+      blocks.push(`${head}\n${statements.length ? statements.map((s) => `• ${s.text}`).join('\n') : `Chưa có dải dự báo hay dữ liệu lịch để mô tả các mức của ${plan.symbol}.`}`);
+    }
+    const more = open.length > blocks.length ? `\n…và ${open.length - blocks.length} kế hoạch khác ở trang Trade Plan.` : '';
+    return result('plans', `Vị trí các mức trong kế hoạch của bạn so với dải dự báo T+2/T+5 (tính theo giá đóng cửa gần nhất):\n\n${blocks.join('\n\n')}${more}\n\n`
+      + 'Đây chỉ là mô tả vị trí các mức bạn tự đặt, không phải gợi ý đổi mức hay khuyến nghị giao dịch. Trade Plan do bạn tự lập và tự chịu trách nhiệm.', link);
   }
 
   // The user's own average cost per holding, with what it means against the latest close.

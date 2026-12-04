@@ -1,8 +1,9 @@
 // FR-M12-08: anti-fabrication suite for the rule-based chat. Factual questions must quote the stored data;
 // trap questions (orders, unknown symbols, missing data, other users' data) must be refused or answered with NO_DATA.
 import { describe, it, expect } from 'vitest';
-import { createChatAssistant, filterOutput, NO_DATA, REFUSAL } from './assistant.js';
+import { createChatAssistant, filterOutput, NO_DATA, REFUSAL, PLAN_REFUSAL } from './assistant.js';
 import { PROMPT_VERSION } from './planner/plan.js';
+import { applyForecastState } from '../market/session-band.js';
 
 const bars = (base, count = 60) => Array.from({ length: count }, (_, i) => {
   const close = base + (i % 7) * 100 - 300;
@@ -803,5 +804,48 @@ describe('a definition question with "tôi" is not a question about the user\'s 
     expect((await ask('Trade Plan của tôi')).intent).toBe('plans');
     expect((await ask('Tôi muốn xem kế hoạch')).intent).toBe('plans');
     expect((await ask('Watchlist của mình')).intent).toBe('watchlist');
+  });
+});
+
+describe('Trade Plan help without choosing levels (FR-M12-03, BR-M16-04)', () => {
+  it('refuses to choose levels or build the plan, and says what it can do instead', async () => {
+    for (const question of ['Nên đặt cắt lỗ FPT ở đâu', 'Giá vào FPT bao nhiêu thì hợp lý', 'Gợi ý giúp tôi lập trade plan cho FPT', 'Lập giúp tôi kế hoạch FPT', 'Chốt lời HPG ở mức nào', 'Tôi nên chọn giá kỳ vọng FPT thế nào']) {
+      const reply = await ask(question);
+      expect(reply, question).toMatchObject({ intent: 'advice_request', status: 'blocked', content: PLAN_REFUSAL });
+    }
+  });
+  it('does not refuse definitions, the how-to, or the user\'s own levels', async () => {
+    expect((await ask('Cắt lỗ là gì')).intent).toBe('glossary');
+    expect((await ask('Cắt lỗ của tôi bao nhiêu')).intent).toBe('plans');
+    expect((await ask('Cách lập Trade Plan như thế nào')).intent).not.toBe('advice_request');
+    expect((await ask('Giá FPT hôm nay')).intent).toBe('price');
+  });
+  it('"cách lập Trade Plan" gets the steps once trade-plan-steps is served (draft preview here), never help or the user\'s plans', async () => {
+    const preview = createChatAssistant({ ...deps, faqDrafts: true });
+    for (const question of ['Cách lập Trade Plan như thế nào', 'Hướng dẫn tôi lập kế hoạch giao dịch', 'Lập trade plan ra sao']) {
+      const reply = await preview.answer({ user: trader, question });
+      expect(reply.intent, question).toBe('knowledge');
+      expect(reply.content).toContain('Các bước tự lập một Trade Plan');
+      expect(reply.citations.map((c) => c.ref)).toContain('faq:trade-plan-steps@1');
+    }
+    // Not approved yet: the published route still answers with the Trade Plan glossary.
+    expect((await ask('Cách lập Trade Plan như thế nào')).intent).toBe('glossary');
+  });
+  it('"kiểm tra kế hoạch của tôi" describes where the user\'s levels sit against the bands, with the Trade Plan page statements', async () => {
+    const forecast = (h) => ({ riskLevel: 'normal', range: { lowPct: h === 't2' ? -0.0281 : -0.0437, highPct: h === 't2' ? 0.0303 : 0.0472, coverage: 0.8 },
+      dataDate: '2026-11-18', baseClose: 45_700, stale: false, batchId: 7, modelVersion: 'rangecast-v2' });
+    const item = applyForecastState({ symbol: 'FPT', exchange: 'HOSE', analysisEnabled: true, closePrice: 45_700, forecasts: { t2: forecast('t2'), t5: forecast('t5') } }, { hasRangeBatch: true, cutoff: '2026-11-18' });
+    const calendar = { days: ['2026-09-01', '2026-09-02', '2027-01-01'], names: {}, inferred: [], ranges: [{ from: '2026-01-01', to: '2026-12-31' }], confirmedThrough: '2026-12-31', version: 'test', exceptions: {} };
+    const plans = { list: async () => ({ items: [{ symbol: 'FPT', side: 'long', status: 'planned', entry_price: 45_500, entry_price_max: 45_700, stop_price: 44_800, target_price: 48_750, expires_on: null }] }) };
+    const calls = [];
+    const bot = createChatAssistant({ ...deps, plans, market: { ...deps.market, symbol: async () => item, calendar: async () => calendar }, now: () => Date.parse('2026-11-19T13:45:00+07:00'),
+      planner: { mode: 'primary', model: 'm', client: { plan: async (i) => { calls.push(i); return { ok: false, reason: 'error' }; } } } });
+    const reply = await bot.answer({ user: trader, question: 'Kiểm tra kế hoạch của tôi' });
+    expect(reply).toMatchObject({ intent: 'plans', personal: true });
+    expect(reply.content).toContain('FPT (chờ vào): cắt lỗ 44.800, giá kỳ vọng 48.750.');
+    expect(reply.content).toContain('Cắt lỗ 44.800 nằm trong dải 80% T+2');
+    expect(reply.content).toContain('không phải gợi ý đổi mức hay khuyến nghị giao dịch');
+    expect((await bot.answer({ user: trader, question: 'Kế hoạch FPT của tôi so với dải dự báo thế nào' })).content).toContain('nằm trong dải 80% T+2');
+    expect(calls).toHaveLength(0);
   });
 });

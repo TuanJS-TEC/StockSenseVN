@@ -1,6 +1,6 @@
 # Review packet cho chủ dự án — kho tri thức chat
 
-Sinh bằng `node apps/api/src/knowledge/cli.mjs packet` từ 92 tệp phiên bản (69 id). Mục trùng chủ đề được gộp thành một nhóm; tổng số tệp không phải số nội dung độc lập.
+Sinh bằng `node apps/api/src/knowledge/cli.mjs packet` từ 93 tệp phiên bản (70 id). Mục trùng chủ đề được gộp thành một nhóm; tổng số tệp không phải số nội dung độc lập.
 Trạng thái: **approval_unverified** = có claim duyệt, không tìm thấy bằng chứng gốc; **legacy_live** = đang phục vụ ở tuyến cũ, không có bản ghi duyệt; **draft** = nháp. Agent không điền ô quyết định.
 
 ## 1. Dải giá 80% và độ phủ
@@ -2357,7 +2357,39 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 60. Giá trị giao dịch (GTGD)
+## 60. Các bước tự lập Trade Plan
+
+### trade-plan-steps@1 — Các bước tự lập Trade Plan
+
+- Trạng thái: draft; hiển thị: public; hash: `sha256:040721dd33e8109dee631d5e058f4bc7bd9214253867ab08e9a886d2f4fb2dbe`
+- Nguồn: apps/api/src/plans/repository.js @b9bf6cc; packages/core/src/calc/riskReward.js#calculateRiskReward @b9bf6cc; packages/core/src/market/settlement.js#planStatements @b9bf6cc; apps/worker/src/jobs/price-alerts.js @b9bf6cc
+
+```text
+Các bước tự lập một Trade Plan trên StockSense (hệ thống không chọn mức giá thay bạn):
+1. Chọn mã và ghi lý do bạn muốn giao dịch mã đó.
+2. Đặt vùng giá vào: mức hoặc khoảng giá bạn sẵn sàng mua.
+3. Đặt giá cắt lỗ: mức mà nếu giá chạm tới, bạn chấp nhận lỗ để thoát. Khoảng cách từ giá vào tới giá cắt lỗ là rủi ro của mỗi cổ phiếu.
+4. Chọn vốn và % vốn bạn chấp nhận mất nếu chạm cắt lỗ. Hệ thống tính khối lượng tối đa = (vốn × %) / rủi ro mỗi cổ phiếu, làm tròn xuống lô 100.
+5. Đặt giá kỳ vọng. Hệ thống tính R:R = lợi nhuận kỳ vọng / rủi ro.
+6. Đặt ngày hết hạn: kế hoạch nháp hoặc chờ vào quá ngày này sẽ tự hủy.
+7. Xem các mức cạnh dải dự báo: trang Trade Plan cho biết mỗi mức nằm trong hay ngoài dải 80% T+2/T+5, ngày cổ phiếu về tài khoản và mức trần/sàn lũy kế trong thời gian đó.
+
+Sau khi lập, hỏi "R:R của tôi" hoặc "kiểm tra kế hoạch của tôi" để xem lại các con số. Các mức giá do bạn tự chọn và tự chịu trách nhiệm; đây không phải khuyến nghị giao dịch.
+```
+
+Câu hỏi chưa rõ:
+- (approval) Bài mới (05/12/2026): các bước tự lập Trade Plan, không có con số. Chờ duyệt nguyên văn.
+
+Đề xuất của agent: Duyệt sau khi trả lời các câu hỏi chưa rõ.
+
+| Quyết định của chủ dự án | |
+|---|---|
+| Duyệt / Sửa / Từ chối / Thu hồi | |
+| Công bố (có/không, ngày) | |
+| Người quyết định và nơi ghi nhận | |
+| Ghi chú | |
+
+## 61. Giá trị giao dịch (GTGD)
 
 ### trading-value@1 — Giá trị giao dịch (GTGD)
 
@@ -2420,7 +2452,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 61. Khối lượng giao dịch
+## 62. Khối lượng giao dịch
 
 ### volume@1 — Khối lượng giao dịch
 
@@ -2480,7 +2512,7 @@ Câu hỏi chưa rõ:
 | Người quyết định và nơi ghi nhận | |
 | Ghi chú | |
 
-## 62. Watchlist
+## 63. Watchlist
 
 ### watchlist@1 — Watchlist
 
