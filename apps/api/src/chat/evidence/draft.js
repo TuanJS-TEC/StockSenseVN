@@ -15,9 +15,17 @@ export function composeDraft(bundle) {
   const blocks = [];
   const text = (value) => blocks.push({ type: 'text', text: value, id: null });
   const ref = (id, missing = 'chưa có') => (facts.has(id) ? blocks.push({ type: 'fact', text: null, id }) : text(missing));
-  for (const part of bundle.parts.filter((p) => p.status === 'served')) {
+  for (const part of bundle.parts.filter((p) => p.status === 'served' && !p.factless)) {
     if (blocks.length) blocks.push({ type: 'break', text: null, id: null });
     const f = (field) => `${part.key}.${field}`;
+    if (part.intent === 'market') {
+      part.indices.forEach((code, i) => {
+        const g = (field) => `${part.key}.${code}.${field}`;
+        if (i) text('; ');
+        ref(g('label')); text(' phiên '); ref(g('session')); text(': '); ref(g('value')); text(' ('); ref(g('change_points'), '—'); text(', '); ref(g('change_pct'), '—'); text(')');
+      });
+      text('.');
+    }
     if (part.intent === 'price') {
       text(`${part.symbol} (`); ref(f('exchange')); text(') phiên '); ref(f('session'));
       text(': đóng cửa '); ref(f('close')); text(', thay đổi '); ref(f('change')); text(' ('); ref(f('change_pct'));
@@ -87,7 +95,7 @@ function strayDigits(text, dates) {
 export function validateDraft(draft, bundle) {
   const reasons = new Set();
   const blocks = draft?.blocks;
-  const served = bundle.parts.some((p) => p.status === 'served');
+  const served = bundle.parts.some((p) => p.status === 'served' && !p.factless);
   if (!Array.isArray(blocks) || blocks.length > MAX_BLOCKS || (!blocks.length && served)) return { ok: false, reasons: ['structure'] };
   const facts = usable(bundle);
   const all = new Map(bundle.facts.map((f) => [f.id, f]));
@@ -126,9 +134,9 @@ export function validateDraft(draft, bundle) {
     for (const [name, pattern] of MEANING_RULES) if (pattern.test(norm)) reasons.add(`meaning:${name}`);
   }
   if (length > MAX_TEXT) reasons.add('too_long');
-  if (bundle.parts.some((p) => p.status === 'served' && !covered.has(p.key))) reasons.add('part_not_covered');
+  if (bundle.parts.some((p) => p.status === 'served' && !p.factless && !covered.has(p.key))) reasons.add('part_not_covered');
   // Each served symbol is named in the text, so an answer to "mã thứ hai lúc nãy" says which symbol it is about.
   const upper = written.normalize('NFC').toUpperCase();
-  if (bundle.parts.some((p) => p.status === 'served' && !new RegExp(`(?<![\\p{L}\\p{N}])${p.symbol}(?![\\p{L}\\p{N}])`, 'u').test(upper))) reasons.add('symbol_not_named');
+  if (bundle.parts.some((p) => p.status === 'served' && !p.factless && p.symbol && !new RegExp(`(?<![\\p{L}\\p{N}])${p.symbol}(?![\\p{L}\\p{N}])`, 'u').test(upper))) reasons.add('symbol_not_named');
   return { ok: !reasons.size, reasons: [...reasons] };
 }

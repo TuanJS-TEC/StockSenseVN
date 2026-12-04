@@ -26,6 +26,8 @@ import { createChatQuota } from './chat/quota.js';
 import { handleChatMessage } from './chat/send.js';
 import { createPlannerClient } from './chat/planner/client.js';
 import { parseBeta } from './chat/evidence/beta.js';
+import { loadKnowledge } from './chat/knowledge/retriever.js';
+import { validateChatMessage } from './chat/repository.js';
 import { createNotificationPreferencesRepository, createNotificationChannelsRepository, validateNotificationPreferences, hashVerificationCode } from './notifications/repository.js';
 import { emailProviderConfigured, telegramProviderConfigured, sendVerificationEmail, sendPasswordResetEmail, sendRegistrationVerificationEmail, sendAccountAlreadyExistsEmail, sendTestEmail, sendTelegramMessage } from './notifications/providers.js';
 import { ApiError } from './errors.js';
@@ -135,12 +137,18 @@ if (evidenceMode !== 'off' && plannerMode !== 'primary') throw new Error('CHAT_E
 if (writerMode === 'primary' && evidenceMode === 'off') throw new Error('CHAT_WRITER=primary needs CHAT_EVIDENCE=beta|on.');
 const evidenceBeta = evidenceMode === 'beta' ? parseBeta({ users: process.env.CHAT_EVIDENCE_BETA_USERS, until: process.env.CHAT_EVIDENCE_BETA_UNTIL }) : null;
 const evidenceFor = (user) => evidenceMode === 'on' || Boolean(evidenceBeta?.allows(user));
+// CHAT_KB_DRAFTS=on shows knowledge entries nobody approved yet, labelled as drafts: staging databases only.
+const knowledgeDrafts = process.env.CHAT_KB_DRAFTS === 'on';
+if (knowledgeDrafts && !(process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname.endsWith('_staging'))) {
+  throw new Error('CHAT_KB_DRAFTS=on is for _staging databases only.');
+}
 if (writerMode === 'primary' && process.env.CHAT_WRITER_LIVE !== '1'
   && !(process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname.endsWith('_staging'))) {
   throw new Error('CHAT_WRITER=primary outside a _staging database needs CHAT_WRITER_LIVE=1: market query results go to LM Studio.');
 }
 const chatAssistant = createChatAssistant({ market: chatMarket, portfolios, plans, journal, watchlist: personalMarketTools, faqDrafts: process.env.CHAT_FAQ_DRAFTS === 'on',
-  evidence: evidenceMode === 'off' ? null : { writer: writerMode, allows: evidenceFor },
+  evidence: evidenceMode === 'off' ? null : { writer: writerMode, allows: evidenceFor, betaOnly: evidenceMode === 'beta' },
+  knowledge: loadKnowledge(), knowledgeDrafts: knowledgeDrafts,
   adapterTimeoutMs: Number(process.env.CHAT_ADAPTER_TIMEOUT_MS) || 2000, planner, plannerLog: (entry) => app.log.info({ chatPlanner: entry }, 'chat planner') });
 const notificationPreferences = databaseEnabled ? createNotificationPreferencesRepository(pool) : null;
 const notificationChannels = databaseEnabled ? createNotificationChannelsRepository(pool) : null;
@@ -617,7 +625,28 @@ app.delete('/api/v1/notify/channels/:channel', { preHandler: [requireCapability(
 });
 // `llm`: whether Bonsai plans the answers (primary), so the chat page does not claim "no language model" when it does.
 app.get('/api/v1/chat/sessions', { preHandler: [requireCapability('chat.use.self'), requireChatStore] }, async (request) =>
-  envelope({ ...await chat.listSessions(request.user.id), llm: plannerMode === 'primary', evidenceBeta: evidenceMode === 'beta' && evidenceFor(request.user) }));
+  envelope({ ...await chat.listSessions(request.user.id), llm: plannerMode === 'primary' }));
+// Knowledge beta (owner brief 2026-12-04): stateless. The answer is returned, never stored: no chat table is read or
+// written, so no session, history or replay. Invitation = user id of the authenticated session in the allowlist.
+const betaDay = new Map(); // user id → { day, count }; shortcut: in memory, resets on restart, enough for one 24 h beta
+const betaInvited = (user) => evidenceMode === 'beta' && evidenceFor(user);
+app.get('/api/v1/chat/beta', { preHandler: requireCapability('chat.use.self') }, async (request) =>
+  envelope({ beta: betaInvited(request.user), until: betaInvited(request.user) ? evidenceBeta.until : null }));
+app.post('/api/v1/chat/beta/messages', {
+  preHandler: requireCapability('chat.use.self'),
+  config: { rateLimit: { max: 10, timeWindow: '1 minute', keyGenerator: (request) => `chat-beta:${request.user?.id ?? request.ip}` } },
+}, async (request, reply) => {
+  if (!betaInvited(request.user)) return fail(reply, request, 403, 'CHAT_BETA_NOT_INVITED', 'Tài khoản này không thuộc nhóm thử nghiệm.');
+  const { content, contextSymbol } = validateChatMessage(request.body);
+  const day = vnDate(Date.now());
+  const used = betaDay.get(request.user.id);
+  const count = used?.day === day ? used.count : 0;
+  if (count >= 30) return fail(reply, request, 429, 'CHAT_QUOTA_EXCEEDED', 'Bạn đã dùng hết 30 câu hỏi hôm nay (giờ Việt Nam). Hạn mức đặt lại lúc 00:00.');
+  betaDay.set(request.user.id, { day, count: count + 1 });
+  const answer = await chatAssistant.answer({ user: request.user, question: content, contextSymbol, requestId: request.id, beta: true });
+  return envelope({ message: { role: 'assistant', content: answer.content, status: answer.status, citations: answer.citations,
+    items: answer.items, overallStatus: answer.overallStatus, requestId: request.id, created_at: new Date().toISOString() } });
+});
 app.post('/api/v1/chat/sessions', { preHandler: [requireCapability('chat.use.self'), requireChatStore] }, async (request, reply) => {
   reply.code(201);
   return envelope({ session: await chat.createSession(request.user.id, validateChatSession(request.body)) });

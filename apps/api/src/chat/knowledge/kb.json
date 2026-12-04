@@ -1,0 +1,425 @@
+{
+ "version": "kb-2026-12-04.1",
+ "note": "Kho kiến thức công khai cho beta. Chỉ mục status=approved được phục vụ. Nội dung là bản nháp để người duyệt đối chiếu với nguồn ghi kèm; model không viết hay sửa nội dung này lúc chạy.",
+ "entries": [
+  {
+   "id": "company-fpt",
+   "type": "company",
+   "title": "FPT",
+   "aliases": [
+    "FPT",
+    "Tập đoàn FPT",
+    "Công ty cổ phần FPT",
+    "Công ty Cổ phần FPT",
+    "FPT Corporation"
+   ],
+   "symbol": "FPT",
+   "exchange": "HOSE",
+   "legalName": "Công ty cổ phần FPT",
+   "sector": "Công nghệ, viễn thông, giáo dục",
+   "content": {
+    "summary": "FPT tự mô tả là tập đoàn công nghệ hàng đầu Việt Nam, hoạt động trong tư vấn, cung cấp và triển khai dịch vụ, giải pháp công nghệ – viễn thông; hệ sinh thái gồm công nghệ, giáo dục và các công ty thành viên. Thành lập năm 1988, niêm yết trên HOSE năm 2006.",
+    "howToRead": null,
+    "caveats": "Mô tả hoạt động theo trang giới thiệu của doanh nghiệp, không phải số liệu tài chính."
+   },
+   "sources": [
+    {
+     "label": "FPT – Về FPT",
+     "url": "https://fpt.com/vi/ve-fpt",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Tập đoàn công nghệ hàng đầu Việt Nam"
+    },
+    {
+     "label": "FPT – Lịch sử",
+     "url": "https://fpt.com/vi/ve-fpt/lich-su",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "năm 1988, FPT được thành lập; FPT niêm yết trên HoSE"
+    },
+    {
+     "label": "FPT – Thông tin cổ phiếu",
+     "url": "https://fpt.com/vi/nha-dau-tu/thong-tin-co-phieu",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Công ty cổ phần FPT · Mã CK: FPT"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "company-hpg",
+   "type": "company",
+   "title": "Hòa Phát",
+   "aliases": [
+    "HPG",
+    "Hòa Phát",
+    "Hoà Phát",
+    "Tập đoàn Hòa Phát",
+    "Tập đoàn Hoà Phát",
+    "Hoa Phat Group"
+   ],
+   "symbol": "HPG",
+   "exchange": null,
+   "legalName": null,
+   "sector": "Thép (cốt lõi), sản phẩm thép, nông nghiệp, bất động sản, điện máy gia dụng",
+   "content": {
+    "summary": "Hòa Phát hoạt động trong 5 lĩnh vực: gang thép (thép xây dựng, thép cuộn cán nóng), sản phẩm thép (ống thép, tôn mạ, thép rút dây, thép dự ứng lực), nông nghiệp, bất động sản và điện máy gia dụng; sản xuất thép là lĩnh vực cốt lõi. Cổ phiếu niêm yết ngày 15/11/2007 với mã HPG.",
+    "howToRead": null,
+    "caveats": "Trang giới thiệu không ghi tên pháp lý đầy đủ và tên sàn; người duyệt cần bổ sung từ hồ sơ niêm yết hoặc báo cáo thường niên trước khi duyệt."
+   },
+   "sources": [
+    {
+     "label": "Hòa Phát – Giới thiệu",
+     "url": "https://www.hoaphat.com.vn/gioi-thieu",
+     "accessedAt": "2026-12-04",
+     "kind": "official",
+     "quote": "Hiện nay, Tập đoàn hoạt động trong 05 lĩnh vực … Sản xuất thép là lĩnh vực cốt lõi … Ngày 15/11/2007, Hòa Phát chính thức niêm yết cổ phiếu"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "term-eps",
+   "type": "term",
+   "title": "EPS (lãi cơ bản trên cổ phiếu)",
+   "aliases": [
+    "EPS",
+    "lãi trên cổ phiếu",
+    "lãi cơ bản trên cổ phiếu",
+    "thu nhập trên mỗi cổ phiếu"
+   ],
+   "symbol": null,
+   "content": {
+    "summary": "Lợi nhuận phân bổ cho cổ đông sở hữu cổ phiếu phổ thông chia cho số cổ phiếu phổ thông bình quân lưu hành trong kỳ.",
+    "howToRead": "EPS luôn gắn với một kỳ (quý, năm, hoặc 4 quý gần nhất); so EPS phải cùng kỳ và cùng cách tính.",
+    "caveats": "EPS cơ bản khác EPS pha loãng; số trong các nguồn khác nhau có thể khác do kỳ và điều chỉnh."
+   },
+   "sources": [
+    {
+     "label": "Chuẩn mực kế toán Việt Nam số 30 – Lãi trên cổ phiếu (cần người duyệt gắn văn bản)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "pending"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "term-pe",
+   "type": "term",
+   "title": "P/E",
+   "aliases": [
+    "P/E",
+    "PE",
+    "P trên E",
+    "hệ số giá trên lợi nhuận",
+    "chỉ số giá trên thu nhập"
+   ],
+   "symbol": null,
+   "content": {
+    "summary": "Giá cổ phiếu chia cho EPS. Cho biết thị trường đang trả bao nhiêu đồng cho một đồng lợi nhuận trên mỗi cổ phiếu.",
+    "howToRead": "P/E chỉ có nghĩa khi nêu rõ mốc giá và kỳ EPS; so P/E giữa các doanh nghiệp cùng ngành và cùng kỳ.",
+    "caveats": "EPS âm thì P/E không có ý nghĩa thông thường. P/E không phải tín hiệu mua hay bán."
+   },
+   "sources": [
+    {
+     "label": "Nguồn chính thức cần người duyệt chọn (ví dụ chuẩn mực kế toán Việt Nam, tài liệu của UBCKNN/HOSE)",
+     "url": null,
+     "accessedAt": null,
+     "kind": "pending"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "term-pb",
+   "type": "term",
+   "title": "P/B",
+   "aliases": [
+    "P/B",
+    "PB",
+    "P trên B",
+    "hệ số giá trên giá trị sổ sách"
+   ],
+   "symbol": null,
+   "content": {
+    "summary": "Giá cổ phiếu chia cho giá trị sổ sách trên mỗi cổ phiếu (vốn chủ sở hữu chia số cổ phiếu lưu hành).",
+    "howToRead": "Cần nêu mốc giá và kỳ báo cáo của vốn chủ sở hữu.",
+    "caveats": "Giá trị sổ sách phụ thuộc chuẩn mực kế toán; P/B không phải tín hiệu mua hay bán."
+   },
+   "sources": [
+    {
+     "label": "Nguồn chính thức cần người duyệt chọn (ví dụ chuẩn mực kế toán Việt Nam, tài liệu của UBCKNN/HOSE)",
+     "url": null,
+     "accessedAt": null,
+     "kind": "pending"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "term-roe",
+   "type": "term",
+   "title": "ROE",
+   "aliases": [
+    "ROE",
+    "tỷ suất lợi nhuận trên vốn chủ sở hữu",
+    "lợi nhuận trên vốn chủ sở hữu"
+   ],
+   "symbol": null,
+   "content": {
+    "summary": "Lợi nhuận sau thuế chia cho vốn chủ sở hữu (thường là bình quân trong kỳ).",
+    "howToRead": "Nêu kỳ và cách lấy vốn chủ (cuối kỳ hay bình quân) khi so sánh.",
+    "caveats": "ROE cao có thể do đòn bẩy nợ lớn."
+   },
+   "sources": [
+    {
+     "label": "Nguồn chính thức cần người duyệt chọn (ví dụ chuẩn mực kế toán Việt Nam, tài liệu của UBCKNN/HOSE)",
+     "url": null,
+     "accessedAt": null,
+     "kind": "pending"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "term-roa",
+   "type": "term",
+   "title": "ROA",
+   "aliases": [
+    "ROA",
+    "tỷ suất lợi nhuận trên tổng tài sản",
+    "lợi nhuận trên tổng tài sản"
+   ],
+   "symbol": null,
+   "content": {
+    "summary": "Lợi nhuận sau thuế chia cho tổng tài sản (thường là bình quân trong kỳ).",
+    "howToRead": "So ROA giữa các doanh nghiệp cùng ngành vì cấu trúc tài sản khác nhau giữa các ngành.",
+    "caveats": "Nêu rõ kỳ và cách tính khi so sánh."
+   },
+   "sources": [
+    {
+     "label": "Nguồn chính thức cần người duyệt chọn (ví dụ chuẩn mực kế toán Việt Nam, tài liệu của UBCKNN/HOSE)",
+     "url": null,
+     "accessedAt": null,
+     "kind": "pending"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "term-margin",
+   "type": "term",
+   "title": "Biên lợi nhuận",
+   "aliases": [
+    "biên lợi nhuận",
+    "biên lãi",
+    "biên lợi nhuận gộp",
+    "biên lợi nhuận ròng",
+    "profit margin"
+   ],
+   "symbol": null,
+   "content": {
+    "summary": "Tỷ lệ lợi nhuận trên doanh thu. Biên gộp dùng lợi nhuận gộp, biên ròng dùng lợi nhuận sau thuế.",
+    "howToRead": "Luôn nói rõ là biên gộp, biên hoạt động hay biên ròng, và kỳ báo cáo.",
+    "caveats": "Biên lợi nhuận khác nhau nhiều giữa các ngành."
+   },
+   "sources": [
+    {
+     "label": "Nguồn chính thức cần người duyệt chọn (ví dụ chuẩn mực kế toán Việt Nam, tài liệu của UBCKNN/HOSE)",
+     "url": null,
+     "accessedAt": null,
+     "kind": "pending"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "term-revenue",
+   "type": "term",
+   "title": "Doanh thu",
+   "aliases": [
+    "doanh thu",
+    "doanh thu thuần",
+    "revenue"
+   ],
+   "symbol": null,
+   "content": {
+    "summary": "Tổng giá trị lợi ích kinh tế doanh nghiệp thu được trong kỳ từ hoạt động kinh doanh; doanh thu thuần là doanh thu sau các khoản giảm trừ.",
+    "howToRead": "Đọc theo kỳ báo cáo và so cùng kỳ năm trước.",
+    "caveats": "Doanh thu tăng không có nghĩa lợi nhuận tăng."
+   },
+   "sources": [
+    {
+     "label": "Chuẩn mực kế toán Việt Nam số 14 – Doanh thu và thu nhập khác (cần người duyệt gắn văn bản)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "pending"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "term-profit",
+   "type": "term",
+   "title": "Lợi nhuận",
+   "aliases": [
+    "lợi nhuận",
+    "lãi",
+    "lợi nhuận sau thuế",
+    "lợi nhuận trước thuế",
+    "LNST"
+   ],
+   "symbol": null,
+   "content": {
+    "summary": "Phần còn lại của doanh thu sau khi trừ chi phí. Lợi nhuận trước thuế chưa trừ thuế thu nhập doanh nghiệp; lợi nhuận sau thuế đã trừ.",
+    "howToRead": "Nói rõ loại lợi nhuận và kỳ báo cáo; với cổ đông công ty mẹ, dùng lợi nhuận sau thuế của cổ đông công ty mẹ.",
+    "caveats": "Lợi nhuận có thể gồm khoản bất thường một lần."
+   },
+   "sources": [
+    {
+     "label": "Nguồn chính thức cần người duyệt chọn (ví dụ chuẩn mực kế toán Việt Nam, tài liệu của UBCKNN/HOSE)",
+     "url": null,
+     "accessedAt": null,
+     "kind": "pending"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "term-vnindex",
+   "type": "term",
+   "title": "VN-Index",
+   "aliases": [
+    "VN-Index",
+    "VNIndex",
+    "VN Index",
+    "chỉ số VN-Index"
+   ],
+   "symbol": null,
+   "content": {
+    "summary": "Chỉ số giá của các cổ phiếu niêm yết trên Sở Giao dịch Chứng khoán TP.HCM (HOSE), do HOSE tính và công bố.",
+    "howToRead": "Giá trị chỉ số theo từng phiên; hỏi \"VN-Index hôm nay\" thì xem số liệu thị trường có ghi phiên, không xem mục này.",
+    "caveats": "Chỉ số tính theo quy tắc của HOSE; người duyệt cần gắn văn bản quy tắc chỉ số."
+   },
+   "sources": [
+    {
+     "label": "HOSE – bộ chỉ số (factsheet chỉ số HOSE, bản trên vietstock)",
+     "url": "https://static2.vietstock.vn/vietstock/2026/4/10/form_factsheet_mcindices_vn_t04_2026.pdf",
+     "accessedAt": "2026-12-04",
+     "kind": "secondary_copy"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "term-vn30",
+   "type": "term",
+   "title": "VN30",
+   "aliases": [
+    "VN30",
+    "VN 30",
+    "chỉ số VN30",
+    "rổ VN30"
+   ],
+   "symbol": null,
+   "content": {
+    "summary": "Chỉ số của 30 cổ phiếu trên HOSE được chọn theo quy tắc của HOSE (vốn hóa, tỷ lệ tự do chuyển nhượng, thanh khoản); xem xét định kỳ nửa năm vào tháng 1 và tháng 7.",
+    "howToRead": "Danh sách VN30 thay đổi sau mỗi kỳ xem xét; dùng danh sách hiệu lực tại phiên đang xét.",
+    "caveats": "Người duyệt cần đối chiếu với văn bản quy tắc chỉ số của HOSE."
+   },
+   "sources": [
+    {
+     "label": "HOSE – factsheet bộ chỉ số (bản trên vietstock)",
+     "url": "https://static2.vietstock.vn/vietstock/2026/4/10/form_factsheet_mcindices_vn_t04_2026.pdf",
+     "accessedAt": "2026-12-04",
+     "kind": "secondary_copy",
+     "quote": "Periodic review: semi-annual, January and July"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "term-coverage",
+   "type": "term",
+   "title": "Mức bao phủ dự báo",
+   "aliases": [
+    "mức bao phủ",
+    "độ bao phủ",
+    "bao phủ dự báo",
+    "coverage",
+    "mức bao phủ mục tiêu",
+    "dải 80%"
+   ],
+   "symbol": null,
+   "content": {
+    "summary": "Dải giá dự báo được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này. Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm.",
+    "howToRead": "Mức bao phủ mục tiêu là thiết kế của mô hình cho nhiều phiên; nó không phải xác suất cho riêng một dự báo.",
+    "caveats": "Độ phủ thực tế đo được trên một mẫu nhỏ có thể khác mức mục tiêu."
+   },
+   "sources": [
+    {
+     "label": "StockSense FAQ band-80 (văn bản đã duyệt, apps/api/src/chat/faq.js)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "internal_approved",
+     "quote": "Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này."
+    }
+   ],
+   "period": null,
+   "status": "approved",
+   "approvedBy": "owner (FAQ band-80, 2026-11-30)",
+   "approvedAt": "2026-11-30",
+   "version": 1
+  }
+ ]
+}

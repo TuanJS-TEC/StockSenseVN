@@ -95,6 +95,8 @@ export const realApi = {
   },
   chat: {
     sessions: () => request('/chat/sessions'),
+    beta: () => request('/chat/beta'),
+    betaAsk: (content, contextSymbol = null) => request('/chat/beta/messages', { method: 'POST', body: JSON.stringify({ content, ...(contextSymbol ? { context: { symbol: contextSymbol } } : {}) }) }),
     createSession: (title = 'Cuộc trò chuyện mới') => request('/chat/sessions', { method: 'POST', body: JSON.stringify({ title }) }),
     messages: (sessionId, limit = 100) => request(`/chat/sessions/${encodeURIComponent(sessionId)}/messages?limit=${limit}`),
     // clientMessageId: one per press of Send, reused when the same question is sent again after a failure.

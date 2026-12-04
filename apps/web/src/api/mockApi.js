@@ -441,6 +441,7 @@ export const mockApi = {
     },
   },
   chat: {
+    async beta() { await delay(); return { beta: false, until: null }; },
     async sessions() { await delay(); ensureChatRole(); return { items: structuredClone(userCollection(mockChatSessions)) }; },
     async createSession(title = 'Cuộc trò chuyện mới') {
       await delay(); ensureChatRole();

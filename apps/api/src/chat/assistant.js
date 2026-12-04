@@ -15,7 +15,7 @@ import { newsLink } from './news-links.js';
 import { NOT_SYMBOL_DATA, splitClauses } from './clauses.js';
 import { withBudget } from './budget.js';
 import { DIRECTION_NOTE, NO_DATA, UNANSWERED, normalize } from './texts.js';
-import { PLAN_VERSION, PROMPT_VERSION, PROMPT_VERSION_REFS, validateQueryPlan } from './planner/plan.js';
+import { KNOWLEDGE_INTENTS, PLAN_VERSION, PROMPT_VERSION, PROMPT_VERSION_KNOWLEDGE, PROMPT_VERSION_REFS, validateQueryPlan } from './planner/plan.js';
 import { buildBundle } from './evidence/bundle.js';
 import { composeDraft, validateDraft } from './evidence/draft.js';
 import { renderAnswer, unsourcedLiterals } from './evidence/render.js';
@@ -167,6 +167,9 @@ export function shapeHorizons(items, norm) {
     return allowed.includes(item.horizon) ? [item] : [];
   });
 }
+// Parts the knowledge beta answers through the bundle; the rest go to the template handlers.
+const bundleItem = (item) => (EVIDENCE_INTENTS.has(item.intent) && item.symbol) || KNOWLEDGE_INTENTS.includes(item.intent) || item.intent === 'unsupported'
+  || (item.intent === 'clarify' && item.reasonCode === 'unresolved_reference');
 const UNHELD = /\bxac suat\b|\bty le (thang|thanh cong|chien thang)\b|\bkha nang (tang|giam|len|xuong|lai|loi)\b|\bcam ket\b/;
 const evidenceRoute = (items, norm) => !/\bso sanh\b/.test(norm)
   && items.every((item) => (EVIDENCE_INTENTS.has(item.intent) && item.symbol) || (item.intent === 'clarify' && item.reasonCode === 'unresolved_reference') || item.intent === 'unsupported')
@@ -240,7 +243,8 @@ export function createChatAssistant(deps) {
       : `Hôm nay ${weekday(t.date)} ${day(t.date)} thị trường nghỉ (${t.why}); số liệu dưới đây là của phiên gần nhất ${day(dataDate)}.\n`;
   }
   // previousSymbols: async () => symbols of the session's last answer, in order (evidence mode resolves "ref" with them).
-  async function answer({ user, question, contextSymbol = null, requestId = null, previousSymbols = null }) {
+  // beta: the stateless knowledge beta (POST /chat/beta/messages): no history, extra intents answered from the store.
+  async function answer({ user, question, contextSymbol = null, requestId = null, previousSymbols = null, beta = false }) {
     const text = String(question ?? '').trim();
     const norm = normalize(text);
     const result = (intent, content, citations = [], extra = {}) => ({ intent, content, citations, status: 'complete', filterResult: 'pass', personal: PERSONAL_INTENTS.has(intent), engine: CHAT_ENGINE, ...extra });
@@ -258,7 +262,8 @@ export function createChatAssistant(deps) {
     const { board, set } = await symbols();
     let plannerFallback = null;
     // Evidence route for this account only (beta allowlist checked on the session's user id; tests and eval allow all).
-    const evidence = deps.evidence && (deps.evidence.allows?.(user) ?? true) ? deps.evidence : null;
+    // With betaOnly (CHAT_EVIDENCE=beta) only the stateless beta endpoint takes the route: the stored chat keeps its own.
+    const evidence = deps.evidence && (deps.evidence.allows?.(user) ?? true) && (beta || !deps.evidence.betaOnly) ? deps.evidence : null;
     // "Vì sao X hôm nay giảm sàn?": checked by the backend against today's session, without the planner.
     const claim = evidence && WHY.test(norm) && TODAY.test(norm) ? MOVE_CLAIMS.find(([, pattern]) => pattern.test(norm))?.[0] : null;
     const claimed = claim ? resolveSymbols({ text, contextSymbol: null, known: set }) : null;
@@ -266,20 +271,40 @@ export function createChatAssistant(deps) {
       const symbol = claimed.symbols[0];
       const clock = deps.planner?.client?.now ?? (() => performance.now());
       return withItems(filterOutput(await evidenceAnswer([{ intent: 'price', symbol, known: true }, { intent: 'premise', symbol, claim }],
-        { text, board, requestId, result, planned: { waitMs: 0, inferenceMs: 0 }, started: clock(), clock, refs: false, planless: true })));
+        { text, board, requestId, result, planned: { waitMs: 0, inferenceMs: 0 }, started: clock(), clock, promptVersion: null, planless: true })));
     }
     if (deps.planner?.mode === 'primary' && !isPersonal(norm)) {
-      const refs = Boolean(evidence) && POINTS_BACK.test(norm);
+      const termIds = beta && evidence && deps.knowledge ? deps.knowledge.termIds : null;
+      const refs = Boolean(evidence) && !beta && POINTS_BACK.test(norm);
       const clock = deps.planner.client.now ?? (() => performance.now());
       const started = clock();
-      const planned = await deps.planner.client.plan({ question: text, contextSymbol, priority: 'primary', ...(refs ? { refs } : {}) });
+      const planned = await deps.planner.client.plan({ question: text, contextSymbol, priority: 'primary', ...(refs ? { refs } : {}), ...(termIds ? { termIds } : {}) });
       const previous = refs && planned.ok ? (await previousSymbols?.()) ?? null : null;
-      const checked = planned.ok ? validateQueryPlan(planned.raw, { question: text, contextSymbol, known: set, refs, previous }) : planned;
+      const checked = planned.ok ? validateQueryPlan(planned.raw, { question: text, contextSymbol, known: set, refs, previous,
+        ...(termIds ? { knowledge: { termIds, companyNamed: deps.knowledge.companyNamed } } : {}) }) : planned;
+      const promptVersion = termIds ? PROMPT_VERSION_KNOWLEDGE : refs ? PROMPT_VERSION_REFS : PROMPT_VERSION;
+      const engineResult = (intent, content, citations, extra) => result(intent, content, citations, { engine: `planner:${deps.planner.model}@${promptVersion}`, ...extra });
+      // Beta plan with an advice part: blocked whole, as the current policy says, whatever else it asks.
+      if (checked.ok && termIds && checked.items.some((item) => item.intent === 'advice')) return withItems(filterOutput(await executePlan(checked.items, { norm, result: engineResult })));
+      if (checked.ok && termIds && !/\bso sanh\b/.test(norm)) {
+        // Knowledge beta: evidence and store parts through the bundle, the other parts through the template handlers; one
+        // result per part either way.
+        const shapedK = shapeHorizons(checked.items, norm);
+        const all = UNHELD.test(norm) && !shapedK.some((item) => item.intent === 'unsupported') ? [...shapedK, { intent: 'unsupported', symbol: null }] : shapedK;
+        const viaBundle = all.filter(bundleItem);
+        const rest = all.filter((item) => !bundleItem(item));
+        if (viaBundle.some((item) => item.intent !== 'unsupported')) {
+          const a = await evidenceAnswer(viaBundle, { text, board, requestId, result, planned, started, clock, promptVersion });
+          if (!rest.length) return withItems(filterOutput(a));
+          const b = await executePlan(rest, { norm, result: engineResult });
+          return withItems(filterOutput({ ...a, content: `${a.content}\n\n${b.content}`, citations: [...a.citations, ...b.citations], items: [...itemsOf(a), ...itemsOf(b)] }));
+        }
+      }
       const shaped = checked.ok && evidence ? shapeHorizons(checked.items, norm) : null;
       if (shaped && evidenceRoute(shaped, norm)) {
         // The system holds no probability, win rate or promise: such a part is answered as unanswered, whatever the plan says.
         const items = UNHELD.test(norm) && !shaped.some((item) => item.intent === 'unsupported') ? [...shaped, { intent: 'unsupported', symbol: null }] : shaped;
-        return withItems(filterOutput(await evidenceAnswer(items, { text, board, requestId, result, planned, started, clock, refs })));
+        return withItems(filterOutput(await evidenceAnswer(items, { text, board, requestId, result, planned, started, clock, promptVersion })));
       }
       if (checked.ok && usefulPlan(checked.items)) {
         const reply = await executePlan(checked.items, { norm, result: (intent, content, citations, extra) => result(intent, content, citations, { engine: `planner:${deps.planner.model}@${refs ? PROMPT_VERSION_REFS : PROMPT_VERSION}`, ...extra }) });
@@ -348,11 +373,12 @@ export function createChatAssistant(deps) {
 
   // Evidence route (spec 2026-12-04-chat-evidence-first-design §3): bundle → draft (writer or template) → checks → render.
   // The planner and the writer share one LLM budget, counted from the start of planning.
-  async function evidenceAnswer(items, { text, board, requestId, result, planned, started, clock, refs, planless = false }) {
+  async function evidenceAnswer(items, { text, board, requestId, result, planned, started, clock, promptVersion, planless = false }) {
     const timings = { plannerWaitMs: Math.round(planned.waitMs ?? 0), plannerMs: Math.round(planned.inferenceMs ?? 0) };
     let mark = performance.now();
     const lap = (name) => { const t = performance.now(); timings[name] = Math.round(t - mark); mark = t; };
-    const bundle = await buildBundle({ items, market: deps.market, board, todayNote, today: await today(), adapterTimeoutMs });
+    const bundle = await buildBundle({ items, market: deps.market, board, todayNote, today: await today(), adapterTimeoutMs,
+      knowledge: deps.knowledge ?? null, allowDrafts: Boolean(deps.knowledgeDrafts), question: text });
     lap('toolsMs');
     let draft = null;
     let draftReject = null;
@@ -371,7 +397,6 @@ export function createChatAssistant(deps) {
     const unsourced = unsourcedLiterals(rendered.content, bundle);
     lap('checkRenderMs');
     timings.totalMs = Math.round(clock() - started);
-    const promptVersion = refs ? PROMPT_VERSION_REFS : PROMPT_VERSION;
     const engine = `evidence:${planless ? 'rules' : `${deps.planner.model}@${promptVersion}`}+${draftSource === 'writer' ? WRITER_VERSION : 'composed'}`;
     deps.plannerLog?.({ mode: 'evidence', requestId, model: planless ? null : deps.planner.model, promptVersion: planless ? null : promptVersion, planVersion: PLAN_VERSION, draftSource, draftReject, unsourced: unsourced.length, timings });
     const lead = bundle.parts.find((part) => part.status === 'served') ?? bundle.parts[0];

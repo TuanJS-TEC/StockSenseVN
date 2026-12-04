@@ -82,15 +82,20 @@ const sessionsLabel = (horizon) => `T+${SESSIONS[horizon]}`;
 // items: checked plan items of the evidence route (price, forecast, clarify). `todayNote(date)` says when a session is
 // not today's. Each read has its own time budget; a failed read only marks its own parts.
 // today: { date, status, open } of Vietnam today (assistant.today()); only needed for premise parts.
-export async function buildBundle({ items, market, board, todayNote = async () => '', today = null, adapterTimeoutMs = 2000 }) {
+// knowledge: the store (knowledge/retriever.js) with { allowDrafts }; question: for terms the plan left without an id.
+export async function buildBundle({ items, market, board, todayNote = async () => '', today = null, adapterTimeoutMs = 2000, knowledge = null, allowDrafts = false, question = '' }) {
   const parts = [];
   const add = (part) => { if (!parts.some((p) => p.key === part.key)) parts.push(part); };
   let defaultHorizon = false;
   for (const item of items) {
+    if (item.intent === 'company') { add({ key: `company:${item.symbol ?? `?${parts.length}`}`, intent: 'company', symbol: item.symbol ?? null, horizon: null, factless: true }); continue; }
+    if (item.intent === 'term') { add({ key: `term:${item.topic ?? `?${parts.length}`}`, intent: 'term', symbol: null, horizon: null, topic: item.topic ?? null, factless: true }); continue; }
+    if (item.intent === 'metric') { add({ key: `metric:${item.symbol}:${item.topic}`, intent: 'metric', symbol: item.symbol, horizon: null, topic: item.topic, factless: true }); continue; }
+    if (item.intent === 'market') { add({ key: `market:${item.topic ?? 'all'}`, intent: 'market', symbol: null, horizon: null, topic: item.topic ?? null }); continue; }
     if (item.intent === 'premise') { add({ key: `premise:${item.symbol}`, intent: 'premise', symbol: item.symbol, horizon: null, claim: item.claim }); continue; }
     if (item.intent === 'unsupported') { add({ key: 'unanswered', intent: 'unanswered', symbol: null, horizon: null, status: 'unanswered', reasonCode: null, line: UNANSWERED }); continue; }
     if (item.intent === 'clarify') { add({ key: `clarify:${parts.length}`, intent: 'clarify', symbol: null, horizon: null, status: 'clarify', reasonCode: item.reasonCode ?? null }); continue; }
-    if (!item.known) { add({ key: `unknown:${item.symbol}`, intent: 'unknown_symbol', symbol: item.symbol, horizon: null, status: 'missing', reasonCode: 'unknown_symbol' }); continue; }
+    if (item.symbol && item.known === false) { add({ key: `unknown:${item.symbol}`, intent: 'unknown_symbol', symbol: item.symbol, horizon: null, status: 'missing', reasonCode: 'unknown_symbol' }); continue; }
     if (item.intent === 'price') add({ key: `price:${item.symbol}`, intent: 'price', symbol: item.symbol, horizon: null });
     if (item.intent === 'forecast') {
       if (!item.horizon) defaultHorizon = true;
@@ -100,10 +105,12 @@ export async function buildBundle({ items, market, board, todayNote = async () =
   const info = new Map(board.items.map((entry) => [entry.symbol, entry]));
   const symbolsOf = (intent) => [...new Set(parts.filter((p) => p.intent === intent).map((p) => p.symbol))];
   const read = async (symbols, run) => new Map(await Promise.all(symbols.map(async (symbol) => [symbol, await withBudget(run(symbol), adapterTimeoutMs)])));
-  const [priceReads, detailReads, statusRead] = await Promise.all([
+  const wantsMarket = parts.some((p) => p.intent === 'market');
+  const [priceReads, detailReads, statusRead, summaryRead] = await Promise.all([
     read(symbolsOf('price'), (symbol) => market.prices(symbol, '3m')),
     read(symbolsOf('forecast'), (symbol) => market.symbol(symbol)),
     symbolsOf('forecast').length ? withBudget(market.status(), adapterTimeoutMs) : null,
+    wantsMarket ? withBudget(market.summary(), adapterTimeoutMs) : null,
   ]);
 
   const facts = [];
@@ -137,6 +144,23 @@ export async function buildBundle({ items, market, board, todayNote = async () =
         const due = dueNote(card);
         if (due) notices.push(`${part.symbol} ${sessionsLabel(part.horizon)}: ${due}.`);
       }
+    } else if (part.intent === 'company' || part.intent === 'term') {
+      Object.assign(part, knowledgePart(part, { knowledge, allowDrafts, question }));
+    } else if (part.intent === 'metric') {
+      Object.assign(part, { status: 'missing', reasonCode: 'no_verified_source',
+        line: `Chưa có số ${METRIC_LABEL[part.topic]} đã xác minh cho ${part.symbol}: cần ${METRIC_NEEDS[part.topic]}. Mình không dùng số từ hồ sơ công ty hay báo cáo cũ để gọi là "hiện tại".` });
+    } else if (part.intent === 'market') {
+      const indices = summaryRead?.ok ? (summaryRead.value?.indices ?? []).filter((i) => !part.topic || i.code === part.topic) : [];
+      if (!summaryRead?.ok) Object.assign(part, { status: 'unavailable', reasonCode: summaryRead?.reason ?? 'error', line: 'Chưa truy xuất được chỉ số thị trường lúc này.' });
+      else if (!indices.length) Object.assign(part, { status: 'missing', reasonCode: 'no_index', line: `${NO_DATA} Chưa có dữ liệu chỉ số ${part.topic ?? 'thị trường'}.` });
+      else {
+        const list = indices.flatMap((index) => indexFacts(part.key, index));
+        facts.push(...list);
+        const date = indices[0].date;
+        Object.assign(part, { status: 'served', freshness: 'current', sources: indices.map((i) => `index:${i.code}/${i.date}`), indices: indices.map((i) => i.code) });
+        const note = (await todayNote(date)).trim();
+        if (note) notices.push(note);
+      }
     } else if (part.intent === 'premise') {
       Object.assign(part, checkPremise(part, facts, today));
     } else if (part.intent === 'unknown_symbol') {
@@ -151,6 +175,39 @@ export async function buildBundle({ items, market, board, todayNote = async () =
     notices.push(BAND_NOTE, `${state === 'demo' ? 'Lưu ý: đây là dữ liệu dự báo mẫu vì mô hình chưa được triển khai. ' : state === 'experimental' ? `Lưu ý: ${EXPERIMENTAL_FORECAST_NOTE}. ` : ''}${DIRECTION_NOTE}`);
   }
   return { facts, parts, notices: [...new Set(notices)] };
+}
+
+const METRIC_LABEL = { pe: 'P/E', pb: 'P/B', eps: 'EPS', roe: 'ROE', roa: 'ROA' };
+const METRIC_NEEDS = { pe: 'giá có mốc phiên và EPS cùng kỳ (thường 4 quý gần nhất) từ báo cáo tài chính có kỳ', pb: 'giá có mốc phiên và giá trị sổ sách trên cổ phiếu của kỳ báo cáo gần nhất',
+  eps: 'lợi nhuận cổ đông công ty mẹ và số cổ phiếu bình quân của một kỳ báo cáo', roe: 'lợi nhuận sau thuế và vốn chủ sở hữu cùng kỳ báo cáo', roa: 'lợi nhuận sau thuế và tổng tài sản cùng kỳ báo cáo' };
+
+// Index values as facts (session date, SSI source), for "VN-Index hôm nay bao nhiêu?".
+function indexFacts(partKey, index) {
+  const base = `${partKey}.${index.code}`;
+  const asOf = { session: index.date };
+  const source = `index:${index.code}/${index.date}`;
+  const fact = (field, value, unit) => ({ id: `${base}.${field}`, part: partKey, symbol: index.code, field, value, unit, kind: 'market', asOf, source, status: value == null ? 'missing' : 'available' });
+  return [fact('label', index.label, 'text'), fact('session', index.date, 'date'), fact('value', index.value, 'points'),
+    fact('change_points', index.changePoints, 'points_change'), fact('change_pct', index.changePercent, 'pct'), fact('provider', index.source === 'ssi' ? 'SSI' : 'dữ liệu mẫu', 'text')];
+}
+
+// A company profile or a term from the approved store: shown as the approved text with its sources, never rewritten.
+function knowledgePart(part, { knowledge, allowDrafts, question }) {
+  const entry = !knowledge ? null : part.intent === 'company' ? (part.symbol ? knowledge.company(part.symbol) : null) : knowledge.term(part.topic, question);
+  const what = part.intent === 'company' ? `hồ sơ công ty${part.symbol ? ` ${part.symbol}` : ''}` : 'mục kiến thức';
+  if (!entry) {
+    return { status: 'missing', reasonCode: 'no_source', line: part.intent === 'company' && !part.symbol
+      ? 'Chưa có hồ sơ công ty đã duyệt khớp tên trong câu hỏi; mình không thay bằng công ty có tên gần giống.'
+      : `Chưa có ${what} đã duyệt cho câu hỏi này.` };
+  }
+  if (!(entry.status === 'approved' || allowDrafts)) return { status: 'missing', reasonCode: 'not_approved', line: `${part.intent === 'company' ? `Hồ sơ ${entry.title}` : `Mục "${entry.title}"`} đang chờ duyệt nên chưa hiển thị.` };
+  const draft = entry.status === 'approved' ? '' : ' [BẢN NHÁP chưa duyệt — chỉ hiện trên staging]';
+  const c = entry.content;
+  const head = entry.type === 'company'
+    ? `Hồ sơ ${entry.title} (${[entry.legalName, entry.exchange && `sàn ${entry.exchange}`, `mã ${entry.symbol}`].filter(Boolean).join(', ')})${draft}: ${c.summary}`
+    : `${entry.title}${draft}: ${c.summary}`;
+  const line = [head, c.howToRead && `Cách đọc: ${c.howToRead}`, c.caveats && `Lưu ý: ${c.caveats}`].filter(Boolean).join(' ');
+  return { status: 'served', reasonCode: null, freshness: null, line, sources: [`kb:${entry.id}@${entry.version}`], entry: { id: entry.id, title: entry.title, version: entry.version, sources: entry.sources } };
 }
 
 const CLAIMS = { floor: 'giảm sàn', ceiling: 'tăng trần', down: 'giảm', up: 'tăng' };

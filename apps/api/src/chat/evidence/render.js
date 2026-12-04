@@ -21,6 +21,8 @@ export function formatFact(fact) {
     case 'coverage': return `${Math.round(value * 100)}%`;
     case 'date': return vnDay(value);
     case 'level': return getVolatilityLabel(value).text.toLowerCase();
+    case 'points': return `${dec.format(value)} điểm`;
+    case 'points_change': return `${sign(value)}${dec.format(Math.abs(value))} điểm`;
     default: return String(value);
   }
 }
@@ -33,12 +35,19 @@ function sourceLine(bundle) {
   const served = bundle.parts.filter((p) => p.status === 'served');
   if (!served.length) return null;
   const model = (part) => bundle.facts.find((f) => f.id === `${part.key}.model_version`)?.value;
-  return `Nguồn: ${served.map((p) => (p.intent === 'forecast' ? `${p.sources[0]} (mô hình ${model(p)})` : `${p.sources[0]} (SSI)`)).join('; ')}.`;
+  const label = (p) => (p.intent === 'forecast' ? `${p.sources[0]} (mô hình ${model(p)})` : p.entry ? `${p.entry.title}: ${p.entry.sources.map((s) => s.label).join(', ')}`
+    : p.intent === 'market' ? `${p.sources.join(', ')} (${bundle.facts.find((f) => f.part === p.key && f.field === 'provider')?.value})` : `${p.sources[0]} (SSI)`);
+  return `Nguồn: ${served.map(label).join('; ')}.`;
 }
 
 function citations(bundle) {
   const byId = new Map(bundle.facts.map((f) => [f.id, f]));
-  return bundle.parts.filter((p) => p.status === 'served').map((p) => {
+  return bundle.parts.filter((p) => p.status === 'served').flatMap((p) => {
+    if (p.entry) return p.entry.sources.map((s) => ({ type: 'knowledge', label: `${p.entry.title} (kho kiến thức bản ${p.entry.version}): ${s.label}`, url: s.url ?? null, path: null, ref: `kb:${p.entry.id}@${p.entry.version}` }));
+    if (p.intent === 'market') {
+      const date = byId.get(`${p.key}.${p.indices[0]}.session`).value;
+      return [{ type: 'market', label: `Chỉ số thị trường phiên ${vnDay(date)}`, date, path: '/overview' }];
+    }
     if (p.intent === 'price') {
       const date = byId.get(`${p.key}.session`).value;
       return { type: 'price', label: `Giá ${p.symbol} phiên ${vnDay(date)} (SSI)`, date, path: `/symbols/${p.symbol}` };

@@ -56,8 +56,8 @@ export function createPlannerClient({ baseUrl, model, apiKey = null, fetch = glo
     return { ...outcome, waitMs, inferenceMs: now() - inferenceStart };
   }
 
-  const plan = ({ question, contextSymbol = null, priority = 'primary', refs = false }) => complete({
-    messages: buildMessages({ question, contextSymbol, refs }), schema: planSchema({ refs }), priority });
+  const plan = ({ question, contextSymbol = null, priority = 'primary', refs = false, termIds = null }) => complete({
+    messages: buildMessages({ question, contextSymbol, refs, termIds }), schema: planSchema({ refs, termIds }), priority });
 
   return { plan, complete, budgetMs, now, stats: () => ({ running: active, waiting: line.length }) };
 }

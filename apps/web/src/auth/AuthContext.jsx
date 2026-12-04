@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from '../api/index.js';
+import { clearBetaHistory, tabStorage } from '../features/chat/betaHistory.js';
 
 const AuthContext = createContext(null);
 
@@ -9,7 +10,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    const clearSession = () => { if (active) setUser(null); };
+    const clearSession = () => { clearBetaHistory(tabStorage()); if (active) setUser(null); };
     window.addEventListener('stocksense:unauthorized', clearSession);
     // Only a 401 means "signed out". Rate limiting (429), network or server errors are retried with
     // backoff so a valid session is not mistaken for a logged-out one.
@@ -35,6 +36,7 @@ export function AuthProvider({ children }) {
     loading,
     async login(credentials) {
       const session = await api.auth.login(credentials);
+      clearBetaHistory(tabStorage()); // a sign-in, maybe as another account, never inherits a beta transcript
       setUser(session.user);
       return session.user;
     },
@@ -44,6 +46,7 @@ export function AuthProvider({ children }) {
       return session.user;
     },
     async logout() {
+      clearBetaHistory(tabStorage());
       await api.auth.logout();
       setUser(null);
     },

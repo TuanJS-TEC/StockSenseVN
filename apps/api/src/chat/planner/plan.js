@@ -10,6 +10,11 @@ export const PROMPT_VERSION_REFS = 'prompt-v3r4';
 export const MAX_ITEMS = 6;
 export const INTENTS = ['forecast', 'price', 'news', 'indicator', 'forecast_explanation', 'faq', 'advice', 'clarify', 'help', 'unsupported'];
 export const FAQ_TOPICS = ['band-80', 'volatility-level', 'coverage-v1', 'no-direction'];
+// Knowledge beta (owner brief 2026-12-04): company profiles, terms, metric values and index values. Only in the beta prompt.
+export const PROMPT_VERSION_KNOWLEDGE = 'prompt-v3k';
+export const KNOWLEDGE_INTENTS = ['company', 'term', 'metric', 'market'];
+export const METRICS = ['pe', 'pb', 'eps', 'roe', 'roa'];
+export const INDEX_TOPICS = ['VNINDEX', 'VN30', 'HNX'];
 const HORIZONS = { 'T+2': 't2', 'T+5': 't5' };
 const FIELDS = ['intent', 'symbol', 'horizon', 'targets', 'topic'];
 
@@ -37,7 +42,13 @@ export const PLAN_SCHEMA = {
 };
 
 // The same schema with "ref"; PLAN_SCHEMA itself stays byte for byte what the live planner sends.
-export function planSchema({ refs = false } = {}) {
+export function planSchema({ refs = false, termIds = null } = {}) {
+  if (termIds) {
+    const entry = PLAN_SCHEMA.schema.properties.items.items;
+    return { ...PLAN_SCHEMA, schema: { ...PLAN_SCHEMA.schema, properties: { items: { ...PLAN_SCHEMA.schema.properties.items,
+      items: { ...entry, properties: { ...entry.properties, intent: { type: 'string', enum: [...INTENTS, ...KNOWLEDGE_INTENTS] },
+        topic: { type: ['string', 'null'], enum: [...FAQ_TOPICS, ...termIds, ...METRICS, ...INDEX_TOPICS, null] } } } } } } };
+  }
   if (!refs) return PLAN_SCHEMA;
   const entry = PLAN_SCHEMA.schema.properties.items.items;
   return { ...PLAN_SCHEMA, schema: { ...PLAN_SCHEMA.schema, properties: { items: { ...PLAN_SCHEMA.schema.properties.items,
@@ -54,6 +65,22 @@ Câu: "Còn dải T+5 của mã thứ hai lúc nãy?"
 {"items":[{"intent":"forecast","symbol":null,"horizon":"T+5","targets":[],"topic":null,"ref":2}]}
 Câu: "Giá FPT hôm nay"
 {"items":[{"intent":"price","symbol":"FPT","horizon":null,"targets":[],"topic":null,"ref":null}]}`;
+
+const knowledgeRules = (termIds) => `
+
+Các intent bổ sung của bản thử nghiệm (thay quy tắc "thuật ngữ chung là unsupported" cho các thuật ngữ dưới đây):
+- company: hỏi doanh nghiệp làm gì, hoạt động lĩnh vực gì, giới thiệu công ty. "symbol" là mã của công ty; người dùng có thể nêu tên thay mã ("Hòa Phát" là HPG, "Tập đoàn FPT" là FPT). Tên không chắc là công ty nào thì symbol null, không đoán.
+- term: hỏi nghĩa một thuật ngữ tài chính chung. "topic" là một id trong danh sách: ${termIds.join(', ')}; thuật ngữ không có trong danh sách thì topic null.
+- metric: hỏi GIÁ TRỊ một chỉ số của một mã ("P/E của FPT hiện tại", "ROE HPG bao nhiêu"). "topic": pe, pb, eps, roe hoặc roa; "symbol" là mã.
+- market: hỏi giá trị hoặc biến động chỉ số thị trường ("VN-Index hôm nay bao nhiêu"). "topic": VNINDEX, VN30, HNX, hoặc null khi hỏi chung thị trường.
+Phân biệt: "P/E là gì" là term (term-pe); "P/E của FPT" là metric. "VN-Index là gì" là term (term-vnindex); "VN-Index hôm nay" là market.
+Ví dụ:
+Câu: "HPG làm gì, ROE là gì, cho xem dải T+5"
+{"items":[{"intent":"company","symbol":"HPG","horizon":null,"targets":[],"topic":null},{"intent":"term","symbol":null,"horizon":null,"targets":[],"topic":"term-roe"},{"intent":"forecast","symbol":"HPG","horizon":"T+5","targets":[],"topic":null}]}
+Câu: "P/E của FPT hiện tại là bao nhiêu?"
+{"items":[{"intent":"metric","symbol":"FPT","horizon":null,"targets":[],"topic":"pe"}]}
+Câu: "VN-Index hôm nay bao nhiêu điểm?"
+{"items":[{"intent":"market","symbol":null,"horizon":null,"targets":[],"topic":"VNINDEX"}]}`;
 
 const SYSTEM = `Bạn chuyển một câu hỏi tiếng Việt về cổ phiếu thành kế hoạch truy vấn JSON. Bạn KHÔNG trả lời câu hỏi.
 Mỗi mục trong "items" là MỘT ý người dùng hỏi, theo thứ tự trong câu. Không bỏ ý nào: ý mơ hồ là "clarify", ý ngoài phạm vi là "unsupported".
@@ -98,9 +125,9 @@ Câu: "Bạn có thể hỗ chợ tôi trong vấn đề gì ?"
 Câu: "Tin mới hôm nay?" (không có mã trang)
 {"items":[{"intent":"clarify","symbol":null,"horizon":null,"targets":[],"topic":null}]}`;
 
-export function buildMessages({ question, contextSymbol = null, refs = false }) {
+export function buildMessages({ question, contextSymbol = null, refs = false, termIds = null }) {
   return [
-    { role: 'system', content: refs ? SYSTEM + REFS_RULES : SYSTEM },
+    { role: 'system', content: SYSTEM + (refs ? REFS_RULES : '') + (termIds ? knowledgeRules(termIds) : '') },
     { role: 'user', content: `Mã của trang đang xem: ${contextSymbol ?? 'không có'}\nCâu: ${JSON.stringify(question)}` },
   ];
 }
@@ -111,8 +138,13 @@ const named = (question, symbol) => new RegExp(`(?<![\\p{L}\\p{N}])${symbol}(?![
 // → { ok: true, items } with horizons as t2/t5 and `known` per symbol, or { ok: false, reason }.
 // refs: plan v2. A "ref" takes the symbol at that position of `previous` (the symbols of the last answer, in order); with
 // none there, the part becomes a clarify item. Items then also carry `ref` and `horizonSource`.
-export function validateQueryPlan(raw, { question, contextSymbol = null, known, refs = false, previous = null }) {
+// knowledge: { termIds, companyNamed(symbol, question) } for the beta: extra intents, and a company the question names by
+// name only (an approved-store alias) counts as named.
+export function validateQueryPlan(raw, { question, contextSymbol = null, known, refs = false, previous = null, knowledge = null }) {
   const fields = refs ? [...FIELDS, 'ref'] : FIELDS;
+  const intents = knowledge ? [...INTENTS, ...KNOWLEDGE_INTENTS] : INTENTS;
+  const topicOk = (intent, topic) => ({ faq: FAQ_TOPICS.includes(topic), term: topic === null || knowledge.termIds.includes(topic),
+    metric: METRICS.includes(topic), market: topic === null || INDEX_TOPICS.includes(topic) })[intent] ?? topic === null;
   let plan;
   try { plan = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return { ok: false, reason: 'schema' }; }
   if (!plan || typeof plan !== 'object' || Object.keys(plan).join() !== 'items' || !Array.isArray(plan.items) || !plan.items.length) return { ok: false, reason: 'schema' };
@@ -123,8 +155,8 @@ export function validateQueryPlan(raw, { question, contextSymbol = null, known, 
   for (const entry of plan.items) {
     if (!entry || typeof entry !== 'object' || Object.keys(entry).sort().join() !== [...fields].sort().join()) return { ok: false, reason: 'schema' };
     const { intent, horizon, targets, topic } = entry;
-    if (!INTENTS.includes(intent) || !(horizon === null || Object.hasOwn(HORIZONS, horizon)) || !Array.isArray(targets)
-      || !targets.every(Number.isInteger) || !(topic === null || FAQ_TOPICS.includes(topic)) || (intent === 'faq') !== (topic !== null)) return { ok: false, reason: 'schema' };
+    if (!intents.includes(intent) || !(horizon === null || Object.hasOwn(HORIZONS, horizon)) || !Array.isArray(targets) || !targets.every(Number.isInteger)
+      || (knowledge ? !topicOk(intent, topic) : (!(topic === null || FAQ_TOPICS.includes(topic)) || (intent === 'faq') !== (topic !== null)))) return { ok: false, reason: 'schema' };
     if (!(entry.symbol === null || (typeof entry.symbol === 'string' && /^[A-Za-z0-9]{3,5}$/.test(entry.symbol)))) return { ok: false, reason: 'schema' };
     const ref = refs ? entry.ref : null;
     if (!(ref === null || (Number.isInteger(ref) && ref >= 1 && ref <= MAX_ITEMS)) || (ref !== null && entry.symbol !== null)) return { ok: false, reason: 'schema' };
@@ -135,7 +167,7 @@ export function validateQueryPlan(raw, { question, contextSymbol = null, known, 
       continue;
     }
     const symbol = entry.symbol?.toUpperCase() ?? null;
-    if (symbol && !named(question, symbol) && !(pageAllowed && symbol === contextSymbol)) return { ok: false, reason: 'unfounded_symbol' };
+    if (symbol && !named(question, symbol) && !(pageAllowed && symbol === contextSymbol) && !knowledge?.companyNamed(symbol, question)) return { ok: false, reason: 'unfounded_symbol' };
     items.push({ intent, symbol, horizon: horizon ? HORIZONS[horizon] : null, targets, topic, known: !symbol || known.has(symbol),
       ...(refs ? { ref: null, horizonSource: horizonSource(intent, horizon) } : {}) });
   }

@@ -103,3 +103,31 @@ describe('plan v2: "ref" points at a symbol of the previous answer (evidence mod
     expect(validateQueryPlan(JSON.stringify({ items: [v2(item('price', 'FPT'))] }), { question: 'giá FPT', known })).toEqual({ ok: false, reason: 'schema' });
   });
 });
+
+describe('plan, knowledge beta: company, term, metric, market', () => {
+  const knowledge = { termIds: ['term-pe', 'term-roe', 'term-vnindex'], companyNamed: (symbol, q) => symbol === 'HPG' && /hòa phát/i.test(q) };
+  const checkK = (items, question) => validateQueryPlan(JSON.stringify({ items }), { question, known, knowledge });
+  it('v1 prompt and schema untouched; beta adds the intents and term ids', () => {
+    expect(planSchema({})).toBe(PLAN_SCHEMA);
+    const k = planSchema({ termIds: knowledge.termIds }).schema.properties.items.items.properties;
+    expect(k.intent.enum).toEqual(expect.arrayContaining(['company', 'term', 'metric', 'market', 'forecast']));
+    expect(k.topic.enum).toEqual(expect.arrayContaining(['term-pe', 'pe', 'VNINDEX', 'band-80', null]));
+    expect(buildMessages({ question: 'x', termIds: knowledge.termIds })[0].content).toContain('term-pe, term-roe, term-vnindex');
+  });
+  it('accepts the three-part question with topics on their intents', () => {
+    const result = checkK([item('company', 'HPG'), item('term', null, null, { topic: 'term-roe' }), item('forecast', 'HPG', 'T+5')], 'HPG làm gì, ROE là gì, cho xem dải T+5');
+    expect(result.items.map((i) => `${i.intent}:${i.symbol}:${i.topic}`)).toEqual(['company:HPG:null', 'term:null:term-roe', 'forecast:HPG:null']);
+  });
+  it('a company named by name only is founded through the store; a guessed one is not', () => {
+    expect(checkK([item('company', 'HPG')], 'Hòa Phát làm gì?').ok).toBe(true);
+    expect(checkK([item('company', 'HPG')], 'Hoàng Phát làm gì?')).toEqual({ ok: false, reason: 'unfounded_symbol' });
+  });
+  it('topics must fit their intent', () => {
+    expect(checkK([item('metric', 'FPT', null, { topic: 'term-pe' })], 'P/E FPT').ok).toBe(false);
+    expect(checkK([item('metric', 'FPT', null, { topic: 'pe' })], 'P/E FPT').ok).toBe(true);
+    expect(checkK([item('market', null, null, { topic: 'VNINDEX' })], 'VN-Index hôm nay').ok).toBe(true);
+    expect(checkK([item('term', null, null, { topic: 'term-unknown' })], 'beta là gì').ok).toBe(false);
+    expect(checkK([item('company', 'FPT', null, { topic: 'pe' })], 'FPT làm gì').ok).toBe(false);
+    expect(validateQueryPlan(JSON.stringify({ items: [item('company', 'FPT')] }), { question: 'FPT làm gì', known }).ok).toBe(false);
+  });
+});
