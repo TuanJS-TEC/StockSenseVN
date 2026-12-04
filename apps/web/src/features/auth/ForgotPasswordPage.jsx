@@ -19,7 +19,7 @@ export function ForgotPasswordPage() {
   }
 
   return <AuthLayout><form className="card public-auth-card" onSubmit={submit}>
-    <span className="eyebrow">STOCKSENSE VN</span><h1>Quên mật khẩu?</h1>
+    <h1>Quên mật khẩu?</h1>
     <p className="muted">Nhập email tài khoản. Nếu tài khoản đang hoạt động, hướng dẫn đặt lại có thể được gửi qua email.</p>
     <label className="field"><span>Email</span><input type="email" autoComplete="email" maxLength="254" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
     {error && <div className="note bad" role="alert">{error}</div>}

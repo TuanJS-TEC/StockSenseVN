@@ -12,8 +12,6 @@ const INTRADAY_INTERVALS = [['1', '1p'], ['5', '5p'], ['15', '15p'], ['30', '30p
 const DAILY_INTERVALS = [['day', 'Ngày'], ['week', 'Tuần'], ['month', 'Tháng']];
 const RANGES = [['1m', '1T', 1], ['3m', '3T', 3], ['6m', '6T', 6], ['1y', '1N', 12], ['3y', '3N', 36], ['all', 'Tất cả', null]];
 const MA = [['ma20', 20], ['ma50', 50]];
-const MA_COLORS = { ma20: '#E3A008', ma50: '#7C5CDB' };
-const MACD_COLORS = { macd: '#2962FF', signal: '#FF6D00' };
 
 const cssVar = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 // Chart time of a bar: the session date for daily bars; for intraday candles the unix time shifted to Vietnam time,
@@ -98,7 +96,7 @@ export function CandleChart({ bars = [], newsDays = [], symbol = null }) {
     refs.volume = main.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'volume', lastValueVisible: false, priceLineVisible: false });
     refs.volume.priceScale().applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
     for (const [key] of MA) {
-      if (show[key]) refs.ma[key] = main.addLineSeries({ color: MA_COLORS[key], lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+      if (show[key]) refs.ma[key] = main.addLineSeries({ color: cssVar(`--c-${key}`, '#8F6400'), lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     }
 
     const subs = [];
@@ -111,8 +109,8 @@ export function CandleChart({ bars = [], newsDays = [], symbol = null }) {
     if (show.macd && macdRef.current) {
       const chart = createChart(macdRef.current, baseOptions(colors, { showTime: false, intraday }));
       refs.hist = chart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
-      refs.macd = chart.addLineSeries({ color: MACD_COLORS.macd, lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
-      refs.signal = chart.addLineSeries({ color: MACD_COLORS.signal, lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+      refs.macd = chart.addLineSeries({ color: cssVar('--c-macd', '#2457E6'), lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+      refs.signal = chart.addLineSeries({ color: cssVar('--c-signal', '#B34C00'), lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
       charts.push(chart); subs.push(chart);
     }
     fill(refs, data, indicators(all, start));
@@ -209,11 +207,11 @@ export function CandleChart({ bars = [], newsDays = [], symbol = null }) {
       <span>O <b>{number.format(last.open)}</b></span><span>H <b>{number.format(last.high)}</b></span>
       <span>L <b>{number.format(last.low)}</b></span><span>C <b className={change > 0 ? 'c-up' : change < 0 ? 'c-down' : 'c-hold'}>{number.format(last.close)}</b></span>
       <span>KL <b>{last.volume == null ? '—' : number.format(last.volume)}</b></span>
-      {show.ma20 && <span style={{ color: MA_COLORS.ma20 }}>MA20</span>}{show.ma50 && <span style={{ color: MA_COLORS.ma50 }}>MA50</span>}
+      {show.ma20 && <span style={{ color: 'var(--c-ma20)' }}>MA20</span>}{show.ma50 && <span style={{ color: 'var(--c-ma50)' }}>MA50</span>}
     </div>
     <div ref={mainRef} className="candle-main" role="img" aria-label={`Biểu đồ nến từ ${when(data[0])} đến ${when(data.at(-1))}`} />
     {show.rsi && <><div className="candle-sub-title">RSI (14)</div><div ref={rsiRef} className="candle-sub" /></>}
-    {show.macd && <><div className="candle-sub-title">MACD (12, 26, 9) <span style={{ color: MACD_COLORS.macd }}>MACD</span> <span style={{ color: MACD_COLORS.signal }}>Signal</span></div><div ref={macdRef} className="candle-sub" /></>}
+    {show.macd && <><div className="candle-sub-title">MACD (12, 26, 9) <span style={{ color: 'var(--c-macd)' }}>MACD</span> <span style={{ color: 'var(--c-signal)' }}>Signal</span></div><div ref={macdRef} className="candle-sub" /></>}
   </div>;
 }
 

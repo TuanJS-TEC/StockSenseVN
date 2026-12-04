@@ -24,7 +24,7 @@ export function AdminChatLogPage() {
   const blocked = items.filter((item) => item.status === 'blocked').length;
 
   return <section className="content admin-users-page">
-    <header className="pagehead"><div><span className="eyebrow">QUẢN TRỊ | CHAT</span><h1>Nhật ký Chat</h1>
+    <header className="pagehead"><div><h1>Nhật ký Chat</h1>
       <p>Mỗi lượt hỏi đáp kèm mã yêu cầu, ý định, cách tạo câu trả lời, kết quả lọc, độ trễ và kết quả từng phần.</p></div>
       <span className="chip info">CHỈ METADATA</span></header>
     <div className="note info">Nhật ký không chứa nội dung câu hỏi, câu trả lời hay email người dùng.</div>

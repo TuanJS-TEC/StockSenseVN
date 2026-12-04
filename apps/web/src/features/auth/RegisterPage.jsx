@@ -46,7 +46,6 @@ export function RegisterPage() {
   }
 
   return <AuthLayout><form className="card public-auth-card" onSubmit={submit}>
-    <span className="eyebrow">STOCKSENSE VN</span>
     <h1>Đăng ký tài khoản</h1>
     <p className="muted">Tài khoản mới ở vai trò Nhà đầu tư cá nhân. Bạn có thể nâng cấp quyền sau khi xác thực email.</p>
     {message

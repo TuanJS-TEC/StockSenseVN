@@ -27,7 +27,7 @@ export function AdminNotificationsPage() {
   }, []);
 
   return <section className="content admin-users-page">
-    <header className="pagehead"><div><span className="eyebrow">QUẢN TRỊ | GỬI THÔNG BÁO</span><h1>Nhật ký gửi thông báo</h1>
+    <header className="pagehead"><div><h1>Nhật ký gửi thông báo</h1>
       <p>Trạng thái gửi và dữ liệu thử lại gần đây. Người nhận và nội dung cảnh báo không bao giờ được hiển thị.</p></div>
       <span className="chip info">ẨN DỮ LIỆU RIÊNG TƯ</span></header>
     {error && <div className="note bad" role="alert">{error}</div>}

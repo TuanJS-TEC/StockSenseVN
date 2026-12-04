@@ -172,7 +172,7 @@ export function PlansPage() {
           {canQuantity && selected === 'new' && profile && <label className="toggle" style={{ marginTop: 12 }}><input type="checkbox" checked={form.use_profile} onChange={(e) => update('use_profile', e.target.checked)} /> Dùng hồ sơ đầu tư ({money.format(profile.capital_vnd)} đ · {profile.risk_pct}% rủi ro)</label>}
           <div className="field" style={{ marginTop: 12 }}><label htmlFor="pl-why">Lý do</label><textarea id="pl-why" maxLength="1000" value={form.note} onChange={(e) => update('note', e.target.value)} /></div>
           <div style={{ marginTop: 14 }}><CalcBox calc={calc} edge={zoneEdge(vndForm)} canQuantity={canQuantity} /></div>
-          {NV2 && <div className="nv-plansec"><h3>Đặt cạnh dải <span className="muted small">· NV2 · UC-34, UC-35</span></h3><PlanBandPanel form={vndForm} /></div>}
+          {NV2 && <div className="nv-plansec"><h3>Đặt cạnh dải</h3><PlanBandPanel form={vndForm} /></div>}
           <div className="actions" style={{ marginTop: 14 }}>
             {selected === 'new' ? <><button className="btn pri" type="submit" disabled={busy}>Tạo kế hoạch</button><button className="btn" type="button" disabled={busy} onClick={(event) => { if (event.currentTarget.form.reportValidity()) save('draft'); }}>Lưu nháp</button></>
               : <><button className="btn pri" type="submit" disabled={busy}>Lưu</button>

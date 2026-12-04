@@ -40,8 +40,8 @@
 .nv-pos.is-ceil { color: var(--ceil); } .nv-pos.is-floor { color: var(--floor); }
 .nv-pos.is-none, .nv-pos.is-stale { color: var(--muted); font-weight: 500; }
 .nv-note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
-.nv-reason { font-size: 12.5px; color: var(--muted); padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; }
-.nv-pulse { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.nv-reason { font-size: 12.5px; color: var(--muted); padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--r-sm); }
+.nv-pulse { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
 .nv-pulse > div { padding: 10px 12px; min-width: 0; }
 .nv-pulse > div + div { border-left: 1px solid var(--line); }
 .nv-pulse small { display: block; font-size: 11.5px; color: var(--muted); }
@@ -51,17 +51,17 @@
 .nv-pl.is-strong { color: var(--hold, #9A6E00); } .nv-pl.is-very_strong { color: var(--down); }
 .nv-pl.is-limit_up { color: var(--ceil); } .nv-pl.is-limit_down { color: var(--floor); }
 .nv-pl.is-warming, .nv-pl.is-no_history, .nv-pl.is-illiquid, .nv-pl.is-no_trade, .nv-pl.is-none { color: var(--muted); font-weight: 500; }
-.nv-callout { margin-top: 8px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); border-left: 3px solid var(--accent); font-size: 12.5px; }
-.nv-callout.is-warn { border-left-color: var(--down); }
+.nv-callout { margin-top: 8px; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--line); font-size: 12.5px; }
+.nv-callout.is-warn { border-left: 3px solid var(--down); }
 .nv-sessions { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; }
-.nv-session { flex: none; width: 108px; min-height: 96px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 8px; display: grid; gap: 4px; align-content: start; }
+.nv-session { flex: none; width: 108px; min-height: 96px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 7px 8px; display: grid; gap: 4px; align-content: start; }
 .nv-session > b { font: 600 13px var(--f-num, ui-monospace, monospace); } .nv-session > small { color: var(--muted); font-size: 11px; }
 .nv-session.is-hol { background: var(--surface-2); border-style: dashed; color: var(--muted); }
 .nv-session.is-lock { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--surface-2) 6px 12px); }
 .nv-session.is-sell { border-color: var(--up); box-shadow: 0 0 0 2px color-mix(in srgb, var(--up) 18%, transparent); }
 .nv-session.is-trade { border-color: var(--accent); }
 .nv-gap { align-self: center; font-size: 10.5px; color: var(--muted); writing-mode: vertical-rl; transform: rotate(180deg); }
-.nv-mk { font-size: 10.5px; font-weight: 600; border-radius: 5px; padding: 1px 5px; line-height: 1.4; background: var(--surface-2); }
+.nv-mk { font-size: 10.5px; font-weight: 600; border-radius: 2px; padding: 1px 5px; line-height: 1.4; background: var(--surface-2); }
 .nv-mk.is-buy { color: var(--accent); } .nv-mk.is-due { color: var(--accent); } .nv-mk.is-sell { color: var(--up); } .nv-mk.is-hol { color: var(--hold, #9A6E00); }
 .nv-stmts { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; }
 .nv-stmts li { display: grid; grid-template-columns: 16px 1fr; gap: 6px; }

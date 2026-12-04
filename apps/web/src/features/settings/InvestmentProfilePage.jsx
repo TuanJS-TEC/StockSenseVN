@@ -30,7 +30,7 @@ export function InvestmentProfilePage() {
 
   if (loading) return <section className="content"><div className="card loading-card">Đang tải hồ sơ đầu tư…</div></section>;
   return <section className="content investment-profile-page">
-    <header className="pagehead"><div><span className="eyebrow">CÀI ĐẶT CÁ NHÂN</span><h1>Hồ sơ đầu tư</h1><p>Thông tin này chỉ thuộc tài khoản của bạn và chỉ được dùng cho phép tính khối lượng kế hoạch giao dịch.</p></div><span className={`chip ${hasProfile ? 'up' : 'neutral'}`}>{hasProfile ? 'Đã thiết lập' : 'Chưa thiết lập'}</span></header>
+    <header className="pagehead"><div><h1>Hồ sơ đầu tư</h1><p>Thông tin này chỉ thuộc tài khoản của bạn và chỉ được dùng cho phép tính khối lượng kế hoạch giao dịch.</p></div><span className={`chip ${hasProfile ? 'up' : 'neutral'}`}>{hasProfile ? 'Đã thiết lập' : 'Chưa thiết lập'}</span></header>
     {error && <div className="note bad" role="alert">{error}</div>}{notice && <div className="note info" role="status">{notice}</div>}
     <section className="card investment-profile-card"><div className="card-h"><div><h2>Vốn và mức rủi ro</h2><p className="small muted">Đây là tham số do bạn tự chọn, không phải khuyến nghị đầu tư.</p></div></div>
       <form className="investment-profile-form" onSubmit={save}>

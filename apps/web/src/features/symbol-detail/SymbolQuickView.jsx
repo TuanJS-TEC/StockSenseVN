@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../api/index.js';
+import { dismissProps, useModalDialog } from '../../app/Modal.jsx';
 import { navigate } from '../../app/navigation.js';
 import { NOT_ANALYSED } from '../../app/symbolAccess.js';
 import { closeSymbolModal } from '../../app/symbolFocus.js';
@@ -189,15 +190,13 @@ export function SymbolQuickView({ symbol }) {
     return () => { active = false; };
   }, [symbol, canWatch]);
 
-  // Esc closes; the page behind does not scroll while the pop-up is open; focus starts in the dialog.
+  // The page behind does not scroll while the pop-up is open; focus starts on the pop-up itself.
+  const backRef = useModalDialog();
   useEffect(() => {
-    const onKey = (event) => { if (event.key === 'Escape') closeSymbolModal(); };
-    document.addEventListener('keydown', onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const previous = document.activeElement;
     dialogRef.current?.focus();
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = overflow; if (previous instanceof HTMLElement) previous.focus(); };
+    return () => { document.body.style.overflow = overflow; };
   }, []);
 
   const stats = useMemo(() => (data ? quoteStats(data.detail.exchange, data.prices.items) : null), [data?.prices]);
@@ -238,8 +237,8 @@ export function SymbolQuickView({ symbol }) {
   const band = bands.items.get(symbol);
   const toggleNews = (id) => setOpenNews((prev) => { const next = new Set(prev); if (!next.delete(id)) next.add(id); return next; });
 
-  return <div className="fx-modal-back" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
-    <div className="fx-modal" role="dialog" aria-modal="true" aria-labelledby="sqv-title" tabIndex={-1} ref={dialogRef}>
+  return <dialog className="fx-modal-back" ref={backRef} aria-labelledby="sqv-title" {...dismissProps(close)}>
+    <div className="fx-modal" tabIndex={-1} ref={dialogRef}>
       <header className="sqv-h">
         <div className="sqv-id">
           <div className="sqv-name"><h2 id="sqv-title">{symbol}</h2>{detail?.exchange && <span className="chip neutral">{detail.exchange}</span>}
@@ -353,5 +352,5 @@ export function SymbolQuickView({ symbol }) {
         </div>
       </>}
     </div>
-  </div>;
+  </dialog>;
 }

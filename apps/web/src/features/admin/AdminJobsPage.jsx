@@ -42,7 +42,7 @@ export function AdminJobsPage() {
 
   return <section className="content admin-users-page">
     <header className="pagehead">
-      <div><span className="eyebrow">QUẢN TRỊ · VẬN HÀNH</span><h1>Đồng bộ dữ liệu</h1>
+      <div><h1>Đồng bộ dữ liệu</h1>
         <p>Theo dõi và xếp hàng các tác vụ worker được cho phép.</p></div>
       <span className="chip info">WORKER</span>
     </header>

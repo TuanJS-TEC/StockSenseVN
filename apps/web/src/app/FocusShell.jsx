@@ -292,7 +292,7 @@ export function FocusShell({ children }) {
   return <>
     <div className={`fx-app${canSymbols ? `${panes.wl ? '' : ' wl-off'}${panes.ctx ? '' : ' ctx-off'}` : ' no-market'}`}>
       <nav className="fx-rail" aria-label="Điều hướng chính">
-        <a className="fx-logo" href="/overview" onClick={(event) => { event.preventDefault(); go(admin ? '/admin' : '/overview'); }} aria-label="StockSense VN, trang chính" data-tip="StockSense VN">SS</a>
+        <a className="fx-logo" href="/overview" onClick={(event) => { event.preventDefault(); go(admin ? '/admin' : '/overview'); }} aria-label="StockSense VN, trang chính" data-tip="StockSense VN"><img src="/logo.svg" alt="" /></a>
         {groups.map((group, index) => <div className="fx-rail-grp" key={group} role="group" aria-label={group}>
           {index > 0 && <hr />}
           {items.filter((item) => item.group === group).map((item) => <button key={item.label} type="button" className="fx-rail-btn" aria-label={item.label}

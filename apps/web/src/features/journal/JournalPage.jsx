@@ -117,7 +117,7 @@ export function JournalPage() {
         </form>
         <div className="tw"><table><thead><tr><th>Mã</th><th>Ngày</th><th>Nguồn</th><th className="r">Lãi/lỗ</th><th>Kết quả</th></tr></thead>
           <tbody>{entries.map((item) => <tr key={item.id} className="click" onClick={() => select(item)} style={item.id === selectedId ? { background: 'var(--accent-soft)' } : undefined}>
-            <td className="sym">{item.symbol}</td><td className="num">{dateOf(item)}</td><td className="muted">{item.kind === 'plan_close' ? 'Trade Plan' : 'Ghi thủ công'}</td>
+            <td className="sym"><button type="button" className="chip-link">{item.symbol}</button></td><td className="num">{dateOf(item)}</td><td className="muted">{item.kind === 'plan_close' ? 'Trade Plan' : 'Ghi thủ công'}</td>
             <td className={`r num ${item.realized_pnl == null ? '' : item.realized_pnl >= 0 ? 'c-up' : 'c-down'}`}>{fullMoney(item.realized_pnl, { signed: true })}</td><td>{resultChip(item)}</td></tr>)}
           {!entries.length && <tr><td colSpan="5" className="muted">{Object.values(filters).some(Boolean) ? 'Không có bản ghi khớp bộ lọc.' : 'Chưa có bản ghi. Đóng một Trade Plan để tạo bản ghi đầu tiên.'}</td></tr>}</tbody></table></div>
       </section>

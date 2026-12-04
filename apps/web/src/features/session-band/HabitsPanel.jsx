@@ -28,7 +28,7 @@ export function HabitsPanel() {
   if (!NV2) return null;
   return (
     <section className="card">
-      <div className="card-h"><h2>Thói quen đặt mức</h2><span className="small muted">NV2 · UC-36 · chỉ kế hoạch của bạn</span></div>
+      <div className="card-h"><h2>Thói quen đặt mức</h2><span className="small muted">Chỉ kế hoạch của bạn</span></div>
       {error && <div className="note bad" role="alert">{error}</div>}
       {!data && !error && <p className="muted">Đang tải…</p>}
       {data && !data.enough && <p className="muted">Có <b>{data.total}</b> kế hoạch đã đóng kèm dải lúc lập (trên {data.closedPlans} kế hoạch đã đóng).

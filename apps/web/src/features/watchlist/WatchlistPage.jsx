@@ -73,12 +73,12 @@ export function WatchlistPage() {
       <button className="btn sm" type="button" disabled={busy || watchlist.length >= LIMIT} onClick={() => setAdding({ symbol: availableSymbols[0]?.symbol ?? '', note: '' })}><Icon name="plus" />Thêm mã</button></div>
       <div className="tw"><table><thead><tr><th>Mã</th><th className="r">Giá (nghìn)</th><th className="r">%</th><th>T+2</th><th>T+5</th><th>Ghi chú</th><th /></tr></thead>
         <tbody>{watchlist.map((item) => { const market = bySymbol[item.symbol]; return <tr key={item.symbol}>
-          <td className="sym" style={{ cursor: 'pointer' }} onClick={() => openSymbol(item.symbol)}>{item.symbol}<small>{item.name}</small></td>
+          <td className="sym" style={{ cursor: 'pointer' }} onClick={() => openSymbol(item.symbol)}><button type="button" className="chip-link">{item.symbol}<small>{item.name}</small></button></td>
           <td className="r num">{item.close == null ? '—' : priceK(Number(item.close))}</td>
           <td className={`r num ${changeClass(market?.changePercent ?? 0)}`}>{market ? formatChange(market.changePercent) : '—'}</td>
           <td><MiniLab forecast={market?.forecasts?.t2} /></td><td><MiniLab forecast={market?.forecasts?.t5} /></td>
           <td><input className="note-input" maxLength="500" aria-label={`Ghi chú ${item.symbol}`} placeholder="Thêm ghi chú" value={noteDrafts[item.symbol] ?? ''} onChange={(event) => setNoteDrafts({ ...noteDrafts, [item.symbol]: event.target.value })} onBlur={() => saveNote(item.symbol)} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} /></td>
-          <td><button className="btn sm" type="button" disabled={busy} onClick={() => perform(() => api.watchlist.remove(item.symbol), `Đã bỏ ${item.symbol} khỏi watchlist.`)}>Bỏ</button></td>
+          <td><button className="btn sm" type="button" disabled={busy} onClick={() => { if (window.confirm(`Bỏ ${item.symbol} khỏi watchlist?${item.note ? ' Ghi chú của mã này sẽ bị xóa.' : ''}`)) perform(() => api.watchlist.remove(item.symbol), `Đã bỏ ${item.symbol} khỏi watchlist.`); }}>Bỏ</button></td>
         </tr>; })}
         {!watchlist.length && <tr><td colSpan="7" className="muted">Watchlist đang trống. Thêm mã, hoặc bấm <Icon name="star" /> ở trang Tổng quan.</td></tr>}</tbody></table></div>
     </section>
@@ -88,7 +88,7 @@ export function WatchlistPage() {
         <div className="tw"><table><thead><tr><th>Mã</th><th>Điều kiện</th><th>Bật</th><th /></tr></thead><tbody>
           {rules.map((rule) => <tr key={rule.id}><td><b>{rule.symbol}</b></td><td className="muted" style={{ whiteSpace: 'normal' }}>Giá đóng cửa {rule.condition === 'price_above' ? 'vượt lên trên' : 'giảm xuống dưới'} <span className="num">{priceK(rule.target_price)}</span> nghìn</td>
             <td><label className="toggle"><input type="checkbox" checked={rule.is_active} disabled={busy} aria-label={`Bật quy tắc ${rule.symbol}`} onChange={() => perform(() => api.alerts.updateRule(rule.id, { is_active: !rule.is_active }), rule.is_active ? 'Đã tắt quy tắc.' : 'Đã bật quy tắc.')} /></label></td>
-            <td><button className="btn sm" type="button" disabled={busy} onClick={() => perform(() => api.alerts.deleteRule(rule.id), 'Đã xóa quy tắc.')}>Xóa</button></td></tr>)}
+            <td><button className="btn sm" type="button" disabled={busy} onClick={() => { if (window.confirm(`Xóa quy tắc cảnh báo giá của ${rule.symbol}?`)) perform(() => api.alerts.deleteRule(rule.id), 'Đã xóa quy tắc.'); }}>Xóa</button></td></tr>)}
           {!rules.length && <tr><td colSpan="4" className="muted">Chưa có quy tắc cảnh báo giá.</td></tr>}
         </tbody></table></div>
         <div className="small muted" style={{ marginTop: 8 }}>Ngoài quy tắc giá, hệ thống tự cảnh báo khi giá chạm vùng vào, cắt lỗ hoặc mục tiêu của Trade Plan. Cảnh báo theo đổi nhãn dự báo sẽ có khi mô hình AI sẵn sàng.</div>

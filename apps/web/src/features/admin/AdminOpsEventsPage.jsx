@@ -26,7 +26,7 @@ export function AdminOpsEventsPage() {
   }, []);
 
   return <section className="content admin-users-page">
-    <header className="pagehead"><div><span className="eyebrow">QUẢN TRỊ | VẬN HÀNH</span><h1>Sự kiện vận hành</h1>
+    <header className="pagehead"><div><h1>Sự kiện vận hành</h1>
       <p>Các lượt chạy pipeline, worker và thông báo gần đây bị lỗi hoặc một phần.</p></div>
       <span className="chip info">KHÔNG CHỨA DỮ LIỆU CÁ NHÂN</span></header>
     <div className="note info">Sự kiện được suy ra từ các lượt nạp dữ liệu, tác vụ worker đã hoàn tất và các lỗi thông báo cuối cùng. Thông báo lỗi thô và dữ liệu thuộc về người dùng đều bị loại trừ.</div>
