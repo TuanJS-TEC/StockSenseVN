@@ -388,6 +388,13 @@ th.r .sort-button { text-align: right; }
 #root { min-height: 100%; }
 .login { min-height: 100vh; }
 a.brand { text-decoration: none; color: inherit; }
+.legal { min-height: 100vh; padding: 24px 16px 64px; background: var(--bg); color: var(--ink); }
+.legal main { max-width: 72ch; margin: 0 auto; line-height: 1.65; overflow-wrap: anywhere; }
+.legal nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
+.legal h1 { margin: 32px 0 4px; font-size: 26px; line-height: 1.25; }
+.legal h2 { margin: 28px 0 8px; font-size: 17px; }
+.legal section p, .legal ul { margin: 0 0 12px; }
+.legal ul { padding-left: 20px; }
 
 /* Price board colours: ceiling (tím), floor (xanh lam), reference (vàng). */
 :root { --ceil: #8E3FB0; --floor: #0A7EA4; --ref: #A86B0C; }
