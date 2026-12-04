@@ -14,12 +14,13 @@ import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
 import { newsLink } from './news-links.js';
 import { NOT_SYMBOL_DATA, splitClauses } from './clauses.js';
 import { withBudget } from './budget.js';
+import { DIRECTION_NOTE, NO_DATA } from './texts.js';
 import { PLAN_VERSION, PROMPT_VERSION, validateQueryPlan } from './planner/plan.js';
 import { FAQ } from './faq.js';
 import { defaultRange } from '../market/nlp-news.js';
 
 export const CHAT_ENGINE = 'rule-based-1';
-export const NO_DATA = 'Hệ thống không có dữ liệu này.';
+export { NO_DATA };
 const NEWS_LIMIT = 3;
 export const REFUSAL = 'Mình không thể đưa lệnh, khuyến nghị mua/bán, giá mục tiêu hay tư vấn đầu tư cá nhân. '
   + 'Bạn có thể hỏi về giá, dự báo T+2/T+5, tin tức của một mã, hoặc xem lại Trade Plan do chính bạn lập để tự đánh giá R:R. '
@@ -170,7 +171,6 @@ export function compareToBaseline(planItems, baselineItems) {
 }
 const MARKET = /\b(thi truong|vn-?index|vnindex|hnx|vn30|chi so)\b/;
 const MAX_SYMBOLS = 3;
-const DIRECTION_NOTE = 'Mô hình ước lượng giá có thể đi xa bao nhiêu, không dự báo chiều tăng giảm. Dự báo chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.';
 const fromPage = (symbol) => `Mã ${symbol} lấy từ trang đang xem.`;
 const ASK_WHAT = (symbol) => `Bạn muốn xem gì về ${symbol}: giá, dự báo T+2/T+5, tin tức hay chỉ báo kỹ thuật?`;
 const MIXED_NOTE = 'Phần tra cứu dữ liệu trong câu này chưa được thực hiện vì câu có kèm yêu cầu tư vấn. Bạn có thể hỏi riêng phần dữ liệu.';

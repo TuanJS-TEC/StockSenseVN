@@ -1,0 +1,147 @@
+// EvidenceBundle (spec 2026-12-04-chat-evidence-first-design §3.3): every fact an answer may show, with its unit, the
+// session or dates it is valid for and the record it comes from. Only the backend builds facts; the model never does.
+import { buildBoardQuote } from '@stocksense/core/price-board';
+import { changeOver } from '@stocksense/core/indicators';
+import { EXPERIMENTAL_FORECAST_NOTE } from '@stocksense/core/disclaimer';
+import { BAND_NOTE, buildCard } from '../forecast-cards.js';
+import { withBudget } from '../budget.js';
+import { DIRECTION_NOTE, NO_DATA } from '../texts.js';
+
+export const FORMULAS = {
+  exchange_reference: { id: 'exchange_reference', version: 1, text: 'giá tham chiếu theo quy tắc sàn từ giá đóng cửa phiên trước (đã điều chỉnh sự kiện quyền)' },
+  change_vs_reference: { id: 'change_vs_reference', version: 1, text: 'đóng cửa − tham chiếu; phần trăm = chênh lệch / tham chiếu × 100, làm tròn 2 chữ số' },
+  pct_change_adjusted: { id: 'pct_change_adjusted', version: 1, text: '(giá điều chỉnh cuối / giá điều chỉnh n phiên trước − 1) × 100, làm tròn 2 chữ số' },
+  band_price: { id: 'band_price', version: 1, text: 'giá đóng cửa phiên dữ liệu × (1 + biên dải), làm tròn 0,001 rồi hiển thị số nguyên' },
+  band_width_pp: { id: 'band_width_pp', version: 1, text: '(biên trên − biên dưới) × 100, làm tròn 0,1 điểm %' },
+};
+const SESSIONS = { t2: 2, t5: 5 };
+const LABEL = { price: 'giá', forecast: 'dự báo' };
+
+const formulaRef = (name) => ({ id: FORMULAS[name].id, version: FORMULAS[name].version });
+
+// Facts of one session's price. Day values are unadjusted (as traded); period changes use adjusted closes.
+export function priceFacts({ symbol, info, bars, latestSession = null }) {
+  const part = `price:${symbol}`;
+  const last = bars.at(-1);
+  const prev = bars.at(-2) ?? null;
+  const quote = buildBoardQuote(info.exchange, last, prev);
+  const source = `price:${symbol}/${quote.date}`;
+  const asOf = { session: quote.date };
+  const status = latestSession && quote.date < latestSession ? 'stale' : 'available';
+  const fact = (field, value, unit, extra = {}) => ({ id: `${part}.${field}`, part, symbol, field, value, unit, kind: 'market', asOf, source, status: value == null ? 'missing' : status, ...extra });
+  const adjusted = bars.map((bar) => ({ ...bar, close: bar.adjClose ?? bar.close }));
+  const back = (n) => bars[bars.length - 1 - n];
+  const derived = (field, value, unit, formula, inputs, rounding) => fact(field, value, unit, { kind: 'derived', formula: formulaRef(formula), inputs, rounding, assumptions: [] });
+  return [
+    fact('exchange', info.exchange, 'text'),
+    fact('session', quote.date, 'date'),
+    ...['open', 'high', 'low', 'close'].map((field) => fact(field, quote[field], 'vnd', { priceBasis: 'unadjusted' })),
+    ...(prev ? [fact('prev_close', prev.close, 'vnd', { priceBasis: 'unadjusted', asOf: { session: prev.date }, source: `price:${symbol}/${prev.date}` })] : []),
+    derived('reference', quote.reference, 'vnd', 'exchange_reference', [`${part}.prev_close`], 'bước giá của sàn'),
+    derived('change', quote.change, 'vnd', 'change_vs_reference', [`${part}.close`, `${part}.reference`], 'không làm tròn'),
+    derived('change_pct', quote.changePercent, 'pct', 'change_vs_reference', [`${part}.close`, `${part}.reference`], '2 chữ số thập phân'),
+    fact('volume', quote.volume, 'shares'),
+    fact('turnover', quote.turnover, 'vnd_total'),
+    ...[['change_1w_pct', 5], ['change_1m_pct', 21]].map(([field, n]) => derived(field, changeOver(adjusted, n), 'pct', 'pct_change_adjusted',
+      back(n) ? [`${source}#adj_close`, `price:${symbol}/${back(n).date}#adj_close`] : [], '2 chữ số thập phân')),
+  ];
+}
+
+// Facts of one forecast band, all from that band's own record (never the newest batch). The contract has no direction,
+// probability, reason or creation time, so there are no such facts.
+export function forecastFacts(card) {
+  const part = `forecast:${card.symbol}:${card.horizon}`;
+  const source = `forecast:${card.batchId}/${card.symbol}/${card.horizon}`;
+  const asOf = { dataDate: card.dataDate, dueDate: card.dueDate };
+  const status = card.status === 'stale' ? 'stale' : 'available';
+  const fact = (field, value, unit, extra = {}) => ({ id: `${part}.${field}`, part, symbol: card.symbol, horizon: card.horizon, field, value, unit, kind: 'model',
+    asOf, source, status: value == null ? 'missing' : status, modelVersion: card.modelVersion, ...extra });
+  const derived = (field, value, unit, formula, inputs, rounding) => fact(field, value, unit, { kind: 'derived', formula: formulaRef(formula), inputs, rounding, assumptions: [] });
+  return [
+    fact('level', card.riskLevel, 'level'),
+    fact('coverage', card.coverage, 'coverage'),
+    fact('low_pct', card.lowPct, 'ratio_pct'),
+    fact('high_pct', card.highPct, 'ratio_pct'),
+    fact('base_close', card.baseClose, 'vnd', { kind: 'market', source: `price:${card.symbol}/${card.dataDate}`, priceBasis: 'unadjusted' }),
+    derived('low_price', card.prices?.low ?? null, 'vnd', 'band_price', [`${part}.base_close`, `${part}.low_pct`], '0,001'),
+    derived('high_price', card.prices?.high ?? null, 'vnd', 'band_price', [`${part}.base_close`, `${part}.high_pct`], '0,001'),
+    derived('width_pp', card.widthPp, 'pp', 'band_width_pp', [`${part}.low_pct`, `${part}.high_pct`], '0,1'),
+    fact('data_date', card.dataDate, 'date'),
+    fact('due_date', card.dueDate, 'date'),
+    fact('model_version', card.modelVersion, 'text'),
+  ];
+}
+
+const dueNote = (card) => (card.dueDate ? null : card.targetStatus === 'symbol_exception' ? 'đáo hạn chưa xác định (mã tạm ngừng giao dịch trong kỳ)' : 'đáo hạn chưa xác định (chưa xác nhận lịch giao dịch)');
+const sessionsLabel = (horizon) => `T+${SESSIONS[horizon]}`;
+
+// items: checked plan items of the evidence route (price, forecast, clarify). `todayNote(date)` says when a session is
+// not today's. Each read has its own time budget; a failed read only marks its own parts.
+export async function buildBundle({ items, market, board, todayNote = async () => '', adapterTimeoutMs = 2000 }) {
+  const parts = [];
+  const add = (part) => { if (!parts.some((p) => p.key === part.key)) parts.push(part); };
+  let defaultHorizon = false;
+  for (const item of items) {
+    if (item.intent === 'clarify') { add({ key: `clarify:${parts.length}`, intent: 'clarify', symbol: null, horizon: null, status: 'clarify', reasonCode: item.reasonCode ?? null }); continue; }
+    if (!item.known) { add({ key: `unknown:${item.symbol}`, intent: 'unknown_symbol', symbol: item.symbol, horizon: null, status: 'missing', reasonCode: 'unknown_symbol' }); continue; }
+    if (item.intent === 'price') add({ key: `price:${item.symbol}`, intent: 'price', symbol: item.symbol, horizon: null });
+    if (item.intent === 'forecast') {
+      if (!item.horizon) defaultHorizon = true;
+      for (const horizon of item.horizon ? [item.horizon] : ['t2', 't5']) add({ key: `forecast:${item.symbol}:${horizon}`, intent: 'forecast', symbol: item.symbol, horizon });
+    }
+  }
+  const info = new Map(board.items.map((entry) => [entry.symbol, entry]));
+  const symbolsOf = (intent) => [...new Set(parts.filter((p) => p.intent === intent).map((p) => p.symbol))];
+  const read = async (symbols, run) => new Map(await Promise.all(symbols.map(async (symbol) => [symbol, await withBudget(run(symbol), adapterTimeoutMs)])));
+  const [priceReads, detailReads, statusRead] = await Promise.all([
+    read(symbolsOf('price'), (symbol) => market.prices(symbol, '3m')),
+    read(symbolsOf('forecast'), (symbol) => market.symbol(symbol)),
+    symbolsOf('forecast').length ? withBudget(market.status(), adapterTimeoutMs) : null,
+  ]);
+
+  const facts = [];
+  const notices = [];
+  for (const part of parts) {
+    if (part.intent === 'price') {
+      const got = priceReads.get(part.symbol);
+      const bars = got.ok ? got.value?.items ?? [] : [];
+      if (!got.ok) Object.assign(part, { status: 'unavailable', reasonCode: got.reason, line: `Chưa truy xuất được ${LABEL.price} của ${part.symbol} lúc này.` });
+      else if (!bars.length) Object.assign(part, { status: 'missing', reasonCode: 'no_prices', line: `${NO_DATA} Chưa có giá của ${part.symbol}.` });
+      else {
+        const list = priceFacts({ symbol: part.symbol, info: info.get(part.symbol), bars, latestSession: board.date ?? null });
+        facts.push(...list);
+        const session = list.find((f) => f.field === 'session').value;
+        const stale = list[0].status === 'stale';
+        Object.assign(part, { status: 'served', freshness: stale ? 'stale' : 'current', sources: [`price:${part.symbol}/${session}`] });
+        if (stale) notices.push(`Giá của ${part.symbol} là của phiên ${vnDay(session)}, cũ hơn phiên mới nhất trong hệ thống (${vnDay(board.date)}).`);
+        const note = (await todayNote(session)).trim();
+        if (note) notices.push(note);
+      }
+    } else if (part.intent === 'forecast') {
+      const got = detailReads.get(part.symbol);
+      if (!got.ok) { Object.assign(part, { status: 'unavailable', reasonCode: got.reason, line: `Chưa truy xuất được ${LABEL.forecast} của ${part.symbol} lúc này.` }); continue; }
+      const card = buildCard({ symbol: part.symbol, horizon: part.horizon, detail: got.value });
+      if (card.status === 'not_modelled') Object.assign(part, { status: 'missing', reasonCode: 'not_modelled', line: `${part.symbol} ${sessionsLabel(part.horizon)}: Hệ thống chưa hỗ trợ phân tích sâu mã này; hiện chỉ có giá cuối ngày trên Bảng giá.` });
+      else if (card.status === 'missing') Object.assign(part, { status: 'missing', reasonCode: 'missing', line: `${part.symbol} ${sessionsLabel(part.horizon)}: chưa có dự báo.` });
+      else {
+        facts.push(...forecastFacts(card));
+        Object.assign(part, { status: 'served', freshness: card.status === 'stale' ? 'stale' : 'current', sources: [`forecast:${card.batchId}/${card.symbol}/${card.horizon}`] });
+        if (card.status === 'stale') notices.push(`Dự báo ${part.symbol} ${sessionsLabel(part.horizon)} là dự báo cũ ngày ${vnDay(card.dataDate)}, chưa được cập nhật.`);
+        const due = dueNote(card);
+        if (due) notices.push(`${part.symbol} ${sessionsLabel(part.horizon)}: ${due}.`);
+      }
+    } else if (part.intent === 'unknown_symbol') {
+      part.line = `${NO_DATA} Mã ${part.symbol} không nằm trong danh sách mã StockSense đang theo dõi.`;
+    } else if (part.intent === 'clarify') {
+      part.line = 'Mình chưa xác định được mã bạn nhắc tới trong câu trả lời trước. Bạn ghi rõ tên mã giúp mình nhé.';
+    }
+  }
+  if (parts.some((p) => p.intent === 'forecast' && p.status === 'served')) {
+    if (defaultHorizon) notices.unshift('Bạn không nêu kỳ hạn nên mình hiện cả T+2 và T+5.');
+    const state = statusRead?.ok ? statusRead.value?.state : null;
+    notices.push(BAND_NOTE, `${state === 'demo' ? 'Lưu ý: đây là dữ liệu dự báo mẫu vì mô hình chưa được triển khai. ' : state === 'experimental' ? `Lưu ý: ${EXPERIMENTAL_FORECAST_NOTE}. ` : ''}${DIRECTION_NOTE}`);
+  }
+  return { facts, parts, notices: [...new Set(notices)] };
+}
+
+export const vnDay = (iso) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString('vi-VN', { timeZone: 'UTC' }) : '—');
