@@ -2361,7 +2361,7 @@ Câu hỏi chưa rõ:
 
 ### trade-plan-steps@1 — Các bước tự lập Trade Plan
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:040721dd33e8109dee631d5e058f4bc7bd9214253867ab08e9a886d2f4fb2dbe`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:040721dd33e8109dee631d5e058f4bc7bd9214253867ab08e9a886d2f4fb2dbe`
 - Nguồn: apps/api/src/plans/repository.js @b9bf6cc; packages/core/src/calc/riskReward.js#calculateRiskReward @b9bf6cc; packages/core/src/market/settlement.js#planStatements @b9bf6cc; apps/worker/src/jobs/price-alerts.js @b9bf6cc
 
 ```text

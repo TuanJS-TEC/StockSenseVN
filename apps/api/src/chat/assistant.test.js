@@ -820,16 +820,16 @@ describe('Trade Plan help without choosing levels (FR-M12-03, BR-M16-04)', () =>
     expect((await ask('Cách lập Trade Plan như thế nào')).intent).not.toBe('advice_request');
     expect((await ask('Giá FPT hôm nay')).intent).toBe('price');
   });
-  it('"cách lập Trade Plan" gets the steps once trade-plan-steps is served (draft preview here), never help or the user\'s plans', async () => {
-    const preview = createChatAssistant({ ...deps, faqDrafts: true });
+  it('"cách lập Trade Plan" gets the steps (trade-plan-steps@1, approved 2026-12-05), never help or the user\'s plans', async () => {
+    const preview = createChatAssistant(deps);
     for (const question of ['Cách lập Trade Plan như thế nào', 'Hướng dẫn tôi lập kế hoạch giao dịch', 'Lập trade plan ra sao']) {
       const reply = await preview.answer({ user: trader, question });
       expect(reply.intent, question).toBe('knowledge');
       expect(reply.content).toContain('Các bước tự lập một Trade Plan');
       expect(reply.citations.map((c) => c.ref)).toContain('faq:trade-plan-steps@1');
     }
-    // Not approved yet: the published route still answers with the Trade Plan glossary.
-    expect((await ask('Cách lập Trade Plan như thế nào')).intent).toBe('glossary');
+    // The definition question still gets the Trade Plan glossary.
+    expect((await ask('Trade Plan là gì')).intent).toBe('glossary');
   });
   it('"kiểm tra kế hoạch của tôi" describes where the user\'s levels sit against the bands, with the Trade Plan page statements', async () => {
     const forecast = (h) => ({ riskLevel: 'normal', range: { lowPct: h === 't2' ? -0.0281 : -0.0437, highPct: h === 't2' ? 0.0303 : 0.0472, coverage: 0.8 },

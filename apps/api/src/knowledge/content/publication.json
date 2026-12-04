@@ -464,6 +464,14 @@
       "approved_by": "tuanhm (project owner)",
       "approved_at": "2026-12-05",
       "evidence": "Owner decision written in a Claude Code session on 2026-12-05: \"duyệt volatility theo gợi ý của bạn\", after the agent suggested approving volatility-level@2 as written (it already states the default \"bình thường\" when about 60 sessions are missing). The open question (a flag in AI_Core to tell that default from a real \"bình thường\") stays open. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "trade-plan-steps",
+      "version": 1,
+      "content_hash": "sha256:040721dd33e8109dee631d5e058f4bc7bd9214253867ab08e9a886d2f4fb2dbe",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-05",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-05: \"duyệt\", in reply to the agent asking to approve trade-plan-steps@1 shown verbatim. Recorded by the agent on that written instruction."
     }
   ],
   "approval_claims": [
@@ -941,6 +949,14 @@
       "basis": "approval",
       "published_at": "2026-12-05",
       "note": "version 2 replaces version 1 (unverified claim); owner approval 2026-12-05"
+    },
+    {
+      "id": "trade-plan-steps",
+      "version": 1,
+      "content_hash": "sha256:040721dd33e8109dee631d5e058f4bc7bd9214253867ab08e9a886d2f4fb2dbe",
+      "basis": "approval",
+      "published_at": "2026-12-05",
+      "note": "new entry (owner approval 2026-12-05)"
     }
   ],
   "revoked": []

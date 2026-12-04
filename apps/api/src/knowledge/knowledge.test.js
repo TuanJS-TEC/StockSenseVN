@@ -43,7 +43,9 @@ const GLOSSARY_V2_APPROVED = ['risk-reward', 'stop-loss', 'reference-price', 'ce
   // approved 2026-12-05 ("duyệt")
   'horizon-t2-t5', 'trade-plan', 'journal', 'watchlist',
   // FAQ version 2, approved 2026-12-05 ("duyệt volatility theo gợi ý của bạn")
-  'volatility-level'];
+  'volatility-level',
+  // new entry, approved 2026-12-05
+  'trade-plan-steps'];
 const NOW = Date.parse('2026-12-04T03:00:00Z');
 
 describe('the store as committed', () => {
@@ -53,9 +55,9 @@ describe('the store as committed', () => {
   it('holds the owner approvals of 2026-12-04 (26 company profiles, 11 texts of §1–§5, 20 glossary version 2); volatility-level@1 stays an unverified claim', () => {
     const approved = CONTENT.publication.approvals.map((a) => a.id);
     expect(approved.filter((id) => !id.startsWith('company-')).sort()).toEqual([...FAQ_APPROVED, ...GLOSSARY_V2_APPROVED].sort());
-    expect(approved).toHaveLength(26 + 11 + 21);
+    expect(approved).toHaveLength(26 + 11 + 22);
     expect(CONTENT.publication.approval_claims.map((c) => `${c.id}@${c.version}:${c.status}`)).toEqual(['volatility-level@1:unverified']);
-    expect(servedView(CONTENT).served.size).toBe(58);
+    expect(servedView(CONTENT).served.size).toBe(59);
     expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(58);
   });
   it('passes the output filter, every text', () => {
