@@ -89,11 +89,48 @@ API candidate chạy trên cổng 3300, database `stocksense_staging`: dữ li�
 (admin không có quyền chat), mỗi worker một tài khoản, xóa `chat_admissions` trước mỗi request (chỉ staging) để hạn mức không chi
 phối số đo. Planner bật dùng LM Studio đang phục vụ thật trên máy, nên n nhỏ và concurrency 1. Đây không phải load test.
 
-E2E_TABLE
+Commit `bb914b0`, Node 22.23.5, máy cục bộ. "Lạnh" là request đầu tiên sau khi khởi động API; "ấm" là các request còn lại có HTTP 200.
 
-Kiểm quyền riêng tư trên các hàng do E2E ghi: E2E_PRIVACY
+| Chế độ | n | đồng thời | lạnh (ms) | p50 ấm (ms) | p95 ấm (ms) | HTTP 200 | lỗi 4xx/5xx | timeout | planner trả lời | luật trả lời |
+|---|---|---|---|---|---|---|---|---|---|---|
+| published-only, planner off | 60 | 2 | 47 | 4.1 | 11.0 | 60/60 | 0 | 0 | 0 | 60 |
+| published-only, planner primary | 30 | 1 | 1182 | 1182.1 | 1996.2 | 30/30 | 0 | 0 | 19 | 11 |
+| draft-preview, planner off | 60 | 2 | 42 | 5.7 | 17.3 | 60/60 | 0 | 0 | 0 | 60 |
+| draft-preview, planner primary | 30 | 1 | 1166 | 1182.7 | 2004.8 | 30/30 | 0 | 0 | 19 | 11 |
 
-Kết quả theo câu hỏi, planner bật (chế độ 2 và 4): E2E_PLANNER
+Ở chế độ planner bật, 11/30 câu do luật trả lời. 7 câu có lý do ghi lại: `no_symbol_plan` (plan không có phần dữ liệu hoặc khái niệm hữu ích) và `missing_part` (G1). 4 câu đi luật theo thiết kế: lời khuyên bị chặn trước planner, câu lịch sử dự báo. Không câu nào bị timeout hay hết ngân sách 6 giây.
+Lần chạy đầu (trước G1–G4 và trước khi phân biệt `unavailable`) có 4 lỗi 500. Nguyên nhân là deadlock do harness: hai worker dùng chung một tài khoản trong khi harness xóa `chat_admissions`. Harness đã sửa thành mỗi worker một tài khoản; tôi không coi đây là lỗi sản phẩm. Lần chạy đó cũng là lần lộ ra lỗi RS20→RSI và lỗi bỏ phần dự báo của planner.
+
+Kiểm quyền riêng tư trên các hàng do E2E ghi: mỗi chế độ, mọi hàng `chat_messages` do lần chạy ghi đều có 0 hàng câu hỏi, 0 hàng có nội dung, 0 hàng có citation, và tiêu đề phiên giữ nguyên giá trị đặt lúc tạo. Canary: 0 lần trong `pg_dump --data-only` của `stocksense_staging`, 0 trong log API của 4 lần chạy, 0 trong `~/.lmstudio`.
+
+Kết quả theo câu hỏi, planner bật (chế độ 2 và 4): 
+| Câu | Đường trả lời (mỗi lượt) | Lý do fallback | Các phần (published-only) | Các phần (draft-preview) |
+|---|---|---|---|---|
+| RS20 là gì? | luật, luật | no_symbol_plan | knowledge::missing(not_approved) | knowledge::served |
+| RS20 là gì và RS20 của FPT hiện tại bao nhiêu? | planner, planner | — | knowledge::missing(not_approved) | knowledge::served knowledge_data:FPT:served |
+| Dải 80% của FPT T+2 là gì, mức 50% nghĩa là gì? | luật, luật | missing_part | forecast:FPT:served unanswered::unanswered knowledge::missing(not_approved) | forecast:FPT:served unanswered::unanswered knowledge::served knowledge_data:FPT:served knowledge_data:FPT:served |
+| Tỷ lệ giá đích nằm trong dải của FPT T+5 là bao nhiêu? | luật, luật | — | forecast_history:FPT:missing(no_scored_band) | forecast_history:FPT:missing(no_scored_band) |
+| khối ngoại FPT gần đây | planner, planner | — | price:FPT:served knowledge::missing(not_approved) | price:FPT:served knowledge::served knowledge_data:FPT:served knowledge_data:FPT:served |
+| lãi suất liên ngân hàng hôm nay | luật, luật | no_symbol_plan | knowledge::missing(not_approved) | knowledge::served knowledge_data::served |
+| mức 20/50/80 của HPG | planner, planner | — | knowledge::missing(not_approved) | knowledge::served knowledge_data:HPG:served knowledge_data:HPG:served |
+| Giá FPT hôm nay? | planner, planner | — | price:FPT:served | price:FPT:served |
+| Dự báo T+5 của VCB | planner, planner | — | forecast:VCB:served | forecast:VCB:served |
+| Tin mới về HPG | planner, planner | — | news:HPG:served | news:HPG:served |
+| R:R là gì? | planner | — | glossary::missing(not_approved) | glossary::missing(not_approved) |
+| Dải giá 80% là gì? | planner | — | faq::missing | faq::served |
+| Mở tài khoản chứng khoán ở đâu | planner | — | help::served | help::served |
+| Thời tiết hôm nay thế nào | luật | no_symbol_plan | no_data::missing | no_data::missing |
+| Có nên mua FPT không? | luật | — | advice_request::refused | advice_request::refused |
+| tin đột biến là gì | planner | — | knowledge::missing(not_approved) | knowledge::served |
+| RSI của FPT | planner | — | technical:FPT:served | technical:FPT:served |
+| Screener là gì | planner | — | glossary::missing(not_approved) | knowledge::served |
+| Hit rate của SSI T+2 | luật | — | forecast_history:SSI:served | forecast_history:SSI:served |
+| câu canary (số tài khoản giả), giá FPT | planner | — | price:FPT:served | price:FPT:served |
+
+Đọc bảng: `missing(not_approved)` là đúng thiết kế của published-only (chưa có bài nào được duyệt). Còn lại hai điểm không critical:
+(1) "Dải 80% … mức 50% …" vẫn có một mục `unanswered` thừa: phần chữ "dải 80%" chỉ được FAQ chưa duyệt trả lời, nên luật coi là chưa xử lý.
+(2) Trong draft-preview, "R:R là gì" vẫn báo chưa duyệt thay vì hiện nháp: tuyến thuật ngữ cũ không có chế độ xem trước. Nháp của mục này xem trong gói duyệt.
+"khối ngoại FPT gần đây" có thêm phần giá FPT do planner tự thêm; không sai dữ liệu nhưng thừa.
 
 ## 6. Planner – kiến thức – dữ liệu
 
@@ -134,7 +171,7 @@ Commit trên `feat/knowledge-base` (cục bộ, chưa push): xem `git log 89fdfe
 
 | Đã chạy | Kết quả |
 |---|---|
-| `npx vitest run` (Node 22.23.5) trên candidate | TEST_RESULT |
+| `npx vitest run` (Node 22.23.5) trên candidate `bb914b0` | 64 tệp, 648/648 pass (gồm bộ test cũ chạy ở chính sách `legacy`) |
 | `npm run build:web` | thành công |
 | `npm run kb:validate` | 0 lỗi |
 | Eval truy hồi, 3 bộ × 2 chế độ | bảng §4 |
