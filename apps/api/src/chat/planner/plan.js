@@ -11,10 +11,10 @@ export const MAX_ITEMS = 6;
 export const INTENTS = ['forecast', 'price', 'news', 'indicator', 'forecast_explanation', 'faq', 'advice', 'clarify', 'help', 'unsupported'];
 export const FAQ_TOPICS = ['band-80', 'volatility-level', 'coverage-v1', 'no-direction'];
 // Knowledge beta (owner brief 2026-12-04): company profiles, terms, metric values and index values. Only in the beta prompt.
-export const PROMPT_VERSION_KNOWLEDGE = 'prompt-v3k4';
+export const PROMPT_VERSION_KNOWLEDGE = 'prompt-v3k5';
 export const KNOWLEDGE_INTENTS = ['company', 'term', 'metric', 'market', 'portfolio'];
 export const METRICS = ['pe', 'pb', 'eps', 'roe', 'roa'];
-export const INDEX_TOPICS = ['VNINDEX', 'VN30', 'HNX', 'GOLD', 'FX'];
+export const INDEX_TOPICS = ['VNINDEX', 'VN30', 'HNX', 'GOLD', 'FX', 'RATES'];
 const HORIZONS = { 'T+2': 't2', 'T+5': 't5' };
 const FIELDS = ['intent', 'symbol', 'horizon', 'targets', 'topic'];
 
@@ -72,7 +72,7 @@ Các intent bổ sung của bản thử nghiệm (thay quy tắc "thuật ngữ 
 - company: hỏi doanh nghiệp làm gì, hoạt động lĩnh vực gì, giới thiệu công ty. "symbol" là mã của công ty; người dùng có thể nêu tên thay mã ("Hòa Phát" là HPG, "Tập đoàn FPT" là FPT). Tên không chắc là công ty nào thì symbol null, không đoán.
 - term: hỏi nghĩa một thuật ngữ tài chính chung. "topic" là một id trong danh sách: ${termIds.join(', ')}; thuật ngữ không có trong danh sách thì topic null.
 - metric: hỏi GIÁ TRỊ một chỉ số của một mã ("P/E của FPT hiện tại", "ROE HPG bao nhiêu"). "topic": pe, pb, eps, roe hoặc roa; "symbol" là mã.
-- market: hỏi giá trị hoặc biến động chỉ số thị trường ("VN-Index hôm nay bao nhiêu"). "topic": VNINDEX, VN30, HNX, hoặc null khi hỏi chung thị trường. Hỏi giá vàng: market với topic GOLD. Hỏi tỷ giá, giá ngoại tệ (đô la Mỹ, euro, yên…): market với topic FX.
+- market: hỏi giá trị hoặc biến động chỉ số thị trường ("VN-Index hôm nay bao nhiêu"). "topic": VNINDEX, VN30, HNX, hoặc null khi hỏi chung thị trường. Hỏi giá vàng: market với topic GOLD. Hỏi tỷ giá, giá ngoại tệ (đô la Mỹ, euro, yên…): market với topic FX. Hỏi lãi suất (liên ngân hàng, qua đêm, lãi suất ngân hàng): market với topic RATES.
 - portfolio: hỏi về danh mục, lãi/lỗ, tài sản của CHÍNH người dùng ("danh mục của tôi", "tôi lãi lỗ thế nào"). symbol null, topic null.
 - news: hỏi tin tức của một mã ("hôm nay có tin gì về HPG"); symbol là mã.
 Phân biệt: "P/E là gì" là term (term-pe); "P/E của FPT" là metric. "VN-Index là gì" là term (term-vnindex); "VN-Index hôm nay" là market.

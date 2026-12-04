@@ -48,7 +48,7 @@ const FX_NAMES = [['USD', /\b(usd|do la my|dola my|do my|dollar my|do la)\b/], [
   ['SGD', /\b(sgd|do singapore|do la singapore)\b/], ['THB', /\b(thb|baht|bat thai)\b/], ['CAD', /\b(cad|do canada|do la canada)\b/],
   ['CHF', /\b(chf|franc thuy si)\b/], ['HKD', /\b(hkd|do hong kong)\b/], ['TWD', /\b(twd|dai te)\b/]];
 const FX_DEFAULT = ['USD', 'EUR', 'JPY', 'CNY', 'GBP'];
-const QUOTE_GROUP = { GOLD: 'gold', FX: 'fx' };
+const QUOTE_GROUP = { GOLD: 'gold', FX: 'fx', RATES: 'rates' };
 export const quoteGroup = (topic) => QUOTE_GROUP[topic] ?? 'gold';
 
 export async function quotePart(part, { quotes, adapterTimeoutMs, question = '' }) {
@@ -72,11 +72,66 @@ export async function quotePart(part, { quotes, adapterTimeoutMs, question = '' 
     return [fact('label', `${q.label} (${q.currency}/${q.unit})`, 'text'), fact('buy', q.buy, q.priceUnit ?? 'vnd'),
       ...(fx ? [fact('transfer', q.transfer, q.priceUnit ?? 'vnd')] : []), fact('sell', q.sell, q.priceUnit ?? 'vnd'), fact('updated', q.updatedAt, 'datetime')];
   });
+  // USD asked (or the default list): the SBV central rate too, as its own fact with the document it was published in.
+  if (fx && quotes.central && items.some((q) => q.type === 'USD')) {
+    const central = await withBudget(quotes.central(), adapterTimeoutMs);
+    if (central.ok) {
+      const c = central.value;
+      const fact = (field, value, unit) => ({ id: `${part.key}.SBV.${field}`, part: part.key, symbol: 'USD', field, value, unit, kind: 'market', asOf: { date: c.date },
+        source: `sbv:${c.document}`, status: 'available' });
+      facts.push(fact('central', c.value, 'vnd'), fact('central_date', c.date, 'date'), fact('central_doc', c.document, 'text'));
+    }
+  }
   const notice = fixture ? 'Giá ở trên là DỮ LIỆU MẪU của môi trường thử (fixture), không phải giá thật.' : note ?? null;
-  return { status: 'served', reasonCode: null, freshness: 'current', quoteTypes: items.map((q) => q.type), facts, sources: [`quote:${source}`], notice,
-    citations: [{ type: 'quote', label: `${sourceLabel ?? source}${fixture ? ' (dữ liệu mẫu)' : ''}`, path: null, url: read.value.url ?? null }] };
+  const central = facts.some((f) => f.field === 'central');
+  return { status: 'served', reasonCode: null, freshness: 'current', quoteTypes: items.map((q) => q.type), central, facts, sources: [`quote:${source}`], notice,
+    citations: [{ type: 'quote', label: `${sourceLabel ?? source}${fixture ? ' (dữ liệu mẫu)' : ''}`, path: null, url: read.value.url ?? null },
+      ...(central ? [{ type: 'quote', label: 'Tỷ giá trung tâm – Ngân hàng Nhà nước Việt Nam (sbv.gov.vn)', path: null, url: 'https://sbv.gov.vn/t%E1%BB%B7-gi%C3%A1' }] : [])] };
 }
 export const goldPart = quotePart;
+
+// State Bank of Vietnam: the central USD/VND rate published each working day (sbv.gov.vn/tỷ-giá, robots.txt allows).
+export const SBV_FX_URL = 'https://sbv.gov.vn/t%E1%BB%B7-gi%C3%A1';
+export function parseSbvCentral(page) {
+  const table = /<table.*?<\/table>/s.exec(page)?.[0] ?? '';
+  const cells = [...table.matchAll(/<t[dh][^>]*>(.*?)<\/t[dh]>/gs)].map(([, c]) => c.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim());
+  const after = (label) => cells[cells.findIndex((c) => c.startsWith(label)) + 1] ?? null;
+  const rateText = after('1 Đô la Mỹ =');
+  const value = rateText ? Number(rateText.replace(/[^\d]/g, '')) : NaN;
+  const [d, m, y] = (after('Ngày ban hành') ?? '').split('/');
+  const doc = after('Số văn bản');
+  if (!(value > 10_000 && value < 100_000) || !y || !doc) throw new Error('sbv page: unexpected format');
+  return { value, document: doc, date: `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}` };
+}
+export function createSbvCentral({ fetch = globalThis.fetch, now = () => Date.now(), ttlMs = 60 * 60_000, timeoutMs = 4000 } = {}) {
+  let cached = null;
+  return {
+    async central() {
+      if (!cached || now() - cached.at >= ttlMs) {
+        try {
+          const res = await fetch(SBV_FX_URL, { signal: AbortSignal.timeout(timeoutMs), headers: { 'user-agent': 'StockSenseVN chat (central rate, hourly)' } });
+          if (!res.ok) throw new Error(`sbv page: HTTP ${res.status}`);
+          cached = { at: now(), value: parseSbvCentral(await res.text()) };
+        } catch (error) { if (!cached) throw error; }
+      }
+      return cached.value;
+    },
+  };
+}
+
+// Interest rates: the interbank VND rates the State Bank publishes (interbank_rates, kept by AI_Core from Finhay), from the
+// market summary. Deposit, lending and policy rates have no source in the system yet: said so.
+export async function ratesPart(part, { market, adapterTimeoutMs }) {
+  const read = await withBudget(market.summary(), adapterTimeoutMs);
+  const ib = read.ok ? read.value?.interbank : null;
+  const missing = 'Lãi suất tiền gửi, cho vay của từng ngân hàng và lãi suất điều hành chưa có nguồn trong hệ thống.';
+  if (!ib?.onRate) return { status: 'unavailable', reasonCode: read.ok ? 'no_rates' : read.reason, line: `Chưa đọc được lãi suất liên ngân hàng lúc này. ${missing}` };
+  const fact = (field, value, unit) => ({ id: `${part.key}.${field}`, part: part.key, symbol: null, field, value, unit, kind: 'market', asOf: { session: ib.date },
+    source: `interbank:${ib.date}`, status: value == null ? 'missing' : 'available' });
+  return { status: 'served', reasonCode: null, freshness: 'current', facts: [fact('on_rate', ib.onRate, 'rate_pa'), fact('w1_rate', ib.w1Rate, 'rate_pa'), fact('rate_date', ib.date, 'date')],
+    sources: [`interbank:${ib.date}`], line: missing,
+    citations: [{ type: 'quote', label: 'Lãi suất liên ngân hàng VND do NHNN công bố (dữ liệu AI_Core/Finhay)', path: '/overview', url: null }] };
+}
 
 // Vietcombank's public exchange-rate feed. The feed says "For reference only. Only one request every 5 minutes!": the
 // provider keeps one copy for 5 minutes, whatever the number of questions, and labels the rates as reference rates.

@@ -150,3 +150,37 @@ describe('market.quotes (fx): Vietcombank reference rates', async () => {
     expect(parts(off)).toEqual(['quote||unavailable|disabled']);
   });
 });
+
+describe('State Bank central rate and interbank rates', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { parseSbvCentral, createSbvCentral, parseVcbFx } = await import('./tools.js');
+  const page = readFileSync(new URL('./fixtures/sbv-tygia-2026-12-04.html', import.meta.url), 'utf8');
+  const xml = readFileSync(new URL('./fixtures/vcb-fx-2026-12-04.xml', import.meta.url), 'utf8');
+  it('parses the central USD rate with its document and date from the SBV page', () => {
+    expect(parseSbvCentral(page)).toEqual({ value: 25700, document: '501/TB-NHNN', date: '2026-12-04' });
+    expect(() => parseSbvCentral('<table><tr><td>x</td></tr></table>')).toThrow(/unexpected format/);
+  });
+  it('reads the SBV page at most once an hour', async () => {
+    let calls = 0; let clock = 0;
+    const c = createSbvCentral({ fetch: async () => { calls += 1; return { ok: true, text: async () => page }; }, now: () => clock });
+    await c.central(); clock = 59 * 60_000; await c.central();
+    expect(calls).toBe(1);
+  });
+  it('USD answer adds the central rate with its document; the composed answer passes the checks', async () => {
+    const quotes = { fx: async () => ({ source: 'vietcombank', sourceLabel: 'Tỷ giá Vietcombank', items: parseVcbFx(xml) }), central: async () => parseSbvCentral(page) };
+    const reply = await bot([row('market', null, null, 'FX')], { quotes }).ask('Tỷ giá USD hôm nay?');
+    expect(reply.content).toContain('Tỷ giá trung tâm của Ngân hàng Nhà nước ngày 4/12/2026 (văn bản 501/TB-NHNN): 25.700 đ/USD.');
+    expect(reply.citations.map((c) => c.url)).toContain('https://sbv.gov.vn/t%E1%BB%B7-gi%C3%A1');
+    expect(reply.unsourced).toEqual([]);
+    expect(reply.draftSource).toBe('composed');
+  });
+  it('interbank rates from the market summary, with what has no source said plainly', async () => {
+    const market = fixtureMarket();
+    market.summary = async () => ({ indices: [], interbank: { date: '2026-12-02', onRate: 4, w1Rate: 4.65 } });
+    const reply = await bot([row('market', null, null, 'RATES')], { market }).ask('Lãi suất liên ngân hàng hôm nay?');
+    expect(reply.content).toContain('Lãi suất liên ngân hàng VND phiên 2/12/2026: qua đêm 4%/năm, kỳ hạn 1 tuần 4,65%/năm.');
+    expect(reply.content).toContain('Lãi suất tiền gửi, cho vay của từng ngân hàng và lãi suất điều hành chưa có nguồn trong hệ thống.');
+    const none = await bot([row('market', null, null, 'RATES')]).ask('Lãi suất tiết kiệm Vietcombank?');
+    expect(parts(none)).toEqual(['rates||unavailable|no_rates']);
+  });
+});

@@ -33,6 +33,10 @@ export function composeDraft(bundle) {
         text(', cập nhật '); ref(g('updated'));
       });
       text('.');
+      if (part.central) { text(' Tỷ giá trung tâm của Ngân hàng Nhà nước ngày '); ref(`${part.key}.SBV.central_date`); text(' (văn bản '); ref(`${part.key}.SBV.central_doc`); text('): '); ref(`${part.key}.SBV.central`); text('/USD.'); }
+    }
+    if (part.intent === 'rates') {
+      text('Lãi suất liên ngân hàng VND phiên '); ref(f('rate_date')); text(': qua đêm '); ref(f('on_rate')); text(', kỳ hạn 1 tuần '); ref(f('w1_rate'), '—'); text('.');
     }
     if (part.intent === 'market') {
       part.indices.forEach((code, i) => {
@@ -85,7 +89,7 @@ export const CUES = [
   [/khoi luong/g, ['volume']], [/gia tri thi truong/g, ['market_value']], [/gia von/g, ['cost_basis']], [/gia tri/g, ['turnover']], [/thay doi|tang giam|bien dong (gia|bao nhieu)/g, CHANGES],
   [/muc bien dong|bien dong/g, ['level', ...CHANGES]], [/bao phu/g, ['coverage']], [/do rong|\brong\b/g, ['width_pp']],
   [/(can|bien|gia) duoi/g, ['low_price', 'low_pct']], [/(can|bien|gia) tren/g, ['high_price', 'high_pct']], [/\bdai\b/g, BAND],
-  [/dao han/g, ['due_date']], [/ngay du lieu|du lieu/g, ['data_date', 'base_close']], [/\bphien\b|\bngay\b/g, ['session', 'data_date', 'due_date', 'first_session', 'last_session']],
+  [/dao han/g, ['due_date']], [/ngay du lieu|du lieu/g, ['data_date', 'base_close']], [/\bphien\b|\bngay\b/g, ['session', 'data_date', 'due_date', 'first_session', 'last_session', 'central_date', 'rate_date']],
   [/mo hinh/g, ['model_version']], [/\bsan\b/g, ['exchange']],
 ];
 function cueBefore(text) {

@@ -24,6 +24,7 @@ export function formatFact(fact) {
     case 'level': return getVolatilityLabel(value).text.toLowerCase();
     case 'points': return `${dec.format(value)} điểm`;
     case 'count': return vnd.format(value);
+    case 'rate_pa': return `${dec.format(value)}%/năm`;
     case 'vnd_rate': return `${rate2.format(value)} đ`; // two decimals, as the bank lists its rates
     case 'datetime': return new Date(value).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
     case 'points_change': return `${sign(value)}${dec.format(Math.abs(value))} điểm`;

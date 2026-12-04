@@ -7,7 +7,7 @@ import { BAND_NOTE, buildCard } from '../forecast-cards.js';
 import { withBudget } from '../budget.js';
 import { DIRECTION_NOTE, NO_DATA, UNANSWERED } from '../texts.js';
 import { formatFact } from './render.js';
-import { newsPart, portfolioPart, quoteGroup, quotePart } from './tools.js';
+import { newsPart, portfolioPart, quoteGroup, quotePart, ratesPart } from './tools.js';
 import { published } from '../knowledge/retriever.js';
 
 export const FORMULAS = {
@@ -97,6 +97,7 @@ export async function buildBundle({ items, market, board, todayNote = async () =
     if (item.intent === 'company') { add({ key: `company:${item.symbol ?? `?${parts.length}`}`, intent: 'company', symbol: item.symbol ?? null, horizon: null, factless: true }); continue; }
     if (item.intent === 'term') { add({ key: `term:${item.topic ?? `?${parts.length}`}`, intent: 'term', symbol: null, horizon: null, topic: item.topic ?? null, factless: true }); continue; }
     if (item.intent === 'metric') { add({ key: `metric:${item.symbol}:${item.topic}`, intent: 'metric', symbol: item.symbol, horizon: null, topic: item.topic, factless: true }); continue; }
+    if (item.intent === 'market' && item.topic === 'RATES') { add({ key: 'rates:interbank', intent: 'rates', symbol: null, horizon: null, topic: 'RATES', group: 'rates' }); continue; }
     if (item.intent === 'market' && (item.topic === 'GOLD' || item.topic === 'FX')) { add({ key: `quote:${item.topic.toLowerCase()}`, intent: 'quote', symbol: null, horizon: null, topic: item.topic, group: quoteGroup(item.topic) }); continue; }
     if (item.intent === 'market') { add({ key: `market:${item.topic ?? 'all'}`, intent: 'market', symbol: null, horizon: null, topic: item.topic ?? null }); continue; }
     if (item.intent === 'news' && item.symbol) { add({ key: `news:${item.symbol}`, intent: 'news', symbol: item.symbol, horizon: null, factless: true }); continue; }
@@ -128,8 +129,9 @@ export async function buildBundle({ items, market, board, todayNote = async () =
     const group = part.group ?? TOOL_GROUP[part.intent];
     if (disabled.has(group)) { Object.assign(part, { status: 'unavailable', reasonCode: 'disabled', line: `Công cụ ${group} đang tắt trong bản thử nghiệm.`, factless: true }); continue; }
     if (part.intent === 'news') { Object.assign(part, await newsPart(part, { market, now, question, adapterTimeoutMs })); continue; }
-    if (part.intent === 'quote' || part.intent === 'portfolio') {
-      const got = part.intent === 'quote' ? await quotePart(part, { quotes, adapterTimeoutMs, question }) : await portfolioPart(part, { portfolio, question, adapterTimeoutMs });
+    if (part.intent === 'quote' || part.intent === 'portfolio' || part.intent === 'rates') {
+      const got = part.intent === 'quote' ? await quotePart(part, { quotes, adapterTimeoutMs, question })
+        : part.intent === 'rates' ? await ratesPart(part, { market, adapterTimeoutMs }) : await portfolioPart(part, { portfolio, question, adapterTimeoutMs });
       const { facts: found = [], notice, ...rest } = got;
       facts.push(...found);
       if (notice) notices.push(notice);
