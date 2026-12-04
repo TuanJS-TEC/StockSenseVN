@@ -37,6 +37,7 @@ describe('interbank on the market summary', () => {
     const summary = await createPostgresMarketRepository(pool, { modelVersion: null }).summary();
     expect(summary.indices.length).toBe(1);
     expect(summary.interbank).toBeNull();
+    expect(summary.interbankUnavailable).toBe(true); // a failed read, not "no data" (e.g. a role without SELECT)
   });
 });
 

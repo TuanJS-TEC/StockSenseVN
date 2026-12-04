@@ -242,14 +242,16 @@ export function createChatAssistant(deps) {
       if (runtime?.needs === 'market' && !asked.length) {
         const read = await withBudget(deps.market.summary(), adapterTimeoutMs);
         const got = read.ok && read.value ? runtime.read(read.value) : null;
-        parts.push(...(got ?? [read.ok ? gapPart(null, 'missing', 'no_data', `${NO_DATA} Chưa có số liệu cho mục "${served.entry.title}".`)
-          : gapPart(null, 'unavailable', read.reason, 'Chưa truy xuất được số liệu thị trường lúc này.')]));
+        const failed = !read.ok || Boolean(read.value?.interbankUnavailable);
+        parts.push(...(got ?? [!failed ? gapPart(null, 'missing', 'no_data', `${NO_DATA} Chưa có số liệu cho mục "${served.entry.title}".`)
+          : gapPart(null, 'unavailable', read.reason ?? 'read_failed', 'Chưa truy xuất được số liệu thị trường lúc này.')]));
       } else if (runtime?.needs === 'symbol') {
         for (const symbol of asked) {
           const read = await detailOf(symbol);
           const got = read.ok && read.value ? runtime.read(read.value, symbol) : null;
-          parts.push(...(got ?? [read.ok ? gapPart(symbol, 'missing', 'no_data', `${NO_DATA} Chưa có số liệu "${served.entry.title}" của ${symbol}.`)
-            : gapPart(symbol, 'unavailable', read.reason, `Chưa truy xuất được số liệu của ${symbol} lúc này.`)]));
+          const failed = !read.ok || Boolean(read.value?.dataUnavailable?.includes(runtime.field));
+          parts.push(...(got ?? [!failed ? gapPart(symbol, 'missing', 'no_data', `${NO_DATA} Chưa có số liệu "${served.entry.title}" của ${symbol}.`)
+            : gapPart(symbol, 'unavailable', read.reason ?? 'read_failed', `Chưa truy xuất được số liệu của ${symbol} lúc này.`)]));
         }
       } else if (hit.matchedBy !== 'lexical' && served.entry.required_runtime_fields.length) {
         for (const symbol of asked) parts.push(gapPart(symbol, 'unanswered', 'no_runtime_adapter', `Chat chưa đọc được số liệu "${served.entry.title}" của ${symbol}; bạn có thể xem trang ${symbol}.`));

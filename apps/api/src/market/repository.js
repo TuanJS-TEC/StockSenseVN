@@ -146,7 +146,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
   }, 300_000).catch((error) => {
     // RS is extra context: a failed scan must not take the pop-up, screener or chat down. Not cached, so the next call retries.
     console.error('[StockSense API] relative strength unavailable', error.message);
-    return new Map();
+    return Object.assign(new Map(), { unavailable: true }); // tells "could not read" from "no data" (chat)
   });
   // Net flows (migration 036) of every enabled symbol, refreshed once a day by AI_Core: same 5-minute cache, same fail-soft.
   const flowCache = createTtlCache({ maxEntries: 1 });
@@ -172,7 +172,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     return out;
   }, 300_000).catch((error) => {
     console.error('[StockSense API] net flows unavailable', error.message);
-    return new Map();
+    return Object.assign(new Map(), { unavailable: true });
   });
   // Interbank rates (migration 037) change once a day; fail-soft like the flows.
   const rateCache = createTtlCache({ maxEntries: 1 });
@@ -182,7 +182,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     return interbankLight(rows);
   }, 300_000).catch((error) => {
     console.error('[StockSense API] interbank rates unavailable', error.message);
-    return null;
+    return { unavailable: true }; // summary() turns this into interbank: null, interbankUnavailable: true
   });
   async function latestBatch(client = pool) {
     const { rows } = await client.query(`SELECT id, to_char(data_date, 'YYYY-MM-DD') AS data_date,
@@ -242,7 +242,10 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     const recentNews = flags[0].recent_news;
     const newsTracked = flags[0].news_tracked !== false;
     const missingNews = newsTracked && recentNews === 0;
-    return { ...item, relativeStrength: (await rs).get(item.symbol) ?? null, flows: (await flows).get(item.symbol) ?? null,
+    const [rsRead, flowRead] = [await rs, await flows];
+    // dataUnavailable: reads that failed (as opposed to "no data"), so the chat can say which one it is.
+    const dataUnavailable = [...(rsRead.unavailable ? ['relativeStrength'] : []), ...(flowRead.unavailable ? ['flows'] : [])];
+    return { ...item, relativeStrength: rsRead.get(item.symbol) ?? null, flows: flowRead.get(item.symbol) ?? null, dataUnavailable,
       newsPulse: newsTracked ? newsPulse(flags[0]) : null, dataFlags: { stalePrice, newsTracked, missingNews, recentNews }, dataStatus: stalePrice ? 'stale' : missingNews ? 'missing_news' : 'complete' };
   }
 
@@ -324,7 +327,7 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
         breadth,
         labelDistribution: summary ? { up: summary.labels_up, hold: summary.labels_hold, down: summary.labels_down } : null,
         volatilityLevels: summary ? { low: summary.vol_low, normal: summary.vol_normal, high: summary.vol_high } : null,
-        interbank: await liquidity,
+        ...(await liquidity.then((r) => ({ interbank: r?.unavailable ? null : r, interbankUnavailable: Boolean(r?.unavailable) }))),
       };
     },
     async symbols({ q = '', exchange = '' } = {}) {

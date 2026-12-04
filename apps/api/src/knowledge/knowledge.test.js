@@ -236,6 +236,13 @@ describe('chat with the knowledge store', () => {
       .answer({ user, question: 'RS20 của FPT' });
     expect(down.items.at(-1)).toMatchObject({ symbol: 'FPT', status: 'unavailable' });
   });
+  it('a read that failed (permission denied, timeout) is unavailable, not "no data"', async () => {
+    const failing = { ...market, symbol: async (s) => ({ ...DETAIL[s], flows: null, dataUnavailable: ['flows'] }), summary: async () => ({ indices: [], interbank: null, interbankUnavailable: true }) };
+    const flows = await createChatAssistant({ market: failing, knowledgeContent: PUBLISHED, now: () => NOW }).answer({ user, question: 'khối ngoại FPT gần đây' });
+    expect(flows.items.at(-1)).toMatchObject({ symbol: 'FPT', status: 'unavailable' });
+    const rates = await createChatAssistant({ market: failing, knowledgeContent: PUBLISHED, now: () => NOW }).answer({ user, question: 'lãi suất liên ngân hàng hôm nay' });
+    expect(rates.items.at(-1)).toMatchObject({ status: 'unavailable' });
+  });
   it('D6: the interbank answer names the window it compared', async () => {
     expect((await ask('lãi suất liên ngân hàng hôm nay')).content)
       .toContain('Phân vị 85 so với 180 ngày công bố trước đó: Cao so với 180 ngày công bố trước đó — thanh khoản hệ thống đang căng.');

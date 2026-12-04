@@ -24,14 +24,14 @@ const symbolCitation = (symbol, asOf) => ({ type: 'symbol', label: `Trang ${symb
 // Concept → reader of the runtime data it explains. `needs` says which read: a symbol detail (market.symbol, the symbol
 // page's read) or the market summary (market.summary, the overview page's read). Concepts not listed have no data route.
 export const RUNTIME = {
-  'relative-strength-rs': { needs: 'symbol', read: (d, s) => {
+  'relative-strength-rs': { needs: 'symbol', field: 'relativeStrength', read: (d, s) => {
     const rs = d.relativeStrength;
     if (!rs || (rs.rs20 == null && rs.rs5 == null)) return null;
     return [part('derived', { symbol: s, asOf: rs.asOf, unit: 'hạng 1–99; điểm %', source: `rs:${s}@${rs.asOf}`,
       text: `${s} tính đến phiên ${day(rs.asOf)}: RS 20 phiên = ${rs.rs20 ?? '—'}, RS 5 phiên = ${rs.rs5 ?? '—'} (hạng 1–99 trong các mã StockSense theo dõi); `
         + `lợi suất hơn/kém VN30: 20 phiên ${signed(rs.excess20, 2)} điểm %, 5 phiên ${signed(rs.excess5, 2)} điểm %.` })];
   } },
-  'investor-net-flows': { needs: 'symbol', read: (d, s) => {
+  'investor-net-flows': { needs: 'symbol', field: 'flows', read: (d, s) => {
     const rows = [['Khối ngoại', 'foreign'], ['Tự doanh', 'proprietary']].filter(([, key]) => d.flows?.[key]);
     return rows.length ? rows.map(([name, key]) => {
       const v = d.flows[key];
@@ -41,7 +41,7 @@ export const RUNTIME = {
           + `${v.ratio20 == null ? '—' : `${signed(v.ratio20)}%`}, ${streakText(v.streak)}.` });
     }) : null;
   } },
-  'flow-divergence': { needs: 'symbol', read: (d, s) => {
+  'flow-divergence': { needs: 'symbol', field: 'flows', read: (d, s) => {
     if (!d.flows?.foreign) return null;
     const note = divergenceText(d.flows);
     return [part('derived', { symbol: s, asOf: d.flows.foreign.asOf, unit: '%', source: `flows:${s}/foreign@${d.flows.foreign.asOf}`,
@@ -75,7 +75,7 @@ export const RUNTIME = {
     return [part('observed', { symbol: s, asOf: d.priceDate ?? null, unit: null, source: `symbol:${s}`,
       text: `${s}: ${notes.length ? notes.join('; ') : 'Đầy đủ'}${d.priceDate ? ` (phiên giá mới nhất ${day(d.priceDate)})` : ''}.` })];
   } },
-  'interbank-liquidity-light': { needs: 'market', read: (summary) => {
+  'interbank-liquidity-light': { needs: 'market', field: 'interbank', read: (summary) => {
     const r = summary?.interbank;
     if (!r) return null;
     const rate = (x) => (x == null ? '—' : `${dec(2).format(x)}%/năm`);
