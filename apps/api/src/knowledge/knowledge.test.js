@@ -41,7 +41,9 @@ const BEFORE_FAQ_APPROVALS = unpublish(FAQ_APPROVED);
 const GLOSSARY_V2_APPROVED = ['risk-reward', 'stop-loss', 'reference-price', 'ceiling-price', 'floor-price', 'price-band-limit', 'tick-size', 'board-lot',
   'rsi', 'macd', 'moving-average', 'volume', 'trading-value', 'average-cost', 'market-breadth', 'screener',
   // approved 2026-12-05 ("duyệt")
-  'horizon-t2-t5', 'trade-plan', 'journal', 'watchlist'];
+  'horizon-t2-t5', 'trade-plan', 'journal', 'watchlist',
+  // FAQ version 2, approved 2026-12-05 ("duyệt volatility theo gợi ý của bạn")
+  'volatility-level'];
 const NOW = Date.parse('2026-12-04T03:00:00Z');
 
 describe('the store as committed', () => {
@@ -51,9 +53,9 @@ describe('the store as committed', () => {
   it('holds the owner approvals of 2026-12-04 (26 company profiles, 11 texts of §1–§5, 20 glossary version 2); volatility-level@1 stays an unverified claim', () => {
     const approved = CONTENT.publication.approvals.map((a) => a.id);
     expect(approved.filter((id) => !id.startsWith('company-')).sort()).toEqual([...FAQ_APPROVED, ...GLOSSARY_V2_APPROVED].sort());
-    expect(approved).toHaveLength(26 + 11 + 20);
+    expect(approved).toHaveLength(26 + 11 + 21);
     expect(CONTENT.publication.approval_claims.map((c) => `${c.id}@${c.version}:${c.status}`)).toEqual(['volatility-level@1:unverified']);
-    expect(servedView(CONTENT).served.size).toBe(57);
+    expect(servedView(CONTENT).served.size).toBe(58);
     expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(58);
   });
   it('passes the output filter, every text', () => {
@@ -63,7 +65,7 @@ describe('the store as committed', () => {
   it('keeps the legacy shapes for the rollback policy', () => {
     expect(legacyFaq().map((f) => `${f.id}@${f.version}:${f.approvedBy}:${f.approval}`))
       .toEqual(['band-80@1:tuanhm (project owner):approved', 'coverage-v1@1:tuanhm (project owner):approved',
-        'no-direction@1:tuanhm (project owner):approved', 'volatility-level@1:owner:unverified']);
+        'no-direction@1:tuanhm (project owner):approved', 'volatility-level@2:tuanhm (project owner):approved']);
     const glossary = legacyGlossary();
     expect(glossary).toHaveLength(23);
     // Every glossary text now carries an owner approval (version 2, 2026-12-04/05).
@@ -104,11 +106,14 @@ describe('schema and governance', () => {
     expect(validateStore(content).warnings.join()).toMatch(/approval band-80@1: content changed after approval/);
   });
   it('an unverified claim never counts as an approval, and a claim for other content is refused', () => {
-    const content = clone();
-    content.publication.published.find((p) => p.id === 'volatility-level').basis = 'approval';
+    // volatility-level@1 has only the unverified claim; republish it on a basis it does not have.
+    const asV1 = (basis) => { const c = clone(); c.publication.published = c.publication.published.filter((p) => p.id !== 'volatility-level')
+      .concat({ id: 'volatility-level', version: 1, content_hash: contentHash(find(c, 'volatility-level@1')), basis, published_at: '2026-11-30' }); return c; };
+    const content = asV1('approval');
     expect(validateStore(content).errors.join()).toMatch(/published volatility-level@1: no approval for this exact content/);
     expect(servedView(content).served.has('volatility-level')).toBe(false);
-    const other = clone();
+    const other = asV1('approval_unverified');
+    expect(validateStore(other).errors).toEqual([]);
     other.publication.approval_claims[0].content_hash = 'sha256:0';
     expect(validateStore(other).errors.join()).toMatch(/approval_unverified needs a claim for this exact content/);
   });

@@ -407,7 +407,7 @@ describe('chat answers forecast questions without a symbol (bug 2026-11-28: "d�
 });
 
 describe('chat explains the forecast terms (bug 2026-11-28: "mức biến động & dải giá là sao" got NO_DATA)', () => {
-  for (const [question, ref] of [['Dải giá 80% là gì', 'faq:band-80@1'], ['Biến động cao nghĩa là gì', 'faq:volatility-level@1']]) {
+  for (const [question, ref] of [['Dải giá 80% là gì', 'faq:band-80@1'], ['Biến động cao nghĩa là gì', 'faq:volatility-level@2']]) {
     it(`"${question}" → the approved FAQ entry`, async () => {
       const reply = await ask(question);
       expect(reply.intent).toBe('faq');

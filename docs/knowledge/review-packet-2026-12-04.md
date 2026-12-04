@@ -124,7 +124,7 @@ Các mục trong nhóm trả lời câu hỏi gần nhau: volatility-level, vola
 
 ### volatility-level@1 — Mức biến động
 
-- Trạng thái: approval_unverified; hiển thị: public; hash: `sha256:955c057e641a98adc6083346ecab884b637f47fca70820f627393a771021d4f9`
+- Trạng thái: in_review; hiển thị: public; hash: `sha256:955c057e641a98adc6083346ecab884b637f47fca70820f627393a771021d4f9`
 - Nguồn: apps/api/src/chat/faq.js#FAQ @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py#sigma_percentile,risk_level @08f7c88
 
 ```text
@@ -142,7 +142,7 @@ Mức biến động (thấp, bình thường, cao) cho biết độ dao động
 
 ### volatility-level@2 — Mức biến động
 
-- Trạng thái: draft; hiển thị: public; hash: `sha256:aacbb38e62a3d17c853cb37872dae015bb210a9e675e7c79590417a66dc8cb53`
+- Trạng thái: approval; hiển thị: public; hash: `sha256:aacbb38e62a3d17c853cb37872dae015bb210a9e675e7c79590417a66dc8cb53`
 - Nguồn: apps/api/src/chat/faq.js#FAQ @89fdfe3; AI_Core:ai_core/models/rangecast/rangecast.py#sigma_percentile,risk_level @08f7c88; AI_Core:ai_core/models/rangecast/rangecast.py#risk_level,RISK_MIN @08f7c88
 
 ```text
