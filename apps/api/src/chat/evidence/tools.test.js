@@ -184,3 +184,26 @@ describe('State Bank central rate and interbank rates', async () => {
     expect(parts(none)).toEqual(['rates||unavailable|no_rates']);
   });
 });
+
+describe('gold: SJC price service', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { parseSjcGold, createSjcGold } = await import('./tools.js');
+  const body = readFileSync(new URL('./fixtures/sjc-gold-2026-12-04.json', import.meta.url), 'utf8');
+  it('groups branches with the same price; the day of the prices; bad payload refused', () => {
+    const items = parseSjcGold(body);
+    expect(items.length).toBeGreaterThanOrEqual(1);
+    expect(items[0]).toMatchObject({ currency: 'VND', unit: 'lượng', updatedAt: '2026-12-04', updatedUnit: 'date' });
+    expect(items[0].sell).toBeGreaterThan(items[0].buy);
+    expect(() => parseSjcGold({ success: false })).toThrow(/unexpected format/);
+  });
+  it('one request per 10 minutes; the answer says the source and the day, every number sourced', async () => {
+    let calls = 0;
+    const sjc = createSjcGold({ fetch: async () => { calls += 1; return { ok: true, text: async () => body }; }, now: () => Date.parse('2026-12-04T03:00:00Z') });
+    await sjc.gold(); await sjc.gold();
+    expect(calls).toBe(1);
+    const reply = await bot([row('market', null, null, 'GOLD')], { quotes: { gold: sjc.gold } }).ask('Giá vàng hôm nay ra sao?');
+    expect(reply.content).toMatch(/^Vàng SJC 1L, 10L, 1KG \(.+\) \(VND\/lượng\): mua 131\.500\.000 đ, bán 135\.500\.000 đ, cập nhật 4\/12\/2026/);
+    expect(reply.content).toContain('nguồn chỉ ghi ngày, không ghi giờ cập nhật');
+    expect(reply.unsourced).toEqual([]);
+  });
+});
