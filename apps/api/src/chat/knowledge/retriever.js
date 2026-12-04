@@ -2,6 +2,7 @@
 // approved. Lookups are exact: by symbol and type, or by a title/alias found in the question (with or without accents).
 // No fuzzy match: a near name ("Hoàng Phát") finds nothing rather than another company.
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { normalize } from '../texts.js';
 
 const TYPES = new Set(['company', 'term']);
@@ -16,9 +17,13 @@ export function checkEntry(entry) {
   if (!entry?.content?.summary) problems.push('content');
   if (!Array.isArray(entry?.sources) || !entry.sources.length) problems.push('sources');
   if (!STATUSES.has(entry?.status) || !Number.isInteger(entry?.version)) problems.push('status/version');
-  if (entry?.status === 'approved' && (!entry.approvedBy || !entry.approvedAt)) problems.push('approval');
+  if (entry?.status === 'approved' && (!entry.approvedBy || !entry.approvedAt || !entry.approvedHash)) problems.push('approval');
   return problems;
 }
+
+// Hash of what a reader sees (title, aliases, content, sources, version): an approval pins it.
+export const contentHash = (entry) => createHash('sha256').update(JSON.stringify([entry.id, entry.version, entry.title, entry.aliases, entry.symbol ?? null,
+  entry.legalName ?? null, entry.exchange ?? null, entry.content, entry.sources])).digest('hex');
 
 const edges = (alias) => new RegExp(`(?<![a-z0-9])${normalize(alias).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![a-z0-9])`);
 
@@ -43,5 +48,7 @@ export function createKnowledge(store) {
   };
 }
 
-export const served = (entry, { allowDrafts = false } = {}) => Boolean(entry) && (entry.status === 'approved' || allowDrafts);
+// Published = approved and unchanged since approval (same hash). Drafts only where previews are allowed (staging).
+export const published = (entry) => Boolean(entry) && entry.status === 'approved' && entry.approvedHash === contentHash(entry);
+export const served = (entry, { allowDrafts = false } = {}) => Boolean(entry) && (published(entry) || allowDrafts);
 export const loadKnowledge = (path = new URL('./kb.json', import.meta.url)) => createKnowledge(JSON.parse(readFileSync(path, 'utf8')));

@@ -46,14 +46,15 @@ export function createPortfolioRepository(pool) {
     const transactions = await readLedger(pool, userId);
     const symbols = [...new Set(transactions.map((item) => item.symbol))];
     const prices = new Map();
+    const priceDates = new Map(); // session of each close used, so a valuation says which session it is on
     const industries = new Map();
     if (symbols.length) {
       const [priceResult, industryResult] = await Promise.all([
-        pool.query(`SELECT DISTINCT ON (symbol) symbol, close
+        pool.query(`SELECT DISTINCT ON (symbol) symbol, close, trade_date::text AS trade_date
           FROM daily_prices WHERE symbol=ANY($1::varchar[]) ORDER BY symbol, trade_date DESC`, [symbols]),
         pool.query('SELECT symbol, industry FROM symbols WHERE symbol=ANY($1::varchar[])', [symbols]),
       ]);
-      for (const row of priceResult.rows) prices.set(row.symbol, Number(row.close));
+      for (const row of priceResult.rows) { prices.set(row.symbol, Number(row.close)); priceDates.set(row.symbol, row.trade_date); }
       for (const row of industryResult.rows) industries.set(row.symbol, row.industry);
     }
     const calculated = calculatePositions(transactions, prices);
@@ -61,7 +62,7 @@ export function createPortfolioRepository(pool) {
     const positionValue = (item) => item.market_value ?? item.quantity * item.average_cost;
     const heldValue = calculated.reduce((sum, item) => sum + (item.quantity > 0 ? positionValue(item) : 0), 0);
     const positions = calculated.filter((item) => item.quantity > 0).map((item) => ({
-      ...item, industry: industries.get(item.symbol) ?? null,
+      ...item, industry: industries.get(item.symbol) ?? null, price_date: priceDates.get(item.symbol) ?? null,
       weight_pct: heldValue ? Number((positionValue(item) / heldValue * 100).toFixed(2)) : 0,
     }));
     const byIndustry = new Map();

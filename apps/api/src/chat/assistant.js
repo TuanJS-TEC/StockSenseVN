@@ -169,6 +169,7 @@ export function shapeHorizons(items, norm) {
 }
 // Parts the knowledge beta answers through the bundle; the rest go to the template handlers.
 const bundleItem = (item) => (EVIDENCE_INTENTS.has(item.intent) && item.symbol) || KNOWLEDGE_INTENTS.includes(item.intent) || item.intent === 'unsupported'
+  || (item.intent === 'news' && item.symbol)
   || (item.intent === 'clarify' && item.reasonCode === 'unresolved_reference');
 const UNHELD = /\bxac suat\b|\bty le (thang|thanh cong|chien thang)\b|\bkha nang (tang|giam|len|xuong|lai|loi)\b|\bcam ket\b/;
 const evidenceRoute = (items, norm) => !/\bso sanh\b/.test(norm)
@@ -271,9 +272,10 @@ export function createChatAssistant(deps) {
       const symbol = claimed.symbols[0];
       const clock = deps.planner?.client?.now ?? (() => performance.now());
       return withItems(filterOutput(await evidenceAnswer([{ intent: 'price', symbol, known: true }, { intent: 'premise', symbol, claim }],
-        { text, board, requestId, result, planned: { waitMs: 0, inferenceMs: 0 }, started: clock(), clock, promptVersion: null, planless: true })));
+        { user, text, board, requestId, result, planned: { waitMs: 0, inferenceMs: 0 }, started: clock(), clock, promptVersion: null, planless: true })));
     }
-    if (deps.planner?.mode === 'primary' && !isPersonal(norm)) {
+    // The beta also plans personal questions: only the question goes to the model, the data stays in the backend tools.
+    if (deps.planner?.mode === 'primary' && (!isPersonal(norm) || (beta && evidence))) {
       const termIds = beta && evidence && deps.knowledge ? deps.knowledge.termIds : null;
       const refs = Boolean(evidence) && !beta && POINTS_BACK.test(norm);
       const clock = deps.planner.client.now ?? (() => performance.now());
@@ -294,7 +296,7 @@ export function createChatAssistant(deps) {
         const viaBundle = all.filter(bundleItem);
         const rest = all.filter((item) => !bundleItem(item));
         if (viaBundle.some((item) => item.intent !== 'unsupported')) {
-          const a = await evidenceAnswer(viaBundle, { text, board, requestId, result, planned, started, clock, promptVersion });
+          const a = await evidenceAnswer(viaBundle, { user, text, board, requestId, result, planned, started, clock, promptVersion });
           if (!rest.length) return withItems(filterOutput(a));
           const b = await executePlan(rest, { norm, result: engineResult });
           return withItems(filterOutput({ ...a, content: `${a.content}\n\n${b.content}`, citations: [...a.citations, ...b.citations], items: [...itemsOf(a), ...itemsOf(b)] }));
@@ -304,7 +306,7 @@ export function createChatAssistant(deps) {
       if (shaped && evidenceRoute(shaped, norm)) {
         // The system holds no probability, win rate or promise: such a part is answered as unanswered, whatever the plan says.
         const items = UNHELD.test(norm) && !shaped.some((item) => item.intent === 'unsupported') ? [...shaped, { intent: 'unsupported', symbol: null }] : shaped;
-        return withItems(filterOutput(await evidenceAnswer(items, { text, board, requestId, result, planned, started, clock, promptVersion })));
+        return withItems(filterOutput(await evidenceAnswer(items, { user, text, board, requestId, result, planned, started, clock, promptVersion })));
       }
       if (checked.ok && usefulPlan(checked.items)) {
         const reply = await executePlan(checked.items, { norm, result: (intent, content, citations, extra) => result(intent, content, citations, { engine: `planner:${deps.planner.model}@${refs ? PROMPT_VERSION_REFS : PROMPT_VERSION}`, ...extra }) });
@@ -373,16 +375,21 @@ export function createChatAssistant(deps) {
 
   // Evidence route (spec 2026-12-04-chat-evidence-first-design §3): bundle → draft (writer or template) → checks → render.
   // The planner and the writer share one LLM budget, counted from the start of planning.
-  async function evidenceAnswer(items, { text, board, requestId, result, planned, started, clock, promptVersion, planless = false }) {
+  async function evidenceAnswer(items, { user, text, board, requestId, result, planned, started, clock, promptVersion, planless = false }) {
     const timings = { plannerWaitMs: Math.round(planned.waitMs ?? 0), plannerMs: Math.round(planned.inferenceMs ?? 0) };
     let mark = performance.now();
     const lap = (name) => { const t = performance.now(); timings[name] = Math.round(t - mark); mark = t; };
+    // The portfolio tool reads the signed-in user's own data only: the identity is bound here, from the session.
+    const portfolio = hasCapability(user.role, 'portfolio.manage.self') && deps.portfolios ? () => deps.portfolios.snapshot(user.id) : null;
     const bundle = await buildBundle({ items, market: deps.market, board, todayNote, today: await today(), adapterTimeoutMs,
-      knowledge: deps.knowledge ?? null, allowDrafts: Boolean(deps.knowledgeDrafts), question: text });
+      knowledge: deps.knowledge ?? null, allowDrafts: Boolean(deps.knowledgeDrafts), question: text, now: now(), quotes: deps.quotes ?? null, portfolio,
+      disabled: deps.toolsOff ?? new Set() });
     lap('toolsMs');
     let draft = null;
     let draftReject = null;
-    if (deps.evidence.writer === 'primary' && bundle.parts.some((part) => part.status === 'served')) {
+    // Portfolio figures never go to the writer (LM Studio): an answer holding them is phrased by the template.
+    const personal = bundle.facts.some((fact) => fact.kind === 'personal');
+    if (deps.evidence.writer === 'primary' && bundle.parts.some((part) => part.status === 'served' && !part.factless) && !personal) {
       const written = await writeDraft({ client: deps.planner.client, question: text, bundle, deadline: started + deps.planner.client.budgetMs });
       Object.assign(timings, { writerWaitMs: Math.round(written.waitMs ?? 0), writerMs: Math.round(written.inferenceMs ?? 0) });
       mark = performance.now();

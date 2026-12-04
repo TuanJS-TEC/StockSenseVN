@@ -18,6 +18,19 @@ export function composeDraft(bundle) {
   for (const part of bundle.parts.filter((p) => p.status === 'served' && !p.factless)) {
     if (blocks.length) blocks.push({ type: 'break', text: null, id: null });
     const f = (field) => `${part.key}.${field}`;
+    if (part.intent === 'portfolio') {
+      text('Danh mục của bạn: '); ref(f('positions')); text(' mã đang nắm giữ, định giá theo giá đóng cửa từ phiên '); ref(f('first_session'), '—'); text(' đến phiên '); ref(f('last_session'), '—');
+      text('. Giá trị thị trường '); ref(f('market_value')); text(', giá vốn '); ref(f('cost_basis')); text('; lãi/lỗ tạm tính tích lũy (chưa thực hiện) '); ref(f('unrealized_pnl'));
+      text(', lãi/lỗ đã thực hiện '); ref(f('realized_pnl')); text('.');
+    }
+    if (part.intent === 'quote') {
+      part.quoteTypes.forEach((type, i) => {
+        const g = (field) => `${part.key}.${type}.${field}`;
+        if (i) text('; ');
+        ref(g('label')); text(': mua '); ref(g('buy')); text(', bán '); ref(g('sell')); text(', cập nhật '); ref(g('updated'));
+      });
+      text('.');
+    }
     if (part.intent === 'market') {
       part.indices.forEach((code, i) => {
         const g = (field) => `${part.key}.${code}.${field}`;
@@ -66,10 +79,10 @@ const CHANGES = ['change', 'change_pct', 'change_1w_pct', 'change_1m_pct'];
 export const CUES = [
   [/dong cua phien du lieu/g, ['base_close']], [/dong cua phien truoc/g, ['prev_close']], [/dong cua/g, ['close', 'base_close', 'prev_close']],
   [/tham chieu/g, ['reference']], [/mo cua/g, ['open']], [/cao nhat/g, ['high']], [/thap nhat/g, ['low']],
-  [/khoi luong/g, ['volume']], [/gia tri/g, ['turnover']], [/thay doi|tang giam|bien dong (gia|bao nhieu)/g, CHANGES],
+  [/khoi luong/g, ['volume']], [/gia tri thi truong/g, ['market_value']], [/gia von/g, ['cost_basis']], [/gia tri/g, ['turnover']], [/thay doi|tang giam|bien dong (gia|bao nhieu)/g, CHANGES],
   [/muc bien dong|bien dong/g, ['level', ...CHANGES]], [/bao phu/g, ['coverage']], [/do rong|\brong\b/g, ['width_pp']],
   [/(can|bien|gia) duoi/g, ['low_price', 'low_pct']], [/(can|bien|gia) tren/g, ['high_price', 'high_pct']], [/\bdai\b/g, BAND],
-  [/dao han/g, ['due_date']], [/ngay du lieu|du lieu/g, ['data_date', 'base_close']], [/\bphien\b|\bngay\b/g, ['session', 'data_date', 'due_date']],
+  [/dao han/g, ['due_date']], [/ngay du lieu|du lieu/g, ['data_date', 'base_close']], [/\bphien\b|\bngay\b/g, ['session', 'data_date', 'due_date', 'first_session', 'last_session']],
   [/mo hinh/g, ['model_version']], [/\bsan\b/g, ['exchange']],
 ];
 function cueBefore(text) {

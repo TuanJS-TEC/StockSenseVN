@@ -22,6 +22,8 @@ export function formatFact(fact) {
     case 'date': return vnDay(value);
     case 'level': return getVolatilityLabel(value).text.toLowerCase();
     case 'points': return `${dec.format(value)} điểm`;
+    case 'count': return vnd.format(value);
+    case 'datetime': return new Date(value).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
     case 'points_change': return `${sign(value)}${dec.format(Math.abs(value))} điểm`;
     default: return String(value);
   }
@@ -36,6 +38,7 @@ function sourceLine(bundle) {
   if (!served.length) return null;
   const model = (part) => bundle.facts.find((f) => f.id === `${part.key}.model_version`)?.value;
   const label = (p) => (p.intent === 'forecast' ? `${p.sources[0]} (mô hình ${model(p)})` : p.entry ? `${p.entry.title}: ${p.entry.sources.map((s) => s.label).join(', ')}`
+    : p.intent === 'portfolio' ? 'Portfolio của bạn (phép tính của trang Portfolio)' : p.intent === 'news' ? `nlp_news (${p.sources.length} bài)` : p.intent === 'quote' ? p.citations[0].label
     : p.intent === 'market' ? `${p.sources.join(', ')} (${bundle.facts.find((f) => f.part === p.key && f.field === 'provider')?.value})` : `${p.sources[0]} (SSI)`);
   return `Nguồn: ${served.map(label).join('; ')}.`;
 }
@@ -43,6 +46,7 @@ function sourceLine(bundle) {
 function citations(bundle) {
   const byId = new Map(bundle.facts.map((f) => [f.id, f]));
   return bundle.parts.filter((p) => p.status === 'served').flatMap((p) => {
+    if (p.citations) return p.citations;
     if (p.entry) return p.entry.sources.map((s) => ({ type: 'knowledge', label: `${p.entry.title} (kho kiến thức bản ${p.entry.version}): ${s.label}`, url: s.url ?? null, path: null, ref: `kb:${p.entry.id}@${p.entry.version}` }));
     if (p.intent === 'market') {
       const date = byId.get(`${p.key}.${p.indices[0]}.session`).value;

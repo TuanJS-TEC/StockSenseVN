@@ -1,6 +1,6 @@
 {
- "version": "kb-2026-12-04.1",
- "note": "Kho kiến thức công khai cho beta. Chỉ mục status=approved được phục vụ. Nội dung là bản nháp để người duyệt đối chiếu với nguồn ghi kèm; model không viết hay sửa nội dung này lúc chạy.",
+ "version": "kb-2026-12-04.2",
+ "note": "Kho kiến thức công khai cho beta. Chỉ mục status=approved có approvedHash trùng hash nội dung hiện tại mới được phục vụ (sửa chữ sau khi duyệt = gỡ khỏi phục vụ tới khi duyệt lại). Nội dung là bản nháp để chủ dự án đối chiếu với nguồn; model không viết hay sửa nội dung này lúc chạy. Metadata do agent ghi không thay thế phê duyệt.",
  "entries": [
   {
    "id": "company-fpt",
@@ -189,9 +189,10 @@
    ],
    "symbol": null,
    "content": {
-    "summary": "Lợi nhuận sau thuế chia cho vốn chủ sở hữu (thường là bình quân trong kỳ).",
+    "summary": "ROE (tỷ suất lợi nhuận trên vốn chủ sở hữu) = lợi nhuận sau thuế chia cho vốn chủ sở hữu (thường là bình quân trong kỳ). Cho biết mỗi đồng vốn chủ tạo ra bao nhiêu đồng lợi nhuận trong kỳ.",
     "howToRead": "Nêu kỳ và cách lấy vốn chủ (cuối kỳ hay bình quân) khi so sánh.",
-    "caveats": "ROE cao có thể do đòn bẩy nợ lớn."
+    "caveats": "ROE cao có thể do đòn bẩy nợ lớn.",
+    "example": "Ví dụ minh họa (số giả định, không phải của doanh nghiệp nào): lợi nhuận sau thuế 20 tỷ đồng, vốn chủ sở hữu bình quân 100 tỷ đồng thì ROE = 20%."
    },
    "sources": [
     {
@@ -412,13 +413,62 @@
      "url": null,
      "accessedAt": "2026-12-04",
      "kind": "internal_approved",
-     "quote": "Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này."
+     "quote": "Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này.",
+     "note": "Câu chữ ghép từ FAQ band-80 đã duyệt; bản ghép này chưa được duyệt như một mục kho."
     }
    ],
    "period": null,
-   "status": "approved",
-   "approvedBy": "owner (FAQ band-80, 2026-11-30)",
-   "approvedAt": "2026-11-30",
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
+   "version": 1
+  },
+  {
+   "id": "doc-band-levels",
+   "type": "term",
+   "title": "Dải 80% và các mức 20% / 50% / 80% trên StockSenseVN",
+   "aliases": [
+    "dải 80% và mức 50%",
+    "dải 80% và mức 20% 50% 80%",
+    "mức 20% 50% 80%",
+    "mức 50%",
+    "mức 20%",
+    "mức 80%",
+    "các mức giá 20/50/80",
+    "dải 80 và mức 50"
+   ],
+   "symbol": null,
+   "content": {
+    "summary": "Dải giá dự báo (dải 80%) là khoảng từ phân vị 10% đến phân vị 90% của giá đóng cửa ở phiên đích, được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này. Các mức 20% / 50% / 80% là ba mức giá đóng cửa ở phiên đích: về lâu dài, khoảng 20%, 50%, 80% số phiên đích đóng cửa bằng hoặc thấp hơn mức tương ứng. Mức 50% là trung vị của dự báo, không phải trung vị lịch sử. Khoảng giữa mức 20% và mức 80% không phải dải 80%.",
+    "howToRead": "Dải 80% cho biết giá có thể đi xa bao nhiêu; các mức 20/50/80 chia nhỏ khoảng đó. Cả hai đều tính theo giá đóng cửa của phiên dữ liệu và cùng một phiên đích (T+2 hoặc T+5).",
+    "caveats": "Các mức được kiểm trên dữ liệu quá khứ gộp nhiều giai đoạn; trong từng quý có thể lệch hơn 10 điểm %. Không phải giá mục tiêu, không phải xác suất tăng hay có lãi."
+   },
+   "sources": [
+    {
+     "label": "StockSenseVN RANGE_CAPTION (packages/core/src/labels/forecast.js)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "internal_ui_copy",
+     "quote": "Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này."
+    },
+    {
+     "label": "StockSenseVN LEVELS_CAPTION (packages/core/src/labels/forecast.js)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "internal_ui_copy",
+     "quote": "Mức 20% / 50% / 80%: về lâu dài, khoảng 20%, 50%, 80% số phiên đích đóng cửa bằng hoặc thấp hơn mức tương ứng"
+    },
+    {
+     "label": "Contract forecast-ranges/1 (contracts/forecast-ranges/v1/schema.json)",
+     "url": null,
+     "accessedAt": "2026-12-04",
+     "kind": "internal_contract"
+    }
+   ],
+   "period": null,
+   "status": "draft",
+   "approvedBy": null,
+   "approvedAt": null,
    "version": 1
   }
  ]

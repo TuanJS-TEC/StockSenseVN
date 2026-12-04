@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { checkEntry, createKnowledge, loadKnowledge, served } from './retriever.js';
+import { checkEntry, contentHash, createKnowledge, loadKnowledge, published, served } from './retriever.js';
 
 describe('knowledge store', () => {
   const kb = loadKnowledge();
@@ -25,8 +25,16 @@ describe('knowledge store', () => {
     expect(kb.term(null, 'vn30 là gì').id).toBe('term-vn30');
     expect(kb.term(null, 'beta là gì')).toBeNull();
   });
-  it('serves only approved entries unless drafts are allowed', () => {
-    expect(served(kb.term('term-coverage'))).toBe(true);
+  it('nothing in the repo store is published by agent metadata alone', () => {
+    expect(kb.termIds.concat('company-fpt', 'company-hpg').map((id) => kb.term(id) ?? kb.company(id.replace('company-', '').toUpperCase())).filter(published)).toEqual([]);
+  });
+  it('an approval pins the content hash: a change after approval unpublishes the entry', () => {
+    const entry = { ...kb.term('term-roe'), status: 'approved', approvedBy: 'owner', approvedAt: '2026-12-05' };
+    expect(published({ ...entry, approvedHash: contentHash(entry) })).toBe(true);
+    expect(published({ ...entry, approvedHash: contentHash(entry), content: { ...entry.content, summary: 'sửa sau khi duyệt' } })).toBe(false);
+  });
+  it('serves only published entries unless drafts are allowed', () => {
+    expect(served(kb.term('term-coverage'))).toBe(false);
     expect(served(kb.term('term-pe'))).toBe(false);
     expect(served(kb.term('term-pe'), { allowDrafts: true })).toBe(true);
   });

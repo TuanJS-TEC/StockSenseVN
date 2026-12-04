@@ -2,16 +2,17 @@
 import { describe, it, expect } from 'vitest';
 import { createChatAssistant } from '../assistant.js';
 import { PROMPT_VERSION_KNOWLEDGE } from '../planner/plan.js';
-import { loadKnowledge } from './retriever.js';
+import { contentHash, createKnowledge, loadKnowledge } from './retriever.js';
+import { readFileSync } from 'node:fs';
 import { fixtureMarket, noPersonalData, EVAL_NOW } from '../../../eval/chat-planner/fixture.js';
 
 const user = { id: 'beta-1', role: 'trader' };
 const row = (intent, symbol = null, horizon = null, topic = null) => ({ intent, symbol, horizon, targets: [], topic });
-function bot(plan, { drafts = false, market = fixtureMarket(), betaOnly = true } = {}) {
+function bot(plan, { drafts = false, market = fixtureMarket(), betaOnly = true, knowledge = loadKnowledge() } = {}) {
   const calls = [];
   const client = { budgetMs: 6000, now: () => performance.now(), plan: async (input) => { calls.push(input); return { ok: true, raw: JSON.stringify({ items: plan }), waitMs: 0, inferenceMs: 1 }; } };
   const assistant = createChatAssistant({ market, ...noPersonalData, now: EVAL_NOW, planner: { mode: 'primary', client, model: 'bonsai-test' },
-    evidence: { writer: 'off', allows: () => true, betaOnly }, knowledge: loadKnowledge(), knowledgeDrafts: drafts });
+    evidence: { writer: 'off', allows: () => true, betaOnly }, knowledge, knowledgeDrafts: drafts });
   return { ask: (question, extra = {}) => assistant.answer({ user, question, beta: true, ...extra }), calls };
 }
 const parts = (reply) => reply.items.map((i) => `${i.intent}|${i.symbol ?? ''}|${i.horizon ?? ''}|${i.status}|${i.reasonCode ?? ''}`);
@@ -34,10 +35,17 @@ describe('knowledge beta: one result per part, store text only when approved', (
     expect(reply.content).toContain('P/E [BẢN NHÁP chưa duyệt — chỉ hiện trên staging]: Giá cổ phiếu chia cho EPS.');
     expect(reply.citations.filter((c) => c.type === 'knowledge').map((c) => c.url)).toContain('https://fpt.com/vi/ve-fpt');
   });
-  it('an approved term is served from the store', async () => {
-    const reply = await bot([row('term', null, null, 'term-coverage')]).ask('Mức bao phủ dự báo là gì?');
+  it('a published term (approved, hash pinned) is served from the store; the same entry unapproved is not', async () => {
+    const store = JSON.parse(readFileSync(new URL('./kb.json', import.meta.url), 'utf8'));
+    const roe = store.entries.find((e) => e.id === 'term-roe');
+    Object.assign(roe, { status: 'approved', approvedBy: 'test owner', approvedAt: '2026-12-05' });
+    roe.approvedHash = contentHash(roe);
+    const reply = await bot([row('term', null, null, 'term-roe')], { knowledge: createKnowledge(store) }).ask('ROE là gì?');
     expect(parts(reply)).toEqual(['term|||served|']);
-    expect(reply.content).toContain('Mức bao phủ dự báo: Dải giá dự báo được thiết kế với mức bao phủ mục tiêu 80%');
+    expect(reply.content).toContain('ROE: ROE (tỷ suất lợi nhuận trên vốn chủ sở hữu)');
+    expect(reply.content).toContain('Ví dụ minh họa (số giả định');
+    const unapproved = await bot([row('term', null, null, 'term-roe')]).ask('ROE là gì?');
+    expect(parts(unapproved)).toEqual(['term|||missing|not_approved']);
   });
   it('"P/E của FPT hiện tại?" → no verified number, never a profile or old report number', async () => {
     const reply = await bot([row('metric', 'FPT', null, 'pe')]).ask('P/E của FPT hiện tại?');

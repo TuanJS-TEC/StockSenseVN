@@ -7,6 +7,8 @@ import { BAND_NOTE, buildCard } from '../forecast-cards.js';
 import { withBudget } from '../budget.js';
 import { DIRECTION_NOTE, NO_DATA, UNANSWERED } from '../texts.js';
 import { formatFact } from './render.js';
+import { goldPart, newsPart, portfolioPart } from './tools.js';
+import { published } from '../knowledge/retriever.js';
 
 export const FORMULAS = {
   exchange_reference: { id: 'exchange_reference', version: 1, text: 'giá tham chiếu theo quy tắc sàn từ giá đóng cửa phiên trước (đã điều chỉnh sự kiện quyền)' },
@@ -83,7 +85,11 @@ const sessionsLabel = (horizon) => `T+${SESSIONS[horizon]}`;
 // not today's. Each read has its own time budget; a failed read only marks its own parts.
 // today: { date, status, open } of Vietnam today (assistant.today()); only needed for premise parts.
 // knowledge: the store (knowledge/retriever.js) with { allowDrafts }; question: for terms the plan left without an id.
-export async function buildBundle({ items, market, board, todayNote = async () => '', today = null, adapterTimeoutMs = 2000, knowledge = null, allowDrafts = false, question = '' }) {
+// Tool groups (CHAT_TOOLS_OFF): a part of a disabled group answers "tool off" and the others still run.
+export const TOOL_GROUP = { price: 'market', market: 'market', forecast: 'forecast', company: 'knowledge', term: 'knowledge', metric: 'knowledge',
+  news: 'news', quote: 'gold', portfolio: 'portfolio' };
+export async function buildBundle({ items, market, board, todayNote = async () => '', today = null, adapterTimeoutMs = 2000, knowledge = null, allowDrafts = false, question = '',
+  now = Date.now(), quotes = null, portfolio = null, disabled = new Set() }) {
   const parts = [];
   const add = (part) => { if (!parts.some((p) => p.key === part.key)) parts.push(part); };
   let defaultHorizon = false;
@@ -91,7 +97,10 @@ export async function buildBundle({ items, market, board, todayNote = async () =
     if (item.intent === 'company') { add({ key: `company:${item.symbol ?? `?${parts.length}`}`, intent: 'company', symbol: item.symbol ?? null, horizon: null, factless: true }); continue; }
     if (item.intent === 'term') { add({ key: `term:${item.topic ?? `?${parts.length}`}`, intent: 'term', symbol: null, horizon: null, topic: item.topic ?? null, factless: true }); continue; }
     if (item.intent === 'metric') { add({ key: `metric:${item.symbol}:${item.topic}`, intent: 'metric', symbol: item.symbol, horizon: null, topic: item.topic, factless: true }); continue; }
+    if (item.intent === 'market' && item.topic === 'GOLD') { add({ key: 'quote:gold', intent: 'quote', symbol: null, horizon: null, topic: 'GOLD' }); continue; }
     if (item.intent === 'market') { add({ key: `market:${item.topic ?? 'all'}`, intent: 'market', symbol: null, horizon: null, topic: item.topic ?? null }); continue; }
+    if (item.intent === 'news' && item.symbol) { add({ key: `news:${item.symbol}`, intent: 'news', symbol: item.symbol, horizon: null, factless: true }); continue; }
+    if (item.intent === 'portfolio') { add({ key: 'portfolio:self', intent: 'portfolio', symbol: null, horizon: null }); continue; }
     if (item.intent === 'premise') { add({ key: `premise:${item.symbol}`, intent: 'premise', symbol: item.symbol, horizon: null, claim: item.claim }); continue; }
     if (item.intent === 'unsupported') { add({ key: 'unanswered', intent: 'unanswered', symbol: null, horizon: null, status: 'unanswered', reasonCode: null, line: UNANSWERED }); continue; }
     if (item.intent === 'clarify') { add({ key: `clarify:${parts.length}`, intent: 'clarify', symbol: null, horizon: null, status: 'clarify', reasonCode: item.reasonCode ?? null }); continue; }
@@ -116,6 +125,16 @@ export async function buildBundle({ items, market, board, todayNote = async () =
   const facts = [];
   const notices = [];
   for (const part of parts) {
+    if (disabled.has(TOOL_GROUP[part.intent])) { Object.assign(part, { status: 'unavailable', reasonCode: 'disabled', line: `Công cụ ${TOOL_GROUP[part.intent]} đang tắt trong bản thử nghiệm.`, factless: true }); continue; }
+    if (part.intent === 'news') { Object.assign(part, await newsPart(part, { market, now, question, adapterTimeoutMs })); continue; }
+    if (part.intent === 'quote' || part.intent === 'portfolio') {
+      const got = part.intent === 'quote' ? await goldPart(part, { quotes, adapterTimeoutMs }) : await portfolioPart(part, { portfolio, question, adapterTimeoutMs });
+      const { facts: found = [], notice, ...rest } = got;
+      facts.push(...found);
+      if (notice) notices.push(notice);
+      Object.assign(part, rest, found.length ? {} : { factless: true });
+      continue;
+    }
     if (part.intent === 'price') {
       const got = priceReads.get(part.symbol);
       const bars = got.ok ? got.value?.items ?? [] : [];
@@ -200,13 +219,13 @@ function knowledgePart(part, { knowledge, allowDrafts, question }) {
       ? 'Chưa có hồ sơ công ty đã duyệt khớp tên trong câu hỏi; mình không thay bằng công ty có tên gần giống.'
       : `Chưa có ${what} đã duyệt cho câu hỏi này.` };
   }
-  if (!(entry.status === 'approved' || allowDrafts)) return { status: 'missing', reasonCode: 'not_approved', line: `${part.intent === 'company' ? `Hồ sơ ${entry.title}` : `Mục "${entry.title}"`} đang chờ duyệt nên chưa hiển thị.` };
-  const draft = entry.status === 'approved' ? '' : ' [BẢN NHÁP chưa duyệt — chỉ hiện trên staging]';
+  if (!(published(entry) || allowDrafts)) return { status: 'missing', reasonCode: 'not_approved', line: `${part.intent === 'company' ? `Hồ sơ ${entry.title}` : `Mục "${entry.title}"`} đang chờ duyệt nên chưa hiển thị.` };
+  const draft = published(entry) ? '' : ' [BẢN NHÁP chưa duyệt — chỉ hiện trên staging]';
   const c = entry.content;
   const head = entry.type === 'company'
     ? `Hồ sơ ${entry.title} (${[entry.legalName, entry.exchange && `sàn ${entry.exchange}`, `mã ${entry.symbol}`].filter(Boolean).join(', ')})${draft}: ${c.summary}`
     : `${entry.title}${draft}: ${c.summary}`;
-  const line = [head, c.howToRead && `Cách đọc: ${c.howToRead}`, c.caveats && `Lưu ý: ${c.caveats}`].filter(Boolean).join(' ');
+  const line = [head, c.howToRead && `Cách đọc: ${c.howToRead}`, c.example, c.caveats && `Lưu ý: ${c.caveats}`].filter(Boolean).join(' ');
   return { status: 'served', reasonCode: null, freshness: null, line, sources: [`kb:${entry.id}@${entry.version}`], entry: { id: entry.id, title: entry.title, version: entry.version, sources: entry.sources } };
 }
 

@@ -14,10 +14,11 @@ const FIELD_LABEL = {
   volume: 'khối lượng khớp', turnover: 'giá trị giao dịch', change_1w_pct: 'thay đổi 1 tuần (giá điều chỉnh)', change_1m_pct: 'thay đổi 1 tháng (giá điều chỉnh)',
   level: 'mức biến động (so với lịch sử của chính mã)', coverage: 'mức bao phủ mục tiêu của dải (thiết kế, không phải xác suất)', low_pct: 'biên dưới của dải (% so với giá đóng cửa phiên dữ liệu)',
   high_pct: 'biên trên của dải (% so với giá đóng cửa phiên dữ liệu)', base_close: 'giá đóng cửa phiên dữ liệu', low_price: 'giá cận dưới của dải',
-  high_price: 'giá cận trên của dải', width_pp: 'độ rộng dải (điểm %)', data_date: 'ngày dữ liệu của dự báo', due_date: 'ngày đáo hạn', model_version: 'phiên bản mô hình',
+  high_price: 'giá cận trên của dải', width_pp: 'độ rộng dải (điểm %)', data_date: 'ngày dữ liệu của dự báo', due_date: 'ngày đáo hạn', model_version: 'phiên bản mô hình', label: 'nhãn', buy: 'giá mua vào', sell: 'giá bán ra', updated: 'thời điểm cập nhật của nguồn', value: 'giá trị chỉ số', change_points: 'thay đổi (điểm)', provider: 'nhà cung cấp',
+  positions: 'số mã đang nắm giữ', market_value: 'giá trị thị trường danh mục', cost_basis: 'giá vốn danh mục', unrealized_pnl: 'lãi/lỗ tạm tính tích lũy', realized_pnl: 'lãi/lỗ đã thực hiện', first_session: 'phiên giá cũ nhất dùng để định giá', last_session: 'phiên giá mới nhất dùng để định giá',
 };
 
-const usableFacts = (bundle) => bundle.facts.filter((f) => f.status === 'available' || f.status === 'stale');
+const usableFacts = (bundle) => bundle.facts.filter((f) => (f.status === 'available' || f.status === 'stale') && f.kind !== 'personal');
 
 export function draftSchema(bundle) {
   return { name: 'answer_draft', strict: true, schema: {
