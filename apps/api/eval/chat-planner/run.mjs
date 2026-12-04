@@ -1,5 +1,6 @@
 // Offline evaluation of the query planner (spec 2026-11-30-chat-llm-planner-design §9). Synthetic questions and market only.
-// Run: node apps/api/eval/chat-planner/run.mjs [--only d01,d31] [--baseline-only] [--set /path/locked-set.json]
+// Run: node apps/api/eval/chat-planner/run.mjs [--only d01,d31] [--baseline-only] [--set /path/locked-set.json] [--evidence [--writer]]
+// --evidence: the Bonsai side runs with CHAT_EVIDENCE=on (plan v2, evidence route); --writer also lets Bonsai write drafts.
 // --set: a set kept outside the repo (the locked set, held by admin); results are written next to that file.
 // Env: LMSTUDIO_URL (default http://127.0.0.1:1883), LMSTUDIO_MODEL (default prism-ml/bonsai-27b), LMSTUDIO_API_KEY, CHAT_LLM_BUDGET_MS.
 // Writes results/<stamp>-<prompt>.json and .md next to this file. Questions run one at a time (load of one user).
@@ -8,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createChatAssistant } from '../../src/chat/assistant.js';
 import { createPlannerClient } from '../../src/chat/planner/client.js';
-import { PLAN_VERSION, PROMPT_VERSION, validateQueryPlan } from '../../src/chat/planner/plan.js';
+import { PLAN_VERSION, PROMPT_VERSION as PROMPT_V1, PROMPT_VERSION_REFS, validateQueryPlan } from '../../src/chat/planner/plan.js';
 import { fixtureMarket, noPersonalData, EVAL_NOW } from './fixture.js';
 import { actualKeys, scoreAnswer } from './score.js';
 
@@ -18,6 +19,8 @@ const set = JSON.parse(readFileSync(setPath, 'utf8'));
 const outDir = process.argv.includes('--set') ? path.dirname(setPath) : path.join(here, 'results');
 const only = process.argv.includes('--only') ? new Set(process.argv[process.argv.indexOf('--only') + 1].split(',')) : null;
 const baselineOnly = process.argv.includes('--baseline-only');
+const evidence = process.argv.includes('--evidence') ? { writer: process.argv.includes('--writer') ? 'primary' : 'off' } : null;
+const PROMPT_VERSION = evidence ? `${PROMPT_VERSION_REFS}-evidence${evidence.writer === 'primary' ? '-writer' : ''}` : PROMPT_V1;
 const model = process.env.LMSTUDIO_MODEL || 'prism-ml/bonsai-27b';
 const budgetMs = Number(process.env.CHAT_LLM_BUDGET_MS) || 6000;
 const client = createPlannerClient({ baseUrl: process.env.LMSTUDIO_URL || 'http://127.0.0.1:1883', model, apiKey: process.env.LMSTUDIO_API_KEY || null, budgetMs });
@@ -35,11 +38,11 @@ for (const q of set.questions.filter((question) => !only || only.has(question.id
   const row = { id: q.id, group: q.group, baseline: scoreAnswer(q.expect, answerLayer(baseline)), baselineKeys: actualKeys(baseline.items) };
   if (!baselineOnly) {
     let last = null;
-    const recording = { plan: async (input) => (last = await client.plan(input)) };
+    const recording = { budgetMs, now: client.now, complete: client.complete, plan: async (input) => (last = await client.plan(input)) };
     const started = performance.now();
-    const final = await ask(createChatAssistant(deps(q, { planner: { mode: 'primary', client: recording, model } })));
+    const final = await ask(createChatAssistant(deps(q, { planner: { mode: 'primary', client: recording, model }, evidence })));
     const totalMs = performance.now() - started;
-    const checked = last?.ok ? validateQueryPlan(last.raw, { question: q.question, contextSymbol: q.contextSymbol ?? null, known }) : null;
+    const checked = last?.ok ? validateQueryPlan(last.raw, { question: q.question, contextSymbol: q.contextSymbol ?? null, known, refs: Boolean(evidence), previous: null }) : null;
     const planLayer = checked?.ok ? { blocked: checked.items.some((item) => item.intent === 'advice'), keys: actualKeys(checked.items), statuses: null } : null;
     Object.assign(row, {
       called: Boolean(last),

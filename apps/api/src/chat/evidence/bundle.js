@@ -5,7 +5,7 @@ import { changeOver } from '@stocksense/core/indicators';
 import { EXPERIMENTAL_FORECAST_NOTE } from '@stocksense/core/disclaimer';
 import { BAND_NOTE, buildCard } from '../forecast-cards.js';
 import { withBudget } from '../budget.js';
-import { DIRECTION_NOTE, NO_DATA } from '../texts.js';
+import { DIRECTION_NOTE, NO_DATA, UNANSWERED } from '../texts.js';
 
 export const FORMULAS = {
   exchange_reference: { id: 'exchange_reference', version: 1, text: 'giá tham chiếu theo quy tắc sàn từ giá đóng cửa phiên trước (đã điều chỉnh sự kiện quyền)' },
@@ -82,6 +82,7 @@ export async function buildBundle({ items, market, board, todayNote = async () =
   const add = (part) => { if (!parts.some((p) => p.key === part.key)) parts.push(part); };
   let defaultHorizon = false;
   for (const item of items) {
+    if (item.intent === 'unsupported') { add({ key: 'unanswered', intent: 'unanswered', symbol: null, horizon: null, status: 'unanswered', reasonCode: null, line: UNANSWERED }); continue; }
     if (item.intent === 'clarify') { add({ key: `clarify:${parts.length}`, intent: 'clarify', symbol: null, horizon: null, status: 'clarify', reasonCode: item.reasonCode ?? null }); continue; }
     if (!item.known) { add({ key: `unknown:${item.symbol}`, intent: 'unknown_symbol', symbol: item.symbol, horizon: null, status: 'missing', reasonCode: 'unknown_symbol' }); continue; }
     if (item.intent === 'price') add({ key: `price:${item.symbol}`, intent: 'price', symbol: item.symbol, horizon: null });

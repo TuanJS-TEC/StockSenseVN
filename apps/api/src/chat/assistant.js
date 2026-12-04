@@ -14,7 +14,7 @@ import { answerTradingDay, isTradingDayQuestion } from './trading-day.js';
 import { newsLink } from './news-links.js';
 import { NOT_SYMBOL_DATA, splitClauses } from './clauses.js';
 import { withBudget } from './budget.js';
-import { DIRECTION_NOTE, NO_DATA, normalize } from './texts.js';
+import { DIRECTION_NOTE, NO_DATA, UNANSWERED, normalize } from './texts.js';
 import { PLAN_VERSION, PROMPT_VERSION, PROMPT_VERSION_REFS, validateQueryPlan } from './planner/plan.js';
 import { buildBundle } from './evidence/bundle.js';
 import { composeDraft, validateDraft } from './evidence/draft.js';
@@ -142,11 +142,12 @@ const isPersonal = (norm) => Object.values(PERSONAL).some((test) => test(norm));
 const PLAN_DATA = new Set(['forecast', 'price', 'news', 'indicator']);
 const usefulPlan = (items) => items.some((item) => (PLAN_DATA.has(item.intent) && item.symbol) || ['faq', 'forecast_explanation', 'help'].includes(item.intent)
   || (item.intent === 'clarify' && item.symbol));
-// Plans the evidence route answers: only prices and forecast bands of at most MAX_SYMBOLS symbols, and references it could
-// not resolve. Comparisons stay on the template route for now.
+// Plans the evidence route answers: only prices and forecast bands of at most MAX_SYMBOLS symbols, references it could
+// not resolve and parts it cannot answer (a probability, a promise). Comparisons stay on the template route for now.
 const EVIDENCE_INTENTS = new Set(['price', 'forecast']);
 const evidenceRoute = (items, norm) => !/\bso sanh\b/.test(norm)
-  && items.every((item) => (EVIDENCE_INTENTS.has(item.intent) && item.symbol) || (item.intent === 'clarify' && item.reasonCode === 'unresolved_reference'))
+  && items.every((item) => (EVIDENCE_INTENTS.has(item.intent) && item.symbol) || (item.intent === 'clarify' && item.reasonCode === 'unresolved_reference') || item.intent === 'unsupported')
+  && items.some((item) => item.intent !== 'unsupported')
   && new Set(items.map((item) => item.symbol).filter(Boolean)).size <= MAX_SYMBOLS;
 const EXPLAIN_WIDTH = 'Độ rộng dải cho biết khoảng giá mô hình ước lượng cho kỳ hạn đó: dải rộng hơn nghĩa là giá có thể đi xa hơn, không cho biết chiều tăng hay giảm.';
 const EXPLAIN_HORIZONS = 'Hai dải ở hai kỳ hạn khác nhau nên không so trực tiếp với nhau.';
@@ -184,7 +185,6 @@ const MIXED_NOTE = 'Phần tra cứu dữ liệu trong câu này chưa được 
 // shortcut: only an upper-case ticker marks the lookup part; a lower-case one gets the plain refusal. Use resolveSymbols if that matters.
 const TICKER_LIKE = /(?<![\p{L}\p{N}])[A-Z0-9]{3}(?![\p{L}\p{N}])/u;
 const ADVICE_PRICE = /\b(gia muc tieu|diem mua|diem ban|gia mua|gia ban)\b/g;
-const UNANSWERED = 'Câu hỏi còn phần mình chưa xử lý được; mình chỉ trả lời phần dữ liệu ở trên.';
 const KIND_INTENT = { forecast: 'forecast', news: 'news', indicator: 'technical', price: 'price' };
 const KIND_LABEL = { forecast: 'dự báo', news: 'tin tức', indicator: 'chỉ báo kỹ thuật', price: 'giá' };
 

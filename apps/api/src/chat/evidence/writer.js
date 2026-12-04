@@ -6,7 +6,7 @@ import { MAX_BLOCKS } from './draft.js';
 import { formatFact } from './render.js';
 import { vnDay } from './bundle.js';
 
-export const WRITER_VERSION = 'writer-v1';
+export const WRITER_VERSION = 'writer-v2';
 
 const FIELD_LABEL = {
   exchange: 'sàn', session: 'phiên giao dịch', open: 'giá mở cửa', high: 'giá cao nhất', low: 'giá thấp nhất', close: 'giá đóng cửa',
@@ -34,6 +34,7 @@ const SYSTEM = `Bạn viết câu trả lời tiếng Việt ngắn gọn, tự 
 
 Quy tắc bắt buộc:
 - Mọi con số, giá, phần trăm, khối lượng, ngày và tên mô hình phải là khối "fact" trỏ đúng id. Khối "text" KHÔNG chứa chữ số, trừ "T+2", "T+5".
+- Chữ đứng ngay trước một khối "fact" phải gọi đúng ý nghĩa của dữ kiện đó (cột ý nghĩa): "đóng cửa" chỉ đứng trước giá đóng cửa; giá cận dưới/cận trên của dải không phải giá đóng cửa; độ rộng dải không phải thay đổi giá. Mỗi dữ kiện dùng một lần.
 - Không nêu giá mục tiêu, xác suất, khả năng, tỷ lệ, chiều tăng/giảm, xu hướng, nguyên nhân, đánh giá tốt/xấu, cơ hội, lời khuyên mua/bán/giữ hay tỷ trọng. Không cam kết.
 - Dải giá là khoảng ước lượng giá có thể đi xa bao nhiêu, không phải giá mục tiêu. Mức biến động so với lịch sử của chính mã, không dùng để so hai mã.
 - Nói về mọi mã/kỳ hạn có trong danh sách, mỗi mục ít nhất một dữ kiện. Không nói về phần không có trong danh sách: hệ thống tự ghi phần thiếu, nguồn và lưu ý.

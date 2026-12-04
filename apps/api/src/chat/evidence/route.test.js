@@ -92,3 +92,18 @@ describe('evidence route: plan → bundle → draft → checks → render', () =
     expect(compare.engine).toMatch(/^planner:/);
   });
 });
+
+describe('evidence route: a part the system cannot answer', () => {
+  it('a probability part becomes an unanswered line next to the band', async () => {
+    const { assistant } = bot({ plan: [row('forecast', 'FPT', 'T+5'), row('unsupported')] });
+    const reply = await assistant.answer({ user, question: 'Xác suất FPT tăng trong T+5?' });
+    expect(reply.engine).toMatch(/^evidence:/);
+    expect(reply.items.map((i) => `${i.intent} ${i.status}`)).toEqual(['forecast served', 'unanswered unanswered']);
+    expect(reply.content).toContain('Câu hỏi còn phần mình chưa xử lý được');
+    expect(reply.overallStatus).toBe('partial');
+  });
+  it('a plan of only unsupported parts stays on the template route', async () => {
+    const reply = await bot({ plan: [row('unsupported')] }).assistant.answer({ user, question: 'Thời tiết mai thế nào?' });
+    expect(reply.engine).not.toMatch(/^evidence:/);
+  });
+});

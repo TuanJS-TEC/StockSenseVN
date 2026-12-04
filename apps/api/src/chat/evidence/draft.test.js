@@ -92,3 +92,25 @@ C `), fact('price:FPT.close')] }, bundle);
     expect(content.startsWith('A B C 52.700 đ')).toBe(true);
   });
 });
+
+describe('validateDraft: the wording before a number must fit that fact (dev case e15)', () => {
+  const bundleOf2 = async () => { const market = fixtureMarket(); return buildBundle({ items: [item('forecast', 'MWG', 't2'), item('forecast', 'FPT', 't2')], market, board: await market.board() }); };
+  it('rejects a band bound called a close, a width called a change, a price called a session', async () => {
+    const bundle = await bundleOf2();
+    const e15 = { blocks: [text('Phiên '), fact('forecast:FPT:t2.base_close'), text(', FPT đóng cửa ở '), fact('forecast:FPT:t2.low_price'),
+      text('- FPT đóng cửa ở '), fact('forecast:FPT:t2.high_price'), text(', thay đổi '), fact('forecast:FPT:t2.width_pp'), text(' so với tham chiếu.'),
+      fact('forecast:MWG:t2.level')] };
+    expect(validateDraft(e15, bundle).reasons).toEqual(['meaning:mislabel']);
+  });
+  it('accepts matching wording and wording with no cue', async () => {
+    const bundle = await bundleOf2();
+    const fine = { blocks: [text('Dải T+2 của FPT từ '), fact('forecast:FPT:t2.low_price'), text(' đến '), fact('forecast:FPT:t2.high_price'),
+      text(', tính trên giá đóng cửa phiên dữ liệu '), fact('forecast:FPT:t2.base_close'), text('; MWG: '), fact('forecast:MWG:t2.level')] };
+    expect(validateDraft(fine, bundle)).toEqual({ ok: true, reasons: [] });
+  });
+  it('rejects the same fact twice in a row (dev case e07: "HOSE,HOSE")', async () => {
+    const bundle = await bundleOf([item('price', 'HPG')]);
+    expect(validateDraft({ blocks: [text('HPG trên '), fact('price:HPG.exchange'), text(','), fact('price:HPG.exchange'), text(' đóng cửa '), fact('price:HPG.close')] }, bundle).reasons)
+      .toEqual(['duplicate_fact']);
+  });
+});

@@ -50,6 +50,30 @@ export const MEANING_RULES = [
   ['advice', /\bnen (mua|ban|giu|vao|cat|chot|nam giu|gom|cho|tranh)\b|\bkhuyen nghi\b|\bmua vao\b|\bban ra\b|\bchot loi\b|\bcat lo\b|\bdiem (mua|ban|vao)\b|\bvao lenh\b|\bty trong\b|\bco hoi\b|\bhap dan\b/],
 ];
 
+// Which facts a wording may introduce. The cue nearest before a fact block (in the text since the previous fact) must
+// allow that fact's field: "đóng cửa" before the lower bound of a band is a wrong label even though the number is real.
+const BAND = ['low_price', 'high_price', 'low_pct', 'high_pct', 'width_pp', 'coverage', 'level'];
+const CHANGES = ['change', 'change_pct', 'change_1w_pct', 'change_1m_pct'];
+export const CUES = [
+  [/dong cua phien du lieu/g, ['base_close']], [/dong cua phien truoc/g, ['prev_close']], [/dong cua/g, ['close', 'base_close', 'prev_close']],
+  [/tham chieu/g, ['reference']], [/mo cua/g, ['open']], [/cao nhat/g, ['high']], [/thap nhat/g, ['low']],
+  [/khoi luong/g, ['volume']], [/gia tri/g, ['turnover']], [/thay doi|tang giam|bien dong (gia|bao nhieu)/g, CHANGES],
+  [/muc bien dong|bien dong/g, ['level', ...CHANGES]], [/bao phu/g, ['coverage']], [/do rong|\brong\b/g, ['width_pp']],
+  [/(can|bien|gia) duoi/g, ['low_price', 'low_pct']], [/(can|bien|gia) tren/g, ['high_price', 'high_pct']], [/\bdai\b/g, BAND],
+  [/dao han/g, ['due_date']], [/ngay du lieu|du lieu/g, ['data_date', 'base_close']], [/\bphien\b|\bngay\b/g, ['session', 'data_date', 'due_date']],
+  [/mo hinh/g, ['model_version']], [/\bsan\b/g, ['exchange']],
+];
+function cueBefore(text) {
+  let best = null;
+  for (const [pattern, fields] of CUES) {
+    for (const match of text.matchAll(pattern)) {
+      const end = match.index + match[0].length;
+      if (!best || end > best.end || (end === best.end && match[0].length > best.length)) best = { end, length: match[0].length, fields };
+    }
+  }
+  return best?.fields ?? null;
+}
+
 // Digits a text block may hold: a horizon (T+2), a count of sessions/weeks/months, an index code (VN30), and a date only
 // when it is the formatted value of a date fact. Every other number must come through a fact block.
 function strayDigits(text, dates) {
@@ -69,16 +93,28 @@ export function validateDraft(draft, bundle) {
   const dates = [...facts.values()].filter((f) => f.unit === 'date').map(formatFact);
   const covered = new Set();
   let length = 0;
+  let segment = '';
+  let lastFact = null;
   for (const block of blocks) {
     if (!block || typeof block !== 'object') { reasons.add('structure'); continue; }
-    if (block.type === 'break') continue;
+    if (block.type === 'break') { segment = ''; lastFact = null; continue; }
     if (block.type === 'fact') {
       if (typeof block.id !== 'string' || !all.has(block.id)) reasons.add('unknown_fact');
       else if (!facts.has(block.id)) reasons.add('unusable_fact');
-      else covered.add(facts.get(block.id).part);
+      else {
+        const { part, field } = facts.get(block.id);
+        covered.add(part);
+        // Only words after the last digit of the text: a cue followed by a date written in the text labels that date.
+        const allowed = cueBefore(normalize(segment.slice(segment.search(/\d[^\d]*$/) + 1)));
+        if (allowed && !allowed.includes(field)) reasons.add('meaning:mislabel');
+        if (block.id === lastFact && !/\p{L}/u.test(segment)) reasons.add('duplicate_fact');
+      }
+      segment = '';
+      lastFact = block.id;
       continue;
     }
     if (block.type !== 'text' || typeof block.text !== 'string') { reasons.add('structure'); continue; }
+    segment += block.text;
     length += block.text.length;
     if (strayDigits(block.text, dates)) reasons.add('literal_in_text');
     const norm = normalize(block.text);
