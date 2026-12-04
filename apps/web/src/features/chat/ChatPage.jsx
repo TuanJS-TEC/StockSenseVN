@@ -11,6 +11,8 @@ const time = new Intl.DateTimeFormat('vi-VN', { timeStyle: 'short', timeZone: 'A
 export function ChatPage() {
   const [sessions, setSessions] = useState([]);
   const [llm, setLlm] = useState(null);
+  // Set by the API from the signed-in account (beta allowlist on the server); nothing in the browser grants it.
+  const [beta, setBeta] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
@@ -25,6 +27,7 @@ export function ChatPage() {
     const result = await api.chat.sessions();
     setSessions(result.items);
     setLlm(Boolean(result.llm));
+    setBeta(result.evidenceBeta === true);
     const nextId = preferredId || (result.items.some((item) => item.id === selectedId) ? selectedId : result.items[0]?.id) || '';
     setSelectedId(nextId);
     return nextId;
@@ -97,6 +100,7 @@ export function ChatPage() {
   const active = sessions.find((session) => session.id === selectedId);
   return <section className="content chat-page">
     <header className="pagehead"><div><span className="eyebrow">HỖ TRỢ NGHIÊN CỨU</span><h1>Chat hỏi đáp</h1><p>Trả lời từ dữ liệu của StockSense VN: giá, dự báo, tin tức, thị trường, thuật ngữ và dữ liệu của chính bạn. Mỗi câu trả lời kèm nguồn.</p></div>{llm !== null && <span className="chip info">{llm ? 'Mô hình ngôn ngữ đọc câu hỏi, số liệu lấy từ dữ liệu hệ thống' : 'Trả lời theo dữ liệu, chưa dùng mô hình ngôn ngữ'}</span>}</header>
+    {beta && <div className="note" role="note">Chat thử nghiệm — dữ liệu và dự báo chỉ để tham khảo, không phải khuyến nghị đầu tư.</div>}
     {error && <div className="note bad" role="alert">{error}</div>}
     <div className="chat-layout">
       <aside className="card chat-sessions"><div className="card-h"><div><h2>Phiên chat</h2><p className="small muted">Riêng tư theo tài khoản</p></div><button className="btn sm pri" type="button" onClick={createSession} disabled={busy}>Mới</button></div>

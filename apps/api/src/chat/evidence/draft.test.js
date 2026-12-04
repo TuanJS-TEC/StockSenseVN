@@ -26,7 +26,7 @@ describe('composeDraft + renderAnswer: the template answer', () => {
   it('renders the values of the bundle, the missing parts, notices and sources', async () => {
     const bundle = await bundleOf([item('forecast', 'FPT', 't2'), item('forecast', 'GAS', 't5')]);
     const { content, items, citations } = renderAnswer(composeDraft(bundle), bundle);
-    expect(content).toContain('FPT T+2: biến động thấp (so với lịch sử của chính mã này). Dải giá 80%: 51.593 đ – 53.754 đ (−2,1% đến +2,0%), rộng 4,1 điểm %.');
+    expect(content).toContain('FPT T+2: biến động thấp (so với lịch sử của chính mã này). Dải giá dự báo: 51.593 đ – 53.754 đ (−2,1% đến +2,0%), rộng 4,1 điểm %; mức bao phủ mục tiêu 80%.');
     expect(content).toContain('GAS T+5: chưa có dự báo.');
     expect(content).toContain('Nguồn: forecast:7/FPT/t2 (mô hình eval-0.0.1).');
     expect(items.map((i) => [i.symbol, i.horizon, i.status])).toEqual([['FPT', 't2', 'served'], ['GAS', 't5', 'missing']]);

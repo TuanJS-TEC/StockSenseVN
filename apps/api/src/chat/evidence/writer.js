@@ -12,7 +12,7 @@ const FIELD_LABEL = {
   exchange: 'sàn', session: 'phiên giao dịch', open: 'giá mở cửa', high: 'giá cao nhất', low: 'giá thấp nhất', close: 'giá đóng cửa',
   prev_close: 'giá đóng cửa phiên trước', reference: 'giá tham chiếu', change: 'thay đổi so với tham chiếu', change_pct: 'thay đổi % so với tham chiếu',
   volume: 'khối lượng khớp', turnover: 'giá trị giao dịch', change_1w_pct: 'thay đổi 1 tuần (giá điều chỉnh)', change_1m_pct: 'thay đổi 1 tháng (giá điều chỉnh)',
-  level: 'mức biến động (so với lịch sử của chính mã)', coverage: 'mức bao phủ thiết kế của dải', low_pct: 'biên dưới của dải (% so với giá đóng cửa phiên dữ liệu)',
+  level: 'mức biến động (so với lịch sử của chính mã)', coverage: 'mức bao phủ mục tiêu của dải (thiết kế, không phải xác suất)', low_pct: 'biên dưới của dải (% so với giá đóng cửa phiên dữ liệu)',
   high_pct: 'biên trên của dải (% so với giá đóng cửa phiên dữ liệu)', base_close: 'giá đóng cửa phiên dữ liệu', low_price: 'giá cận dưới của dải',
   high_price: 'giá cận trên của dải', width_pp: 'độ rộng dải (điểm %)', data_date: 'ngày dữ liệu của dự báo', due_date: 'ngày đáo hạn', model_version: 'phiên bản mô hình',
 };

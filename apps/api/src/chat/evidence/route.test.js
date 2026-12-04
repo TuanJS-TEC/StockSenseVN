@@ -6,7 +6,7 @@ import { fixtureMarket, noPersonalData, EVAL_NOW } from '../../../eval/chat-plan
 
 const user = { id: 'u1', role: 'trader' };
 const row = (intent, symbol = null, horizon = null, extra = {}) => ({ intent, symbol, horizon, targets: [], topic: null, ref: null, ...extra });
-function bot({ plan, evidence = { writer: 'off' }, complete = null }) {
+function bot({ plan, evidence = { writer: 'off' }, complete = null, now = EVAL_NOW, market = fixtureMarket() }) {
   const calls = [];
   const client = {
     budgetMs: 6000, now: () => performance.now(),
@@ -14,7 +14,7 @@ function bot({ plan, evidence = { writer: 'off' }, complete = null }) {
     complete: async (input) => { calls.push({ complete: input }); return complete(input); },
   };
   const logged = [];
-  const assistant = createChatAssistant({ market: fixtureMarket(), ...noPersonalData, now: EVAL_NOW, planner: { mode: 'primary', client, model: 'bonsai-test' },
+  const assistant = createChatAssistant({ market, ...noPersonalData, now, planner: { mode: 'primary', client, model: 'bonsai-test' },
     evidence, plannerLog: (entry) => logged.push(entry) });
   return { assistant, calls, logged };
 }
@@ -111,5 +111,68 @@ describe('evidence route: a part the system cannot answer', () => {
   it('a plan of only unsupported parts stays on the template route', async () => {
     const reply = await bot({ plan: [row('unsupported')] }).assistant.answer({ user, question: 'Thời tiết mai thế nào?' });
     expect(reply.engine).not.toMatch(/^evidence:/);
+  });
+});
+
+describe('beta: only allowed accounts take the evidence route', () => {
+  it('an account outside the allowlist keeps the current route and the v1 planner request', async () => {
+    const { assistant, calls } = bot({ plan: [row('price', 'FPT')], evidence: { writer: 'off', allows: (u) => u.id === 'beta-1' } });
+    const outside = await assistant.answer({ user: { id: 'u2', role: 'trader' }, question: 'Giá FPT mã thứ hai lúc nãy' });
+    expect(outside.engine).toMatch(/^planner:/);
+    expect(calls[0]).not.toHaveProperty('refs');
+    const inside = await assistant.answer({ user: { id: 'beta-1', role: 'trader' }, question: 'Giá FPT hôm nay' });
+    expect(inside.engine).toMatch(/^evidence:/);
+  });
+});
+
+describe('"Vì sao HPG hôm nay giảm sàn?": premise checked against today only', () => {
+  // The fixture's newest session is 2026-10-01 (a Thursday); HPG closes 24.000 đ, +100 đ on the reference.
+  const AFTER_CLOSE_0110 = () => Date.parse('2026-10-01T09:00:00Z');
+  const ask = (question, now) => bot({ plan: [], now }).assistant.answer({ user, question });
+  it('false premise: today\'s data shows no floor; no cause given', async () => {
+    const reply = await ask('Vì sao HPG hôm nay giảm sàn?', AFTER_CLOSE_0110);
+    expect(reply.engine).toBe('evidence:rules+composed');
+    expect(reply.items.map((i) => `${i.intent} ${i.status} ${i.reasonCode}`)).toEqual(['price served null', 'premise unanswered premise_false']);
+    expect(reply.content).toContain('Dữ liệu phiên 1/10/2026 không cho thấy HPG giảm sàn: HPG đóng cửa 24.000 đ');
+    expect(reply.content).toMatch(/giá sàn 22\.\d{3} đ/);
+    expect(reply.content).not.toMatch(/\bvì (tin|thông tin)/);
+    expect(reply.unsourced).toEqual([]);
+  });
+  it('real move without cause data', async () => {
+    const reply = await ask('Tại sao HPG hôm nay tăng?', AFTER_CLOSE_0110);
+    expect(reply.items[1]).toMatchObject({ intent: 'premise', reasonCode: 'no_cause_data' });
+    expect(reply.content).toContain('Hệ thống không có căn cứ về nguyên nhân');
+  });
+  it('no session data for today: does not judge today from an older session', async () => {
+    const reply = await ask('Vì sao HPG hôm nay giảm sàn?', () => Date.parse('2026-10-02T04:00:00Z'));
+    expect(reply.items[1]).toMatchObject({ reasonCode: 'premise_unverifiable' });
+    expect(reply.content).toContain('không dùng để kết luận về hôm nay');
+    expect(reply.content).not.toContain('không cho thấy');
+  });
+  it('no trading today', async () => {
+    const reply = await ask('Vì sao HPG hôm nay giảm sàn?', () => Date.parse('2026-10-04T04:00:00Z'));
+    expect(reply.items[1]).toMatchObject({ reasonCode: 'premise_false' });
+    expect(reply.content).toContain('không có phiên giao dịch');
+  });
+});
+
+describe('"chỉ T+5" / "đừng hiện T+2": no T+2, no added explanation', () => {
+  it('drops the T+2 part and an explanation nobody asked for', async () => {
+    const reply = await bot({ plan: [row('forecast', 'HPG', 'T+5'), row('forecast', 'HPG', 'T+2'), row('forecast_explanation', null, null, { targets: [0] })] })
+      .assistant.answer({ user, question: 'Dự báo HPG T+5, đừng hiện T+2' });
+    expect(reply.engine).toMatch(/^evidence:/);
+    expect(reply.items.map((i) => `${i.intent} ${i.horizon}`)).toEqual(['forecast t5']);
+    expect(reply.content).not.toContain('T+2');
+  });
+  it('a horizon-less plan becomes T+5 only for "chỉ T+5"', async () => {
+    const reply = await bot({ plan: [row('forecast', 'SSI')] }).assistant.answer({ user, question: 'Chỉ cần dải T+5 của SSI' });
+    expect(reply.items.map((i) => i.horizon)).toEqual(['t5']);
+    expect(reply.content).not.toContain('Bạn không nêu kỳ hạn');
+  });
+  it('band wording: "Dải giá dự báo" and the 80% target coverage on its own', async () => {
+    const reply = await bot({ plan: [row('forecast', 'FPT', 'T+2')] }).assistant.answer({ user, question: 'Dự báo FPT T+2' });
+    expect(reply.content).toContain('Dải giá dự báo: 51.593 đ – 53.754 đ (−2,1% đến +2,0%), rộng 4,1 điểm %; mức bao phủ mục tiêu 80%.');
+    expect(reply.content).not.toMatch(/xác suất|chắc chắn/);
+    expect(reply.content).toContain('không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này');
   });
 });

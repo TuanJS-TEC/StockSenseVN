@@ -6,6 +6,7 @@ import { EXPERIMENTAL_FORECAST_NOTE } from '@stocksense/core/disclaimer';
 import { BAND_NOTE, buildCard } from '../forecast-cards.js';
 import { withBudget } from '../budget.js';
 import { DIRECTION_NOTE, NO_DATA, UNANSWERED } from '../texts.js';
+import { formatFact } from './render.js';
 
 export const FORMULAS = {
   exchange_reference: { id: 'exchange_reference', version: 1, text: 'giá tham chiếu theo quy tắc sàn từ giá đóng cửa phiên trước (đã điều chỉnh sự kiện quyền)' },
@@ -13,6 +14,7 @@ export const FORMULAS = {
   pct_change_adjusted: { id: 'pct_change_adjusted', version: 1, text: '(giá điều chỉnh cuối / giá điều chỉnh n phiên trước − 1) × 100, làm tròn 2 chữ số' },
   band_price: { id: 'band_price', version: 1, text: 'giá đóng cửa phiên dữ liệu × (1 + biên dải), làm tròn 0,001 rồi hiển thị số nguyên' },
   band_width_pp: { id: 'band_width_pp', version: 1, text: '(biên trên − biên dưới) × 100, làm tròn 0,1 điểm %' },
+  exchange_limits: { id: 'exchange_limits', version: 1, text: 'giá trần/sàn theo biên độ của sàn tính từ giá tham chiếu' },
 };
 const SESSIONS = { t2: 2, t5: 5 };
 const LABEL = { price: 'giá', forecast: 'dự báo' };
@@ -40,6 +42,8 @@ export function priceFacts({ symbol, info, bars, latestSession = null }) {
     derived('reference', quote.reference, 'vnd', 'exchange_reference', [`${part}.prev_close`], 'bước giá của sàn'),
     derived('change', quote.change, 'vnd_change', 'change_vs_reference', [`${part}.close`, `${part}.reference`], 'không làm tròn'),
     derived('change_pct', quote.changePercent, 'pct', 'change_vs_reference', [`${part}.close`, `${part}.reference`], '2 chữ số thập phân'),
+    derived('ceiling', quote.ceiling, 'vnd', 'exchange_limits', [`${part}.reference`], 'bước giá của sàn'),
+    derived('floor', quote.floor, 'vnd', 'exchange_limits', [`${part}.reference`], 'bước giá của sàn'),
     fact('volume', quote.volume, 'shares'),
     fact('turnover', quote.turnover, 'vnd_total'),
     ...[['change_1w_pct', 5], ['change_1m_pct', 21]].map(([field, n]) => derived(field, changeOver(adjusted, n), 'pct', 'pct_change_adjusted',
@@ -77,11 +81,13 @@ const sessionsLabel = (horizon) => `T+${SESSIONS[horizon]}`;
 
 // items: checked plan items of the evidence route (price, forecast, clarify). `todayNote(date)` says when a session is
 // not today's. Each read has its own time budget; a failed read only marks its own parts.
-export async function buildBundle({ items, market, board, todayNote = async () => '', adapterTimeoutMs = 2000 }) {
+// today: { date, status, open } of Vietnam today (assistant.today()); only needed for premise parts.
+export async function buildBundle({ items, market, board, todayNote = async () => '', today = null, adapterTimeoutMs = 2000 }) {
   const parts = [];
   const add = (part) => { if (!parts.some((p) => p.key === part.key)) parts.push(part); };
   let defaultHorizon = false;
   for (const item of items) {
+    if (item.intent === 'premise') { add({ key: `premise:${item.symbol}`, intent: 'premise', symbol: item.symbol, horizon: null, claim: item.claim }); continue; }
     if (item.intent === 'unsupported') { add({ key: 'unanswered', intent: 'unanswered', symbol: null, horizon: null, status: 'unanswered', reasonCode: null, line: UNANSWERED }); continue; }
     if (item.intent === 'clarify') { add({ key: `clarify:${parts.length}`, intent: 'clarify', symbol: null, horizon: null, status: 'clarify', reasonCode: item.reasonCode ?? null }); continue; }
     if (!item.known) { add({ key: `unknown:${item.symbol}`, intent: 'unknown_symbol', symbol: item.symbol, horizon: null, status: 'missing', reasonCode: 'unknown_symbol' }); continue; }
@@ -131,6 +137,8 @@ export async function buildBundle({ items, market, board, todayNote = async () =
         const due = dueNote(card);
         if (due) notices.push(`${part.symbol} ${sessionsLabel(part.horizon)}: ${due}.`);
       }
+    } else if (part.intent === 'premise') {
+      Object.assign(part, checkPremise(part, facts, today));
     } else if (part.intent === 'unknown_symbol') {
       part.line = `${NO_DATA} Mã ${part.symbol} không nằm trong danh sách mã StockSense đang theo dõi.`;
     } else if (part.intent === 'clarify') {
@@ -143,6 +151,29 @@ export async function buildBundle({ items, market, board, todayNote = async () =
     notices.push(BAND_NOTE, `${state === 'demo' ? 'Lưu ý: đây là dữ liệu dự báo mẫu vì mô hình chưa được triển khai. ' : state === 'experimental' ? `Lưu ý: ${EXPERIMENTAL_FORECAST_NOTE}. ` : ''}${DIRECTION_NOTE}`);
   }
   return { facts, parts, notices: [...new Set(notices)] };
+}
+
+const CLAIMS = { floor: 'giảm sàn', ceiling: 'tăng trần', down: 'giảm', up: 'tăng' };
+// "Vì sao X hôm nay giảm sàn?": the move is checked against today's session only. Not today's data → cannot check; data
+// against the claim → false premise; data with the claim → the move is real but the system holds no cause. Never a reason.
+function checkPremise(part, facts, today) {
+  const get = (field) => facts.find((f) => f.id === `price:${part.symbol}.${field}` && (f.status === 'available' || f.status === 'stale'));
+  const say = (fact) => formatFact(fact);
+  const session = get('session');
+  const unanswered = (reasonCode, line) => ({ status: 'unanswered', reasonCode, line });
+  if (!session) return unanswered('premise_unverifiable', `Chưa có giá của ${part.symbol} nên mình chưa kiểm được diễn biến hôm nay.`);
+  if (today && today.status !== 'unknown' && !today.open) {
+    return unanswered('premise_false', `Hôm nay ${vnDay(today.date)} không có phiên giao dịch, nên không có diễn biến giá hôm nay của ${part.symbol}.`);
+  }
+  if (!today || session.value !== today.date) {
+    return unanswered('premise_unverifiable', `Chưa có dữ liệu phiên hôm nay${today ? ` (${vnDay(today.date)})` : ''} của ${part.symbol}, nên mình chưa kiểm được ${part.symbol} có ${CLAIMS[part.claim]} hôm nay hay không; số liệu ở trên là của phiên ${say(session)}, không dùng để kết luận về hôm nay.`);
+  }
+  const close = get('close'); const change = get('change_pct'); const floor = get('floor'); const ceiling = get('ceiling');
+  const held = { floor: close && floor && close.value === floor.value, ceiling: close && ceiling && close.value === ceiling.value,
+    down: change && change.value < 0, up: change && change.value > 0 }[part.claim];
+  const data = `${part.symbol} đóng cửa ${close ? say(close) : 'chưa có'} (${change ? say(change) : 'chưa có'} so với tham chiếu)${part.claim === 'floor' && floor ? `, giá sàn ${say(floor)}` : ''}${part.claim === 'ceiling' && ceiling ? `, giá trần ${say(ceiling)}` : ''}`;
+  return held ? unanswered('no_cause_data', `Dữ liệu phiên ${say(session)} khớp diễn biến ${CLAIMS[part.claim]}: ${data}. Hệ thống không có căn cứ về nguyên nhân nên mình không nêu lý do.`)
+    : unanswered('premise_false', `Dữ liệu phiên ${say(session)} không cho thấy ${part.symbol} ${CLAIMS[part.claim]}: ${data}.`);
 }
 
 export const vnDay = (iso) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString('vi-VN', { timeZone: 'UTC' }) : '—');

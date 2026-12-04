@@ -147,6 +147,26 @@ const usefulPlan = (items) => items.some((item) => (PLAN_DATA.has(item.intent) &
 const EVIDENCE_INTENTS = new Set(['price', 'forecast']);
 // A question that points at a symbol of an earlier answer ("mã thứ hai lúc nãy"): only then the planner gets the ref rules.
 const POINTS_BACK = /\b(ma|co phieu) (thu|dau tien|cuoi)\b|\b(luc nay|luc truoc|vua roi|vua nay|o tren|ben tren|truoc do)\b/;
+const TODAY = /\b(hom nay|phien nay|sang nay|chieu nay)\b/;
+const MOVE_CLAIMS = [['floor', /\b(giam|xuong|nam|cham|ve|roi) san\b|\bgia san\b/], ['ceiling', /\b(tang|len|kich|cham|chot) tran\b|\bgia tran\b/],
+  ['down', /\b(giam|xuong|mat|do|rot|lao doc)\b/], ['up', /\b(tang|len|bat|bung)\b/]];
+// "chỉ T+5", "đừng hiện T+2": horizons the user named or ruled out, applied to forecast parts of an evidence plan. A part
+// explaining the bands is kept only when the question asks for an explanation.
+const NOT_HORIZON = /\b(dung|khong can|khong|bo|tru|an)\s+(hien|lay|xem|can|dua|hien thi)?\s*(dai|du bao)?\s*t\s*\+?\s*([25])\b/g;
+const ONLY_HORIZON = /\bchi\s+(can|xem|lay|hien|muon)?\s*(dai|du bao|dai gia)?\s*(?:[a-z0-9]+\s+){0,3}?t\s*\+?\s*([25])\b/g;
+const ASKS_EXPLANATION = /\b(vi sao|tai sao|giai thich|ly do|nghia la|hieu the nao|khac nhau|la gi)\b/;
+export function shapeHorizons(items, norm) {
+  const not = new Set([...norm.matchAll(NOT_HORIZON)].map((m) => `t${m[4]}`));
+  const only = new Set([...norm.matchAll(ONLY_HORIZON)].map((m) => `t${m[3]}`));
+  const allowed = ['t2', 't5'].filter((h) => !not.has(h) && (!only.size || only.has(h)));
+  if (!allowed.length) return items;
+  return items.flatMap((item) => {
+    if (item.intent === 'forecast_explanation' && !ASKS_EXPLANATION.test(norm)) return [];
+    if (item.intent !== 'forecast' || (!not.size && !only.size)) return [item];
+    if (!item.horizon) return allowed.map((horizon) => ({ ...item, horizon, horizonSource: 'user' }));
+    return allowed.includes(item.horizon) ? [item] : [];
+  });
+}
 const UNHELD = /\bxac suat\b|\bty le (thang|thanh cong|chien thang)\b|\bkha nang (tang|giam|len|xuong|lai|loi)\b|\bcam ket\b/;
 const evidenceRoute = (items, norm) => !/\bso sanh\b/.test(norm)
   && items.every((item) => (EVIDENCE_INTENTS.has(item.intent) && item.symbol) || (item.intent === 'clarify' && item.reasonCode === 'unresolved_reference') || item.intent === 'unsupported')
@@ -237,16 +257,28 @@ export function createChatAssistant(deps) {
 
     const { board, set } = await symbols();
     let plannerFallback = null;
+    // Evidence route for this account only (beta allowlist checked on the session's user id; tests and eval allow all).
+    const evidence = deps.evidence && (deps.evidence.allows?.(user) ?? true) ? deps.evidence : null;
+    // "Vì sao X hôm nay giảm sàn?": checked by the backend against today's session, without the planner.
+    const claim = evidence && WHY.test(norm) && TODAY.test(norm) ? MOVE_CLAIMS.find(([, pattern]) => pattern.test(norm))?.[0] : null;
+    const claimed = claim ? resolveSymbols({ text, contextSymbol: null, known: set }) : null;
+    if (claimed?.symbols.length === 1 && !claimed.unknown.length) {
+      const symbol = claimed.symbols[0];
+      const clock = deps.planner?.client?.now ?? (() => performance.now());
+      return withItems(filterOutput(await evidenceAnswer([{ intent: 'price', symbol, known: true }, { intent: 'premise', symbol, claim }],
+        { text, board, requestId, result, planned: { waitMs: 0, inferenceMs: 0 }, started: clock(), clock, refs: false, planless: true })));
+    }
     if (deps.planner?.mode === 'primary' && !isPersonal(norm)) {
-      const refs = Boolean(deps.evidence) && POINTS_BACK.test(norm);
+      const refs = Boolean(evidence) && POINTS_BACK.test(norm);
       const clock = deps.planner.client.now ?? (() => performance.now());
       const started = clock();
       const planned = await deps.planner.client.plan({ question: text, contextSymbol, priority: 'primary', ...(refs ? { refs } : {}) });
       const previous = refs && planned.ok ? (await previousSymbols?.()) ?? null : null;
       const checked = planned.ok ? validateQueryPlan(planned.raw, { question: text, contextSymbol, known: set, refs, previous }) : planned;
-      if (checked.ok && deps.evidence && evidenceRoute(checked.items, norm)) {
+      const shaped = checked.ok && evidence ? shapeHorizons(checked.items, norm) : null;
+      if (shaped && evidenceRoute(shaped, norm)) {
         // The system holds no probability, win rate or promise: such a part is answered as unanswered, whatever the plan says.
-        const items = UNHELD.test(norm) && !checked.items.some((item) => item.intent === 'unsupported') ? [...checked.items, { intent: 'unsupported', symbol: null }] : checked.items;
+        const items = UNHELD.test(norm) && !shaped.some((item) => item.intent === 'unsupported') ? [...shaped, { intent: 'unsupported', symbol: null }] : shaped;
         return withItems(filterOutput(await evidenceAnswer(items, { text, board, requestId, result, planned, started, clock, refs })));
       }
       if (checked.ok && usefulPlan(checked.items)) {
@@ -316,11 +348,11 @@ export function createChatAssistant(deps) {
 
   // Evidence route (spec 2026-12-04-chat-evidence-first-design §3): bundle → draft (writer or template) → checks → render.
   // The planner and the writer share one LLM budget, counted from the start of planning.
-  async function evidenceAnswer(items, { text, board, requestId, result, planned, started, clock, refs }) {
+  async function evidenceAnswer(items, { text, board, requestId, result, planned, started, clock, refs, planless = false }) {
     const timings = { plannerWaitMs: Math.round(planned.waitMs ?? 0), plannerMs: Math.round(planned.inferenceMs ?? 0) };
     let mark = performance.now();
     const lap = (name) => { const t = performance.now(); timings[name] = Math.round(t - mark); mark = t; };
-    const bundle = await buildBundle({ items, market: deps.market, board, todayNote, adapterTimeoutMs });
+    const bundle = await buildBundle({ items, market: deps.market, board, todayNote, today: await today(), adapterTimeoutMs });
     lap('toolsMs');
     let draft = null;
     let draftReject = null;
@@ -340,8 +372,8 @@ export function createChatAssistant(deps) {
     lap('checkRenderMs');
     timings.totalMs = Math.round(clock() - started);
     const promptVersion = refs ? PROMPT_VERSION_REFS : PROMPT_VERSION;
-    const engine = `evidence:${deps.planner.model}@${promptVersion}+${draftSource === 'writer' ? WRITER_VERSION : 'composed'}`;
-    deps.plannerLog?.({ mode: 'evidence', requestId, model: deps.planner.model, promptVersion, planVersion: PLAN_VERSION, draftSource, draftReject, unsourced: unsourced.length, timings });
+    const engine = `evidence:${planless ? 'rules' : `${deps.planner.model}@${promptVersion}`}+${draftSource === 'writer' ? WRITER_VERSION : 'composed'}`;
+    deps.plannerLog?.({ mode: 'evidence', requestId, model: planless ? null : deps.planner.model, promptVersion: planless ? null : promptVersion, planVersion: PLAN_VERSION, draftSource, draftReject, unsourced: unsourced.length, timings });
     const lead = bundle.parts.find((part) => part.status === 'served') ?? bundle.parts[0];
     return result(lead.intent, rendered.content, rendered.citations, { items: rendered.items, engine, timings, draftSource, draftReject, unsourced });
   }

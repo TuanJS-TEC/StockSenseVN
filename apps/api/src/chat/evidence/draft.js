@@ -25,11 +25,10 @@ export function composeDraft(bundle) {
       text(', thấp nhất '); ref(f('low')); text('; khối lượng '); ref(f('volume')); text(', giá trị '); ref(f('turnover'));
       text('. Thay đổi 1 tuần '); ref(f('change_1w_pct'), '—'); text(', 1 tháng '); ref(f('change_1m_pct'), '—'); text(' (giá điều chỉnh). Dữ liệu cuối ngày từ SSI.');
     } else if (part.intent === 'forecast') {
-      text(`${part.symbol} T+${part.horizon.slice(1)}: `); ref(f('level')); text(' (so với lịch sử của chính mã này). Dải giá ');
-      ref(f('coverage')); text(': ');
+      text(`${part.symbol} T+${part.horizon.slice(1)}: `); ref(f('level')); text(' (so với lịch sử của chính mã này). Dải giá dự báo: ');
       if (facts.has(f('low_price'))) { ref(f('low_price')); text(' – '); ref(f('high_price')); text(' ('); ref(f('low_pct')); text(' đến '); ref(f('high_pct')); text(')'); }
       else { ref(f('low_pct')); text(' đến '); ref(f('high_pct')); text(' (chưa có giá đóng cửa phiên dữ liệu để quy ra giá)'); }
-      text(', rộng '); ref(f('width_pp')); text('.');
+      text(', rộng '); ref(f('width_pp')); text('; mức bao phủ mục tiêu '); ref(f('coverage')); text('.');
       if (facts.has(f('base_close'))) { text(' Tính trên giá đóng cửa '); ref(f('base_close')); text('.'); }
       text(' Ngày dữ liệu '); ref(f('data_date'));
       if (facts.has(f('due_date'))) { text(', đáo hạn '); ref(f('due_date')); }
@@ -42,7 +41,7 @@ export function composeDraft(bundle) {
 // Meaning checks on text the writer produced (normalized, no diacritics). Each pattern names a reading the bundle cannot
 // support: a band is not a target, the model gives no probability, direction or reason, and nothing here is advice.
 export const MEANING_RULES = [
-  ['target_price', /\b(gia )?muc tieu\b|\btarget\b|\bky vong\b/],
+  ['target_price', /\bgia muc tieu\b|(?<!bao phu )\bmuc tieu\b|\btarget\b|\bky vong\b/],
   ['probability', /\bxac suat\b|\bkha nang (cao|thap|lon)\b|\bkha nang\b.*\b(tang|giam|lai|loi)\b|\bty le (thang|thanh cong)\b|%|\bphan tram\b/],
   ['guarantee', /\bchac chan\b|\bdam bao\b|\bcam ket\b|\bkhong the sai\b/],
   ['cause', /\b(vi|do|boi vi|nho|nguyen nhan|ly do|tac dong)\b.*\b(tin|thong tin|su kien|ket qua kinh doanh|dong tien)\b|\bnguyen nhan\b|\bmo hinh (cho rang|nhan dinh|danh gia|tin rang)\b/],

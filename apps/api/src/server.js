@@ -25,6 +25,7 @@ import { createChatAssistant } from './chat/assistant.js';
 import { createChatQuota } from './chat/quota.js';
 import { handleChatMessage } from './chat/send.js';
 import { createPlannerClient } from './chat/planner/client.js';
+import { parseBeta } from './chat/evidence/beta.js';
 import { createNotificationPreferencesRepository, createNotificationChannelsRepository, validateNotificationPreferences, hashVerificationCode } from './notifications/repository.js';
 import { emailProviderConfigured, telegramProviderConfigured, sendVerificationEmail, sendPasswordResetEmail, sendRegistrationVerificationEmail, sendAccountAlreadyExistsEmail, sendTestEmail, sendTelegramMessage } from './notifications/providers.js';
 import { ApiError } from './errors.js';
@@ -124,18 +125,22 @@ const planner = plannerMode === 'off' ? null : { mode: plannerMode, model: plann
 // Evidence route (spec 2026-12-04-chat-evidence-first-design): CHAT_EVIDENCE=on sends price and forecast questions through
 // bundle → draft → checks → renderer. CHAT_WRITER=primary lets Bonsai phrase the draft; that sends market query results to
 // the model (a change to spec 2026-11-30 §5–6), so outside a _staging database it also needs CHAT_WRITER_LIVE=1.
+// CHAT_EVIDENCE=beta: only the accounts in CHAT_EVIDENCE_BETA_USERS (user ids, at most 10) until CHAT_EVIDENCE_BETA_UNTIL
+// (at most 24 h ahead) take the route; everyone else, and everyone after that time, keeps the current one.
 const evidenceMode = process.env.CHAT_EVIDENCE || 'off';
 const writerMode = process.env.CHAT_WRITER || 'off';
-if (!['off', 'on'].includes(evidenceMode)) throw new Error(`CHAT_EVIDENCE must be off or on (got ${evidenceMode})`);
+if (!['off', 'on', 'beta'].includes(evidenceMode)) throw new Error(`CHAT_EVIDENCE must be off, beta or on (got ${evidenceMode})`);
 if (!['off', 'primary'].includes(writerMode)) throw new Error(`CHAT_WRITER must be off or primary (got ${writerMode})`);
-if (evidenceMode === 'on' && plannerMode !== 'primary') throw new Error('CHAT_EVIDENCE=on needs CHAT_PLANNER=primary.');
-if (writerMode === 'primary' && evidenceMode !== 'on') throw new Error('CHAT_WRITER=primary needs CHAT_EVIDENCE=on.');
+if (evidenceMode !== 'off' && plannerMode !== 'primary') throw new Error('CHAT_EVIDENCE=beta|on needs CHAT_PLANNER=primary.');
+if (writerMode === 'primary' && evidenceMode === 'off') throw new Error('CHAT_WRITER=primary needs CHAT_EVIDENCE=beta|on.');
+const evidenceBeta = evidenceMode === 'beta' ? parseBeta({ users: process.env.CHAT_EVIDENCE_BETA_USERS, until: process.env.CHAT_EVIDENCE_BETA_UNTIL }) : null;
+const evidenceFor = (user) => evidenceMode === 'on' || Boolean(evidenceBeta?.allows(user));
 if (writerMode === 'primary' && process.env.CHAT_WRITER_LIVE !== '1'
   && !(process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname.endsWith('_staging'))) {
   throw new Error('CHAT_WRITER=primary outside a _staging database needs CHAT_WRITER_LIVE=1: market query results go to LM Studio.');
 }
 const chatAssistant = createChatAssistant({ market: chatMarket, portfolios, plans, journal, watchlist: personalMarketTools, faqDrafts: process.env.CHAT_FAQ_DRAFTS === 'on',
-  evidence: evidenceMode === 'on' ? { writer: writerMode } : null,
+  evidence: evidenceMode === 'off' ? null : { writer: writerMode, allows: evidenceFor },
   adapterTimeoutMs: Number(process.env.CHAT_ADAPTER_TIMEOUT_MS) || 2000, planner, plannerLog: (entry) => app.log.info({ chatPlanner: entry }, 'chat planner') });
 const notificationPreferences = databaseEnabled ? createNotificationPreferencesRepository(pool) : null;
 const notificationChannels = databaseEnabled ? createNotificationChannelsRepository(pool) : null;
@@ -612,7 +617,7 @@ app.delete('/api/v1/notify/channels/:channel', { preHandler: [requireCapability(
 });
 // `llm`: whether Bonsai plans the answers (primary), so the chat page does not claim "no language model" when it does.
 app.get('/api/v1/chat/sessions', { preHandler: [requireCapability('chat.use.self'), requireChatStore] }, async (request) =>
-  envelope({ ...await chat.listSessions(request.user.id), llm: plannerMode === 'primary' }));
+  envelope({ ...await chat.listSessions(request.user.id), llm: plannerMode === 'primary', evidenceBeta: evidenceMode === 'beta' && evidenceFor(request.user) }));
 app.post('/api/v1/chat/sessions', { preHandler: [requireCapability('chat.use.self'), requireChatStore] }, async (request, reply) => {
   reply.code(201);
   return envelope({ session: await chat.createSession(request.user.id, validateChatSession(request.body)) });
