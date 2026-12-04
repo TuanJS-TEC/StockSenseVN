@@ -24,10 +24,14 @@ export async function newsPart(part, { market, now, question, adapterTimeoutMs }
   const items = read.value.items.filter((item) => { const k = key(item); if (seen.has(k)) return false; seen.add(k); return true; });
   const span = wantsToday ? `hôm nay (${vnDay(today)}, giờ Việt Nam)` : `từ ${vnDay(range.from)} đến ${vnDay(range.to)}`;
   if (!items.length) {
-    const times = await withBudget(market.nlpNewsTimes?.(part.symbol) ?? Promise.resolve(null), adapterTimeoutMs);
+    const [times, latest] = await Promise.all([withBudget(market.nlpNewsTimes?.(part.symbol) ?? Promise.resolve(null), adapterTimeoutMs),
+      withBudget(market.nlpNewsLatest?.() ?? Promise.resolve(null), adapterTimeoutMs)]);
     const last = times.ok ? times.value?.items?.[0] : null;
-    return { status: 'missing', reasonCode: 'no_news', line: `Không thấy tin về ${part.symbol} ${span} trong nguồn tin đã kiểm tra (nlp_news: cafef, vietstock, HOSE).`
-      + (last ? ` Tin gần nhất về ${part.symbol} trong nguồn là lúc ${time(last)}.` : '') };
+    const processed = latest.ok ? latest.value?.processedAt : null;
+    const stalled = processed && now - Date.parse(processed) > DAY_MS;
+    return { status: 'missing', reasonCode: stalled ? 'source_stale' : 'no_news', line: `Không thấy tin về ${part.symbol} ${span} trong nguồn tin đã kiểm tra (nlp_news: cafef, vietstock, HOSE).`
+      + (last ? ` Tin gần nhất về ${part.symbol} trong nguồn là lúc ${time(last)}.` : '')
+      + (stalled ? ` Lưu ý: nguồn tin của hệ thống xử lý bài lần cuối lúc ${time(processed)}, đã hơn 24 giờ, nên "không thấy tin" chưa phải kết luận.` : '') };
   }
   const shown = items.slice(0, NEWS_LIMIT);
   const lines = shown.map((item, i) => `${i + 1}. ${item.title} (${item.source}, ${time(item.publishedAt)})${item.passage ? ` — trích: "${String(item.passage).replace(/\s+/g, ' ').slice(0, 180)}${String(item.passage).length > 180 ? '…' : ''}"` : ''}`);

@@ -458,6 +458,11 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
         WHERE symbol = $1 AND published_at >= $2 AND published_at < $3 ORDER BY published_at DESC LIMIT 500`, [code, start, end]);
       return { from, to, items: rows.map(mapNlpNews) };
     },
+    // When the news pipeline last scored an article (any symbol): "no news today" means little if it has stalled.
+    async nlpNewsLatest() {
+      const { rows } = await pool.query('SELECT max(processed_at) AS at FROM nlp_news');
+      return { processedAt: rows[0]?.at ? rows[0].at.toISOString() : null };
+    },
     async nlpNewsTimes(symbol) {
       const code = symbol.toUpperCase();
       if (!(await enabledSymbol(code))) return null;

@@ -34,10 +34,15 @@ describe('news.search', () => {
     const market = fixtureMarket();
     market.nlpNews = async (symbol, range) => ({ ...range, items: [] });
     market.nlpNewsTimes = async () => ({ items: ['2026-10-05T03:00:00.000Z'] });
+    market.nlpNewsLatest = async () => ({ processedAt: '2026-10-07T07:30:00.000Z' });
     const none = await bot([row('news', 'HPG')], { market }).ask('Hôm nay có tin gì về HPG?');
     expect(parts(none)).toEqual(['news|HPG|missing|no_news']);
     expect(none.content).toContain('Không thấy tin về HPG hôm nay (7/10/2026, giờ Việt Nam) trong nguồn tin đã kiểm tra');
     expect(none.content).toContain('Tin gần nhất về HPG trong nguồn là lúc');
+    market.nlpNewsLatest = async () => ({ processedAt: '2026-10-05T07:30:00.000Z' });
+    const stale = await bot([row('news', 'HPG')], { market }).ask('Hôm nay có tin gì về HPG?');
+    expect(parts(stale)).toEqual(['news|HPG|missing|source_stale']);
+    expect(stale.content).toContain('đã hơn 24 giờ, nên "không thấy tin" chưa phải kết luận');
     const down = fixtureMarket({ broken: true });
     const failed = await bot([row('news', 'HPG')], { market: down }).ask('Hôm nay có tin gì về HPG?');
     expect(parts(failed)).toEqual(['news|HPG|unavailable|error']);
