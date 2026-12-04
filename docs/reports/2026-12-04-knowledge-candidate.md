@@ -192,6 +192,12 @@ Commit trên `feat/knowledge-base` (cục bộ, chưa push): xem `git log 89fdfe
 áp cho FAQ và thuật ngữ); `sessionStorage` và `chat_message_parts` đã được xác nhận; PRD/SDD FR-M12-07 đã sửa (điểm 2, phần tài liệu);
 xóa dữ liệu chat cũ đã được duyệt, trạng thái thực hiện ở báo cáo quyền riêng tư. Các điểm 3–5 không đổi.
 
+**Cập nhật 2026-12-04 (khuya):** chủ dự án duyệt §1–§5 của gói duyệt theo đề xuất (11 mục; `volatility-level@2` chờ câu hỏi
+mở) và yêu cầu deploy. Điểm 3 đã làm: `GRANT SELECT ON investor_netflows, interbank_rates` cho `stocksense_chat_market_ro` trên
+live (chạy bằng chủ bảng `stocksense`, không cần superuser). Nhánh đã merge `feature/tuanhm-work`: 654/654 test, build web đạt.
+Chưa đưa lên thư mục live vì ở đó có thay đổi chưa commit của một phiên khác. Sau deploy, chat trả "chưa có nội dung đã duyệt"
+cho các thuật ngữ từ §6 (R:R, RSI, MACD, giá trần…) cho tới khi chúng được duyệt.
+
 **NO-GO cho production ở trạng thái hiện tại.** Candidate đạt các tiêu chí kỹ thuật trong phạm vi test, nhưng thiếu các điều kiện
 không phụ thuộc code:
 
