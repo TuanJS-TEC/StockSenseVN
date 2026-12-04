@@ -8,6 +8,7 @@ import { applyForecastState, bandCutoff } from './session-band.js';
 import { relativeStrength } from './relative-strength.js';
 import { flowSignals } from './netflows.js';
 import { interbankLight } from './interbank.js';
+import { checkForecastRow } from './forecast-contract.js';
 import { createTtlCache } from './ttl-cache.js';
 
 const number = (value) => value === null || value === undefined ? null : Number(value);
@@ -505,23 +506,22 @@ const FORECAST_COLS = ['t2', 't5'].map((h) => { const f = `f${h.slice(1)}`;
     + `${f}.news_status AS ${h}_news_status, ${f}.has_news AS ${h}_has_news, ${f}.sentiment_24h AS ${h}_sentiment, ${f}.risk_flags AS ${h}_flags, `
     + `${f}.data_date AS ${h}_date, ${f}.stale AS ${h}_stale, ${f}.base_close AS ${h}_base_close, `
     + `${f}.batch_id AS ${h}_batch, ${f}.model_version AS ${h}_model`; }).join(',\n    ');
-// level_pcts (migration 034, AI_Core R16): the 20/50/80% closes, kept only as three ascending returns inside the band.
-function levelsOf(value, low, high) {
-  if (!Array.isArray(value) || value.length !== 3) return null;
-  const pcts = value.map((v) => (v == null ? NaN : Number(v)));
-  return pcts.every((v, i) => Number.isFinite(v) && v >= low && v <= high && (i === 0 || v >= pcts[i - 1])) ? pcts : null;
-}
 
-// dataDate is the session the forecast was made on; due dates count from it, not from the newest batch.
-export const forecastOf = (row, h) => (row[`${h}_level`] ? { riskLevel: row[`${h}_level`],
-  range: { lowPct: number(row[`${h}_low`]), highPct: number(row[`${h}_high`]), coverage: number(row[`${h}_coverage`]),
-    levelPcts: levelsOf(row[`${h}_levels`], number(row[`${h}_low`]), number(row[`${h}_high`])) },
-  sigmaPct: number(row[`${h}_sigma_pct`]),
-  // news_status NULL: stored before migration 027, when every pushed row had a news snapshot.
-  news: { status: row[`${h}_news_status`] ?? 'ok', hasNews: Boolean(row[`${h}_has_news`]), sentiment24h: number(row[`${h}_sentiment`]), riskFlags: row[`${h}_flags`] ?? [] },
-  dataDate: row[`${h}_date`], baseClose: number(row[`${h}_base_close`]), stale: Boolean(row[`${h}_stale`]),
-  batchId: number(row[`${h}_batch`]), modelVersion: row[`${h}_model`] ?? null,
-  label: null, probabilities: null, confidence: null } : null);
+// dataDate is the session the forecast was made on; due dates count from it, not from the newest batch. Every row passes
+// the receiving check of the AI_Core contract (forecast-contract.js): a row that breaks it is not shown, for web and chat.
+export const forecastOf = (row, h) => {
+  if (!row[`${h}_level`]) return null;
+  const checked = checkForecastRow({ symbol: row.symbol, horizon: h, low_pct: row[`${h}_low`], high_pct: row[`${h}_high`], coverage: row[`${h}_coverage`],
+    risk_level: row[`${h}_level`], level_pcts: row[`${h}_levels`], sigma_pct: row[`${h}_sigma_pct`], news_status: row[`${h}_news_status`],
+    has_news: row[`${h}_has_news`], sentiment_24h: row[`${h}_sentiment`], risk_flags: row[`${h}_flags`] }, { requireSymbol: false });
+  if (!checked.ok) return null;
+  const v = checked.value;
+  return { riskLevel: v.riskLevel, range: { lowPct: v.lowPct, highPct: v.highPct, coverage: v.coverage, levelPcts: v.levelPcts },
+    sigmaPct: v.sigmaPct, news: v.news,
+    dataDate: row[`${h}_date`], baseClose: number(row[`${h}_base_close`]), stale: Boolean(row[`${h}_stale`]),
+    batchId: number(row[`${h}_batch`]), modelVersion: row[`${h}_model`] ?? null,
+    label: null, probabilities: null, confidence: null };
+};
 
 // A past band scored on the close of its target session (the 2nd / 5th session of the symbol after the forecast's own).
 // shortcut: traded closes, not adjusted ones; a split or dividend inside the window can turn a hit into a miss. Use
