@@ -753,3 +753,37 @@ describe('planner, shadow mode: the rules answer, the plan is only scored', () =
     expect(calls).toHaveLength(0);
   });
 });
+
+describe('"của tôi": the user\'s own R:R, stop loss and average cost, explained with their numbers', () => {
+  it('R:R of the user\'s open plans, on the worst edge of the entry zone, as the Trade Plan page computes it', async () => {
+    const reply = await ask('R:R của tôi');
+    expect(reply).toMatchObject({ intent: 'plans', personal: true });
+    expect(reply.content).toContain('FPT (chờ vào): giá vào 57.000 (mép bất lợi của vùng vào), cắt lỗ 53.000, giá kỳ vọng 65.000');
+    expect(reply.content).toContain('R:R = 8.000 / 4.000 = 2: mỗi 1 đồng rủi ro đổi lấy 2 đồng lợi nhuận kỳ vọng');
+    expect((await ask('Giải thích R:R kế hoạch FPT của mình')).content).toContain('R:R = 8.000 / 4.000 = 2');
+  });
+  it('a stop-loss question leads with what the stop loss is', async () => {
+    const reply = await ask('Cắt lỗ của tôi nghĩa là sao');
+    expect(reply.content.startsWith('Giá cắt lỗ là mức giá bạn tự đặt')).toBe(true);
+    expect(reply.content).toContain('Rủi ro 4.000 đ/cp (7,02% so với giá vào)');
+  });
+  it('says so when there is no open plan for the symbol, or none at all', async () => {
+    expect((await ask('R:R của tôi cho HPG')).content).toContain('Bạn chưa có Trade Plan nào chưa đóng cho HPG');
+    expect((await ask('R:R của tôi', { id: 'b', role: 'trader' })).content).toContain('Bạn chưa có Trade Plan nào chưa đóng');
+  });
+  it('average cost of the user\'s holdings against the latest close', async () => {
+    const reply = await ask('Giá vốn FPT của tôi');
+    expect(reply).toMatchObject({ intent: 'portfolio', personal: true });
+    expect(reply.content).toContain('FPT: 200 cp, giá vốn bình quân 50.000 đ, giá đóng cửa gần nhất 52.700 đ, chênh +2.700 đ/cp (+5,4%): đang lãi tạm tính.');
+  });
+  it('"Tôi không hiểu ý nghĩa của R:R" asks what R:R means: the glossary, not the user\'s plans', async () => {
+    expect(await ask('Tôi không hiểu ý nghĩa của R:R')).toMatchObject({ intent: 'glossary', personal: false });
+  });
+  it('never goes to the planner (personal questions stay on the server)', async () => {
+    const calls = [];
+    const bot = createChatAssistant({ ...deps, planner: { mode: 'primary', model: 'm', client: { plan: async (i) => { calls.push(i); return { ok: false, reason: 'error' }; } } } });
+    await bot.answer({ user: trader, question: 'R:R của tôi' });
+    await bot.answer({ user: trader, question: 'Giá vốn của mình' });
+    expect(calls).toHaveLength(0);
+  });
+});

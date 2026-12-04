@@ -17,6 +17,7 @@ import { withBudget } from './budget.js';
 import { PLAN_VERSION, PROMPT_VERSION, validateQueryPlan } from './planner/plan.js';
 import { FAQ } from './faq.js';
 import { createCoverageIndex, createKnowledge, legacyGlossary } from '../knowledge/index.js';
+import { calculateRiskReward } from '@stocksense/core/calc';
 import { definitionPart, gapPart, renderEvidence, RUNTIME } from '../knowledge/evidence.js';
 import { defaultRange } from '../market/nlp-news.js';
 
@@ -114,11 +115,18 @@ const WIDE_BAND = 'Hệ thống không có cơ chế giải thích đã duyệt 
   + 'Dải này được thiết kế với mức bao phủ mục tiêu 80%; đây không phải tỷ lệ đã quan sát hay bảo đảm cho dự báo này.';
 // Questions about the user's own data: answered from templates, never sent to the planner (spec 2026-11-30 §5).
 const MINE = /\b(toi|cua minh|minh)\b/;
+const MY = /\bcua (toi|minh)\b/;
+const MY_PLAN_TERM = /(^|[^a-z0-9])(r:r|r\/r|rr|risk ?\/? ?reward|ty le (loi nhuan|rui ro)( ?\/ ?| )(rui ro|loi nhuan)|cat lo|stop ?loss)([^a-z0-9]|$)/;
+const PLAN_STATUS = { draft: 'nháp', planned: 'chờ vào', active: 'đang mở', closed: 'đã đóng', cancelled: 'đã hủy' };
 const PERSONAL = {
   portfolio: (norm) => /\b(danh muc|portfolio|vi the|lai lo|loi lo|tai san cua toi)\b/.test(norm),
   plans: (norm) => /\b(trade plan|ke hoach)\b/.test(norm) && MINE.test(norm),
   journal: (norm) => /\b(nhat ky|journal)\b/.test(norm) && MINE.test(norm),
   watchlist: (norm) => /\b(watchlist|danh sach theo doi|dang theo doi)\b/.test(norm) && MINE.test(norm),
+  // "R:R của tôi", "cắt lỗ của mình", "giá vốn FPT của tôi": the user's own numbers, explained. Only "của tôi/của mình":
+  // "Tôi không hiểu ý nghĩa của R:R" asks what R:R means and gets the glossary text.
+  planTerms: (norm) => MY.test(norm) && MY_PLAN_TERM.test(norm),
+  averageCost: (norm) => MY.test(norm) && /\bgia von\b/.test(norm),
 };
 const isPersonal = (norm) => Object.values(PERSONAL).some((test) => test(norm));
 // The planner's plan is used only when it names symbol data, a system concept or asks for help; otherwise the rules answer.
@@ -377,6 +385,8 @@ export function createChatAssistant(deps) {
     // Profile questions also cover symbols the board does not track (MCH, TCX…): the profile store is not the board.
     else if (COMPANY.test(norm) && (found.length || named.unknown.length)) outcome = await companyReply([...found, ...named.unknown].slice(0, MAX_SYMBOLS), result, requestId);
     else if (named.unknown.length && !found.length) outcome = unknownSymbol(named.unknown[0]);
+    else if (PERSONAL.planTerms(norm)) outcome = await myPlanTerms(user, found, norm, result);
+    else if (PERSONAL.averageCost(norm)) outcome = await myAverageCost(user, found, result);
     else if (PERSONAL.portfolio(norm)) outcome = await portfolio(user, result);
     else if (PERSONAL.plans(norm)) outcome = await planList(user, result);
     else if (PERSONAL.journal(norm)) outcome = await journalSummary(user, result);
@@ -826,7 +836,7 @@ export function createChatAssistant(deps) {
     if (!hasCapability(user.role, 'plans.manage.self') || !deps.plans) return result('plans', `${NO_DATA} Vai trò của bạn không có Trade Plan.`);
     const { items } = await deps.plans.list(user.id);
     if (!items.length) return result('plans', 'Bạn chưa có Trade Plan nào. Bạn có thể tự lập kế hoạch ở trang Trade Plan.', [{ type: 'plans', label: 'Trade Plan của bạn', path: '/plans' }]);
-    const labels = { draft: 'nháp', planned: 'chờ vào', active: 'đang mở', closed: 'đã đóng', cancelled: 'đã hủy' };
+    const labels = PLAN_STATUS;
     const counts = Object.entries(items.reduce((acc, item) => ({ ...acc, [item.status]: (acc[item.status] ?? 0) + 1 }), {})).map(([key, count]) => `${count} ${labels[key] ?? key}`);
     const open = items.filter((item) => ['draft', 'planned', 'active'].includes(item.status)).slice(0, 5).map((item) => {
       const entry = item.entry_price_max ?? item.entry_price;
@@ -835,6 +845,52 @@ export function createChatAssistant(deps) {
     });
     const content = `Bạn có ${items.length} Trade Plan (${counts.join(', ')}).${open.length ? `\nKế hoạch chưa đóng:\n${open.map((line) => `• ${line}`).join('\n')}` : ''}\nTrade Plan do bạn tự lập và tự chịu trách nhiệm.`;
     return result('plans', content, [{ type: 'plans', label: 'Trade Plan của bạn', path: '/plans' }]);
+  }
+
+  // The user's own R:R and stop loss, plan by plan, with what the numbers mean. Same calculation as the Trade Plan page:
+  // calculateRiskReward on the worst edge of the entry zone (the high edge for a long plan).
+  async function myPlanTerms(user, symbols, norm, result) {
+    if (!hasCapability(user.role, 'plans.manage.self') || !deps.plans) return result('plans', `${NO_DATA} Vai trò của bạn không có Trade Plan.`);
+    const link = [{ type: 'plans', label: 'Trade Plan của bạn', path: '/plans' }];
+    const { items } = await deps.plans.list(user.id);
+    const open = items.filter((p) => ['draft', 'planned', 'active'].includes(p.status) && (!symbols.length || symbols.includes(p.symbol)));
+    if (!open.length) {
+      return result('plans', `Bạn chưa có Trade Plan nào chưa đóng${symbols.length ? ` cho ${symbols.join(', ')}` : ''}, nên chưa có R:R hay mức cắt lỗ để giải thích. Bạn có thể tự lập kế hoạch ở trang Trade Plan.`, link);
+    }
+    const lines = open.slice(0, 5).map((p) => {
+      const side = p.side ?? 'long';
+      const entry = Number(side === 'long' ? p.entry_price_max ?? p.entry_price : p.entry_price);
+      let calc = null;
+      try { calc = calculateRiskReward({ side, entry_price: entry, stop_price: Number(p.stop_price), target_price: Number(p.target_price) }); } catch { /* prices on the wrong side */ }
+      const head = `${p.symbol} (${PLAN_STATUS[p.status] ?? p.status}): giá vào ${vnd.format(entry)}${p.entry_price_max ? ' (mép bất lợi của vùng vào)' : ''}, cắt lỗ ${vnd.format(p.stop_price)}, giá kỳ vọng ${vnd.format(p.target_price)}.`;
+      if (!calc) return `${head} Giá cắt lỗ hoặc giá kỳ vọng chưa nằm đúng phía so với giá vào, nên chưa tính được R:R.`;
+      const loss = p.quantity ? ` Với ${vnd.format(p.quantity)} cp, nếu giá chạm cắt lỗ thì khoản lỗ khoảng ${vnd.format(calc.risk_per_share * p.quantity)} đ, chưa tính phí và thuế.` : '';
+      return `${head} Rủi ro ${vnd.format(calc.risk_per_share)} đ/cp (${dec.format(calc.risk_pct_distance)}% so với giá vào), lợi nhuận kỳ vọng ${vnd.format(calc.reward_per_share)} đ/cp, `
+        + `R:R = ${vnd.format(calc.reward_per_share)} / ${vnd.format(calc.risk_per_share)} = ${dec.format(calc.rr_ratio)}: mỗi 1 đồng rủi ro đổi lấy ${dec.format(calc.rr_ratio)} đồng lợi nhuận kỳ vọng nếu giá chạm mức kỳ vọng.${loss}`;
+    });
+    const more = open.length > lines.length ? `\n…và ${open.length - lines.length} kế hoạch khác ở trang Trade Plan.` : '';
+    const aboutStop = /\b(cat lo|stop ?loss)\b/.test(norm) && !/(^|[^a-z0-9])(r:r|r\/r|rr|risk|ty le)([^a-z0-9]|$)/.test(norm);
+    const lead = aboutStop
+      ? 'Giá cắt lỗ là mức giá bạn tự đặt để giới hạn khoản lỗ tối đa; khoảng cách từ giá vào tới giá cắt lỗ là rủi ro của mỗi cổ phiếu, dùng để tính R:R (= lợi nhuận kỳ vọng / rủi ro) và khối lượng.'
+      : 'R:R trong Trade Plan của bạn = lợi nhuận kỳ vọng / rủi ro, với rủi ro là khoảng cách từ giá vào tới giá cắt lỗ.';
+    return result('plans', `${lead}\n${lines.map((line) => `• ${line}`).join('\n')}${more}\n`
+      + 'R:R chỉ so hai khoảng cách bạn tự đặt; nó không cho biết khả năng giá chạm mức kỳ vọng hay mức cắt lỗ. Trade Plan do bạn tự lập và tự chịu trách nhiệm.', link);
+  }
+
+  // The user's own average cost per holding, with what it means against the latest close.
+  async function myAverageCost(user, symbols, result) {
+    if (!hasCapability(user.role, 'portfolio.manage.self') || !deps.portfolios) return result('portfolio', `${NO_DATA} Vai trò của bạn không có Portfolio.`);
+    const link = [{ type: 'portfolio', label: 'Portfolio của bạn (giá đóng cửa gần nhất)', path: '/portfolio' }];
+    const { positions } = await deps.portfolios.snapshot(user.id);
+    const held = positions.filter((p) => !symbols.length || symbols.includes(p.symbol));
+    if (!held.length) return result('portfolio', `Danh mục của bạn chưa có ${symbols.length ? `vị thế ${symbols.join(', ')}` : 'vị thế nào'} đang nắm giữ, nên chưa có giá vốn để giải thích.`, link);
+    const lines = held.slice(0, 5).map((p) => {
+      const diff = p.market_price == null ? null : p.market_price - p.average_cost;
+      return `${p.symbol}: ${vnd.format(p.quantity)} cp, giá vốn bình quân ${vnd.format(p.average_cost)} đ`
+        + (diff == null ? '.' : `, giá đóng cửa gần nhất ${vnd.format(p.market_price)} đ, chênh ${diff >= 0 ? '+' : '−'}${vnd.format(Math.abs(diff))} đ/cp (${pct(diff / p.average_cost * 100)}): đang ${diff > 0 ? 'lãi' : diff < 0 ? 'lỗ' : 'hòa vốn'} tạm tính.`);
+    });
+    const more = held.length > lines.length ? `\n…và ${held.length - lines.length} mã khác ở trang Portfolio.` : '';
+    return result('portfolio', `Giá vốn bình quân = tổng tiền mua (kèm phí) / số cổ phiếu đang nắm. Giá thị trường cao hơn giá vốn là đang lãi tạm tính, thấp hơn là đang lỗ tạm tính.\n${lines.map((line) => `• ${line}`).join('\n')}${more}`, link);
   }
 
   async function journalSummary(user, result) {
