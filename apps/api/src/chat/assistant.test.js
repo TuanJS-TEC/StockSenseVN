@@ -762,7 +762,7 @@ describe('planner, primary mode: the model plans, the backend checks and answers
       const writer = fakeWriter({ ok: true, text: 'Lãi kép là lãi tính trên cả gốc và lãi.', ms: 5 });
       const reply = await withPlan(general('Lãi kép là gì?'), { writer }).bot.answer({ user: trader, question: 'lãi kép là sao' });
       expect(reply.content).toBe('Lãi kép là lãi tính trên cả gốc và lãi.');
-      expect(reply.engine).toBe('writer:bonsai-test@writer-v1');
+      expect(reply.engine).toBe('writer:bonsai-test@writer-v2');
       expect(reply.citations).toEqual([]);
       expect(reply.items.map((i) => `${i.intent}:${i.status}`)).toEqual(['general_finance_open:served']);
       expect(writer.asked[0].question).toBe('Lãi kép là gì?');

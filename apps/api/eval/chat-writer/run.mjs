@@ -14,7 +14,7 @@ import { fixtureMarket, noPersonalData } from '../chat-planner/fixture.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sets = JSON.parse(readFileSync(path.join(here, 'sets.json'), 'utf8'));
-const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : ['A', 'B', 'C'];
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : ['A', 'B', 'C', 'D'];
 const model = process.env.LMSTUDIO_MODEL || 'qwen/qwen3.5-9b';
 const client = createPlannerClient({ baseUrl: process.env.LMSTUDIO_URL || 'http://127.0.0.1:1883', model, apiKey: process.env.LMSTUDIO_API_KEY || null,
   budgetMs: Number(process.env.CHAT_LLM_BUDGET_MS) || 6000 });

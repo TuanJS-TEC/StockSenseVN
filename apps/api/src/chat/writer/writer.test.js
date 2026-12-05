@@ -15,7 +15,7 @@ describe('writer constants', () => {
   it('carries the owner\'s label and refusal text', () => {
     expect(WRITER_LABEL).toBe('Kiến thức chung do AI giải thích (tham khảo)');
     expect(WRITER_REFUSAL).toBe('Mình chưa có nội dung đã duyệt cho câu hỏi này.');
-    expect(WRITER_VERSION).toBe('writer-v1');
+    expect(WRITER_VERSION).toBe('writer-v2');
   });
 });
 

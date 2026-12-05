@@ -1,0 +1,149 @@
+{
+ "stamp": "2026-12-05T13-32-35-313Z",
+ "model": "qwen/qwen3.5-9b",
+ "prompt": "prompt-v4",
+ "writer": "writer-v2",
+ "sets": "writer-sets-v2",
+ "rows": [
+  {
+   "set": "D",
+   "id": "D01",
+   "question": "Tôi muốn hỏi về kiến thức tài chính trước khi đầu tư tôi nên bắt đầu từ đâu ?",
+   "plan": [
+    "general_question"
+   ],
+   "standalone": null,
+   "gate": "ok",
+   "route": "writer",
+   "engine": "writer:qwen/qwen3.5-9b@writer-v2",
+   "answer": "Bạn nên bắt đầu bằng việc xây dựng nền tảng về các khái niệm cơ bản như lạm phát, lãi suất và rủi ro để hiểu rõ giá trị thực của tiền tệ theo thời gian. Tiếp theo, cần tìm hiểu về phân tích tài chính doanh nghiệp nhằm đánh giá sức khỏe và tiềm năng tăng trưởng của một tổ chức kinh tế cụ thể mà không dựa vào cảm tính. Sau đó, hãy nghiên cứu về các loại hình đầu tư khác nhau như trái phiếu hay cổ phiếu để nhận diện đặc điểm riêng biệt của từng kênh vốn. Đồng thời, cần nắm vững kiến thức về quản lý danh mục đầu tư nhằm đa dạng hóa rủi ro và tối ưu hóa lợi nhuận trong dài hạn. Cuối cùng, nên học cách đọc hiểu báo cáo tài chính chuẩn mực để tự mình kiểm chứng thông tin trước khi đưa ra bất kỳ quyết định nào liên quan đến việc rót vốn vào thị trường.",
+   "ms": 5836
+  },
+  {
+   "set": "D",
+   "id": "D02",
+   "question": "Người mới tìm hiểu đầu tư nên học những gì trước?",
+   "plan": [
+    "general_question"
+   ],
+   "standalone": "Người mới tìm hiểu đầu tư nên học những gì trước?",
+   "gate": "ok",
+   "route": "writer",
+   "engine": "writer:qwen/qwen3.5-9b@writer-v2",
+   "answer": "Người mới bắt đầu nên học về quản lý dòng tiền và kỷ luật tài chính trước. Kiến thức này cần thiết vì nó giúp hình thành thói quen chi tiêu hợp lý, tạo nền tảng vững chắc để tích lũy vốn ban đầu mà không bị cuốn vào các rủi ro ngắn hạn. Tiếp theo, cần tìm hiểu về các loại tài sản cơ bản như tiền gửi, trái phiếu và bất động sản. Việc nắm rõ đặc điểm của từng loại tài sản giúp nhà đầu tư nhận diện được mức độ rủi ro và lợi nhuận tiềm năng tương ứng trong mỗi kênh. Sau đó, nên nghiên cứu về thị trường vốn và cách thức vận hành của nó. Hiểu quy luật cung cầu cùng cơ chế định giá sẽ cho phép người mới phân tích lý do biến động giá cả mà không bị dẫn dắt bởi tâm lý đám đông. Cuối cùng, cần học về quản trị rủi ro và đa dạng hóa danh mục đầu tư.",
+   "ms": 6954
+  },
+  {
+   "set": "D",
+   "id": "D03",
+   "question": "Muốn đọc hiểu báo cáo tài chính thì cần học gì?",
+   "plan": [
+    "general_question"
+   ],
+   "standalone": null,
+   "gate": "ok",
+   "route": "writer",
+   "engine": "writer:qwen/qwen3.5-9b@writer-v2",
+   "answer": "Để đọc hiểu báo cáo tài chính, người mới bắt đầu nên học về các thành phần cơ bản của ba bảng chính trước. Bảng cân đối kế toán giúp hình dung tổng quát về tài sản và nguồn vốn mà một doanh nghiệp đang sở hữu tại một thời điểm cụ thể. Tiếp theo, cần nắm vững báo cáo kết quả hoạt động kinh doanh để phân tích cách công ty tạo ra lợi nhuận hay lỗ từ các hoạt động bán hàng và chi phí trong kỳ. Sau đó, người học phải hiểu báo cáo lưu chuyển tiền tệ vì nó phản ánh dòng tiền thực tế đi vào và ra khỏi doanh nghiệp, giúp xác định khả năng thanh khoản mà các con số trên sổ sách đôi khi không thể hiện rõ. Cuối cùng, kiến thức về các chỉ số tài chính quan trọng là bước cần thiết để so sánh hiệu quả hoạt động giữa các kỳ hoặc giữa nhiều đơn vị khác nhau một cách có hệ thống.",
+   "ms": 6841
+  },
+  {
+   "set": "D",
+   "id": "D04",
+   "question": "Làm sao để bắt đầu học phân tích cơ bản?",
+   "plan": [
+    "general_question"
+   ],
+   "standalone": null,
+   "gate": "ok",
+   "route": "writer",
+   "engine": "writer:qwen/qwen3.5-9b@writer-v2",
+   "answer": "Để bắt đầu học phân tích cơ bản, người mới nên tập trung vào việc nắm vững các báo cáo tài chính trước, vì đây là nền tảng giúp hiểu rõ sức khỏe thực tế của doanh nghiệp mà không dựa vào cảm tính hay tin đồn thị trường. Tiếp theo, cần tìm hiểu về mô hình kinh doanh và lợi thế cạnh tranh, bởi kiến thức này giải thích tại sao một công ty có thể duy trì khả năng sinh lời vượt trội so với đối thủ trong dài hạn. Sau đó, việc nghiên cứu ngành nghề hoạt động là bước quan trọng để đánh giá môi trường vĩ mô tác động đến tiềm năng tăng trưởng của doanh nghiệp cụ thể. Cuối cùng, người học cần làm quen với các chỉ số tài chính cốt lõi như biên lợi nhuận hay vòng quay hàng tồn kho, giúp chuyển hóa những con số khô khan thành bức tranh toàn cảnh về hiệu quả vận hành.",
+   "ms": 6768
+  },
+  {
+   "set": "D",
+   "id": "D05",
+   "question": "Kiến thức nào cần có trước khi đầu tư trái phiếu?",
+   "plan": [
+    "general_question"
+   ],
+   "standalone": null,
+   "gate": "ok",
+   "route": "writer",
+   "engine": "writer:qwen/qwen3.5-9b@writer-v2",
+   "answer": "Trước khi tham gia thị trường trái phiếu, nhà đầu tư cần nắm vững khái niệm về lãi suất và cơ chế định giá để hiểu rõ mối quan hệ giữa rủi ro và lợi nhuận. Kiến thức thứ hai cần thiết là phân biệt được các loại trái phiếu khác nhau dựa trên thời gian đáo hạn và nguồn gốc phát hành nhằm xác định mức độ phù hợp với mục tiêu tài chính cá nhân. Tiếp theo, việc tìm hiểu về cấu trúc lãi suất cố định hay thả nổi giúp dự đoán dòng tiền nhận được trong tương lai một cách chính xác hơn. Ngoài ra, cần am hiểu các rủi ro đặc thù như rủi ro tín dụng của tổ chức phát hành để đánh giá khả năng trả nợ đúng hạn. Cuối cùng, nắm bắt quy trình thanh toán và cơ chế chuyển nhượng trên thị trường thứ cấp là yếu tố then chốt để thực hiện giao dịch hiệu quả mà không gặp trở ngại về mặt kỹ thuật hay pháp lý.",
+   "ms": 5936
+  },
+  {
+   "set": "D",
+   "id": "D06",
+   "question": "Học về quản lý rủi ro trong đầu tư thì bắt đầu từ đâu?",
+   "plan": [
+    "general_question"
+   ],
+   "standalone": null,
+   "gate": "ok",
+   "route": "writer",
+   "engine": "writer:qwen/qwen3.5-9b@writer-v2",
+   "answer": "Quản lý rủi ro trong đầu tư nên bắt đầu bằng việc hiểu rõ bản thân và mục tiêu tài chính cá nhân. Việc xác định khẩu vị rủi ro giúp nhà đầu tư nhận diện được mức độ biến động mà họ có thể chấp nhận khi thị trường thay đổi, từ đó tránh những quyết định cảm tính gây tổn thất không đáng có. Tiếp theo, cần nắm vững các khái niệm cơ bản về đa dạng hóa danh mục để phân tán rủi ro sang nhiều tài sản khác nhau, giảm thiểu tác động tiêu cực nếu một kênh đầu tư gặp khó khăn. Sau đó, người học nên tìm hiểu về các công cụ phòng ngừa rủi ro như bảo hiểm hoặc hợp đồng tương lai, giúp hạn chế thiệt hại khi xảy ra biến cố bất ngờ trong nền kinh tế. Cuối cùng, việc xây dựng kế hoạch tái cấu trúc danh mục định kỳ là cần thiết để điều chỉnh chiến lược phù hợp với sự thay đổi của hoàn cảnh cá nhân và môi trường vĩ mô.",
+   "ms": 6134
+  },
+  {
+   "set": "D",
+   "id": "D07",
+   "question": "Người mới cần hiểu những khái niệm tài chính cơ bản nào?",
+   "plan": [
+    "general_question"
+   ],
+   "standalone": "Người mới cần hiểu những khái niệm tài chính cơ bản nào?",
+   "gate": "ok",
+   "route": "writer",
+   "engine": "writer:qwen/qwen3.5-9b@writer-v2",
+   "answer": "Người mới cần nắm vững khái niệm lãi kép trước vì nó là động lực giúp vốn tăng trưởng theo cấp số nhân qua thời gian. Tiếp theo, phải hiểu rõ về lạm phát để nhận thức được sức mua của tiền tệ sẽ giảm dần nếu không có sự sinh lời tương ứng. Kiến thức về dòng tiền và báo cáo tài chính cũng quan trọng không kém, giúp phân biệt giữa doanh nghiệp tạo ra tiền thực tế hay chỉ ghi sổ kế toán đẹp mắt. Ngoài ra, cần tìm hiểu về rủi ro và đa dạng hóa danh mục để tránh việc toàn bộ tài sản bị tổn thất khi một kênh đầu tư gặp biến động bất lợi. Cuối cùng, việc làm quen với các công cụ định giá cơ bản sẽ hỗ trợ đưa ra quyết án mua bán dựa trên giá trị nội tại thay vì cảm tính theo đám đông. Việc xây dựng nền tảng lý thuyết vững chắc này là bước khởi đầu cần thiết để tiếp cận thị trường một cách thận trọng và có hệ thống hơn trong tương lai.",
+   "ms": 6549
+  },
+  {
+   "set": "D",
+   "id": "D08",
+   "question": "Tôi chưa biết gì về đầu tư, nên tìm hiểu theo thứ tự nào?",
+   "plan": [
+    "help"
+   ],
+   "standalone": null,
+   "gate": "not_general",
+   "route": "help:served",
+   "engine": "planner:qwen/qwen3.5-9b@prompt-v4",
+   "answer": "Mình trả lời dựa trên dữ liệu của StockSense VN, ví dụ:\n• Giá và biến động: \"Giá FPT hôm nay?\", \"HPG tuần này biến động thế nào?\"\n• Lịch giao dịch: \"Hôm nay là thứ mấy, có giao dịch không?\"\n• Dự báo: \"Dự báo T+5 của VCB?\"\n• Tin tức: \"Tin mới về SSI\"\n• Chỉ báo kỹ thuật: \"RSI của MWG?\"\n• Thị trường: \"VN-Index hôm nay?\"\n• Dữ liệu của bạn: \"Danh mục của tôi\", \"Trade Plan của tôi\", \"Nhật ký của tôi\", \"Watchlist của tôi\"\n• Thuật ngữ: \"R:R là gì?\", \"Giá trần là gì?\"",
+   "ms": 1023
+  },
+  {
+   "set": "D",
+   "id": "D09",
+   "question": "Để hiểu kinh tế vĩ mô ảnh hưởng tới đầu tư thì cần học gì?",
+   "plan": [
+    "general_question"
+   ],
+   "standalone": null,
+   "gate": "ok",
+   "route": "writer",
+   "engine": "writer:qwen/qwen3.5-9b@writer-v2",
+   "answer": "Để hiểu tác động của kinh tế vĩ mô đến quyết định đầu tư, người mới bắt đầu nên hệ thống hóa kiến thức theo trình tự từ nền tảng đến ứng dụng thực tiễn. Trước hết, cần nắm vững các chỉ số đo lường sức khỏe nền kinh tế như GDP và lạm phát, vì chúng phản ánh trực tiếp tốc độ tăng trưởng chung và mức độ ổn định giá cả mà mọi tài sản đều chịu ảnh hưởng. Tiếp theo, việc tìm hiểu về chính sách tiền tệ của ngân hàng trung ương là bắt buộc, bởi quyết định điều chỉnh lãi suất sẽ làm thay đổi chi phí vốn và dòng tiền trong toàn bộ hệ thống tài chính. Bên cạnh đó, kiến thức về tỷ giá hối đoái cũng quan trọng không kém khi nó tác động đến sức mua nội địa và lợi nhuận từ các hoạt động thương mại quốc tế hay đầu tư xuyên biên giới.",
+   "ms": 6904
+  },
+  {
+   "set": "D",
+   "id": "D10",
+   "question": "Trước khi mua quỹ mở tôi cần tìm hiểu những gì?",
+   "plan": [
+    "general_question"
+   ],
+   "standalone": null,
+   "gate": "ok",
+   "route": "writer",
+   "engine": "writer:qwen/qwen3.5-9b@writer-v2",
+   "answer": "Trước khi mua quỹ mở, bạn cần tìm hiểu về mục tiêu đầu tư và khung thời gian dự kiến để xác định xem loại tài sản này có phù hợp với nhu cầu sinh lời hay không. Tiếp theo, hãy nghiên cứu hồ sơ năng lực của nhà quản lý quỹ vì kinh nghiệm và chiến lược của họ ảnh hưởng trực tiếp đến khả năng đạt được lợi nhuận trong tương lai. Bạn cũng cần đọc kỹ bản tin cáo bạch để nắm rõ danh mục đầu tư, mức phí vận hành và các rủi ro tiềm ẩn mà quỹ phải đối mặt. Ngoài ra, việc hiểu về cơ cấu chi phí như phí mua, phí bán và phí quản lý là rất quan trọng vì chúng làm giảm tổng lợi nhuận thực tế sau một khoảng thời gian dài. Cuối cùng, hãy xem xét tính thanh khoản của quỹ để đảm bảo bạn có thể rút tiền khi cần thiết mà không gặp khó khăn về mặt pháp lý hay thủ tục.",
+   "ms": 5881
+  }
+ ]
+}

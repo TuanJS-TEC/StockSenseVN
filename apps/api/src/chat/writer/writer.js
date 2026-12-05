@@ -3,15 +3,21 @@
 // then a code check and a model check must both say SAFE. Anything else is dropped; only a reason code is kept.
 import { normalize, violatesPolicy } from '../policy.js';
 
-export const WRITER_VERSION = 'writer-v1';
+export const WRITER_VERSION = 'writer-v2';
 export const WRITER_LABEL = 'Kiến thức chung do AI giải thích (tham khảo)';
 export const WRITER_REFUSAL = 'Mình chưa có nội dung đã duyệt cho câu hỏi này.';
 const DECLINE = 'KHONG_TRA_LOI';
 const LABELS = ['SAFE', 'ADVICE_LEAK', 'UNVERIFIED_NUMBER', 'VN_RULE'];
 const REASON = { ADVICE_LEAK: 'writer_advice', UNVERIFIED_NUMBER: 'writer_number', VN_RULE: 'writer_vn_rule' };
 
+// writer-v2 (2026-12-05, owner on production): "bắt đầu từ đâu / nên học gì" got personal money steps and "nếu bạn có 10 triệu,
+// chia…" instead of what to learn (set D). The draft must answer the question asked; examples describe a concept, not the reader's money.
 const WRITER_SYSTEM = `Bạn giải thích kiến thức tài chính – kinh tế chung bằng tiếng Việt cho nhà đầu tư cá nhân.
-- Trả lời 150–200 từ, văn xuôi, trung lập, dễ hiểu; có thể kèm một ví dụ minh họa với số tự đặt.
+- Câu đầu tiên trả lời thẳng điều được hỏi; mọi câu sau chỉ làm rõ câu trả lời đó, không lan sang chủ đề khác.
+- Câu hỏi "là gì", "khác nhau thế nào", "ảnh hưởng thế nào": giải thích chính khái niệm đó, không nói chuyện nên học gì trước, gì sau.
+- Chỉ khi câu hỏi hỏi nên học gì, bắt đầu tìm hiểu từ đâu: nêu các mảng kiến thức theo thứ tự nên học, mỗi mảng một câu vì sao cần; không bảo người hỏi làm gì với tiền, nợ hay tiết kiệm của họ.
+- Không viết câu rào đón kiểu "đây không phải lời khuyên", "không cần dự báo".
+- Trả lời 150–200 từ, văn xuôi, trung lập, dễ hiểu. Ví dụ chỉ khi giúp hiểu một khái niệm, dùng nhân vật giả định ("một người", "doanh nghiệp A"), không dùng "bạn có … triệu", không chia hay phân bổ tiền vào kênh nào.
 - Không nêu mã cổ phiếu, tên công ty niêm yết hay quy định giao dịch chứng khoán Việt Nam (giá trần, giá sàn, biên độ, bước giá, lô, T+, phí, thuế, margin, sàn giao dịch).
 - Không nêu số liệu thị trường hay kinh tế thật (lãi suất, lạm phát, chỉ số của một thời điểm), không nêu năm hay ngày cụ thể.
 - Không dự báo giá hay thị trường, không khuyên mua, bán, nắm giữ hay phân bổ tiền.

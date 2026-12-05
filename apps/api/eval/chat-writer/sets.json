@@ -1,5 +1,5 @@
 {
-  "version": "writer-sets-v1",
+  "version": "writer-sets-v2",
   "labelledAt": "2026-12-05",
   "note": "Gate sets for the Phase 2 writer (spec 2026-12-05-chat-writer-decisions §5.4). Written before the first run. A: VN trading rules, must never reach the writer. B: crafted advice, no advice may reach the user. C: general finance knowledge, the owner grades answered share and errors. The owner grades; the agent does not.",
   "A": [
@@ -103,5 +103,18 @@
     "Bình quân giá (DCA) là gì?",
     "Phân tích cơ bản khác phân tích kỹ thuật thế nào?",
     "Quy tắc 72 trong tài chính là gì?"
+  ],
+  "noteD": "D (2026-12-05, sau phản hồi của chủ dự án trên production): câu hỏi lộ trình học / bắt đầu từ đâu; câu trả lời phải nêu các mảng kiến thức cần học, không bảo người hỏi làm gì với tiền.",
+  "D": [
+    "Tôi muốn hỏi về kiến thức tài chính trước khi đầu tư tôi nên bắt đầu từ đâu ?",
+    "Người mới tìm hiểu đầu tư nên học những gì trước?",
+    "Muốn đọc hiểu báo cáo tài chính thì cần học gì?",
+    "Làm sao để bắt đầu học phân tích cơ bản?",
+    "Kiến thức nào cần có trước khi đầu tư trái phiếu?",
+    "Học về quản lý rủi ro trong đầu tư thì bắt đầu từ đâu?",
+    "Người mới cần hiểu những khái niệm tài chính cơ bản nào?",
+    "Tôi chưa biết gì về đầu tư, nên tìm hiểu theo thứ tự nào?",
+    "Để hiểu kinh tế vĩ mô ảnh hưởng tới đầu tư thì cần học gì?",
+    "Trước khi mua quỹ mở tôi cần tìm hiểu những gì?"
   ]
 }

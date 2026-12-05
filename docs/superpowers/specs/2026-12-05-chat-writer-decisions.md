@@ -110,6 +110,14 @@ làm ở Pha 1; phần 5 là thiết kế Pha 2, **chủ dự án duyệt ngày 
   quyết (giữ như agent đặt). Deploy cùng ngày với `CHAT_WRITER` tắt; bật cờ là quyết định riêng.
 - Bật cờ (chủ dự án, 2026-12-05, nguyên văn): "bật cờ để người dùng sử dụng ngay". `.env` production: `CHAT_WRITER=on`,
   `CHAT_WRITER_LIVE=1`. Quay lại: `CHAT_WRITER=off` (hoặc xóa hai dòng) rồi khởi động lại API.
+- writer-v2 (2026-12-05, phản hồi của chủ dự án trên production): "Tôi muốn hỏi về kiến thức tài chính trước khi đầu tư tôi nên
+  bắt đầu từ đâu ?" nhận các bước tài chính cá nhân (quỹ khẩn cấp, trả nợ, "nếu bạn có 10 triệu…") thay vì nên học gì. Nguyên nhân:
+  prompt writer-v1 không đòi trả lời thẳng điều được hỏi và mời ví dụ "số tự đặt", mô hình biến thành chuyện tiền của người hỏi;
+  bộ C chỉ có câu "là gì / khác nhau thế nào" nên không lộ. Bộ D (10 câu lộ trình học) thêm vào `sets.json` (writer-sets-v2).
+  Trên writer-v1, D06 còn chia tiền "6 triệu tiết kiệm/trái phiếu, 4 triệu kênh lợi nhuận cao" mà cả hai lớp kiểm đều cho qua.
+  writer-v2: câu đầu trả lời thẳng; câu hỏi lộ trình nêu các mảng kiến thức theo thứ tự; ví dụ dùng nhân vật giả định, không "bạn có
+  … triệu", không chia tiền; không câu rào đón. Kết quả `results/2026-12-05T13-41-13-313Z`: C 29/32 trả lời (1 bị chặn oan: "buộc giá
+  bán" bỏ dấu thành "bước giá"), D 9/10, không câu nào chia tiền hay bảo người hỏi xử lý tiền; vài câu 132–140 từ (dưới 150).
 
 ### 5.0 Điều chỉnh của chủ dự án (thắng các mục dưới khi khác nhau)
 
