@@ -59,6 +59,21 @@ refused "cleanup fails when stop cannot be confirmed" "không xác nhận đư�
 check "PGDATA is kept" test -d "$CI_STATE/run.stuck/data"
 rm -rf -- "${fake:?}" "$CI_STATE/run.stuck"
 
+# Post-build cleanup (ci/cleanup.sh): removes what an aborted run left, is a no-op when run again, and waits for the lock.
+sleep 300 & SLEEPERS+=($!); api=$!
+sh_pg "ci_lock; ci_pg_start >/dev/null; ci_record_pid api $api" >/dev/null 2>&1
+out=$(bash ci/cleanup.sh 2>&1)
+check "cleanup.sh removes an aborted run" bash -c '! compgen -G "$CI_STATE/run.*"'
+check "cleanup.sh says so" grep -q 'không còn run' <<<"$out"
+sleep 1
+check "cleanup.sh stops the aborted run's process" bash -c "! { [ -r /proc/$api/stat ] && ! grep -q ') Z ' /proc/$api/stat; }"
+check "cleanup.sh again is a no-op" bash ci/cleanup.sh
+bash -c 'set -euo pipefail; source ci/pg.sh; ci_lock; exec sleep 2' >/dev/null 2>&1 & holder=$!; SLEEPERS+=($holder); sleep 0.5
+check "cleanup.sh waits for a lock released soon" env CI_LOCK_WAIT=10 bash ci/cleanup.sh
+bash -c 'set -euo pipefail; source ci/pg.sh; ci_lock; exec sleep 20' >/dev/null 2>&1 & holder=$!; SLEEPERS+=($holder); sleep 0.5
+refused "cleanup.sh fails when the lock stays held" "đang giữ khóa" env CI_LOCK_WAIT=1 bash ci/cleanup.sh
+kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null
+
 mkdir -p "$CI_STATE" && ln -s "$CI_STATE" "$CI_STATE.link"
 refused "a symlinked state directory is refused" "không dùng được" env CI_STATE="$CI_STATE.link" bash -c 'set -euo pipefail; source ci/pg.sh; ci_lock'
 

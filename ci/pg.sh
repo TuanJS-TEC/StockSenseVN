@@ -10,7 +10,9 @@ ci_lock() {
     echo "Lỗi: thư mục trạng thái $CI_STATE không dùng được (symlink hoặc không thuộc user này)" >&2; return 1
   fi
   exec 9>"$CI_STATE/lock"   # long-lived children must be started with 9>&- or they keep the lock after we die
-  flock -n 9 || { echo "Lỗi: một lần chạy khác đang giữ khóa $CI_STATE/lock; không dọn gì" >&2; return 1; }
+  # CI_LOCK_WAIT (seconds): post-build cleanup waits for an aborted run's last processes to let go of the lock.
+  if [ "${CI_LOCK_WAIT:-0}" -gt 0 ]; then flock -w "$CI_LOCK_WAIT" 9; else flock -n 9; fi \
+    || { echo "Lỗi: một lần chạy khác đang giữ khóa $CI_STATE/lock; không dọn gì" >&2; return 1; }
 }
 
 ci_proc_start() { sed 's/.*) //' "/proc/$1/stat" 2>/dev/null | awk '{print $20}'; }   # field 22 of /proc/pid/stat
