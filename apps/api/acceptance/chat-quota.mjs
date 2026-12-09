@@ -1,6 +1,6 @@
 // Staging acceptance for the chat quota and clientMessageId (plan 1b Task 6, spec 2026-11-30 §7, §10.1).
 // Run: BASE=http://127.0.0.1:3200 node --env-file=.env apps/api/acceptance/chat-quota.mjs
-// Uses the demo accounts trader / analyst (db/seed-demo.js) and removes their chat_admissions rows when done.
+// Uses the demo accounts trader / retail (db/seed-demo.js) and removes their chat_admissions rows when done.
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { createChatQuota } from '../src/chat/quota.js';
@@ -28,7 +28,7 @@ const pool = new pg.Pool({ connectionString: DATABASE_URL });
 const quota = createChatQuota(pool);
 const userId = async (role) => (await pool.query('SELECT id FROM users WHERE email = $1', [`${role}@stocksense.vn`])).rows[0].id;
 const used = async (id) => Number((await pool.query(`SELECT count(*) FROM chat_admissions WHERE user_id = $1 AND status <> 'refunded'`, [id])).rows[0].count);
-const ids = { trader: await userId('trader'), analyst: await userId('analyst') };
+const ids = { trader: await userId('trader'), retail: await userId('retail') };
 const clean = () => pool.query('DELETE FROM chat_admissions WHERE user_id = ANY($1)', [Object.values(ids)]);
 
 try {
@@ -61,11 +61,11 @@ try {
   check(await used(ids.trader) === 10, '429s were not counted');
 
   // HTTP: one question left today, two sent at once.
-  const analyst = await login('analyst');
+  const retail = await login('retail');
   await pool.query(`INSERT INTO chat_admissions(user_id, status, accepted_at)
-    SELECT $1, 'done', now() - interval '2 minutes' - n * interval '1 second' FROM generate_series(1, 29) n`, [ids.analyst]);
-  const aSession = (await analyst('/chat/sessions', {})).body.data.session.id;
-  const both = await Promise.all([send(analyst, aSession, { content: 'Giá FPT' }), send(analyst, aSession, { content: 'Giá HPG' })]);
+    SELECT $1, 'done', now() - interval '2 minutes' - n * interval '1 second' FROM generate_series(1, 29) n`, [ids.retail]);
+  const aSession = (await retail('/chat/sessions', {})).body.data.session.id;
+  const both = await Promise.all([send(retail, aSession, { content: 'Giá FPT' }), send(retail, aSession, { content: 'Giá HPG' })]);
   check(both.map((r) => r.status).sort().join() === '200,429', `two at once with one left: one 200, one 429 (got ${both.map((r) => r.status).join(',')})`);
 
   // HTTP: the same clientMessageId sent again (trader again, after clearing the minute filled above).

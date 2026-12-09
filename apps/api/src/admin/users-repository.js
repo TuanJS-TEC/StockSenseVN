@@ -1,8 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { hashPassword } from '../auth/password.js';
 import { ApiError } from '../errors.js';
+import { ROLES } from '@stocksense/core/access';
 
-const roles = new Set(['retail', 'trader', 'analyst', 'admin']);
+const roles = new Set(Object.values(ROLES));
 const temporaryPassword = () => randomBytes(18).toString('base64url');
 
 function decodeAuditCursor(cursor) {

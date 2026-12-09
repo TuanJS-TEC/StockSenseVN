@@ -1,16 +1,17 @@
 import { marketMock } from '../../../../mocks/market.js';
+import { ROLES, hasCapability } from '@stocksense/core/access';
 import { calculateRiskReward } from '@stocksense/core/calc';
 import { buildBoardQuote } from '@stocksense/core/price-board';
 import { cumulativeLimit } from '@stocksense/core/session-band';
 import { expectedTradeDate, longBreaks, planStatements, settlementDates, vnDate } from '@stocksense/core/settlement';
 
 const SESSION_KEY = 'stocksense.mock.session.v1';
-const validRoles = new Set(['retail', 'trader', 'analyst', 'admin']);
+const validRoles = new Set(Object.values(ROLES));
 function defaultDemoPassword(role) {
   return `${role}12345678`;
 }
 const demoPasswords = new Map();
-const mockUsers = new Map(['retail', 'trader', 'analyst', 'admin'].map((role) => {
+const mockUsers = new Map(Object.values(ROLES).map((role) => {
   const email = `${role}@stocksense.vn`;
   return [`demo-${role}`, { id: `demo-${role}`, email, role, is_active: true, must_change_password: false, failed_login_count: 0, locked_until: null, created_at: '2026-10-01T00:00:00.000Z' }];
 }));
@@ -89,13 +90,13 @@ function actorEmail() {
 }
 
 function ensureChatRole() {
-  if (!['retail', 'trader', 'analyst'].includes(readSession()?.role)) {
+  if (!hasCapability(readSession()?.role, 'chat.use.self')) {
     const error = new Error('Chat is not available for this role.'); error.status = 403; throw error;
   }
 }
 
 function ensureNotificationRole() {
-  if (!['retail', 'trader', 'analyst'].includes(readSession()?.role)) {
+  if (!hasCapability(readSession()?.role, 'notifications.channels.manage.self')) {
     const error = new Error('Notification channel preferences are not available for this role.'); error.status = 403; throw error;
   }
 }
@@ -320,7 +321,7 @@ export const mockApi = {
     async calculate(payload) {
       await delay();
       const role = readSession()?.role;
-      const canQuantity = ['trader', 'analyst'].includes(role);
+      const canQuantity = hasCapability(role, 'plans.calculate.quantity');
       if (!canQuantity && (Object.hasOwn(payload, 'capital_vnd') || Object.hasOwn(payload, 'risk_pct'))) { const error = new Error('Capital and risk fields are not available for this role.'); error.status = 403; throw error; }
       return calculateRiskReward({ side: payload.side, entry_price: payload.entry_price, stop_price: payload.stop_price, target_price: payload.target_price,
         ...(canQuantity && payload.capital_vnd != null ? { capital_vnd: payload.capital_vnd, risk_pct: payload.risk_pct } : {}) });
@@ -331,7 +332,7 @@ export const mockApi = {
     async create(payload) {
       await delay();
       const role = readSession()?.role;
-      const canQuantity = ['trader', 'analyst'].includes(role);
+      const canQuantity = hasCapability(role, 'plans.calculate.quantity');
       const input = { ...payload, symbol: String(payload.symbol ?? '').toUpperCase() };
       if (!marketMock.symbols.items.some((item) => item.symbol === input.symbol)) { const error = new Error('Active symbol was not found.'); error.status = 404; throw error; }
       if (!canQuantity && (Object.hasOwn(input, 'capital_vnd') || Object.hasOwn(input, 'risk_pct'))) { const error = new Error('Capital and risk fields are not available for this role.'); error.status = 403; throw error; }
@@ -396,7 +397,7 @@ export const mockApi = {
     },
     async createManual(input) {
       await delay();
-      if (!['trader', 'analyst'].includes(readSession()?.role)) { const error = new Error('Manual journal creation is not available for this role.'); error.status = 403; throw error; }
+      if (!hasCapability(readSession()?.role, 'journal.manual.create.self')) { const error = new Error('Manual journal creation is not available for this role.'); error.status = 403; throw error; }
       const symbol = String(input.symbol ?? '').toUpperCase();
       if (!marketMock.symbols.items.some((item) => item.symbol === symbol)) { const error = new Error('Active symbol was not found.'); error.status = 404; throw error; }
       const entry = { id: `demo-journal-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, plan_id: null, symbol, kind: 'manual',
@@ -406,7 +407,7 @@ export const mockApi = {
     },
     async stats() {
       await delay();
-      if (!['trader', 'analyst'].includes(readSession()?.role)) { const error = new Error('Journal statistics are not available for this role.'); error.status = 403; throw error; }
+      if (!hasCapability(readSession()?.role, 'journal.stats.read.self')) { const error = new Error('Journal statistics are not available for this role.'); error.status = 403; throw error; }
       const entries = userCollection(mockJournalEntries); const closed = entries.filter((item) => item.realized_pnl != null);
       const wins = closed.filter((item) => item.realized_pnl > 0).length; const losses = closed.filter((item) => item.realized_pnl < 0).length;
       return { entries: entries.length, closed_plans: closed.length, wins, losses, breakeven: closed.length - wins - losses,
@@ -415,7 +416,7 @@ export const mockApi = {
     },
     async habits() {
       await delay();
-      if (!['trader', 'analyst'].includes(readSession()?.role)) { const error = new Error('Journal statistics are not available for this role.'); error.status = 403; throw error; }
+      if (!hasCapability(readSession()?.role, 'journal.stats.read.self')) { const error = new Error('Journal statistics are not available for this role.'); error.status = 403; throw error; }
       const closed = userCollection(mockTradePlans).filter((plan) => plan.status === 'closed').length;
       const empty = { count: 0, hits: 0 };
       return { minPlans: 10, closedPlans: closed, total: 0, enough: false, stopInsideT2: empty, stopOutsideT2: empty, targetOutsideT5: empty, targetInsideT5: empty, items: [] };
@@ -424,12 +425,12 @@ export const mockApi = {
   profile: {
     async get() {
       await delay();
-      if (!['trader', 'analyst'].includes(readSession()?.role)) { const error = new Error('Investment profile is not available for this role.'); error.status = 403; throw error; }
+      if (!hasCapability(readSession()?.role, 'profile.investment.manage.self')) { const error = new Error('Investment profile is not available for this role.'); error.status = 403; throw error; }
       return { profile: structuredClone(mockInvestmentProfiles.get(readSession()?.id) ?? null) };
     },
     async save(input) {
       await delay();
-      if (!['trader', 'analyst'].includes(readSession()?.role)) { const error = new Error('Investment profile is not available for this role.'); error.status = 403; throw error; }
+      if (!hasCapability(readSession()?.role, 'profile.investment.manage.self')) { const error = new Error('Investment profile is not available for this role.'); error.status = 403; throw error; }
       const capital_vnd = Number(input?.capital_vnd); const risk_pct = Number(input?.risk_pct);
       if (!Number.isFinite(capital_vnd) || capital_vnd <= 0 || capital_vnd > 1_000_000_000_000_000 || !Number.isFinite(risk_pct) || risk_pct <= 0 || risk_pct > 100) { const error = new Error('Invalid capital or risk percentage.'); error.status = 422; throw error; }
       const profile = { capital_vnd, risk_pct, updated_at: new Date().toISOString() };

@@ -232,6 +232,6 @@ function CalcBox({ calc, edge, canQuantity }) {
     <div className="stat"><div className="k">R:R</div><div className="v num" style={{ fontSize: 18 }}>{calc ? decimal.format(calc.rr_ratio) : '—'}</div><div className="s muted">(MT − vào) / (vào − CL)</div></div>
     <div className="stat"><div className="k">Khoảng cách</div><div className="v num" style={{ fontSize: 15 }}>{calc ? <><span className="c-down">−{decimal.format(calc.risk_pct_distance)}%</span> / <span className="c-up">+{decimal.format(calc.reward_pct_distance)}%</span></> : '—'}</div><div className="s muted">tới cắt lỗ / mục tiêu</div></div>
     {canQuantity ? <div className="stat"><div className="k">Khối lượng tối đa</div><div className="v num" style={{ fontSize: 18 }}>{calc?.max_quantity != null ? money.format(calc.max_quantity) : '—'}</div><div className="s muted">cp, làm tròn lô 100</div></div>
-      : <div className="stat"><div className="k">Khối lượng tối đa</div><div className="s muted" style={{ marginTop: 6 }}>Dành cho Trader, Analyst</div></div>}
+      : <div className="stat"><div className="k">Khối lượng tối đa</div><div className="s muted" style={{ marginTop: 6 }}>Dành cho Trader</div></div>}
   </div>;
 }

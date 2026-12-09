@@ -33,7 +33,7 @@ async function login(role) {
 }
 
 const app = new pg.Pool({ connectionString: DATABASE_URL });
-const ids = Object.fromEntries(await Promise.all(['trader', 'analyst'].map(async (role) =>
+const ids = Object.fromEntries(await Promise.all(['trader', 'retail'].map(async (role) =>
   [role, (await app.query('SELECT id FROM users WHERE email = $1', [`${role}@stocksense.vn`])).rows[0].id])));
 const clean = async () => {
   await app.query('DELETE FROM chat_admissions WHERE user_id = ANY($1)', [Object.values(ids)]);
@@ -71,27 +71,27 @@ try {
 
   // 2. Two accounts, same API.
   const trader = await login('trader');
-  const analyst = await login('analyst');
+  const retail = await login('retail');
   const tSession = (await trader('/chat/sessions', {})).body.data.session.id;
   const clientMessageId = randomUUID();
   const asked = await trader(`/chat/sessions/${tSession}/messages`, { content: 'Giá FPT', clientMessageId });
   check(asked.status === 200, 'trader asks in their own chat');
-  check((await analyst(`/chat/sessions/${tSession}/messages`)).status === 404, "analyst cannot read trader's chat (404)");
-  check((await analyst(`/chat/sessions/${tSession}/messages`, { content: 'Giá FPT' })).status === 404, "analyst cannot post into trader's chat (404)");
-  check((await analyst(`/chat/sessions/${tSession}/messages`, { content: 'Giá FPT', clientMessageId })).status === 404, "analyst cannot replay trader's message id (404)");
-  check((await analyst(`/chat/sessions/${tSession}`, undefined, 'DELETE')).status === 404, "analyst cannot delete trader's chat (404)");
+  check((await retail(`/chat/sessions/${tSession}/messages`)).status === 404, "retail cannot read trader's chat (404)");
+  check((await retail(`/chat/sessions/${tSession}/messages`, { content: 'Giá FPT' })).status === 404, "retail cannot post into trader's chat (404)");
+  check((await retail(`/chat/sessions/${tSession}/messages`, { content: 'Giá FPT', clientMessageId })).status === 404, "retail cannot replay trader's message id (404)");
+  check((await retail(`/chat/sessions/${tSession}`, undefined, 'DELETE')).status === 404, "retail cannot delete trader's chat (404)");
   check((await trader(`/chat/sessions/${tSession}/messages`)).body?.data?.items?.length === 2, "trader's chat is intact");
-  const aSession = (await analyst('/chat/sessions', {})).body.data.session.id;
-  const own = await analyst(`/chat/sessions/${aSession}/messages`, { content: 'Giá FPT', clientMessageId });
+  const aSession = (await retail('/chat/sessions', {})).body.data.session.id;
+  const own = await retail(`/chat/sessions/${aSession}/messages`, { content: 'Giá FPT', clientMessageId });
   check(own.status === 200 && own.body.data.message.id !== asked.body.data.message.id, 'the same message id in another account is a new question');
 
   // Staging has no user data: give each account one synthetic holding, removed again below.
   await app.query(`INSERT INTO portfolio_transactions(user_id, symbol, side, quantity, unit_price, executed_at, note)
     VALUES ($1, 'FPT', 'buy', 100, 50000, current_date, 'acceptance chat-access'), ($2, 'HPG', 'buy', 100, 25000, current_date, 'acceptance chat-access')`,
-  [ids.trader, ids.analyst]);
+  [ids.trader, ids.retail]);
   const held = async (role) => new Set((await app.query('SELECT DISTINCT symbol FROM portfolio_transactions WHERE user_id = $1', [ids[role]])).rows.map((r) => r.symbol));
-  const holdings = { trader: await held('trader'), analyst: await held('analyst') };
-  for (const [role, call, session, other] of [['trader', trader, tSession, 'analyst'], ['analyst', analyst, aSession, 'trader']]) {
+  const holdings = { trader: await held('trader'), retail: await held('retail') };
+  for (const [role, call, session, other] of [['trader', trader, tSession, 'retail'], ['retail', retail, aSession, 'trader']]) {
     const reply = await call(`/chat/sessions/${session}/messages`, { content: 'Danh mục của tôi' });
     const onlyOther = [...holdings[other]].filter((symbol) => !holdings[role].has(symbol));
     const leaked = onlyOther.filter((symbol) => new RegExp(`\\b${symbol}\\b`).test(reply.body?.data?.message?.content ?? ''));
@@ -101,7 +101,7 @@ try {
 
   // 3. Every kind of data question answers (Review Focus 6).
   for (const question of ['Giá FPT', 'Dự báo FPT', 'So sánh FPT và HPG T+5', 'Tin mới về FPT', 'RSI của FPT', 'VN-Index hôm nay thế nào?', 'Hôm nay có giao dịch không?']) {
-    const reply = await analyst(`/chat/sessions/${aSession}/messages`, { content: question });
+    const reply = await retail(`/chat/sessions/${aSession}/messages`, { content: question });
     const items = reply.body?.data?.message?.items ?? [];
     check(reply.status === 200 && !items.some((item) => item.status === 'unavailable'), `"${question}" answers (${reply.status}, ${items.map((item) => item.status).join('/')})`);
   }

@@ -110,7 +110,7 @@ export function ScreenerPage() {
         <div className="actions" style={{ marginTop: 12 }}>
           <button className="btn pri" type="submit" disabled={busy}>{busy ? 'Đang lọc…' : 'Lọc'}</button>
           <button className="btn" type="button" disabled={busy} onClick={() => apply({})}>Xóa điều kiện</button>
-          {!canSave && <span className="small muted">Lưu bộ lọc dành cho Trader, Analyst.</span>}
+          {!canSave && <span className="small muted">Lưu bộ lọc dành cho Trader.</span>}
         </div>
       </form>
       {canSave && <form className="actions" style={{ marginTop: 12, paddingTop: 12, borderTop: '1px dashed var(--line)', alignItems: 'end' }} onSubmit={saveFilter}>

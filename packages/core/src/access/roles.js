@@ -1,14 +1,12 @@
 export const ROLES = Object.freeze({
   RETAIL: 'retail',
   TRADER: 'trader',
-  ANALYST: 'analyst',
   ADMIN: 'admin',
 });
 
 export const ROLE_LABELS = Object.freeze({
   [ROLES.RETAIL]: 'Nhà đầu tư cá nhân',
   [ROLES.TRADER]: 'Nhà giao dịch',
-  [ROLES.ANALYST]: 'Chuyên viên phân tích',
   [ROLES.ADMIN]: 'Quản trị viên',
 });
 
@@ -38,19 +36,6 @@ export const ROLE_CAPABILITIES = Object.freeze({
     'journal.stats.read.self', 'chat.use.self', 'reports.symbol.export',
     'reports.portfolio.export.self', 'reports.plan.export.self',
     'reports.journal.export.self', 'notifications.channels.manage.self',
-  ],
-  [ROLES.ANALYST]: [
-    ...commonUserCapabilities,
-    'symbols.read', 'forecast.read', 'news.read', 'history.read',
-    'history.csv.export', 'watchlist.manage.self', 'alerts.manage.self',
-    'screener.read', 'screener.saved.manage.self',
-    'portfolio.manage.self', 'portfolio.import.self',
-    'plans.manage.self', 'plans.calculate.rr', 'plans.calculate.quantity',
-    'profile.investment.manage.self', 'journal.read.self', 'journal.update.self',
-    'journal.manual.create.self', 'journal.stats.read.self', 'chat.use.self',
-    'reports.symbol.export', 'reports.portfolio.export.self',
-    'reports.plan.export.self', 'reports.journal.export.self',
-    'admin.chat-log.read.redacted', 'notifications.channels.manage.self',
   ],
   [ROLES.ADMIN]: [
     'market.read', 'alerts.inbox.read.self', 'admin.users.manage', 'admin.jobs.read',

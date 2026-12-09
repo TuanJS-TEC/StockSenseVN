@@ -83,7 +83,8 @@ Evidence cũ không chứng minh code mới: so `git.sha` và `git.dirty_sha256`
 - **Mục đích:** mỗi request được phép hay không tùy role của người dùng; quyền là danh sách capability, một nguồn duy nhất
   `packages/core/src/access/roles.js`. API kiểm tra bằng `requireCapability` (`apps/api/src/server.js`), đọc role từ DB ở mỗi request
   (`apps/api/src/auth/postgres-repository.js`), nên đổi role có hiệu lực ngay. Web chỉ ẩn/hiện bằng `hasCapability` (không phải kiểm soát).
-- **Vai trò:** retail, trader, analyst, admin (kế hoạch gộp còn trader → `investor` và admin; xem nhật ký 2026-12-09).
+- **Vai trò:** retail, trader, admin (analyst đã xoá 2026-12-09; kế hoạch gộp còn trader → `investor` và admin). Danh sách role hợp lệ
+  ở API (`apps/api/src/admin/users-repository.js`) và mock lấy từ `ROLES`; DB còn CHECK cũ tới migration Pha 3.
 - **Màn hình và API theo vai trò:**
 
 | Màn hình (web) | Đường dẫn | API chính | Capability | Cách tới |
@@ -98,7 +99,7 @@ Evidence cũ không chứng minh code mới: so `git.sha` và `git.dirty_sha256`
 | Session Pulse chi tiết | `/symbols/:sym`, quick view | `GET /symbols/:sym/pulse-profile` | so sánh `role !== 'retail'` ở web | trang mã |
 | Người dùng & audit (admin) | `/admin/users` | `/admin/users*`, `/admin/audit` | `admin.users.manage`, `admin.audit.read` | Quản trị |
 | Nhật ký Chat (admin) | `/admin/chat-log` | `GET /admin/chat-log` | `admin.chat-log.read.redacted` | Quản trị |
-| Xuất lịch sử giá CSV | trang mã (ẩn) | `GET /symbols/:sym/history.csv` | `history.csv.export` + cờ `HISTORY_CSV_EXPORT_ENABLED` (đang `false`) | — |
+| Xuất lịch sử giá CSV | trang mã (ẩn) | `GET /symbols/:sym/history.csv` | `history.csv.export`: **không role nào có** từ khi xoá analyst; cờ `HISTORY_CSV_EXPORT_ENABLED` vẫn `false` | — |
 
 - **Đã xoá (2026-12-09):** tự nâng/hạ cấp retail ↔ trader và yêu cầu quyền Analyst (API, trang Admin, openapi). Đổi role chỉ còn qua
   Admin (`PATCH /admin/users/:id`). Bảng `role_requests` (trống) chờ migration Pha 3; 3 bản ghi `trader_terms` cũ vẫn hiện trong lịch sử đồng ý.
@@ -140,18 +141,18 @@ Cột "Lần chạy" là run_id trong `.verify-runs/` (máy local, git-ignored);
 | AC-EV-01 | Evidence không chứa cookie phiên | quét file evidence | result.json | PASS | mọi scenario |
 | AC-EV-02 | Evidence không chứa `LMSTUDIO_API_KEY` | quét file evidence (`ci/verify.sh`) | result.json | PASS | 20261208T094700Z-chat-live-3ada |
 | AC-CHAT-08 | 404/409/429 (phiên người khác, trùng id, hết hạn mức) | HTTP | — | NOT_RUN trong harness; có ở acceptance staging | — |
-| AC-ROLE-00 | Đăng nhập seed retail, trader, admin = 200 | HTTP | result.json | — | — |
-| AC-ROLE-01 | `roles.js` chỉ còn retail, trader, admin | import roles.js | result.json | — | — |
-| AC-ROLE-02 | Không role nào còn quyền chết hoặc quyền của luồng đã xoá | import roles.js | result.json | — | — |
-| AC-ROLE-03 | Sau seed không còn tài khoản analyst | SQL | result.json | — | — |
-| AC-ROLE-04 | `/me/upgrade/trader`, `/me/downgrade/retail`, `/me/role-requests`, `/admin/role-requests*` = 404 | HTTP | result.json | — | — |
-| AC-ROLE-05 | `GET /admin/chat-log`: admin 200, trader/retail 403, chưa đăng nhập 401 | HTTP | result.json | — | — |
-| AC-ROLE-06 | Admin tạo hoặc đổi user sang `analyst` = 422 | HTTP | result.json | — | — |
-| AC-ROLE-07 | Pha 1 không đổi quyền hiện có: trader thống kê Journal 200, retail 403; `/me/consents` 200 | HTTP | result.json | — | — |
-| AC-ROLE-UI-01 | Menu nhà đầu tư không còn "Đánh giá mô hình" (chữ, `data-tip`, `title`) | trình duyệt | roles-ui.txt | — | — |
-| AC-ROLE-UI-02 | `/settings/account` không còn nâng/hạ cấp, yêu cầu Analyst; "Đồng ý đã lưu" vẫn hiện | trình duyệt | roles-account.png, roles-ui.txt | — | — |
-| AC-ROLE-UI-03 | Admin còn "Nhật ký Chat", không còn tab "Yêu cầu nâng quyền" | trình duyệt | roles-admin.png | — | — |
-| AC-ROLE-UI-04 | Không có lỗi JavaScript chưa bắt | trình duyệt | result.json | — | — |
+| AC-ROLE-00 | Đăng nhập seed retail, trader, admin = 200 | HTTP | result.json | PASS | 20261209T142309Z-roles-87c2 |
+| AC-ROLE-01 | `roles.js` chỉ còn retail, trader, admin | import roles.js | result.json | PASS | như trên |
+| AC-ROLE-02 | Không role nào còn quyền chết hoặc quyền của luồng đã xoá | import roles.js | result.json | PASS | như trên |
+| AC-ROLE-03 | Sau seed không còn tài khoản analyst | SQL | result.json | PASS | như trên |
+| AC-ROLE-04 | `/me/upgrade/trader`, `/me/downgrade/retail`, `/me/role-requests`, `/admin/role-requests*` = 404 | HTTP | result.json | PASS | như trên |
+| AC-ROLE-05 | `GET /admin/chat-log`: admin 200, trader/retail 403, chưa đăng nhập 401 | HTTP | result.json | PASS | như trên |
+| AC-ROLE-06 | Admin tạo hoặc đổi user sang `analyst` = 422 | HTTP | result.json | PASS | như trên |
+| AC-ROLE-07 | Pha 1 không đổi quyền hiện có: trader thống kê Journal 200, retail 403; `/me/consents` 200 | HTTP | result.json | PASS | như trên |
+| AC-ROLE-UI-01 | Menu nhà đầu tư không còn "Đánh giá mô hình" (chữ, `data-tip`, `title`) | trình duyệt | roles-ui.txt | PASS | như trên |
+| AC-ROLE-UI-02 | `/settings/account` không còn nâng/hạ cấp, yêu cầu Analyst; "Đồng ý đã lưu" vẫn hiện | trình duyệt | roles-account.png, roles-ui.txt | PASS | như trên |
+| AC-ROLE-UI-03 | Admin còn "Nhật ký Chat", không còn tab "Yêu cầu nâng quyền" | trình duyệt | roles-admin.png | PASS | như trên |
+| AC-ROLE-UI-04 | Không có lỗi JavaScript chưa bắt | trình duyệt | result.json | PASS | như trên |
 
 Tiêu chí đã sửa: AC-UI-02 ban đầu đòi chuyển sang `/overview` sau đăng nhập; app giữ người dùng ở trang được bảo vệ họ đã mở
 (hành vi đúng, `App.jsx`), nên tiêu chí thành "ở lại `/chat`". Lần FAIL đó: `20261208T094212Z-chat-ui-ee7f`.
@@ -227,3 +228,19 @@ Vẫn cần duyệt: push, chạy `chat-ui` trên CI (cài Chromium trên agent)
   nhánh `ci/hardening` chờ duyệt có thêm stage chạy nó. Bước tiếp: in `fuser "$CI_STATE/lock"` khi bước đó FAIL để biết ai giữ khoá.
 - **Chưa chứng minh:** stage Jenkins trên agent thật (job `stocksense` build `origin/main`, commit chưa push; agent cần sudo để
   kiểm tra): đã diễn tập đúng các lệnh của stage trên bản clone sạch của commit, không có `jq` trên PATH.
+
+### 2026-12-09: gộp vai trò, Pha 1 (nhánh `feature/roles-phase1`)
+
+- **Đã thay đổi:** scenario `roles` (profile `ui`), Feature Map F-ROLE-01, AC-ROLE-*; 1a xoá 14 capability không nơi nào kiểm tra
+  và menu "Đánh giá mô hình / Sắp có", thêm unit test "mọi capability phải được kiểm tra ở API hoặc web"; 1b xoá nâng/hạ cấp và
+  yêu cầu Analyst; 1c xoá role `analyst` khỏi code, seed, mock, acceptance, openapi.
+- **Baseline trên code chưa sửa:** `20261209T141905Z-roles-d425` FAIL 8/15 đúng các điểm sẽ đổi (AC-ROLE-01..04, 06, UI-01..03);
+  các bất biến (AC-ROLE-05, 07, UI-04) PASS. Sau 1a: `20261209T142010Z-roles-906e` (UI-01 chuyển PASS); sau 1b: `20261209T142155Z-roles-6e45` (còn 3 FAIL của 1c).
+- **Lỗi của scenario đã sửa trước khi tin kết quả:** (1) trên code cũ, hạ cấp và đổi role thu hồi phiên nên các kiểm tra sau nhận 401: dời
+  kiểm tra có ghi dữ liệu xuống cuối; (2) `/overview` dùng FocusShell, nhãn menu nằm trong `data-tip`, nên AC-ROLE-UI-01 kiểm cả thuộc tính.
+- **Lần chạy cuối (trạng thái 1c):** `20261209T142309Z-roles-87c2` PASS 15/15 · `20261209T142313Z-chat-rules-35e4` PASS 12/12 ·
+  `20261209T142315Z-chat-agent-fallback-a9ec` PASS 6/6 · `20261209T142321Z-chat-ui-5956` PASS 6/6 · negative `20261209T142008Z-chat-rules-negative-ff…`
+  FAIL đúng AC-CHAT-04d, exit 1 · `npx vitest run` 929/929 · `ci/smoke.sh` exit 0 · `vite build` vào thư mục tạm (không phải `apps/web/dist`).
+- **Chưa chứng minh:** acceptance `chat-access`, `chat-quota`, `knowledge-e2e` (đổi analyst → retail) mới chỉ `node --check`, cần DB `_staging`;
+  chưa deploy lên live.
+

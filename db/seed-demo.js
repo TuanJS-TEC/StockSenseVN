@@ -14,7 +14,6 @@ try {
   const demoUsers = marketOnly ? [] : [
     ['retail@stocksense.vn', 'retail'],
     ['trader@stocksense.vn', 'trader'],
-    ['analyst@stocksense.vn', 'analyst'],
     ['admin@stocksense.vn', 'admin'],
   ];
   for (const [email, role] of demoUsers) {

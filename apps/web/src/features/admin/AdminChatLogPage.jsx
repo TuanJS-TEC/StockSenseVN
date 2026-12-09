@@ -4,7 +4,7 @@ import { api } from '../../api/index.js';
 const dateTime = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Asia/Ho_Chi_Minh' });
 const FILTER_LABELS = { pass: 'Đạt', input_blocked: 'Chặn đầu vào', output_blocked: 'Chặn đầu ra' };
 
-// FR-M12-07: chat log for analysts and admins. The API sends approved metadata only, never message content (spec 2026-11-30 §10.2).
+// FR-M12-07: chat log for admins. The API sends approved metadata only, never message content (spec 2026-11-30 §10.2).
 export function AdminChatLogPage() {
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState('');

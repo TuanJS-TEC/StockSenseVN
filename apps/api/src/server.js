@@ -171,7 +171,6 @@ const sessionCookie = 'stocksense_session';
 const demoAccounts = new Map([
   ['retail@stocksense.vn', ROLES.RETAIL],
   ['trader@stocksense.vn', ROLES.TRADER],
-  ['analyst@stocksense.vn', ROLES.ANALYST],
   ['admin@stocksense.vn', ROLES.ADMIN],
 ]);
 const demoPasswords = new Map([...demoAccounts.entries()].map(([email, role]) => [email, `${role}12345678`]));
@@ -636,7 +635,7 @@ app.post('/api/v1/chat/sessions/:sessionId/messages', { preHandler: [requireCapa
   return envelope(await handleChatMessage({ chat, quota: chatQuota, assistant: chatAssistant, user: request.user, sessionId: request.params.sessionId,
     body: request.body, now: Date.now(), requestId: request.id, elapsed: () => Math.round(reply.elapsedTime) }));
 });
-// FR-M12-07: chat log for analysts and admins, approved metadata only (spec 2026-11-30 §10.2).
+// FR-M12-07: chat log for admins, approved metadata only (spec 2026-11-30 §10.2).
 app.get('/api/v1/admin/chat-log', { preHandler: [requireCapability('admin.chat-log.read.redacted'), requireChatStore] }, async (request, reply) => {
   const limit = Number(request.query.limit ?? 100);
   const status = request.query.status ?? '';
