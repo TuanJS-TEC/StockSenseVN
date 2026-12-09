@@ -28,7 +28,7 @@ profile_of() {   # scenario -> profile
   case "$1" in
     chat-rules) echo rules ;;
     chat-agent-fallback) echo agent ;;
-    chat-ui) echo ui ;;
+    chat-ui|roles) echo ui ;;
     chat-live) echo live ;;
     *) return 1 ;;
   esac
@@ -203,7 +203,8 @@ case "${1:-}" in
   list) printf '%s\n' 'chat-rules	rules	Chat qua HTTP, engine rule-based-1, dữ liệu fixture' \
     'chat-agent-fallback	agent	CHAT_AGENT=staging + LLM giả lập: lỗi, treo, bịa số, trả đúng' \
     'chat-ui	ui	Trình duyệt (Playwright): đăng nhập, trang Chat, câu trả lời hiển thị' \
-    'chat-live	live	CHAT_AGENT=staging + LM Studio thật (key trong .env); dùng chung với production' ;;
+    'chat-live	live	CHAT_AGENT=staging + LM Studio thật (key trong .env); dùng chung với production' \
+    'roles	ui	Phân quyền sau khi gộp vai trò: API + trình duyệt (retail, trader, admin)' ;;
   up) profile=${2:-rules}; case "$profile" in rules|agent|ui|live) ;; *) blocked "profile lạ: $profile (rules|agent|ui|live)" ;; esac; ci_lock || exit 2; do_up "$profile" ;;
   run) shift; cmd_run "$@" ;;
   down) ci_lock || exit 2; do_down ;;

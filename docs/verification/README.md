@@ -78,6 +78,31 @@ Evidence cũ không chứng minh code mới: so `git.sha` và `git.dirty_sha256`
 - **Scenario:** `chat-agent-fallback` (LLM giả lập, tất định), `chat-live` (LM Studio thật, một câu).
   **Giới hạn:** `chat-live` là một mẫu của mô hình không tất định; tỉ lệ đúng thuộc eval `apps/api/eval/chat-agent`.
 
+### F-ROLE-01 Vai trò và phân quyền
+
+- **Mục đích:** mỗi request được phép hay không tùy role của người dùng; quyền là danh sách capability, một nguồn duy nhất
+  `packages/core/src/access/roles.js`. API kiểm tra bằng `requireCapability` (`apps/api/src/server.js`), đọc role từ DB ở mỗi request
+  (`apps/api/src/auth/postgres-repository.js`), nên đổi role có hiệu lực ngay. Web chỉ ẩn/hiện bằng `hasCapability` (không phải kiểm soát).
+- **Vai trò:** retail, trader, analyst, admin (kế hoạch gộp còn trader → `investor` và admin; xem nhật ký 2026-12-09).
+- **Màn hình và API theo vai trò:**
+
+| Màn hình (web) | Đường dẫn | API chính | Capability | Cách tới |
+|---|---|---|---|---|
+| Menu người dùng | thanh bên (`apps/web/src/app/shellParts.jsx`) | — | từng mục theo capability | sau đăng nhập |
+| Tài khoản & vai trò | `/settings/account` | `POST /me/upgrade/trader`, `POST /me/downgrade/retail`, `GET\|POST /me/role-requests`, `GET /me/consents`, `DELETE /me` | `account.manage.self`; nâng/hạ cấp, yêu cầu: `profile.role.manage.self` | Cài đặt → Tài khoản & vai trò |
+| Hồ sơ đầu tư | `/settings/investment` | `GET\|PUT /me/profile` | `profile.investment.manage.self` | Cài đặt |
+| Journal (nhập tay, thống kê, PDF) | `/journal` | `POST /journal`, `GET /journal/stats`, `GET /reports/journal.pdf` | `journal.manual.create.self`, `journal.stats.read.self`, `reports.journal.export.self` | menu Journal |
+| Lưu bộ lọc | `/screener` | `/screener/saved-filters` | `screener.saved.manage.self` | menu Screener |
+| Import danh mục | `/portfolio` | `POST /portfolio/transactions/import` | `portfolio.import.self` | menu Portfolio |
+| Khối lượng theo vốn/rủi ro | `/plans` | `POST /plans/calc`, `POST /plans` | `plans.calculate.quantity` | menu Trade Plan |
+| Session Pulse chi tiết | `/symbols/:sym`, quick view | `GET /symbols/:sym/pulse-profile` | so sánh `role !== 'retail'` ở web | trang mã |
+| Người dùng & audit (admin) | `/admin/users` | `/admin/users*`, `/admin/audit` | `admin.users.manage`, `admin.audit.read` | Quản trị |
+| Yêu cầu nâng quyền (admin) | `/admin/role-requests` | `/admin/role-requests*` | `admin.role-requests.manage` | Quản trị |
+| Nhật ký Chat (admin) | `/admin/chat-log` | `GET /admin/chat-log` | `admin.chat-log.read.redacted` | Quản trị |
+| Xuất lịch sử giá CSV | trang mã (ẩn) | `GET /symbols/:sym/history.csv` | `history.csv.export` + cờ `HISTORY_CSV_EXPORT_ENABLED` (đang `false`) | — |
+
+- **Scenario:** `roles` (profile `ui`): API + trình duyệt với tài khoản seed retail, trader, admin.
+
 ## Acceptance criteria
 
 Trạng thái: PASS / FAIL / BLOCKED / NOT_RUN / NOT_APPLICABLE. BLOCKED và NOT_RUN không tính là PASS.
@@ -114,6 +139,18 @@ Cột "Lần chạy" là run_id trong `.verify-runs/` (máy local, git-ignored);
 | AC-EV-01 | Evidence không chứa cookie phiên | quét file evidence | result.json | PASS | mọi scenario |
 | AC-EV-02 | Evidence không chứa `LMSTUDIO_API_KEY` | quét file evidence (`ci/verify.sh`) | result.json | PASS | 20261208T094700Z-chat-live-3ada |
 | AC-CHAT-08 | 404/409/429 (phiên người khác, trùng id, hết hạn mức) | HTTP | — | NOT_RUN trong harness; có ở acceptance staging | — |
+| AC-ROLE-00 | Đăng nhập seed retail, trader, admin = 200 | HTTP | result.json | — | — |
+| AC-ROLE-01 | `roles.js` chỉ còn retail, trader, admin | import roles.js | result.json | — | — |
+| AC-ROLE-02 | Không role nào còn quyền chết hoặc quyền của luồng đã xoá | import roles.js | result.json | — | — |
+| AC-ROLE-03 | Sau seed không còn tài khoản analyst | SQL | result.json | — | — |
+| AC-ROLE-04 | `/me/upgrade/trader`, `/me/downgrade/retail`, `/me/role-requests`, `/admin/role-requests*` = 404 | HTTP | result.json | — | — |
+| AC-ROLE-05 | `GET /admin/chat-log`: admin 200, trader/retail 403, chưa đăng nhập 401 | HTTP | result.json | — | — |
+| AC-ROLE-06 | Admin tạo hoặc đổi user sang `analyst` = 422 | HTTP | result.json | — | — |
+| AC-ROLE-07 | Pha 1 không đổi quyền hiện có: trader thống kê Journal 200, retail 403; `/me/consents` 200 | HTTP | result.json | — | — |
+| AC-ROLE-UI-01 | Menu nhà đầu tư không còn "Đánh giá mô hình" (chữ, `data-tip`, `title`) | trình duyệt | roles-ui.txt | — | — |
+| AC-ROLE-UI-02 | `/settings/account` không còn nâng/hạ cấp, yêu cầu Analyst; "Đồng ý đã lưu" vẫn hiện | trình duyệt | roles-account.png, roles-ui.txt | — | — |
+| AC-ROLE-UI-03 | Admin còn "Nhật ký Chat", không còn tab "Yêu cầu nâng quyền" | trình duyệt | roles-admin.png | — | — |
+| AC-ROLE-UI-04 | Không có lỗi JavaScript chưa bắt | trình duyệt | result.json | — | — |
 
 Tiêu chí đã sửa: AC-UI-02 ban đầu đòi chuyển sang `/overview` sau đăng nhập; app giữ người dùng ở trang được bảo vệ họ đã mở
 (hành vi đúng, `App.jsx`), nên tiêu chí thành "ở lại `/chat`". Lần FAIL đó: `20261208T094212Z-chat-ui-ee7f`.
