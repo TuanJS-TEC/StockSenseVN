@@ -21,10 +21,6 @@ export const realApi = {
     resendVerification: (email) => request('/auth/resend-verification', { method: 'POST', body: JSON.stringify({ email }) }),
   },
   account: {
-    upgradeToTrader: (payload) => request('/me/upgrade/trader', { method: 'POST', body: JSON.stringify(payload) }),
-    downgradeToRetail: () => request('/me/downgrade/retail', { method: 'POST' }),
-    requestAnalyst: (payload) => request('/me/role-requests', { method: 'POST', body: JSON.stringify(payload) }),
-    myRoleRequests: () => request('/me/role-requests'),
     consents: () => request('/me/consents'),
     deleteAccount: (password) => request('/me', { method: 'DELETE', body: JSON.stringify({ password }) }),
   },
@@ -179,10 +175,5 @@ export const realApi = {
     chatLog: ({ status = '' } = {}) => request(`/admin/chat-log?limit=200&status=${encodeURIComponent(status)}`),
     jobs: () => request('/admin/jobs'),
     enqueueJob: (job) => request(`/admin/jobs/${encodeURIComponent(job)}/run`, { method: 'POST' }),
-    roleRequests: {
-      list: (status) => request(`/admin/role-requests${status ? `?status=${encodeURIComponent(status)}` : ''}`),
-      approve: (id) => request(`/admin/role-requests/${encodeURIComponent(id)}/approve`, { method: 'POST' }),
-      reject: (id, note) => request(`/admin/role-requests/${encodeURIComponent(id)}/reject`, { method: 'POST', body: JSON.stringify({ note }) }),
-    },
   },
 };

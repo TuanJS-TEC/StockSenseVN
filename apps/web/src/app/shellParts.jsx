@@ -7,7 +7,7 @@ import { Icon } from './icons.jsx';
 import { liveBoard } from '../features/price-board/liveBoardStore.js';
 
 // Pieces shared by the classic sidebar layout (AppShell) and the focus layout (FocusShell).
-export const ADMIN_CAPABILITIES = ['admin.users.manage', 'admin.jobs.read', 'admin.notifications.read', 'admin.ops-events.read', 'admin.role-requests.manage', 'admin.chat-log.read.redacted'];
+export const ADMIN_CAPABILITIES = ['admin.users.manage', 'admin.jobs.read', 'admin.notifications.read', 'admin.ops-events.read', 'admin.chat-log.read.redacted'];
 export const canAdmin = (role) => ADMIN_CAPABILITIES.some((capability) => hasCapability(role, capability));
 
 // Navigation grouped as in the HTML prototype. `match` lists the routes that keep the item highlighted.

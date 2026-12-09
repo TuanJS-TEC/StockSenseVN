@@ -89,7 +89,7 @@ Evidence cũ không chứng minh code mới: so `git.sha` và `git.dirty_sha256`
 | Màn hình (web) | Đường dẫn | API chính | Capability | Cách tới |
 |---|---|---|---|---|
 | Menu người dùng | thanh bên (`apps/web/src/app/shellParts.jsx`) | — | từng mục theo capability | sau đăng nhập |
-| Tài khoản & vai trò | `/settings/account` | `POST /me/upgrade/trader`, `POST /me/downgrade/retail`, `GET\|POST /me/role-requests`, `GET /me/consents`, `DELETE /me` | `account.manage.self`; nâng/hạ cấp, yêu cầu: `profile.role.manage.self` | Cài đặt → Tài khoản & vai trò |
+| Tài khoản (lịch sử đồng ý, xóa tài khoản) | `/settings/account` | `GET /me/consents`, `DELETE /me` | `account.manage.self` (`GET /me/consents` chỉ cần đăng nhập) | Cài đặt → Tài khoản |
 | Hồ sơ đầu tư | `/settings/investment` | `GET\|PUT /me/profile` | `profile.investment.manage.self` | Cài đặt |
 | Journal (nhập tay, thống kê, PDF) | `/journal` | `POST /journal`, `GET /journal/stats`, `GET /reports/journal.pdf` | `journal.manual.create.self`, `journal.stats.read.self`, `reports.journal.export.self` | menu Journal |
 | Lưu bộ lọc | `/screener` | `/screener/saved-filters` | `screener.saved.manage.self` | menu Screener |
@@ -97,10 +97,11 @@ Evidence cũ không chứng minh code mới: so `git.sha` và `git.dirty_sha256`
 | Khối lượng theo vốn/rủi ro | `/plans` | `POST /plans/calc`, `POST /plans` | `plans.calculate.quantity` | menu Trade Plan |
 | Session Pulse chi tiết | `/symbols/:sym`, quick view | `GET /symbols/:sym/pulse-profile` | so sánh `role !== 'retail'` ở web | trang mã |
 | Người dùng & audit (admin) | `/admin/users` | `/admin/users*`, `/admin/audit` | `admin.users.manage`, `admin.audit.read` | Quản trị |
-| Yêu cầu nâng quyền (admin) | `/admin/role-requests` | `/admin/role-requests*` | `admin.role-requests.manage` | Quản trị |
 | Nhật ký Chat (admin) | `/admin/chat-log` | `GET /admin/chat-log` | `admin.chat-log.read.redacted` | Quản trị |
 | Xuất lịch sử giá CSV | trang mã (ẩn) | `GET /symbols/:sym/history.csv` | `history.csv.export` + cờ `HISTORY_CSV_EXPORT_ENABLED` (đang `false`) | — |
 
+- **Đã xoá (2026-12-09):** tự nâng/hạ cấp retail ↔ trader và yêu cầu quyền Analyst (API, trang Admin, openapi). Đổi role chỉ còn qua
+  Admin (`PATCH /admin/users/:id`). Bảng `role_requests` (trống) chờ migration Pha 3; 3 bản ghi `trader_terms` cũ vẫn hiện trong lịch sử đồng ý.
 - **Scenario:** `roles` (profile `ui`): API + trình duyệt với tài khoản seed retail, trader, admin.
 
 ## Acceptance criteria

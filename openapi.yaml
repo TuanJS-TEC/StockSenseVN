@@ -1142,81 +1142,6 @@ paths:
         '202': { description: Generic message, content: { application/json: { schema: { $ref: '#/components/schemas/MessageEnvelope' } } } }
         '422': { $ref: '#/components/responses/InvalidRequest' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /me/upgrade/trader:
-    post:
-      tags: [Settings]
-      summary: Self-upgrade retail to trader
-      x-required-capability: profile.role.manage.self
-      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
-      description: Only a retail account can upgrade. All sessions of the user are revoked, so the client must log in again.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [experience, purpose, acknowledged]
-              properties:
-                experience: { type: string, enum: [under_1y, 1_3y, over_3y] }
-                purpose: { type: string, enum: [personal, brokerage, portfolio_management] }
-                acknowledged: { type: boolean, const: true }
-      responses:
-        '200': { description: Role changed, content: { application/json: { schema: { $ref: '#/components/schemas/RoleChangeResult' } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '409': { description: UPGRADE_NOT_ALLOWED (account is not retail), content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
-        '422': { $ref: '#/components/responses/InvalidRequest' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /me/downgrade/retail:
-    post:
-      tags: [Settings]
-      summary: Self-downgrade trader to retail
-      x-required-capability: profile.role.manage.self
-      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
-      description: Only a trader account can downgrade. All sessions of the user are revoked.
-      responses:
-        '200': { description: Role changed, content: { application/json: { schema: { $ref: '#/components/schemas/RoleChangeResult' } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '409': { description: DOWNGRADE_NOT_ALLOWED (account is not trader), content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /me/role-requests:
-    get:
-      tags: [Settings]
-      summary: The user's own analyst role requests (latest 20)
-      x-required-capability: profile.role.manage.self
-      x-owner-scope: session.user_id
-      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
-      responses:
-        '200': { description: Own requests, content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/RoleRequest' } } } } } } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-    post:
-      tags: [Settings]
-      summary: Request the analyst role; an admin reviews it
-      x-required-capability: profile.role.manage.self
-      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
-      description: Retail or trader only. One pending request at a time; after a rejection the user waits 7 days. Rate limit 5 per minute.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [organization, position, work_email, purpose]
-              properties:
-                organization: { type: string, minLength: 1, maxLength: 200 }
-                position: { type: string, minLength: 1, maxLength: 200 }
-                work_email: { type: string, format: email, maxLength: 254 }
-                purpose: { type: string, minLength: 1, maxLength: 1000 }
-      responses:
-        '201': { description: Request created, content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { request: { $ref: '#/components/schemas/RoleRequest' } } } } } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '409': { description: 'ROLE_REQUEST_NOT_ALLOWED, ROLE_REQUEST_PENDING or ROLE_REQUEST_COOLDOWN', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
-        '422': { $ref: '#/components/responses/InvalidRequest' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /me/consents:
     get:
       tags: [Settings]
@@ -1287,79 +1212,6 @@ paths:
                               items: { type: object, properties: { intent: { type: string }, status: { type: string }, reason_code: { type: [string, 'null'] } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-        '422': { $ref: '#/components/responses/InvalidRequest' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /admin/role-requests:
-    get:
-      tags: [Admin]
-      summary: Analyst role requests (latest 100)
-      x-required-capability: admin.role-requests.manage
-      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
-      parameters:
-        - { in: query, name: status, schema: { type: string, enum: [pending_review, approved, rejected] } }
-      responses:
-        '200':
-          description: Requests with the requester's email and current role
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      items:
-                        type: array
-                        items:
-                          allOf:
-                            - { $ref: '#/components/schemas/RoleRequest' }
-                            - type: object
-                              properties:
-                                requester_email: { type: string, format: email }
-                                requester_role: { type: string, enum: [retail, trader, analyst, admin] }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '422': { $ref: '#/components/responses/InvalidRequest' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /admin/role-requests/{id}/approve:
-    post:
-      tags: [Admin]
-      summary: Approve an analyst request
-      x-required-capability: admin.role-requests.manage
-      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
-      description: Grants the analyst role, revokes the requester's sessions and writes the audit log. An admin cannot approve their own request.
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
-      responses:
-        '200': { description: Approved, content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { status: { type: string, const: approved } } } } } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: ROLE_REQUEST_ALREADY_DECIDED or SELF_APPROVAL_BLOCKED, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
-  /admin/role-requests/{id}/reject:
-    post:
-      tags: [Admin]
-      summary: Reject an analyst request with a reason
-      x-required-capability: admin.role-requests.manage
-      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [note]
-              properties:
-                note: { type: string, minLength: 1, description: Reason shown to the requester }
-      responses:
-        '200': { description: Rejected, content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { status: { type: string, const: rejected } } } } } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { description: ROLE_REQUEST_ALREADY_DECIDED or SELF_APPROVAL_BLOCKED, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
         '422': { $ref: '#/components/responses/InvalidRequest' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /market/board:
@@ -1791,30 +1643,6 @@ components:
             t2: { oneOf: [{ $ref: '#/components/schemas/Forecast' }, { type: 'null' }] }
             t5: { oneOf: [{ $ref: '#/components/schemas/Forecast' }, { type: 'null' }] }
         priceDataStatus: { type: string, enum: [live, demo, unavailable] }
-    RoleRequest:
-      type: object
-      required: [id, requested_role, organization, position, work_email, purpose, status, created_at]
-      properties:
-        id: { type: string, format: uuid }
-        requested_role: { type: string, const: analyst }
-        organization: { type: string }
-        position: { type: string }
-        work_email: { type: string, format: email }
-        purpose: { type: string }
-        status: { type: string, enum: [pending_review, approved, rejected] }
-        note: { type: [string, 'null'], description: Reason given by the admin when rejecting }
-        decided_at: { type: [string, 'null'], format: date-time }
-        created_at: { type: string, format: date-time }
-    RoleChangeResult:
-      type: object
-      required: [data]
-      properties:
-        data:
-          type: object
-          required: [role, revoked_sessions]
-          properties:
-            role: { type: string, enum: [trader, retail] }
-            revoked_sessions: { type: integer, description: All sessions are revoked; the client must log in again }
     UserEnvelope:
       type: object
       required: [data]

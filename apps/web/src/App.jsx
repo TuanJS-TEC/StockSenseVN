@@ -27,7 +27,6 @@ import { ResetPasswordPage } from './features/auth/ResetPasswordPage.jsx';
 import { RegisterPage } from './features/auth/RegisterPage.jsx';
 import { VerifyEmailPage } from './features/auth/VerifyEmailPage.jsx';
 import { AccountPage } from './features/settings/AccountPage.jsx';
-import { AdminRoleRequestsPage } from './features/admin/AdminRoleRequestsPage.jsx';
 import { AdminChatLogPage } from './features/admin/AdminChatLogPage.jsx';
 import { AlertsPage } from './features/alerts/AlertsPage.jsx';
 import { LegalPage } from './features/legal/LegalPage.jsx';
@@ -37,12 +36,11 @@ import { TabbedHub } from './app/TabbedHub.jsx';
 const SETTINGS_TABS = [
   { path: '/settings/notifications', label: 'Kênh thông báo', capability: 'notifications.channels.manage.self', component: NotificationSettingsPage },
   { path: '/settings/investment', label: 'Hồ sơ đầu tư', capability: 'profile.investment.manage.self', component: InvestmentProfilePage },
-  { path: '/settings/account', label: 'Tài khoản & vai trò', capability: 'account.manage.self', component: AccountPage },
+  { path: '/settings/account', label: 'Tài khoản', capability: 'account.manage.self', component: AccountPage },
   { path: '/settings/password', label: 'Đổi mật khẩu', capability: null, component: ChangePasswordPage },
 ];
 const ADMIN_TABS = [
   { path: '/admin/users', label: 'Người dùng & audit', capability: 'admin.users.manage', component: AdminUsersPage },
-  { path: '/admin/role-requests', label: 'Yêu cầu nâng quyền', capability: 'admin.role-requests.manage', component: AdminRoleRequestsPage },
   { path: '/admin/jobs', label: 'Nguồn dữ liệu & job', capability: 'admin.jobs.read', component: AdminJobsPage },
   { path: '/admin/notifications', label: 'Nhật ký thông báo', capability: 'admin.notifications.read', component: AdminNotificationsPage },
   { path: '/admin/ops-events', label: 'Sự kiện vận hành', capability: 'admin.ops-events.read', component: AdminOpsEventsPage },

@@ -174,7 +174,7 @@ export const LEGAL_DOCS = {
           'Bạn có quyền:',
           [
             'Truy cập, xem và chỉnh sửa dữ liệu cá nhân của mình',
-            'Tự xóa tài khoản tại Cài đặt → Tài khoản & vai trò',
+            'Tự xóa tài khoản tại Cài đặt → Tài khoản',
             'Yêu cầu xóa hoặc hạn chế xử lý dữ liệu (trừ dữ liệu cần lưu giữ theo luật)',
             'Rút lại sự đồng ý và ngừng sử dụng dịch vụ',
             'Liên hệ với chúng tôi để thực hiện các quyền trên',

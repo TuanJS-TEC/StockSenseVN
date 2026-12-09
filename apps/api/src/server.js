@@ -548,25 +548,6 @@ app.post('/api/v1/auth/change-password', { preHandler: requireSession }, async (
 
 app.get('/api/v1/me', { preHandler: requireSession }, async (request) => envelope({ user: request.user }));
 
-app.post('/api/v1/me/upgrade/trader', { preHandler: [requireCapability('profile.role.manage.self'), requireAccountStore] }, async (request, reply) => {
-  const result = await account.upgradeToTrader(request.user.id, request.body ?? {});
-  clearSessionCookie(reply);
-  return envelope(result);
-});
-app.post('/api/v1/me/downgrade/retail', { preHandler: [requireCapability('profile.role.manage.self'), requireAccountStore] }, async (request, reply) => {
-  const result = await account.downgradeToRetail(request.user.id);
-  clearSessionCookie(reply);
-  return envelope(result);
-});
-app.post('/api/v1/me/role-requests', {
-  config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
-  preHandler: [requireCapability('profile.role.manage.self'), requireAccountStore],
-}, async (request, reply) => {
-  reply.code(201);
-  return envelope(await account.requestAnalyst(request.user.id, request.body ?? {}));
-});
-app.get('/api/v1/me/role-requests', { preHandler: [requireCapability('profile.role.manage.self'), requireAccountStore] }, async (request) =>
-  envelope(await account.listOwnRequests(request.user.id)));
 app.get('/api/v1/me/consents', { preHandler: [requireSession, requireAccountStore] }, async (request) =>
   envelope(await account.listConsents(request.user.id)));
 app.delete('/api/v1/me', { preHandler: [requireSession, requireAccountStore] }, async (request, reply) => {
@@ -686,19 +667,6 @@ app.post('/api/v1/admin/users/:userId/reset-password', { preHandler: [requireCap
 });
 app.post('/api/v1/admin/users/:userId/revoke-sessions', { preHandler: [requireCapability('admin.users.manage'), requireAdminStore, validateUserId] }, async (request) => {
   return envelope(await adminUsers.revokeSessions(request.user.id, request.params.userId));
-});
-app.get('/api/v1/admin/role-requests', { preHandler: [requireCapability('admin.role-requests.manage'), requireAccountStore] }, async (request, reply) => {
-  const status = request.query.status;
-  if (status !== undefined && !['pending_review', 'approved', 'rejected'].includes(status)) {
-    return fail(reply, request, 422, 'VALIDATION_ERROR', 'status không hợp lệ.');
-  }
-  return envelope(await account.listRequestsAdmin({ status }));
-});
-app.post('/api/v1/admin/role-requests/:id/approve', { preHandler: [requireCapability('admin.role-requests.manage'), requireAccountStore, validateUuid] }, async (request) => {
-  return envelope(await account.approveRequest(request.user.id, request.params.id));
-});
-app.post('/api/v1/admin/role-requests/:id/reject', { preHandler: [requireCapability('admin.role-requests.manage'), requireAccountStore, validateUuid] }, async (request) => {
-  return envelope(await account.rejectRequest(request.user.id, request.params.id, request.body?.note));
 });
 app.get('/api/v1/admin/audit', { preHandler: [requireCapability('admin.audit.read'), requireAdminStore] }, async (request, reply) => {
   const limit = Number(request.query.limit ?? 50);

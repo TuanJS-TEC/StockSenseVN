@@ -27,7 +27,6 @@ export const ROLE_CAPABILITIES = Object.freeze({
     'plans.calculate.rr', 'journal.read.self', 'journal.update.self',
     'chat.use.self', 'reports.symbol.export', 'reports.portfolio.export.self',
     'reports.plan.export.self', 'notifications.channels.manage.self',
-    'profile.role.manage.self',
   ],
   [ROLES.TRADER]: [
     ...commonUserCapabilities,
@@ -39,7 +38,6 @@ export const ROLE_CAPABILITIES = Object.freeze({
     'journal.stats.read.self', 'chat.use.self', 'reports.symbol.export',
     'reports.portfolio.export.self', 'reports.plan.export.self',
     'reports.journal.export.self', 'notifications.channels.manage.self',
-    'profile.role.manage.self',
   ],
   [ROLES.ANALYST]: [
     ...commonUserCapabilities,
@@ -58,7 +56,7 @@ export const ROLE_CAPABILITIES = Object.freeze({
     'market.read', 'alerts.inbox.read.self', 'admin.users.manage', 'admin.jobs.read',
     'admin.jobs.enqueue', 'admin.audit.read',
     'admin.notifications.read', 'admin.ops-events.read',
-    'admin.chat-log.read.redacted', 'admin.role-requests.manage',
+    'admin.chat-log.read.redacted',
     // FR-M7-08: admins link their own email/Telegram to receive job-failure alerts.
     'notifications.channels.manage.self',
   ],
