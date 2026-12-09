@@ -19,7 +19,7 @@ const model = process.env.LMSTUDIO_MODEL || 'qwen/qwen3.5-9b';
 const client = createPlannerClient({ baseUrl: process.env.LMSTUDIO_URL || 'http://127.0.0.1:1883', model, apiKey: process.env.LMSTUDIO_API_KEY || null,
   budgetMs: Number(process.env.CHAT_LLM_BUDGET_MS) || 6000 });
 const writer = { model, ...createWriter({ client, budgetMs: Number(process.env.CHAT_WRITER_BUDGET_MS) || 9000 }) };
-const user = { id: 'eval', role: 'trader' };
+const user = { id: 'eval', role: 'investor' };
 const known = new Set((await fixtureMarket().board()).items.map((item) => item.symbol));
 // Today's date, so the knowledge store is in effect (the planner eval's fixed 2026-10-08 predates it).
 const bot = (planner) => createChatAssistant({ market: fixtureMarket(), ...noPersonalData, now: () => Date.now(), adapterTimeoutMs: 2000, planner, writer });

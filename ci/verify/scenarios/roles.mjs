@@ -115,7 +115,9 @@ if (stage === 'expand') {
     { expected: 'login 200, journal 200; chat-log: retail/trader 403, analyst 200 (như trước); /admin/users 200', actual: { ...legacy, adminList } });
   await db.query("DELETE FROM users WHERE email LIKE 'legacy-%@stocksense.vn'");
 }
-if (stage === 'contract') {
+// Release step d (migration 040) follows the contract deploy (step c): the CHECK is only asserted once 040 is applied.
+const has040 = (await db.query("SELECT 1 FROM schema_migrations WHERE version LIKE '040\\_%'")).rowCount > 0;
+if (stage === 'contract' && has040) {
   const rejected = [];
   for (const role of ['retail', 'trader', 'analyst', 'superuser']) {
     await db.query(`INSERT INTO users(email, password_hash, role, created_via) VALUES ($1, 'x', $2, 'admin')`, [`check-${role}@example.com`, role])
@@ -229,6 +231,7 @@ check('AC-ROLE-09', 'admin PATCH: không sửa chính mình (409), luôn còn í
 
 await finish({ mode: `fixture+browser (stage ${stage})`, limits: [
   `Giai đoạn đọc từ roles.js: ${stage}. Tiêu chí riêng của giai đoạn khác không chạy trong lần này.`,
+  ...(stage === 'contract' && !has040 ? ['NOT_RUN: AC-ROLE-14 (migration 040 chưa có trong database).'] : []),
   'Tài khoản seed của database tạm; web chạy bằng vite dev, không phải bản build Caddy phục vụ.',
   'NOT_RUN: Nhịp phiên chi tiết (cần bảng giá trực tuyến, harness tắt LIVE_BOARD); kiểm ở buổi diễn tập release.',
   `Xuất Journal PDF: ${pdfMs} ms trên database tạm (đo một lần, không phải tải thật).`,

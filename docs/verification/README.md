@@ -51,9 +51,9 @@ Evidence cũ không chứng minh code mới: so `git.sha` và `git.dirty_sha256`
 ### F-CHAT-01 Chat hỏi đáp, tuyến rules
 
 - **Mục đích:** trả lời câu hỏi về giá, dự báo, chỉ báo, tin, kiến thức bằng dữ liệu của hệ thống; không tư vấn mua/bán.
-- **Vai trò:** `ROLES` (gán được, đăng ký tạo ra) = `investor` ("Nhà đầu tư"), `admin`. Giai đoạn mở rộng: retail, trader, analyst còn
-  được nhận biết (`ROLE_CAPABILITIES`, nhãn) cho các dòng chưa chuyển; admin chỉ gán được giá trị trong `ROLES`
-  (`apps/api/src/admin/users-repository.js`). DB: migration 039 chấp nhận cả 5 giá trị; 040 (thu hẹp) chỉ còn investor, admin.
+- **Vai trò:** `investor` ("Nhà đầu tư") và `admin`, cả trong `ROLES` (gán được, đăng ký tạo ra) lẫn `ROLE_CAPABILITIES`.
+  Giá trị cũ retail, trader, analyst không còn trong code (bản thu hẹp) và bị CHECK của DB từ chối sau migration 040.
+  Admin chỉ gán được giá trị trong `ROLES` (`apps/api/src/admin/users-repository.js`).
   Tài khoản seed: `investor@`, `investor2@`, `admin@stocksense.vn`, mật khẩu từ `SEED_DEMO_PASSWORD`.
 - **Màn hình và API theo vai trò:**
 

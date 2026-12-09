@@ -4,16 +4,9 @@ export const ROLES = Object.freeze({
   ADMIN: 'admin',
 });
 
-// Values still stored on some rows until deploy/roles-to-investor.sh runs; recognized, never assigned.
-// The contract release removes them together with migration 040.
-const LEGACY_ROLES = Object.freeze({ RETAIL: 'retail', TRADER: 'trader', ANALYST: 'analyst' });
-
 export const ROLE_LABELS = Object.freeze({
   [ROLES.INVESTOR]: 'Nhà đầu tư',
   [ROLES.ADMIN]: 'Quản trị viên',
-  [LEGACY_ROLES.RETAIL]: 'Nhà đầu tư',
-  [LEGACY_ROLES.TRADER]: 'Nhà đầu tư',
-  [LEGACY_ROLES.ANALYST]: 'Chuyên viên phân tích',
 });
 
 const commonUserCapabilities = [
@@ -37,9 +30,6 @@ const investorCapabilities = [
 
 export const ROLE_CAPABILITIES = Object.freeze({
   [ROLES.INVESTOR]: investorCapabilities,
-  [LEGACY_ROLES.RETAIL]: investorCapabilities,
-  [LEGACY_ROLES.TRADER]: investorCapabilities,
-  [LEGACY_ROLES.ANALYST]: [...investorCapabilities, 'admin.chat-log.read.redacted'],
   [ROLES.ADMIN]: [
     'market.read', 'alerts.inbox.read.self', 'admin.users.manage', 'admin.jobs.read',
     'admin.jobs.enqueue', 'admin.audit.read',

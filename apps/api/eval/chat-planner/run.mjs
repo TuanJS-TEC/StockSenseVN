@@ -21,7 +21,7 @@ const baselineOnly = process.argv.includes('--baseline-only');
 const model = process.env.LMSTUDIO_MODEL || 'qwen/qwen3.5-9b';
 const budgetMs = Number(process.env.CHAT_LLM_BUDGET_MS) || 6000;
 const client = createPlannerClient({ baseUrl: process.env.LMSTUDIO_URL || 'http://127.0.0.1:1883', model, apiKey: process.env.LMSTUDIO_API_KEY || null, budgetMs });
-const user = { id: 'eval', role: 'trader' };
+const user = { id: 'eval', role: 'investor' };
 const known = new Set((await fixtureMarket().board()).items.map((item) => item.symbol));
 
 const answerLayer = (reply) => ({ blocked: reply.status === 'blocked', keys: actualKeys(reply.items),

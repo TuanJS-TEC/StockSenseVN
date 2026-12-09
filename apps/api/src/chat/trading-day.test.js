@@ -62,7 +62,7 @@ describe('the chat routes calendar questions', () => {
   const market = { board: async () => ({ items: [{ symbol: 'FPT', exchange: 'HOSE' }] }), calendar: async () => CALENDAR,
     prices: async () => ({ items: [] }), summary: async () => ({ indices: [] }) };
   const assistant = createChatAssistant({ market, now: () => new Date('2026-11-28T13:54:00+07:00') });
-  const ask = (question, contextSymbol = null) => assistant.answer({ user: { id: 'a', role: 'trader' }, question, contextSymbol });
+  const ask = (question, contextSymbol = null) => assistant.answer({ user: { id: 'a', role: 'investor' }, question, contextSymbol });
 
   it('cites the calendar, with or without a page symbol', async () => {
     for (const contextSymbol of [null, 'FPT']) {

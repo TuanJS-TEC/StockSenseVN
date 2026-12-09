@@ -10,7 +10,7 @@ function fakePool(rows) {
 }
 
 describe('listLog returns approved metadata only', () => {
-  const row = { request_id: 'req-1', created_at: new Date('2026-11-30T03:00:00Z'), user_role: 'trader', intent: 'forecast', engine: 'rules-v1',
+  const row = { request_id: 'req-1', created_at: new Date('2026-11-30T03:00:00Z'), user_role: 'investor', intent: 'forecast', engine: 'rules-v1',
     status: 'complete', filter_result: 'pass', personal: false, latency_ms: 42,
     parts: [{ intent: 'forecast', status: 'served', reason_code: null }] };
 

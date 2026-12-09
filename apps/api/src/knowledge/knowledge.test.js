@@ -218,7 +218,7 @@ describe('chat with the knowledge store', () => {
     prices: async () => ({ items: [] }), nlpNews: async () => ({ items: [] }), forecastHistory: async () => ({ modelVersion: 'rangecast-v2', items: [] }),
     summary: async () => ({ indices: [], interbank: { date: '2026-12-03', onRate: 4.25, w1Rate: 4.6, change: -0.15, percentile: 85, light: 'tight', historyDays: 180 } }),
   };
-  const user = { id: 'u1', role: 'trader' };
+  const user = { id: 'u1', role: 'investor' };
   const logs = [];
   const PUBLISHED = publish(['relative-strength-rs@1', 'investor-net-flows@1', 'interbank-liquidity-light@1', 'levels-20-50-80@1', 'volatility-regime@1',
     'news-pulse@1', 'coverage-nominal-vs-empirical@1']);
@@ -333,7 +333,7 @@ describe('mixed questions: rules and planner reach the same parts', () => {
     calendar: async () => ({ days: [], ranges: [] }), status: async () => ({ state: 'live' }), prices: async () => ({ items: [] }), nlpNews: async () => ({ items: [] }),
     forecastHistory: async () => ({ modelVersion: 'rangecast-v2', items: rows }), summary: async () => ({ indices: [] }) };
   const content = publish(['relative-strength-rs@1', 'levels-20-50-80@1'], clone(BEFORE_FAQ_APPROVALS));
-  const user = { id: 'u', role: 'trader' };
+  const user = { id: 'u', role: 'investor' };
   const run = (question, planner, extra = {}) => createChatAssistant({ market, knowledgeContent: content, now: () => NOW,
     ...(planner ? { planner: { mode: 'primary', client: planner, model: 'm' } } : {}), ...extra }).answer({ user, question });
   const intents = (reply) => reply.items.map((i) => `${i.intent}:${i.symbol ?? ''}:${i.status}`);
@@ -383,7 +383,7 @@ describe('planner guards against plans seen from Bonsai on staging (2026-12-04, 
   const market = { board: async () => ({ date: '2026-12-03', items: [{ symbol: 'FPT', exchange: 'HOSE' }] }), symbol: async (s) => (s === 'FPT' ? DETAIL : null),
     calendar: async () => ({ days: [], ranges: [] }), status: async () => ({ state: 'live' }), prices: async () => ({ items: bars }), nlpNews: async () => ({ items: [] }),
     forecastHistory: async () => ({ modelVersion: 'rangecast-v2', items: [] }), summary: async () => ({ indices: [] }) };
-  const user = { id: 'u', role: 'trader' };
+  const user = { id: 'u', role: 'investor' };
   const run = (question, planner) => createChatAssistant({ market, knowledgeContent: BEFORE_FAQ_APPROVALS, now: () => NOW, planner: { mode: 'primary', client: planner, model: 'm' } }).answer({ user, question });
 
   it('G3: RS20 planned as an indicator is never answered with RSI while RS20 has no approved text', async () => {
@@ -421,7 +421,7 @@ describe('company profiles (drafts from the 2025 annual reports)', () => {
   const market = { board: async () => ({ date: '2026-12-03', items: ['FPT', 'HPG', 'BID'].map((symbol) => ({ symbol, exchange: 'HOSE' })) }),
     symbol: async () => null, calendar: async () => ({ days: [], ranges: [] }), status: async () => ({ state: 'live' }), prices: async () => ({ items: [] }),
     nlpNews: async () => ({ items: [] }), summary: async () => ({ indices: [] }) };
-  const user = { id: 'u', role: 'trader' };
+  const user = { id: 'u', role: 'investor' };
   const ask = (question, extra = {}) => createChatAssistant({ market, now: () => NOW, ...extra }).answer({ user, question });
 
   it('every profile is published on an owner approval, each fact carries a page and a verbatim quote, and it says it is not advice', () => {

@@ -26,7 +26,7 @@ const concurrent = Number(arg('--concurrent')) || 0;
 const model = process.env.LMSTUDIO_MODEL || 'qwen/qwen3.5-9b';
 const client = createPlannerClient({ baseUrl: process.env.LMSTUDIO_URL || 'http://127.0.0.1:1883', model, apiKey: process.env.LMSTUDIO_API_KEY || null });
 const agent = { model, ...createAgent({ client, budgetMs: Number(process.env.CHAT_AGENT_BUDGET_MS) || 15000 }) };
-const user = { id: 'eval', role: 'trader' };
+const user = { id: 'eval', role: 'investor' };
 
 // One assistant per question, so the agent log of that question is its own. Today's date: the knowledge store's entries
 // are in effect only from their effective_from (the planner fixture's 2026-10-08 predates the rule entries).

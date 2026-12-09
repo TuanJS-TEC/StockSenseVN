@@ -65,7 +65,7 @@ const deps = {
   watchlist: { list: async (id) => ({ items: DATA[id].watch }) },
 };
 const assistant = createChatAssistant(deps);
-const trader = { id: 'a', role: 'trader' };
+const trader = { id: 'a', role: 'investor' };
 const ask = (question, user = trader) => assistant.answer({ user, question });
 
 describe('chat factual answers quote stored data', () => {
@@ -104,8 +104,8 @@ describe('chat factual answers quote stored data', () => {
   }
 
   it('keeps each user inside their own data', async () => {
-    const a = await ask('Danh mục của tôi', { id: 'a', role: 'trader' });
-    const b = await ask('Danh mục của tôi', { id: 'b', role: 'retail' });
+    const a = await ask('Danh mục của tôi', { id: 'a', role: 'investor' });
+    const b = await ask('Danh mục của tôi', { id: 'b', role: 'investor' });
     expect(a.content).toContain('FPT');
     expect(a.content).not.toContain('HUT');
     expect(b.content).toContain('HUT');
@@ -877,7 +877,7 @@ describe('"của tôi": the user\'s own R:R, stop loss and average cost, explain
   });
   it('says so when there is no open plan for the symbol, or none at all', async () => {
     expect((await ask('R:R của tôi cho HPG')).content).toContain('Bạn chưa có Trade Plan nào chưa đóng cho HPG');
-    expect((await ask('R:R của tôi', { id: 'b', role: 'trader' })).content).toContain('Bạn chưa có Trade Plan nào chưa đóng');
+    expect((await ask('R:R của tôi', { id: 'b', role: 'investor' })).content).toContain('Bạn chưa có Trade Plan nào chưa đóng');
   });
   it('average cost of the user\'s holdings against the latest close', async () => {
     const reply = await ask('Giá vốn FPT của tôi');
