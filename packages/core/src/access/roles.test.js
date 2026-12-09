@@ -42,7 +42,8 @@ describe('ROLE_CAPABILITIES', () => {
     const source = ['apps/api/src', 'apps/web/src'].flatMap((dir) => readdirSync(new URL(dir, root), { recursive: true })
       .filter((file) => /\.(js|jsx)$/.test(file) && !/\.test\./.test(file))
       .map((file) => readFileSync(new URL(`${dir}/${file}`, root), 'utf8'))).join('\n');
-    const unchecked = [...new Set(Object.values(ROLE_CAPABILITIES).flat())].filter((capability) => !source.includes(`'${capability}'`));
+    // Any quote style: JSX passes some as capability="...". Checked 2026-12-09: no capability name is built from parts.
+    const unchecked = [...new Set(Object.values(ROLE_CAPABILITIES).flat())].filter((capability) => !['\'', '"', '`'].some((q) => source.includes(`${q}${capability}${q}`)));
     expect(unchecked).toEqual([]);
   });
 });
