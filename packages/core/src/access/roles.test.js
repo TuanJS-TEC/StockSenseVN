@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
 import { ROLES, ROLE_CAPABILITIES, ROLE_LABELS, hasCapability } from './roles.js';
 
 describe('hasCapability', () => {
@@ -31,5 +32,17 @@ describe('hasCapability', () => {
 
   it('admin can manage own notification channels to receive job-failure alerts', () => {
     expect(hasCapability(ROLES.ADMIN, 'notifications.channels.manage.self')).toBe(true);
+  });
+});
+
+describe('ROLE_CAPABILITIES', () => {
+  // A capability nobody checks is a promise without a screen (the dead ones were removed 2026-12-09).
+  it('every capability is checked somewhere in the API or the web app', () => {
+    const root = new URL('../../../../', import.meta.url);
+    const source = ['apps/api/src', 'apps/web/src'].flatMap((dir) => readdirSync(new URL(dir, root), { recursive: true })
+      .filter((file) => /\.(js|jsx)$/.test(file) && !/\.test\./.test(file))
+      .map((file) => readFileSync(new URL(`${dir}/${file}`, root), 'utf8'))).join('\n');
+    const unchecked = [...new Set(Object.values(ROLE_CAPABILITIES).flat())].filter((capability) => !source.includes(`'${capability}'`));
+    expect(unchecked).toEqual([]);
   });
 });

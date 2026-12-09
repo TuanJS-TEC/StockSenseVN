@@ -2,14 +2,14 @@ import { DISCLAIMER } from '@stocksense/core/disclaimer';
 // App icons come from Lucide (lucide-react, ISC licence); names below are the ones used across the app.
 import {
   ArrowDown, ArrowLeft, ArrowUp, Bell, BookOpen, ChartColumn, ChartPie, ChevronDown, ChevronUp, Download, Ellipsis,
-  FileText, Funnel, Gauge, House, Info, LayoutGrid, LogOut, Maximize2, MessageSquare, Minus, Moon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen,
+  FileText, Funnel, House, Info, LayoutGrid, LogOut, Maximize2, MessageSquare, Minus, Moon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen,
   Plus, Search, Settings,
   ShieldCheck, Star, Sun, Table2, Target, TrendingDown, TrendingUp, X,
 } from 'lucide-react';
 
 const ICONS = {
   home: House, chart: ChartColumn, board: Table2, filter: Funnel, star: Star, pie: ChartPie, target: Target,
-  book: BookOpen, chat: MessageSquare, gauge: Gauge, shield: ShieldCheck, gear: Settings, bell: Bell, info: Info,
+  book: BookOpen, chat: MessageSquare, shield: ShieldCheck, gear: Settings, bell: Bell, info: Info,
   plus: Plus, pdf: FileText, dl: Download, more: Ellipsis, search: Search, close: X, back: ArrowLeft,
   'sort-asc': ChevronUp, 'sort-desc': ChevronDown, 'index-up': ArrowUp, 'index-down': ArrowDown,
   // Focus layout: theme toggle, sign-out, full page, card view, column toggles.

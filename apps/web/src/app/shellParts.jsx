@@ -20,7 +20,6 @@ export const NAV = [
   { group: 'Của tôi', label: 'Trade Plan', icon: 'target', path: '/plans', allow: (role) => hasCapability(role, 'plans.manage.self') },
   { group: 'Của tôi', label: 'Journal', icon: 'book', path: '/journal', allow: (role) => hasCapability(role, 'journal.read.self') },
   { group: 'Hỗ trợ', label: 'Chat hỏi đáp', icon: 'chat', path: '/chat', allow: (role) => hasCapability(role, 'chat.use.self') },
-  { group: 'Hỗ trợ', label: 'Đánh giá mô hình', icon: 'gauge', path: null, tag: 'Sắp có', allow: (role) => hasCapability(role, 'models.summary.read') },
   { group: 'Hệ thống', label: 'Quản trị', icon: 'shield', path: '/admin', match: ['/admin'], allow: canAdmin },
   { group: 'Hệ thống', label: 'Cài đặt', icon: 'gear', path: '/settings', match: ['/settings'], allow: () => true },
 ];
