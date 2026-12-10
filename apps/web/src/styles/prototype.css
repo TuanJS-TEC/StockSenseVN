@@ -27,7 +27,9 @@
   --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25); color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.5}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+/* long URLs/emails wrap instead of widening their box; tables scroll in .tw and dates keep whole tokens */
+table,time{overflow-wrap:normal}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
@@ -81,6 +83,7 @@ p{margin:0}
 /* blocks */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;min-width:0}
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-h>.actions{min-width:0;max-width:100%}
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -92,7 +95,7 @@ p{margin:0}
 .btn.danger{color:var(--down);border-color:color-mix(in srgb,var(--down) 40%,var(--line))}
 .btn.sm{padding:4px 9px;font-size:12px}
 .btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
-.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--r-sm);font-size:12px;font-weight:600;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--r-sm);font-size:12px;font-weight:600;white-space:nowrap;max-width:100%}
 .chip.up{background:var(--up-soft);color:var(--up)}
 .chip.hold{background:var(--hold-soft);color:var(--hold)}
 .chip.down{background:var(--down-soft);color:var(--down)}
