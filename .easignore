@@ -1,0 +1,24 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+!**/.env.example
+!**/.env.*.example
+*.log
+.DS_Store
+.plan-backup/
+frontend-test/
+scripts/
+plan.md
+new_usecase.md
+AI-Core/
+/reports/
+.verify-runs/
+
+# EAS upload: only the mobile app and the shared core it imports (file:../packages/core)
+/*
+!/mobile
+!/packages
+/packages/*
+!/packages/core

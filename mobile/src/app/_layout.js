@@ -1,58 +1,65 @@
-import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Text, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider, useAuth } from '../auth/AuthContext';
-import { Button, Loading } from '../ui/components';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, Linking, Text, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { WebView } from 'react-native-webview';
+import { API_URL } from '../api/config';
+import { Button } from '../ui/components';
 import { useTheme } from '../ui/theme';
 
+// The app shows the live web app (every feature, one login) in a WebView: docs/superpowers/specs/2026-12-10-android-webview-app-design.md.
+// The native screens in this folder are kept for a later hybrid app but are not routed while this layout renders no <Stack>.
+const ORIGIN = new URL(API_URL).origin;
+
 export default function RootLayout() {
+  const { c, dark } = useTheme();
+  const web = useRef(null);
+  const canGoBack = useRef(false);
+  const [failed, setFailed] = useState(false);
+
+  // Android back button: back in the web history first, leave the app only from the first page.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!canGoBack.current) return false;
+      web.current?.goBack();
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
+
+  // Other sites (news, Telegram, mail) open outside the app.
+  const allow = (req) => {
+    if (!req.isTopFrame || req.url.startsWith(ORIGIN) || /^(about|blob|data):/.test(req.url)) return true;
+    Linking.openURL(req.url).catch(() => {});
+    return false;
+  };
+
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <Gate />
-      </AuthProvider>
-    </SafeAreaProvider>
-  );
-}
-
-// Screens behind login are only reachable with a valid session (FR-M14-04); the rest of the app
-// is the same REST API and role checks as the web (FR-M14-01).
-function Gate() {
-  const { status, message, retry } = useAuth();
-  const { c, dark } = useTheme();
-
-  if (status === 'loading') return <><StatusBar style={dark ? 'light' : 'dark'} /><Loading text="Đang kiểm tra phiên đăng nhập…" /></>;
-  if (status === 'offline') {
-    return (
-      <View style={{ flex: 1, backgroundColor: c.bg, justifyContent: 'center', padding: 24, gap: 14 }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }}>
         <StatusBar style={dark ? 'light' : 'dark'} />
-        <Text style={{ color: c.ink, fontSize: 18, fontWeight: '700' }}>Chưa kết nối được máy chủ</Text>
-        <Text style={{ color: c.muted }}>{message}</Text>
-        <Button title="Thử lại" onPress={retry} />
-      </View>
-    );
-  }
-
-  const signedIn = status === 'signedIn';
-  return (
-    <>
-      <StatusBar style={dark ? 'light' : 'dark'} />
-      <Stack screenOptions={{
-        headerStyle: { backgroundColor: c.surface },
-        headerTintColor: c.accent,
-        headerTitleStyle: { color: c.ink },
-        contentStyle: { backgroundColor: c.bg },
-        headerBackTitle: 'Quay lại',
-      }}>
-        <Stack.Protected guard={signedIn}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="symbol/[symbol]" options={{ title: '' }} />
-        </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
-          <Stack.Screen name="login" options={{ headerShown: false }} />
-        </Stack.Protected>
-      </Stack>
-    </>
+        {failed ? (
+          <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 14 }}>
+            <Text style={{ color: c.ink, fontSize: 18, fontWeight: '700' }}>Chưa kết nối được máy chủ</Text>
+            <Text style={{ color: c.muted }}>Kiểm tra kết nối mạng rồi thử lại ({ORIGIN}).</Text>
+            <Button title="Thử lại" onPress={() => setFailed(false)} />
+          </View>
+        ) : (
+          <WebView
+            ref={web}
+            source={{ uri: `${ORIGIN}/` }}
+            style={{ backgroundColor: c.bg }}
+            onNavigationStateChange={(s) => { canGoBack.current = s.canGoBack; }}
+            onShouldStartLoadWithRequest={allow}
+            setSupportMultipleWindows={false}
+            onError={() => setFailed(true)}
+            startInLoadingState
+            renderLoading={() => <View style={{ flex: 1, justifyContent: 'center', backgroundColor: c.bg }}><ActivityIndicator color={c.accent} /></View>}
+            pullToRefreshEnabled
+            allowsBackForwardNavigationGestures
+          />
+        )}
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }

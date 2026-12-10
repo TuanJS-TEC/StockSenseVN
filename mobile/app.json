@@ -2,7 +2,7 @@
   "expo": {
     "name": "StockSense VN",
     "slug": "stocksense-vn",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "scheme": "stocksense",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -34,7 +34,19 @@
         {
           "configureAndroidBackup": true
         }
-      ]
-    ]
+      ],
+      "expo-status-bar"
+    ],
+    "owner": "stocksensevn",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "12e3f421-7565-4640-b927-05067fa0293e"
+      }
+    }
   }
 }

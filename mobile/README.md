@@ -2,7 +2,9 @@
 
 Ứng dụng iOS/Android viết bằng React Native, dựng bằng Expo SDK 58 (SDD §8.3). App gọi cùng REST API `/api/v1` với web, đăng nhập bằng Bearer token và dùng chung `packages/core` (quyền theo vai trò, nhãn dự báo, lịch giao dịch, nhóm mã, chuỗi tuyên bố trách nhiệm).
 
-## Đã có
+> **Từ bản 0.2.0 (2026-12-10) app hiển thị web stocksense.id.vn trong WebView** (`src/app/_layout.js`): đủ mọi tính năng của web, đăng nhập/đăng ký ngay trong app, sửa web là app có luôn. Các màn native bên dưới vẫn giữ trong code để làm bản lai sau này nhưng hiện không được dùng. Thiết kế: `docs/superpowers/specs/2026-12-10-android-webview-app-design.md`. Chưa chạy: tải báo cáo PDF/CSV trong app.
+
+## Đã có (màn native, hiện không dùng)
 
 - **Đăng nhập:** `POST /auth/login` với `client: "mobile"`. Token lưu trong Keychain (iOS) hoặc Keystore (Android) qua `expo-secure-store`. Mỗi request gửi `Authorization: Bearer`.
 - **Hết phiên:** token hết hạn sau 24 giờ hoặc API trả 401 (phiên bị thu hồi) thì app xóa token và quay về màn đăng nhập. Đăng xuất gọi `POST /auth/logout` trước, rồi xóa token.
@@ -58,6 +60,29 @@ Bản web chỉ dùng để thử nhanh. Trình duyệt không có Keychain/Keys
 
 ## Phát hành (SDD §8.3, PRD A9)
 
-- **Android:** tạo APK cài trực tiếp bằng EAS Build (`npx eas build -p android --profile preview`, cần tài khoản Expo miễn phí).
+- **Android:** tạo APK cài trực tiếp bằng EAS Build, xem mục dưới.
 - **iOS:** phát hành qua TestFlight, cần tài khoản Apple Developer và build bằng EAS hoặc máy macOS.
 - **Máy chủ:** bản phát hành cần API chạy HTTPS và đặt `EXPO_PUBLIC_API_URL` lúc build.
+
+## Bản APK cho người dùng thử (Android)
+
+Dự án EAS: `@stocksensevn/stocksense-vn` (https://expo.dev/accounts/stocksensevn/projects/stocksense-vn). Profile `preview` trong `eas.json` build ra APK và gắn sẵn `EXPO_PUBLIC_API_URL=https://stocksense.id.vn`.
+
+Build bản mới (dùng Node 22):
+
+```sh
+npx eas-cli@latest whoami     # qua SSH thì đăng nhập bằng: npx eas-cli@latest login --device
+npx eas-cli@latest build -p android --profile preview
+```
+
+- Build chạy trên cloud của Expo khoảng 10–20 phút, xong sẽ in link tải APK (cũng xem được ở trang dự án). Gói miễn phí giới hạn số lượt build mỗi tháng.
+- Chỉ `mobile/` và `packages/core` được tải lên, do `.easignore` ở thư mục gốc quy định. Thêm thư mục mà app import thì nhớ mở nó trong `.easignore`.
+- Khóa ký APK do EAS tạo và giữ. **Không xóa credentials Android trên EAS:** mất khóa thì APK mới không cài đè được lên bản cũ, người dùng phải gỡ app trước.
+
+Gửi cho người dùng thử:
+
+1. Mở link tải APK trên điện thoại Android, tải file về.
+2. Mở file. Khi máy hỏi, cho phép trình duyệt hoặc trình quản lý file "cài ứng dụng không rõ nguồn gốc". Android có thể cảnh báo vì app không đến từ CH Play.
+3. Đăng nhập hoặc đăng ký ngay trong app; mọi tính năng giống web. Cần có mạng.
+4. Nút Back của Android quay lại trang trước; link sang trang khác (tin tức, Telegram) mở bằng trình duyệt.
+5. Tải báo cáo PDF/CSV chưa chạy trong app: dùng web trên trình duyệt cho việc này.
