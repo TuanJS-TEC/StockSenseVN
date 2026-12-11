@@ -537,7 +537,52 @@ paths:
                   - { $ref: '#/components/schemas/UserEnvelope' }
                   - { $ref: '#/components/schemas/MobileLoginEnvelope' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '202':
+          description: >-
+            LOGIN_OTP=on only. The password is right; a 6-digit code was emailed to the account. No session yet:
+            send the code to /auth/login/verify within 10 minutes. A new session signs out the account's least recently
+            used sessions beyond 2 devices.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      otp_required: { type: boolean, enum: [true] }
+                      challenge_id: { type: string, format: uuid }
+                      expires_in: { type: integer, description: seconds }
         '403': { description: EMAIL_NOT_VERIFIED, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
+        '422': { $ref: '#/components/responses/InvalidRequest' }
+        '503': { description: LOGIN_CODE_UNAVAILABLE (the code email could not be sent), content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
+  /auth/login/verify:
+    post:
+      tags: [Auth]
+      summary: Turn a login code into a session (LOGIN_OTP=on)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge_id, code]
+              properties:
+                challenge_id: { type: string, format: uuid }
+                code: { type: string, pattern: '^[0-9]{6}$', writeOnly: true }
+                client: { type: string, enum: [web, mobile], default: web }
+      responses:
+        '200':
+          description: Same as /auth/login 200. Max 2 sessions per account; older ones are revoked. 5 wrong codes end the challenge.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - { $ref: '#/components/schemas/UserEnvelope' }
+                  - { $ref: '#/components/schemas/MobileLoginEnvelope' }
+        '401': { description: LOGIN_CODE_INVALID (wrong, used, expired or exhausted), content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
+        '404': { description: LOGIN_OTP is off }
         '422': { $ref: '#/components/responses/InvalidRequest' }
   /auth/logout:
     post:

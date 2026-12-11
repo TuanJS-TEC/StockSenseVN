@@ -33,10 +33,17 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user,
     loading,
+    // Returns { otp_required, challenge_id } when the server mailed a login code; the page then calls verifyLogin.
     async login(credentials) {
       const session = await api.auth.login(credentials);
+      if (session.otp_required) return session;
       setUser(session.user);
-      return session.user;
+      return session;
+    },
+    async verifyLogin(challenge) {
+      const session = await api.auth.verifyLogin(challenge);
+      setUser(session.user);
+      return session;
     },
     async changePassword(credentials) {
       const session = await api.auth.changePassword(credentials);

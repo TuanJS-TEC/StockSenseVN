@@ -29,7 +29,7 @@ import { createPlannerClient, withFallback } from './chat/planner/client.js';
 import { createWriter } from './chat/writer/writer.js';
 import { createAgent } from './chat/agent/agent.js';
 import { createNotificationPreferencesRepository, createNotificationChannelsRepository, validateNotificationPreferences, hashVerificationCode } from './notifications/repository.js';
-import { emailProviderConfigured, telegramProviderConfigured, sendVerificationEmail, sendPasswordResetEmail, sendRegistrationVerificationEmail, sendAccountAlreadyExistsEmail, sendTestEmail, sendTelegramMessage } from './notifications/providers.js';
+import { emailProviderConfigured, telegramProviderConfigured, sendVerificationEmail, sendLoginCodeEmail, sendPasswordResetEmail, sendRegistrationVerificationEmail, sendAccountAlreadyExistsEmail, sendTestEmail, sendTelegramMessage } from './notifications/providers.js';
 import { ApiError } from './errors.js';
 import { startMonitor } from './monitoring.js';
 import { openEventStream } from './sse.js';
@@ -184,6 +184,10 @@ const chatAssistant = createChatAssistant({ planCalc: planCalcMode === 'on', mar
   adapterTimeoutMs: Number(process.env.CHAT_ADAPTER_TIMEOUT_MS) || 2000, planner, writer, agent, plannerLog: (entry) => app.log.info({ chatPlanner: entry }, 'chat planner'),
   // Metadata only (request id, route, status, entry ids@versions, latency, reason): never the question or the answer.
   knowledgeLog: (entry) => app.log.info({ chatKnowledge: entry }, 'chat knowledge') });
+// LOGIN_OTP=on: a correct password mails a 6-digit code and only the code opens a session (owner request 2026-12-11).
+const loginOtpMode = process.env.LOGIN_OTP || 'off';
+if (!['off', 'on'].includes(loginOtpMode)) throw new Error(`LOGIN_OTP must be off or on (got ${loginOtpMode})`);
+if (loginOtpMode === 'on' && (!postgresAuth || !emailProviderConfigured())) throw new Error('LOGIN_OTP=on needs DATABASE_URL and SMTP_* set: the code is stored in PostgreSQL and sent by email.');
 const notificationPreferences = databaseEnabled ? createNotificationPreferencesRepository(pool) : null;
 const notificationChannels = databaseEnabled ? createNotificationChannelsRepository(pool) : null;
 const sessions = new Map();
@@ -506,9 +510,21 @@ app.post('/api/v1/auth/login', {
   const normalizedEmail = email.trim().toLowerCase();
   let login;
   if (postgresAuth) {
-    login = await postgresAuth.login(normalizedEmail, password);
+    login = loginOtpMode === 'on' ? await postgresAuth.verifyCredentials(normalizedEmail, password) : await postgresAuth.login(normalizedEmail, password);
     if (login?.emailUnverified) {
       return fail(reply, request, 403, 'EMAIL_NOT_VERIFIED', 'Vui lòng xác thực email trước khi đăng nhập. Kiểm tra hộp thư hoặc yêu cầu gửi lại email xác thực.');
+    }
+    if (login?.userId) {
+      const code = String(randomInt(100000, 1000000));
+      const challengeId = await postgresAuth.startLoginChallenge(login.userId, hashVerificationCode(code));
+      try { await sendLoginCodeEmail(login.email, code); }
+      catch (error) {
+        await postgresAuth.cancelLoginChallenge(challengeId).catch(() => {});
+        request.log.error({ err: error, user_id: login.userId }, 'Login code email delivery failed.');
+        return fail(reply, request, 503, 'LOGIN_CODE_UNAVAILABLE', 'Chưa gửi được mã đăng nhập tới email. Vui lòng thử lại sau.');
+      }
+      reply.code(202).header('Cache-Control', 'no-store');
+      return envelope({ otp_required: true, challenge_id: challengeId, expires_in: 600 });
     }
   } else {
     const role = demoAccounts.get(normalizedEmail);
@@ -520,7 +536,24 @@ app.post('/api/v1/auth/login', {
     }
   }
   if (!login) return fail(reply, request, 401, 'INVALID_CREDENTIALS', 'Email hoặc mật khẩu không đúng.');
+  return sendSession(reply, client, login);
+});
 
+app.post('/api/v1/auth/login/verify', {
+  config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+}, async (request, reply) => {
+  const { challenge_id: challengeId, code, client = 'web' } = request.body ?? {};
+  if (loginOtpMode !== 'on') return fail(reply, request, 404, 'NOT_FOUND', 'Không cần mã đăng nhập.');
+  if ((client !== 'web' && client !== 'mobile') || typeof challengeId !== 'string' ||
+      !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(challengeId) || typeof code !== 'string' || !/^\d{6}$/.test(code.trim())) {
+    return fail(reply, request, 422, 'VALIDATION_ERROR', 'Mã đăng nhập gồm 6 chữ số.');
+  }
+  const login = await postgresAuth.completeLoginChallenge(challengeId, hashVerificationCode(code.trim()));
+  if (!login) return fail(reply, request, 401, 'LOGIN_CODE_INVALID', 'Mã không đúng hoặc đã hết hạn. Nhập lại mã, hoặc đăng nhập lại để nhận mã mới.');
+  return sendSession(reply, client, login);
+});
+
+function sendSession(reply, client, login) {
   reply.header('Cache-Control', 'no-store');
   if (client === 'mobile') {
     // Mobile keeps the token in Keychain/Keystore and sends it as Bearer; no cookie is set.
@@ -531,7 +564,7 @@ app.post('/api/v1/auth/login', {
     maxAge: login.maxAgeSeconds,
   });
   return envelope({ user: login.user });
-});
+}
 
 app.post('/api/v1/auth/logout', { preHandler: requireSession }, async (request, reply) => {
   if (postgresAuth) await postgresAuth.revokeToken(request.sessionToken);

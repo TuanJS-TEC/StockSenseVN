@@ -13,6 +13,14 @@ export async function sendVerificationEmail(to, code) {
     text: `Mã xác minh email StockSense VN của bạn là ${code}. Mã hết hạn sau 10 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.` });
 }
 
+export async function sendLoginCodeEmail(to, code) {
+  if (!emailProviderConfigured()) throw new ApiError(503, 'EMAIL_PROVIDER_NOT_CONFIGURED', 'Chưa gửi được mã đăng nhập vì máy chủ email (SMTP) chưa được cấu hình.');
+  const transport = nodemailer.createTransport({ host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === 'true', auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }, requireTLS: process.env.SMTP_SECURE !== 'true' });
+  await transport.sendMail({ from: process.env.SMTP_FROM, to, subject: 'Mã đăng nhập StockSense VN',
+    text: `Mã đăng nhập StockSense VN của bạn là ${code}. Mã hết hạn sau 10 phút.\nNếu không phải bạn đang đăng nhập, hãy đổi mật khẩu ngay: ai đó đã biết mật khẩu của bạn.` });
+}
+
 export async function sendPasswordResetEmail(to, resetUrl) {
   if (!emailProviderConfigured()) throw new ApiError(503, 'EMAIL_PROVIDER_NOT_CONFIGURED', 'Chưa gửi được email đặt lại mật khẩu vì máy chủ email (SMTP) chưa được cấu hình.');
   const transport = nodemailer.createTransport({ host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 587),

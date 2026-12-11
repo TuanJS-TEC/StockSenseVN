@@ -10,6 +10,7 @@ export const realApi = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }),
+    verifyLogin: ({ challenge_id, code }) => request('/auth/login/verify', { method: 'POST', body: JSON.stringify({ challenge_id, code }) }),
     logout: () => request('/auth/logout', { method: 'POST' }),
     changePassword: ({ current_password, new_password }) => request('/auth/change-password', {
       method: 'POST', body: JSON.stringify({ current_password, new_password }),

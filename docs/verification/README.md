@@ -230,3 +230,11 @@ Vẫn cần duyệt: push, chạy `chat-ui` trên CI (cài Chromium trên agent)
   sai từ e539310 (2026-12-04, không lưu câu hỏi): sửa thành phiên mở được + 1 dòng trả lời trong DB.
 - **Chưa chứng minh:** chạy trên live (chờ owner); tải đồng thời; email đăng ký thật (không có nhà cung cấp email trong harness/diễn tập).
 
+
+### 2026-12-11 · OTP đăng nhập + tối đa 2 thiết bị (migration 041, `LOGIN_OTP`)
+
+- **Đã chứng minh:** `roles` PASS `20261211T165324Z-roles-b466` (đăng nhập mật khẩu, `LOGIN_OTP=off`, có trình duyệt, sau khi sửa
+  LoginPage); vitest api+web 871/871. Chạy riêng (ngoài harness): DB tạm của `up rules` + API thứ hai cổng 3996 với `LOGIN_OTP=on` và SMTP
+  giả (TLS tự ký): sai mật khẩu 401 không gửi mail; đúng mật khẩu 202 + mã 6 số qua mail, chưa có cookie; sai mã 401; đúng mã → phiên;
+  dùng lại mã 401; thiết bị 3 đăng xuất thiết bị 1 (thiết bị 2, 3 vẫn vào), DB còn 2 phiên; 5 lần sai → đúng mã cũng 401; mã sai định dạng 422.
+- **Chưa chứng minh:** bước nhập mã trên trình duyệt (`LOGIN_OTP=on` chưa có scenario); gửi email thật qua SMTP production; chạy trên live.
