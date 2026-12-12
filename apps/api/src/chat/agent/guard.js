@@ -154,6 +154,11 @@ export function internalLeak(text) {
   return new Set(paragraphs).size < paragraphs.length;
 }
 
+// Text in another script inside a Vietnamese answer (live check 2026-12-12: "但也" in a D/E answer, "ที่" in an EPS one; owner:
+// block it). Vietnamese is Latin; arrows, ÷, × and other symbols are Common, so they pass.
+const FOREIGN_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}]/u;
+export const foreignScript = (text) => FOREIGN_SCRIPT.test(String(text));
+
 // Questions about VN trading rules (owner, 2026-12-07): the backend reads the approved store before the model writes.
 // Accents decide "lô" (lot) from "lỗ" (loss) and "sàn" from "sản"; without accents only unambiguous phrases count.
 // "phí", "thuế" alone are general ("phí cơ hội", "lợi nhuận sau thuế"), so only trading phrases count. Exchange names

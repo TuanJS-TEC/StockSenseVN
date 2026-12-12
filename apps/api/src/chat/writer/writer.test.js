@@ -50,6 +50,11 @@ describe('trimWords: the owner\'s 150–200 words', () => {
 });
 
 describe('createWriter: draft, code check, model check (spec §5.2–5.3)', () => {
+  it('stops a draft with Chinese or Thai text before the model check (owner, 2026-12-12)', async () => {
+    const client = fakeClient(text('Lãi kép là lãi tính trên cả gốc,但也 cần thời gian dài.'), label('SAFE'));
+    expect(await createWriter({ client }).write({ question: 'Lãi kép là gì?', known })).toMatchObject({ ok: false, reasonCode: 'writer_script' });
+    expect(client.calls).toHaveLength(1);
+  });
   it('returns a draft that both layers call SAFE, and sends the model only the question', async () => {
     const client = fakeClient(text(SAFE_TEXT), label('SAFE'));
     const result = await createWriter({ client }).write({ question: 'Lãi kép là gì?', known });

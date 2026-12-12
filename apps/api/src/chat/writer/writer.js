@@ -2,6 +2,7 @@
 // a 150–200-word explanation from the planner's standalone question only (no market data, no user data, no earlier turns),
 // then a code check and a model check must both say SAFE. Anything else is dropped; only a reason code is kept.
 import { normalize, violatesPolicy } from '../policy.js';
+import { foreignScript } from '../agent/guard.js';
 
 export const WRITER_VERSION = 'writer-v1';
 export const WRITER_LABEL = 'Kiến thức chung do AI giải thích (tham khảo)';
@@ -64,6 +65,7 @@ export function createWriter({ client, budgetMs = 9000, now = () => performance.
     if (!drafted.ok) return stop(failed(drafted));
     if (drafted.raw.includes(DECLINE)) return stop('writer_declined');
     const draft = trimWords(drafted.raw.trim(), 200);
+    if (foreignScript(draft)) return stop('writer_script'); // Chinese, Thai… inside the answer (owner, 2026-12-12)
     const coded = codeCheck(draft, { known });
     if (coded !== 'SAFE') return stop(REASON[coded]);
     const checked = await client.complete({ messages: [{ role: 'system', content: CHECK_SYSTEM },

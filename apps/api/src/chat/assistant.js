@@ -25,7 +25,7 @@ import { normalize, violatesPolicy } from './policy.js';
 import { matchesVnRule, writerGate } from './writer/gate.js';
 import { WRITER_REFUSAL, WRITER_VERSION } from './writer/writer.js';
 import { AGENT_VERSION, buildSystem, historyMessages } from './agent/agent.js';
-import { adviceAsk, adviceLeak, asksRuleEducation, asksVnRule, fixWeekdays, internalLeak, ungroundedNumbers, withoutDate } from './agent/guard.js';
+import { adviceAsk, adviceLeak, asksRuleEducation, asksVnRule, fixWeekdays, internalLeak, ungroundedNumbers, withoutDate, foreignScript } from './agent/guard.js';
 import { broadCategory, checkArgs, INDEXES, PLAN_TOOL, ruleEntries, TOOLS } from './agent/tools.js';
 import { calculatePlan, isTyped, planDrafts, renderPlan, typedNumbers } from './plan-calc.js';
 
@@ -111,6 +111,8 @@ const AMBIGUOUS_TERMS = new Set(['tran', 'san', 'rr', 'tham chieu', 'khoi luong'
 // the owner's approval is on record.
 const GLOSSARY = legacyGlossary();
 
+// Asks what to do (buy, sell, hold) or whether to: never answered by a definition alone.
+const DECISION_ASK = /\b(co nen|nen (mua|ban|giu|chot|cat|vao|ra)|phai (mua|ban|giu|chot|cat)|(mua|ban|giu) (khong|chua|duoc khong|hay)|bat day|chot loi|thoat hang)\b/;
 const DEFINITION = /\b(la gi|la sao|khong hieu|nghia la|y nghia|giai thich|hieu the nao|dinh nghia|cach tinh)\b/;
 const FORECAST = /\b(du bao|xu huong|t\+?2|t\+?5|tang hay giam|se tang|se giam|dai gia)\b/;
 // Without a named symbol the words must be unmistakably about a forecast: "se tang" also fits interest rates, "T5" is Thursday.
@@ -422,6 +424,11 @@ export function createChatAssistant(deps) {
       return withItems({ intent: 'advice_request', content: REFUSAL, citations: [], status: 'blocked', filterResult: 'input_blocked', personal: false,
         engine: `agent:${deps.agent.model}@${AGENT_VERSION}`, items: [{ intent: 'advice_request', status: 'refused', reasonCode: null }] });
     }
+    // A definition question the approved store answers gets the approved text itself, not the model's version (owner,
+    // 2026-12-12, choice A: in agent mode 7 of 12 such questions were answered from the model's memory). Only a question
+    // that names no symbol and asks for no data; ambiguous or not-yet-approved topics still go to the agent.
+    const stored = await storeDefinition(text, norm, set, input.requestId ?? null);
+    if (stored) return stored;
     const tried = await agentAnswer({ text, norm, board, set, contextSymbol: input.contextSymbol ?? null, previousTurns: input.previousTurns ?? [], requestId: input.requestId ?? null });
     if (tried.reply) return tried.reply;
     const route = await answerRoute(input);
@@ -429,6 +436,23 @@ export function createChatAssistant(deps) {
     // beats "no data" (staging 2026-12-07: a broad rules question fell back to no_data after search_knowledge served).
     if (tried.served && route.items.every((item) => item.status !== 'served')) return { ...tried.served, plannerFallback: tried.reasonCode };
     return { ...route, plannerFallback: tried.reasonCode };
+  }
+
+  // The approved store's verbatim answer to a pure definition question ("EPS là gì?"), else null.
+  async function storeDefinition(text, norm, set, requestId) {
+    // Data words alone ("RSI", "khối lượng", "giá trần") ask for data only next to a symbol, checked below; a forecast
+    // asked beside the definition ("Dự báo T+5 và giải thích dải giá") stays with the agent.
+    // A buy/sell or "should I" ask beside it ("RSI trên 70 có nghĩa là phải bán không?") also stays with the agent, which
+    // answers the education part and refuses the advice part.
+    if (!DEFINITION.test(norm) || asksForecastBesideDefinition(norm) || ORDER_PATTERNS.some((pattern) => pattern.test(norm)) || DECISION_ASK.test(norm)) return null;
+    const named = resolveSymbols({ text, contextSymbol: null, known: set });
+    if (named.symbols.length || named.unknown.filter((token) => !NOT_TICKERS.has(token)).length) return null;
+    const result = (intent, content, citations = [], extra = {}) => ({ intent, content, citations, status: 'complete', filterResult: 'pass', personal: false, engine: CHAT_ENGINE, ...extra });
+    const found = await knowledgeAnswer({ query: text, symbols: [], result, requestId, route: 'definition_first', aliasOnly: true });
+    if (found?.intent === 'knowledge' && itemsOf(found).every((item) => item.status === 'served')) return withItems(filterOutput(found));
+    const term = glossaryTerm(norm);
+    if (term && term.approved) return withItems(filterOutput(glossaryReply(term, result)));
+    return null;
   }
 
   async function agentAnswer({ text, norm, board, set, contextSymbol, previousTurns, requestId, planTool = false, userTexts = [text] }) {
@@ -504,6 +528,7 @@ export function createChatAssistant(deps) {
     if (!ran.text) return failed('agent_error');
     const answer = fixWeekdays(ran.text);
     if (internalLeak(answer)) return failed('agent_leak');
+    if (foreignScript(answer)) return failed('agent_script'); // Chinese, Thai… inside the answer (owner, 2026-12-12)
     if (adviceLeak(answer, { known: set })) return failed('agent_advice');
     // Approach A (spec 2026-12-10 §2): in a plan answer, "nên để/đặt/chọn/chia…" picks a level, a % or a split for the user.
     if (planTool && PLAN_PICK.test(normalize(answer))) return failed('agent_advice');

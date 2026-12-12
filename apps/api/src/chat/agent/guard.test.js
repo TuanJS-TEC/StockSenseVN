@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { adviceAsk, adviceLeak, asksVnRule, fixWeekdays, internalLeak, ungroundedNumbers, withoutDate } from './guard.js';
+import { adviceAsk, adviceLeak, asksVnRule, fixWeekdays, foreignScript, internalLeak, ungroundedNumbers, withoutDate } from './guard.js';
 
 const known = new Set(['FPT', 'HPG', 'VNM', 'SSI', 'MWG']);
 
@@ -220,4 +220,11 @@ describe('adviceLeak and the Trade Plan calculator (spec 2026-12-10)', () => {
   it('reads a computed maximum quantity as arithmetic, not advice', () => {
     expect(adviceLeak('Khối lượng tối đa theo mức rủi ro của bạn: 400 cổ phiếu FPT (39.200.000 đ).', { known: new Set(['FPT']) })).toBe(false);
   });
+});
+
+describe('foreignScript: another script inside a Vietnamese answer (owner, 2026-12-12)', () => {
+  it.each(['D/E thấp: an toàn hơn,但也 có thể dè dặt.', 'cổ phiếu tiềm ที่ phát hành thêm', 'ROE 15% это хорошо', '株式', '주식'])('flags "%s"', (text) =>
+    expect(foreignScript(text)).toBe(true));
+  it.each(['Biên lợi nhuận gộp = 3.000 ÷ 10.000 × 100% = 30%.', 'P/E → 15 lần; −3,0% đến +3,0%.', 'Đường MA20 cắt lên MA50 – “tín hiệu” (ví dụ).', 'EPS (Earnings Per Share)'])(
+    'lets "%s" pass', (text) => expect(foreignScript(text)).toBe(false));
 });

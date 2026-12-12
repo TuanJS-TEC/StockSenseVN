@@ -1326,3 +1326,32 @@ describe('chat Trade Plan calculator (CHAT_PLAN_CALC, spec 2026-12-10): the user
     expect((await withPlan(true).bot.answer({ user: trader, question: 'Kế hoạch của tôi' })).intent).toBe('plans');
   });
 });
+
+describe('agent mode: approved definitions come from the store, foreign script is blocked (owner, 2026-12-12)', () => {
+  const text = (raw) => ({ ok: true, raw });
+  const withAgent = (...answers) => {
+    const sent = [];
+    const client = { complete: async (request) => { sent.push(request); return answers.shift() ?? { ok: false, reason: 'network' }; } };
+    return { sent, bot: createChatAssistant({ ...deps, knowledgePolicy: 'approved_only', agent: { model: 'glm-test', ...createAgent({ client }) } }) };
+  };
+  it.each([['EPS là gì?', 'EPS (lãi cơ bản trên cổ phiếu)'], ['P/E là gì?', 'P/E cho biết'], ['D/E là gì?', 'Hệ số nợ trên vốn chủ sở hữu (D/E)'],
+    ['Cổ tức là gì?', 'Cổ tức là khoản'], ['Cổ phiếu quỹ là gì?', 'Cổ phiếu quỹ là cổ phiếu'], ['Khối lượng cổ phiếu lưu hành là gì?', 'Số cổ phiếu đang lưu hành là'],
+    ['Khối lượng giao dịch là gì?', 'Khối lượng giao dịch là tổng số'], ['RSI là gì?', 'RSI'], ['Giá trần là gì?', 'Giá trần']])('"%s": the approved text, the model is not asked', async (question, start) => {
+    const { bot, sent } = withAgent(text('Lời của model.'));
+    const reply = await bot.answer({ user: trader, question });
+    expect(reply.content.startsWith(start)).toBe(true);
+    expect(reply.engine).toBe('rule-based-1');
+    expect(sent).toHaveLength(0);
+  });
+  it.each(['EPS của FPT là gì?', 'Lãi kép là gì?', 'P/E và P/B khác nhau thế nào?', 'Dự báo FPT T+5 và giải thích dải giá', 'P/E cao có nghĩa là nên bán không?'])('"%s" (a symbol, a topic the store lacks, not a pure definition) still goes to the agent', async (question) => {
+    const { bot, sent } = withAgent(text('Lãi kép là lãi tính trên cả gốc và lãi.'));
+    await bot.answer({ user: trader, question });
+    expect(sent.length).toBeGreaterThan(0);
+  });
+  it('an agent answer with Chinese or Thai text falls back to the rules (agent_script)', async () => {
+    const { bot } = withAgent(text('Lãi kép giúp tiền tăng nhanh,但也 cần thời gian.'));
+    const reply = await bot.answer({ user: trader, question: 'Lãi kép là gì?' });
+    expect(reply.plannerFallback).toBe('agent_script');
+    expect(reply.content).not.toContain('但也');
+  });
+});
