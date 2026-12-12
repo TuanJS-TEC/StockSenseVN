@@ -1481,12 +1481,13 @@ components:
   schemas:
     NotificationPreferencesInput:
       type: object
-      required: [in_app_enabled, email_enabled, telegram_enabled]
+      required: [in_app_enabled, email_enabled, telegram_enabled, digest_enabled]
       additionalProperties: false
       properties:
         in_app_enabled: { type: boolean }
         email_enabled: { type: boolean }
         telegram_enabled: { type: boolean }
+        digest_enabled: { type: boolean, description: End-of-session market digest sent to the account email }
     ChatSessionInput:
       type: object
       additionalProperties: false

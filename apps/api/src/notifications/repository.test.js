@@ -5,7 +5,7 @@ import { ApiError } from '../errors.js';
 
 describe('validateNotificationPreferences', () => {
   it('accepts a fully-specified boolean preferences object', () => {
-    const input = { in_app_enabled: true, email_enabled: false, telegram_enabled: true };
+    const input = { in_app_enabled: true, email_enabled: false, telegram_enabled: true, digest_enabled: true };
     expect(validateNotificationPreferences(input)).toEqual(input);
   });
 
@@ -16,12 +16,12 @@ describe('validateNotificationPreferences', () => {
 
   it('rejects extra keys', () => {
     expect(() => validateNotificationPreferences({
-      in_app_enabled: true, email_enabled: false, telegram_enabled: true, extra: true,
+      in_app_enabled: true, email_enabled: false, telegram_enabled: true, digest_enabled: true, extra: true,
     })).toThrow(ApiError);
   });
 
   it('rejects non-boolean values', () => {
-    expect(() => validateNotificationPreferences({ in_app_enabled: 'yes', email_enabled: false, telegram_enabled: true }))
+    expect(() => validateNotificationPreferences({ in_app_enabled: 'yes', email_enabled: false, telegram_enabled: true, digest_enabled: true }))
       .toThrow(ApiError);
   });
 

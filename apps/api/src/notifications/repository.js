@@ -4,28 +4,28 @@ import { createHash } from 'node:crypto';
 export function createNotificationPreferencesRepository(pool) {
   return {
     async get(userId, delivery) {
-      const { rows } = await pool.query(`SELECT in_app_enabled,email_enabled,telegram_enabled,updated_at
+      const { rows } = await pool.query(`SELECT in_app_enabled,email_enabled,telegram_enabled,digest_enabled,updated_at
         FROM notification_preferences WHERE user_id=$1`, [userId]);
-      const row = rows[0] ?? { in_app_enabled: true, email_enabled: false, telegram_enabled: false, updated_at: null };
+      const row = rows[0] ?? { in_app_enabled: true, email_enabled: false, telegram_enabled: false, digest_enabled: true, updated_at: null };
       return { preferences: row, delivery };
     },
     async save(userId, preferences, delivery) {
-      const { rows } = await pool.query(`INSERT INTO notification_preferences(user_id,in_app_enabled,email_enabled,telegram_enabled)
-        VALUES ($1,$2,$3,$4) ON CONFLICT (user_id) DO UPDATE SET
+      const { rows } = await pool.query(`INSERT INTO notification_preferences(user_id,in_app_enabled,email_enabled,telegram_enabled,digest_enabled)
+        VALUES ($1,$2,$3,$4,$5) ON CONFLICT (user_id) DO UPDATE SET
         in_app_enabled=EXCLUDED.in_app_enabled,email_enabled=EXCLUDED.email_enabled,
-        telegram_enabled=EXCLUDED.telegram_enabled,updated_at=now()
-        RETURNING in_app_enabled,email_enabled,telegram_enabled,updated_at`,
-      [userId, preferences.in_app_enabled, preferences.email_enabled, preferences.telegram_enabled]);
+        telegram_enabled=EXCLUDED.telegram_enabled,digest_enabled=EXCLUDED.digest_enabled,updated_at=now()
+        RETURNING in_app_enabled,email_enabled,telegram_enabled,digest_enabled,updated_at`,
+      [userId, preferences.in_app_enabled, preferences.email_enabled, preferences.telegram_enabled, preferences.digest_enabled]);
       return { preferences: rows[0], delivery };
     },
   };
 }
 
 export function validateNotificationPreferences(input) {
-  const keys = ['in_app_enabled', 'email_enabled', 'telegram_enabled'];
+  const keys = ['in_app_enabled', 'email_enabled', 'telegram_enabled', 'digest_enabled'];
   if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length !== keys.length ||
       keys.some((key) => typeof input[key] !== 'boolean') || Object.keys(input).some((key) => !keys.includes(key))) {
-    throw new ApiError(422, 'VALIDATION_ERROR', 'Provide boolean values for in_app_enabled, email_enabled, and telegram_enabled.');
+    throw new ApiError(422, 'VALIDATION_ERROR', 'Provide boolean values for in_app_enabled, email_enabled, telegram_enabled, and digest_enabled.');
   }
   return Object.fromEntries(keys.map((key) => [key, input[key]]));
 }

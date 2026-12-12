@@ -29,6 +29,10 @@ Admins can inspect recent runs in the web app at `/admin/jobs`; the page reads t
 
 Administrators can enqueue the allowlisted `market.sync`, `news.sync`, and `notifications.deliver` jobs from `/admin/jobs`. The API requires migrations `016_admin_job_queue.sql` and `017_admin_worker_heartbeat.sql`; it only creates a durable `admin_job_runs` row. Run `npm run worker:admin-jobs:run` once from a scheduler, or keep `npm run worker:admin-jobs:watch` running as a service; watch mode polls every 10 seconds while idle, writes a heartbeat every 15 seconds, and stops after the current job on SIGINT/SIGTERM. The Admin page marks a worker offline after 45 seconds without a heartbeat. Each invocation consumes up to 10 jobs. The worker claims queued rows with `SKIP LOCKED`, uses a 45-minute lease, retries expired runs up to three attempts, and refuses concurrent active runs for the same job. Model inference is deliberately not in this allowlist.
 
+## Market digest
+
+With `MARKET_DIGEST=on` (needs migration `042_market_digest.sql`, `SMTP_*` and `PUBLIC_APP_URL`), the watch worker queues `market.digest` at 16:00 on trading days: one inbox alert per active user and one email to each verified account address, unless the user cleared "Email tổng kết phiên" in the notification settings. Re-running it the same day sends nothing twice (except the at-least-once case above), and an email that could not be sent that day is dropped. `npm --workspace @stocksense/worker run digest -- --to <email>` sends the newest session's digest to one address and stores nothing.
+
 ## Next worker stages
 
 Run `npm run worker:news:sync` to ingest recent CafeF category headlines and the two VnExpress RSS feeds used by the old web. `--from` and `--to` accept the same ISO date range as the price worker. The worker stores one article once and links it to each enabled ticker found in its title or summary. It labels sentiment `neutral` because this ingestion step does not run a sentiment model. Admins can review the run at `/admin/jobs`.

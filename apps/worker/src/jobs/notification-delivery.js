@@ -4,6 +4,17 @@ const DELIVERY_LOCK_KEY = 'stocksense:notification-outbox:v1';
 // FR-M5-08: first delivery plus at most 3 retries per channel.
 const MAX_ATTEMPTS = 4;
 
+export function alertText({ alert_type, title, message }) {
+  const links = alert_type === 'market_digest'
+    ? `\n\nXem chi tiết: ${process.env.PUBLIC_APP_URL}/overview\nKhông muốn nhận email này nữa: bỏ chọn “Email tổng kết phiên” tại ${process.env.PUBLIC_APP_URL}/settings/notifications` : '';
+  return `${title}\n${message}\n\nStockSense VN — thông tin tham khảo, không phải khuyến nghị đầu tư.${links}`;
+}
+
+// The digest goes to the verified account email unless switched off, and is dropped once its day is over.
+const canDeliver = (row) => (row.alert_type === 'market_digest'
+  ? row.digest_enabled && row.is_today
+  : (row.channel === 'email' ? row.email_enabled : row.telegram_enabled) && row.verified_at && row.destination);
+
 export async function processNotificationOutbox({ pool, batchSize = 25, logger = console }) {
   if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 100) throw new Error('batchSize must be from 1 to 100.');
   const emailReady = emailProviderConfigured();
@@ -33,8 +44,11 @@ export async function processNotificationOutbox({ pool, batchSize = 25, logger =
           locked_at=now(),updated_at=now()
         FROM candidates c WHERE o.id=c.id RETURNING o.id,o.user_id,o.alert_id,o.channel,o.attempt_count
       )
-      SELECT u.*,a.title,a.message,p.email_enabled,p.telegram_enabled,n.destination,n.verified_at
+      SELECT u.*,a.alert_type,a.title,a.message,p.email_enabled,p.telegram_enabled,n.verified_at,
+        COALESCE(p.digest_enabled,true) AS digest_enabled,a.trade_date=(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS is_today,
+        CASE WHEN a.alert_type='market_digest' THEN account.email ELSE n.destination END AS destination
       FROM updated u JOIN user_alerts a ON a.id=u.alert_id AND a.user_id=u.user_id
+      JOIN users account ON account.id=u.user_id
       LEFT JOIN notification_preferences p ON p.user_id=u.user_id
       LEFT JOIN notification_channels n ON n.user_id=u.user_id AND n.channel=u.channel`,
     [emailReady, telegramReady, MAX_ATTEMPTS, batchSize]);
@@ -50,15 +64,14 @@ export async function processNotificationOutbox({ pool, batchSize = 25, logger =
 
   const summary = { claimed: rows.length, sent: 0, skipped: 0, retrying: 0, failed: 0 };
   for (const row of rows) {
-    const enabled = row.channel === 'email' ? row.email_enabled : row.telegram_enabled;
-    if (!enabled || !row.verified_at || !row.destination) {
+    if (!canDeliver(row)) {
       await pool.query(`UPDATE notification_outbox SET status='skipped',locked_at=NULL,updated_at=now(),last_error_code='CHANNEL_DISABLED'
         WHERE id=$1 AND status='processing'`, [row.id]);
       summary.skipped += 1;
       continue;
     }
     try {
-      const text = `${row.title}\n${row.message}\n\nStockSense VN — thông tin tham khảo, không phải khuyến nghị đầu tư.`;
+      const text = alertText(row);
       if (row.channel === 'email') await sendNotificationEmail(row.destination, row.title, text);
       else await sendTelegramMessage(row.destination, text);
       await pool.query(`UPDATE notification_outbox SET status='sent',sent_at=now(),locked_at=NULL,updated_at=now(),last_error_code=NULL

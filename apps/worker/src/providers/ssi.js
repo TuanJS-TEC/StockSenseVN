@@ -1,7 +1,8 @@
+const INDEX_URL = 'https://iboard-query.ssi.com.vn/exchange-index';
 const HISTORY_URL = 'https://iboard-api.ssi.com.vn/statistics/company/ssmi/stock-info';
 
 export function createSsiProvider({ fetchImpl = fetch, timeoutMs = 20_000 } = {}) {
-  return { fetchHistory, fetchIndexHistory };
+  return { fetchHistory, fetchIndexHistory, fetchBreadth };
 
   async function fetchHistory(symbol, startDate, endDate) {
     return fetchPages(symbol, startDate, endDate, (row) => normalizeRow(symbol, row));
@@ -10,6 +11,14 @@ export function createSsiProvider({ fetchImpl = fetch, timeoutMs = 20_000 } = {}
   // Index rows (VNINDEX, HNXINDEX, VN30) carry their values in the non-"Raw" fields.
   async function fetchIndexHistory(code, startDate, endDate) {
     return fetchPages(code, startDate, endDate, (row) => normalizeIndexRow(code, row));
+  }
+
+  // Advancing/declining stocks of a whole exchange in its newest session; SSI counts ceilings as advances and floors as declines.
+  async function fetchBreadth(indexId) {
+    const data = (await fetchJson(`${INDEX_URL}/${indexId}`, { fetchImpl, timeoutMs }))?.data;
+    const counts = { advances: data?.advances, nochanges: data?.nochanges, declines: data?.declines, ceilings: data?.ceiling, floors: data?.floor };
+    if (!Number.isFinite(data?.time) || !Object.values(counts).every(Number.isInteger)) throw new Error(`SSI returned invalid breadth for ${indexId}.`);
+    return { date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(data.time)), ...counts };
   }
 
   async function fetchPages(symbol, startDate, endDate, normalize) {

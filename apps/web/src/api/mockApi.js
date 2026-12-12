@@ -468,12 +468,12 @@ export const mockApi = {
   notifications: {
     async getPreferences() {
       await delay(); ensureNotificationRole();
-      return { preferences: structuredClone(mockNotificationPreferences.get(readSession()?.id) ?? { in_app_enabled: true, email_enabled: false, telegram_enabled: false, updated_at: null }),
+      return { preferences: structuredClone(mockNotificationPreferences.get(readSession()?.id) ?? { in_app_enabled: true, email_enabled: false, telegram_enabled: false, digest_enabled: true, updated_at: null }),
         delivery: { email: { provider_configured: false, verified: false, delivery_enabled: false }, telegram: { provider_configured: false, verified: false, delivery_enabled: false } } };
     },
     async savePreferences(input) {
       await delay(); ensureNotificationRole();
-      const keys = ['in_app_enabled', 'email_enabled', 'telegram_enabled'];
+      const keys = ['in_app_enabled', 'email_enabled', 'telegram_enabled', 'digest_enabled'];
       if (!input || Object.keys(input).length !== keys.length || keys.some((key) => typeof input[key] !== 'boolean') || Object.keys(input).some((key) => !keys.includes(key))) { const error = new Error('Thiết lập thông báo không hợp lệ.'); error.status = 422; throw error; }
       if (input.email_enabled || input.telegram_enabled) { const error = new Error('Kênh ngoài chưa được xác minh trong mock mode.'); error.status = 409; throw error; }
       const preferences = { ...input, updated_at: new Date().toISOString() };

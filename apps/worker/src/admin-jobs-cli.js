@@ -16,6 +16,7 @@ const scripts = {
   'notifications.deliver': './notification-cli.js',
   'session.profile': './session-profile-cli.js',
   'chat.retention': './chat-retention-cli.js',
+  'market.digest': './digest-cli.js',
 };
 const MAX_ATTEMPTS = 3;
 const LEASE_MINUTES = 45;
@@ -120,7 +121,8 @@ async function enqueueDailyPipeline() {
     EXISTS (SELECT 1 FROM market_holidays WHERE holiday = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date) AS holiday`);
   const { today, clock, weekday, holiday } = rows[0];
   // No market session on weekends or exchange holidays; chat.retention still runs (daily-schedule.js).
-  for (const [index, jobKey] of dailyJobs({ weekday, holiday, clock, scheduleTime: SCHEDULE_TIME }).entries()) {
+  for (const [index, jobKey] of dailyJobs({ weekday, holiday, clock, scheduleTime: SCHEDULE_TIME,
+    digest: process.env.MARKET_DIGEST === 'on' }).entries()) {
     // ON CONFLICT also skips a day already scheduled and a job that an admin started manually.
     const inserted = await pool.query(`INSERT INTO admin_job_runs(job_key, scheduled_for, queued_at, payload)
       VALUES ($1, $2::date, now() + ($3 * interval '1 second'), jsonb_build_object('trigger', 'schedule'))

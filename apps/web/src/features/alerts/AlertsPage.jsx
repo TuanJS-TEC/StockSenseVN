@@ -7,7 +7,7 @@ const dateTime = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-di
 const TYPE_LABELS = {
   price_crossed_above: 'Giá vượt ngưỡng', price_crossed_below: 'Giá giảm dưới ngưỡng',
   plan_entry_reached: 'Trade Plan · vùng vào', plan_stop_hit: 'Trade Plan · cắt lỗ', plan_target_hit: 'Trade Plan · mục tiêu',
-  plan_expired: 'Trade Plan · hết hạn', job_failed: 'Pipeline lỗi',
+  plan_expired: 'Trade Plan · hết hạn', job_failed: 'Pipeline lỗi', market_digest: 'Tổng kết phiên',
 };
 
 // Tells the bell in the app header to refresh its unread counter.
@@ -16,6 +16,7 @@ export function notifyAlertsChanged() { window.dispatchEvent(new Event('stocksen
 function targetOf(alert) {
   if (alert.plan_id) return '/plans';
   if (alert.alert_type === 'job_failed') return '/admin/ops-events';
+  if (alert.alert_type === 'market_digest') return '/overview';
   return alert.symbol ? `/symbols/${alert.symbol}` : null;
 }
 
@@ -57,7 +58,7 @@ export function AlertInbox() {
       style={{ display: 'flex', gap: 10, padding: '9px 0', borderBottom: '1px solid var(--line)', cursor: 'pointer' }}>
       <span style={{ width: 8, height: 8, borderRadius: '50%', marginTop: 7, flex: 'none', background: alert.read_at ? 'var(--line)' : 'var(--accent)' }} />
       <div style={{ flex: 1, minWidth: 0 }}><div style={alert.read_at ? undefined : { fontWeight: 600 }}>{alert.title}</div>
-        <div className="small muted">{alert.message}</div>
+        <div className="small muted" style={{ whiteSpace: 'pre-line' }}>{alert.message}</div>
         <div className="small muted num">{dateTime.format(new Date(alert.created_at))} · {TYPE_LABELS[alert.alert_type] ?? alert.alert_type}</div></div>
     </div>)}
     {!loading && !shown.length && <p className="muted">{onlyUnread ? 'Không có cảnh báo chưa đọc.' : 'Chưa có cảnh báo nào.'}</p>}
