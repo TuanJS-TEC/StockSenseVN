@@ -40,7 +40,7 @@ export function NotificationSettingsPage() {
       const result = await api.notifications.savePreferences({ in_app_enabled, email_enabled, telegram_enabled, digest_enabled });
       setPreferences(result.preferences); setDelivery(result.delivery);
       await refreshChannels();
-      setNotice('Đã lưu lựa chọn nhận thông báo. Email và Telegram chưa gửi cho đến khi hoàn tất liên kết, xác minh và cấu hình dịch vụ.');
+      setNotice('Đã lưu lựa chọn nhận thông báo.');
     } catch (e) { setError(e.message || 'Không lưu được cài đặt.'); }
     finally { setBusy(false); }
   }
@@ -65,7 +65,7 @@ export function NotificationSettingsPage() {
           {channels?.channels?.telegram?.verified && <div className="notification-channel-actions"><button className="btn sm" type="button" disabled={busy} onClick={() => channelAction(() => api.notifications.test('telegram'), 'Đã gửi tin nhắn kiểm tra.')}>Gửi thử</button><button className="btn sm danger" type="button" disabled={busy} onClick={() => channelAction(() => api.notifications.unlink('telegram'), 'Đã hủy liên kết Telegram.')}>Hủy liên kết</button></div>}
           {telegramLink && !channels?.channels?.telegram?.verified && <button className="btn sm" type="button" disabled={busy} onClick={() => channelAction(refreshChannels, 'Đã cập nhật trạng thái Telegram.')}>Kiểm tra trạng thái liên kết</button>}
         </div>
-        <div className="note warn">Chỉ bật kênh sau khi xác minh. Gửi thử kiểm tra kết nối. Cảnh báo tự động chỉ được gửi khi notifier worker được lập lịch; dự báo AI chưa khả dụng.</div>
+        {!(channels?.channels?.email?.verified && channels?.channels?.telegram?.verified) && <div className="note warn">Chỉ bật được kênh sau khi xác minh. Dùng “Gửi thử” để kiểm tra kết nối.</div>}
         <button className="btn pri" type="button" disabled={busy} onClick={save}>{busy ? 'Đang lưu…' : 'Lưu lựa chọn'}</button>
       </div>
     </section>

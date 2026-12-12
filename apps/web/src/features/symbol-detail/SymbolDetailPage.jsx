@@ -7,7 +7,7 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import { hasCapability } from '@stocksense/core/access';
 import { adjustedBars, quoteStats } from '@stocksense/core/quote';
 import { newsSession } from '@stocksense/core/calendar';
-import { EXPERIMENTAL_FORECAST_NOTE, forecastStateNote } from '@stocksense/core/disclaimer';
+import { forecastStateNote } from '@stocksense/core/disclaimer';
 import { defaultRange } from '@stocksense/core/news';
 import { Disclaimer, Icon } from '../../app/icons.jsx';
 import { ForecastCard } from '../../components/forecast.jsx';
@@ -191,7 +191,6 @@ export function SymbolDetailPage({ symbol }) {
     {tab === 'fc' && modelled && <>
       {NV1 && <section className="card"><div className="card-h"><h2>Giá khớp so với dải</h2></div>
         <BandForecast entry={band} row={liveRow ?? { price: quote.close, ceiling: quote.ceiling, floor: quote.floor }} closes={prices.items} /></section>}
-      {status?.state === 'experimental' && <div className="note warn"><b>{EXPERIMENTAL_FORECAST_NOTE}.</b> {RANGE_CAPTION}</div>}
       {status?.state === 'demo' && <div className="note info">Dự báo hiển thị là <b>dữ liệu mẫu</b> trong khi mô hình AI chưa triển khai; giá thị trường {prices.sourceStatus === 'live' ? 'lấy từ SSI' : 'là dữ liệu minh họa'}.</div>}
       <div className="fcs"><ForecastCard horizon="t2" forecast={t2} target={t2?.target} {...fcPrice} /><ForecastCard horizon="t5" forecast={t5} target={t5?.target} {...fcPrice} /></div>
       <div className="grid g2">

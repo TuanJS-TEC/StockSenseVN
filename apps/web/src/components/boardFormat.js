@@ -13,29 +13,21 @@ const sign = (value) => (value > 0 ? '+' : value < 0 ? '−' : '');
 export const signedPx = (value) => (value == null ? '' : `${sign(value)}${priceFmt.format(Math.abs(value) / 1000)}`);
 export const signedPct = (value) => (value == null ? '' : `${sign(value)}${pctFmt.format(Math.abs(value))}%`);
 
-// Price fields are typed in thousand đồng; the API and database stay in đồng.
+// Outside the board, prices and fees are shown and typed as whole đồng ("25.300"); the API stores đồng too.
+// Typed separators ("25.300", "25,300", "25 300") are dropped, since đồng amounts have no fraction.
 export function toVnd(input) {
-  if (String(input ?? '').trim() === '') return null;
-  const value = Number(input);
-  return Number.isFinite(value) ? Math.round(value * 1000) : null;
+  const digits = String(input ?? '').trim().replace(/[.,\s]/g, '');
+  return /^\d+$/.test(digits) ? Number(digits) : null;
 }
-export const toThousand = (vnd) => (vnd == null || vnd === '' ? '' : String(Math.round(vnd) / 1000));
+export const toInput = (vnd) => (vnd == null || vnd === '' ? '' : String(Math.round(vnd)));
+export const priceVnd = (vnd) => (vnd == null ? '—' : intFmt.format(Math.round(vnd)));
 
-const shareFmt = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
-export const priceK = (vnd) => (vnd == null ? '—' : shareFmt.format(vnd / 1000));
-
-// Full reading of an amount, e.g. "1 tỉ 253 triệu 400 nghìn đồng". Non-breaking spaces keep each number with its
-// unit, so a long amount only wraps between groups (or before a trailing "đồng").
-const NBSP = ' ';
+// Amount in digits, e.g. "1.253.400.000 đ". The non-breaking space keeps "đ" with its number.
 export function fullMoney(vnd, { signed = false } = {}) {
   if (vnd == null) return '—';
   const total = Math.round(Math.abs(vnd));
-  const groups = [[Math.floor(total / 1e9), 'tỉ'], [Math.floor(total / 1e6) % 1000, 'triệu'], [Math.floor(total / 1e3) % 1000, 'nghìn'], [total % 1000, '']];
-  const parts = groups.filter(([count]) => count > 0).map(([count, unit]) => (unit ? `${intFmt.format(count)}${NBSP}${unit}` : String(count)));
   const prefix = !total ? '' : vnd < 0 ? '−' : signed ? '+' : '';
-  // "đồng" sticks to a bare number ("550 đồng") but may wrap after a unit, which keeps half-width cards from overflowing.
-  const glue = total % 1000 || !total ? NBSP : ' ';
-  return `${prefix}${parts.join(' ') || '0'}${glue}đồng`;
+  return `${prefix}${intFmt.format(total)}\u00a0đ`;
 }
 export const readBack = (input) => (toVnd(input) == null ? '' : `= ${fullMoney(toVnd(input))}`);
 

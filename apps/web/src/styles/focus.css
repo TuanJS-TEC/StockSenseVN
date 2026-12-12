@@ -96,10 +96,8 @@
 .fx-pad { padding: 10px 8px; }
 
 [data-ui="focus"] .top { padding: 10px 20px; }
-/* One header row on desktop: the data-status line takes up to three lines so the date and model stay readable. */
+/* One header row on desktop. */
 [data-ui="focus"] .top { flex-wrap: nowrap; gap: 12px; }
-[data-ui="focus"] .top .datastat { flex: 1 1 260px; min-width: 190px; overflow: hidden; }
-[data-ui="focus"] .top .datastat > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 11.5px; line-height: 1.3; }
 [data-ui="focus"] .top .search { min-width: 130px; flex: 0 100 240px; }
 .fx-user { display: flex; flex-direction: column; line-height: 1.2; font-size: 12.5px; max-width: 180px; }
 .fx-user b, .fx-user small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

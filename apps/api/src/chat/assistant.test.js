@@ -183,9 +183,9 @@ describe('chat forecast notes for experimental and stale forecasts', () => {
     symbol: async (symbol) => ({ symbol, analysisEnabled: true, forecasts: { t2: stale, t5: stale } }),
     status: async () => ({ state: 'experimental', dataDate: '2026-11-12', modelVersion: 'rangecast-v1' }) } });
 
-  it('says the model is experimental and which forecasts are old', async () => {
+  it('says which forecasts are old, without the experimental-model note', async () => {
     const answer = await experimental.answer({ user: trader, question: 'Dự báo FPT' });
-    expect(answer.content).toMatch(/thử nghiệm/);
+    expect(answer.content).not.toMatch(/thử nghiệm/);
     expect(answer.content).toMatch(/dự báo cũ ngày 11\/11\/2026/);
     expect(answer.content).not.toMatch(/dữ liệu dự báo mẫu/);
   });

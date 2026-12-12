@@ -5,6 +5,7 @@ import { navigate } from './navigation.js';
 import { openSymbol } from './symbolAccess.js';
 import { Icon } from './icons.jsx';
 import { liveBoard } from '../features/price-board/liveBoardStore.js';
+import { ChatPage } from '../features/chat/ChatPage.jsx';
 
 // Pieces shared by the classic sidebar layout (AppShell) and the focus layout (FocusShell).
 export const ADMIN_CAPABILITIES = ['admin.users.manage', 'admin.jobs.read', 'admin.notifications.read', 'admin.ops-events.read', 'admin.chat-log.read.redacted'];
@@ -29,18 +30,46 @@ export const prefetchBoard = { onMouseEnter: liveBoard.prefetch, onFocus: liveBo
 
 const dateTime = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
 export const isActive = (item, pathname) => (item.match ?? [item.path]).some((prefix) => prefix === pathname || (prefix.length > 1 && pathname.startsWith(prefix)));
-const formatDate = (value) => (value ? new Date(`${value}T00:00:00`).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—');
 
-export function DataStatus() {
-  const [status, setStatus] = useState(null);
-  useEffect(() => { api.market.status().then(setStatus).catch(() => {}); }, []);
-  if (!status) return <div className="datastat"><span className="dot" /><span>Đang tải trạng thái dữ liệu…</span></div>;
-  const batchTime = status.batchCompletedAt ? new Date(status.batchCompletedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
-  const forecastLabel = { demo: 'dự báo mẫu', experimental: 'dự báo thử nghiệm' }[status.state] ?? 'dự báo';
-  if (status.latestPriceDate) {
-    return <div className="datastat"><span className="dot" /><span>Giá SSI đến <b className="num" style={{ color: 'var(--ink)' }}>{formatDate(status.latestPriceDate)}</b><span className="hide-sm"> · {forecastLabel} ngày {formatDate(status.dataDate)} · mô hình <span className="num">{status.modelVersion}</span></span></span></div>;
-  }
-  return <div className="datastat"><span className="dot" /><span>Dữ liệu ngày <b className="num" style={{ color: 'var(--ink)' }}>{formatDate(status.dataDate)}</b><span className="hide-sm"> · cập nhật {batchTime} · mô hình <span className="num">{status.modelVersion}</span></span></span></div>;
+// Header clock: Vietnam time large, major market cities scrolling, every IANA time zone in the drop-down.
+const CITIES = [['New York', 'America/New_York'], ['Chicago', 'America/Chicago'], ['Los Angeles', 'America/Los_Angeles'], ['São Paulo', 'America/Sao_Paulo'],
+  ['London', 'Europe/London'], ['Frankfurt', 'Europe/Berlin'], ['Paris', 'Europe/Paris'], ['Moskva', 'Europe/Moscow'], ['Dubai', 'Asia/Dubai'],
+  ['Mumbai', 'Asia/Kolkata'], ['Singapore', 'Asia/Singapore'], ['Thượng Hải', 'Asia/Shanghai'], ['Hồng Kông', 'Asia/Hong_Kong'],
+  ['Seoul', 'Asia/Seoul'], ['Tokyo', 'Asia/Tokyo'], ['Sydney', 'Australia/Sydney']];
+const clockFormats = new Map();
+function clockAt(date, timeZone, seconds = false) {
+  const key = `${timeZone}|${seconds}`;
+  if (!clockFormats.has(key)) clockFormats.set(key, new Intl.DateTimeFormat('vi-VN', { timeZone, hour: '2-digit', minute: '2-digit', second: seconds ? '2-digit' : undefined, weekday: seconds ? undefined : 'short', hourCycle: 'h23' }));
+  return clockFormats.get(key).format(date);
+}
+const offsetFormats = new Map();
+const offsetOf = (date, timeZone) => {
+  if (!offsetFormats.has(timeZone)) offsetFormats.set(timeZone, new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'shortOffset' }));
+  return offsetFormats.get(timeZone).formatToParts(date).find((part) => part.type === 'timeZoneName')?.value ?? '';
+};
+
+export function WorldClock() {
+  const [now, setNow] = useState(() => new Date());
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => { const id = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(id); }, []);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (event) => { if (!ref.current?.contains(event.target)) setOpen(false); };
+    const onKey = (event) => { if (event.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', close); document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  const zones = open ? Intl.supportedValuesOf('timeZone') : [];
+  const items = CITIES.map(([city, zone]) => <span key={zone}><b>{city}</b> <span className="num">{clockAt(now, zone)}</span></span>);
+  return <div className="datastat world-clock" ref={ref}>
+    <time className="wc-now num" dateTime={now.toISOString()} title="Giờ Việt Nam (GMT+7)">{clockAt(now, 'Asia/Ho_Chi_Minh', true)}</time>
+    <div className="wc-marq" aria-label="Giờ các thành phố lớn"><div className="wc-track"><div>{items}</div><div aria-hidden="true">{items}</div></div></div>
+    <button type="button" className="wc-more" aria-expanded={open} aria-label="Giờ mọi múi giờ trên thế giới" onClick={() => setOpen(!open)}><Icon name="sort-desc" /></button>
+    {open && <div className="pop wc-pop" role="dialog" aria-label="Giờ trên thế giới">
+      {zones.map((zone) => <div key={zone}><span>{zone.replace(/_/g, ' ')}</span><small>{offsetOf(now, zone)}</small><b className="num">{clockAt(now, zone)}</b></div>)}
+    </div>}
+  </div>;
 }
 
 // FR-M5-05: bell with unread counter and a popover of the latest alerts.
@@ -87,14 +116,32 @@ export function AlertBell() {
   </div>;
 }
 
+// Clicking the box opens suggestions from the cached symbol list (code or name match); Enter still opens any typed code.
 export function SymbolSearch() {
   const [value, setValue] = useState('');
+  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState([]);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    api.market.symbols().then((result) => setItems(result.items)).catch(() => setItems([]));
+    const close = (event) => { if (!ref.current?.contains(event.target)) setOpen(false); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open]);
+  const query = value.trim().toUpperCase();
+  const matches = items.filter((item) => !query || item.symbol.includes(query) || item.name?.toUpperCase().includes(query)).slice(0, 8);
+  function pick(item) { openSymbol(item.symbol, item.analysisEnabled); setValue(''); setOpen(false); }
   function submit(event) {
+    if (event.key === 'Escape') { setOpen(false); return; }
     if (event.key !== 'Enter') return;
-    const symbol = value.trim().toUpperCase();
-    if (/^[A-Z0-9.-]{1,12}$/.test(symbol)) { openSymbol(symbol); setValue(''); }
+    if (/^[A-Z0-9.-]{1,12}$/.test(query)) { openSymbol(query); setValue(''); setOpen(false); }
   }
-  return <label className="search"><Icon name="search" /><input id="q" value={value} onChange={(event) => setValue(event.target.value)} onKeyDown={submit} placeholder="Tìm mã, ví dụ FPT" autoComplete="off" aria-label="Tìm mã cổ phiếu" /></label>;
+  return <label className="search" ref={ref} onClick={() => setOpen(true)}><Icon name="search" /><input id="q" value={value} onChange={(event) => { setValue(event.target.value); setOpen(true); }} onKeyDown={submit} placeholder="Tìm mã, ví dụ FPT" autoComplete="off" aria-label="Tìm mã cổ phiếu" aria-expanded={open && matches.length > 0} />
+    {open && matches.length > 0 && <div className="search-suggest" role="listbox" aria-label="Gợi ý mã cổ phiếu">
+      {matches.map((item) => <span key={item.symbol} role="option" aria-selected="false" tabIndex={-1} onClick={(event) => { event.preventDefault(); event.stopPropagation(); pick(item); }}><b className="num">{item.symbol}</b><small>{item.name}</small></span>)}
+    </div>}
+  </label>;
 }
 
 // Short notice raised by openSymbol for display-only symbols.
@@ -108,4 +155,24 @@ export function NoticeToast() {
   }, []);
   if (!message) return null;
   return <div className="toast" role="status" aria-live="polite"><span>{message}</span><button type="button" className="btn sm" onClick={() => setMessage('')} aria-label="Đóng thông báo"><Icon name="close" /></button></div>;
+}
+
+// Round quick-chat button in the corner of every page; the panel is the chat page's own conversation (compact).
+export function ChatFab() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => { if (event.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+  return <>
+    {open && <div className="chat-fab-panel" role="dialog" aria-label="Chat nhanh">
+      <div className="chat-fab-head"><b>Chat nhanh</b>
+        <button type="button" className="text-button" onClick={() => { setOpen(false); navigate('/chat'); }}>Mở toàn trang</button>
+        <button type="button" className="chat-fab-close" aria-label="Đóng chat nhanh" onClick={() => setOpen(false)}><Icon name="close" /></button></div>
+      <ChatPage compact />
+    </div>}
+    <button type="button" className="chat-fab" aria-label={open ? 'Đóng chat nhanh' : 'Mở chat nhanh'} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'chat'} /></button>
+  </>;
 }

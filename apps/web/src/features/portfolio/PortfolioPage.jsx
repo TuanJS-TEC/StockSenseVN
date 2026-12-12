@@ -7,7 +7,7 @@ import { openSymbol } from '../../app/symbolAccess.js';
 import { Disclaimer, Icon } from '../../app/icons.jsx';
 import { Modal } from '../../app/Modal.jsx';
 import { PriceChart } from '../symbol-detail/PriceChart.jsx';
-import { fullMoney, priceK, readBack, toThousand, toVnd } from '../../components/boardFormat.js';
+import { fullMoney, priceVnd, readBack, toInput, toVnd } from '../../components/boardFormat.js';
 
 const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const quantityFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 4 });
@@ -127,10 +127,10 @@ export function PortfolioPage() {
     </div>
     {history.length > 1 && <section className="card chart"><div className="card-h"><h2>Giá trị danh mục · {history.length} phiên</h2><span className="small muted">tối đa 180 ngày gần nhất</span></div><PriceChart items={history} /></section>}
     <section className="card"><div className="card-h"><h2>Vị thế</h2><span className="small muted">Tỷ trọng theo giá trị thị trường</span></div>
-      <div className="tw"><table><thead><tr><th>Mã</th><th className="hide-sm">Ngành</th><th className="r">KL</th><th className="r">Giá vốn BQ (nghìn)</th><th className="r">Giá đóng cửa (nghìn)</th><th className="r">Lãi/lỗ tạm tính</th><th className="r">Tỷ trọng</th></tr></thead>
+      <div className="tw"><table><thead><tr><th>Mã</th><th className="hide-sm">Ngành</th><th className="r">KL</th><th className="r">Giá vốn BQ (đ)</th><th className="r">Giá đóng cửa (đ)</th><th className="r">Lãi/lỗ tạm tính</th><th className="r">Tỷ trọng</th></tr></thead>
         <tbody>{positions.map((item) => { const pct = item.unrealized_pnl != null && item.average_cost ? item.unrealized_pnl / (item.quantity * item.average_cost) * 100 : null; return <tr key={item.symbol} className="click" onClick={() => openSymbol(item.symbol)}>
-          <td className="sym"><button type="button" className="chip-link">{item.symbol}</button></td><td className="hide-sm muted">{item.industry ?? '—'}</td><td className="r num">{quantityFormat.format(item.quantity)}</td><td className="r num">{priceK(item.average_cost)}</td>
-          <td className="r num">{priceK(item.market_price)}</td>
+          <td className="sym"><button type="button" className="chip-link">{item.symbol}</button></td><td className="hide-sm muted">{item.industry ?? '—'}</td><td className="r num">{quantityFormat.format(item.quantity)}</td><td className="r num">{priceVnd(item.average_cost)}</td>
+          <td className="r num">{priceVnd(item.market_price)}</td>
           <td className={`r num ${changeClass(item.unrealized_pnl ?? 0)}`}>{item.unrealized_pnl == null ? '—' : <>{fullMoney(item.unrealized_pnl, { signed: true })} <span className="small">({pct >= 0 ? '+' : '−'}{Math.abs(pct).toFixed(1).replace('.', ',')}%)</span></>}</td>
           <td className="r num">{item.weight_pct == null ? '—' : `${item.weight_pct.toFixed(1).replace('.', ',')}%`}</td></tr>; })}
         {!positions.length && <tr><td colSpan="7" className="muted">Chưa có vị thế. Bấm “Nhập giao dịch” để bắt đầu.</td></tr>}</tbody></table></div>
@@ -141,10 +141,10 @@ export function PortfolioPage() {
       </section>)}
     </div>}
     <section className="card"><div className="card-h"><h2>Giao dịch</h2>{transactions.length > 0 && <button className="btn sm danger" type="button" onClick={() => setClearing('')}>Xóa toàn bộ giao dịch</button>}</div>
-      <div className="tw"><table><thead><tr><th>Ngày</th><th>Mã</th><th>Loại</th><th className="r">KL</th><th className="r">Giá (nghìn)</th><th className="r">Phí</th><th>Ghi chú</th><th /></tr></thead><tbody>
+      <div className="tw"><table><thead><tr><th>Ngày</th><th>Mã</th><th>Loại</th><th className="r">KL</th><th className="r">Giá (đ)</th><th className="r">Phí</th><th>Ghi chú</th><th /></tr></thead><tbody>
         {transactions.map((item) => <tr key={item.id}><td className="num">{new Date(`${item.executed_at}T00:00:00`).toLocaleDateString('vi-VN')}</td><td className="sym">{item.symbol}</td>
-          <td><span className={`chip ${item.side === 'buy' ? 'acc' : 'neutral'}`}>{item.side === 'buy' ? 'MUA' : 'BÁN'}</span></td><td className="r num">{quantityFormat.format(item.quantity)}</td><td className="r num">{priceK(item.unit_price)}</td><td className="r num">{fullMoney(item.fee)}</td><td className="muted">{item.note || '—'}</td>
-          <td><div className="actions"><button className="btn sm" type="button" disabled={busy} onClick={() => setTxForm({ id: item.id, symbol: item.symbol, side: item.side, quantity: String(item.quantity), unit_price: toThousand(item.unit_price), fee: toThousand(item.fee), executed_at: item.executed_at, note: item.note ?? '' })}>Sửa</button><button className="btn sm" type="button" disabled={busy} onClick={() => { if (window.confirm(`Xóa giao dịch ${item.side === 'buy' ? 'mua' : 'bán'} ${item.symbol} ngày ${new Date(`${item.executed_at}T00:00:00`).toLocaleDateString('vi-VN')}? Không thể hoàn tác.`)) removeTransaction(item.id); }}>Xóa</button></div></td></tr>)}
+          <td><span className={`chip ${item.side === 'buy' ? 'acc' : 'neutral'}`}>{item.side === 'buy' ? 'MUA' : 'BÁN'}</span></td><td className="r num">{quantityFormat.format(item.quantity)}</td><td className="r num">{priceVnd(item.unit_price)}</td><td className="r num">{fullMoney(item.fee)}</td><td className="muted">{item.note || '—'}</td>
+          <td><div className="actions"><button className="btn sm" type="button" disabled={busy} onClick={() => setTxForm({ id: item.id, symbol: item.symbol, side: item.side, quantity: String(item.quantity), unit_price: toInput(item.unit_price), fee: toInput(item.fee), executed_at: item.executed_at, note: item.note ?? '' })}>Sửa</button><button className="btn sm" type="button" disabled={busy} onClick={() => { if (window.confirm(`Xóa giao dịch ${item.side === 'buy' ? 'mua' : 'bán'} ${item.symbol} ngày ${new Date(`${item.executed_at}T00:00:00`).toLocaleDateString('vi-VN')}? Không thể hoàn tác.`)) removeTransaction(item.id); }}>Xóa</button></div></td></tr>)}
         {!transactions.length && <tr><td colSpan="8" className="muted">Chưa có giao dịch nào.</td></tr>}
       </tbody></table></div>
     </section>
@@ -157,8 +157,8 @@ export function PortfolioPage() {
           <div className="field"><label htmlFor="t-s">Mã</label><input id="t-s" required maxLength="12" pattern="[A-Za-z0-9.-]+" placeholder="FPT" value={txForm.symbol} onChange={(event) => setTxForm({ ...txForm, symbol: event.target.value.toUpperCase() })} /></div>
           <div className="field"><label htmlFor="t-k">Loại</label><select id="t-k" value={txForm.side} onChange={(event) => setTxForm({ ...txForm, side: event.target.value })}><option value="buy">MUA</option><option value="sell">BÁN</option></select></div>
           <div className="field"><label htmlFor="t-q">Khối lượng</label><input id="t-q" type="number" required min="0.0001" step="0.0001" value={txForm.quantity} onChange={(event) => setTxForm({ ...txForm, quantity: event.target.value })} /></div>
-          <div className="field"><label htmlFor="t-p">Giá (nghìn đồng)</label><input id="t-p" type="number" required min="0.001" step="any" value={txForm.unit_price} onChange={(event) => setTxForm({ ...txForm, unit_price: event.target.value })} /><span className="hint">{readBack(txForm.unit_price)}</span></div>
-          <div className="field"><label htmlFor="t-f">Phí (nghìn đồng)</label><input id="t-f" type="number" min="0" step="any" value={txForm.fee} onChange={(event) => setTxForm({ ...txForm, fee: event.target.value })} /><span className="hint">{readBack(txForm.fee)}</span></div>
+          <div className="field"><label htmlFor="t-p">Giá (đồng)</label><input id="t-p" inputMode="numeric" required value={txForm.unit_price} onChange={(event) => setTxForm({ ...txForm, unit_price: event.target.value })} /><span className="hint">{readBack(txForm.unit_price)}</span></div>
+          <div className="field"><label htmlFor="t-f">Phí (đồng)</label><input id="t-f" inputMode="numeric" value={txForm.fee} onChange={(event) => setTxForm({ ...txForm, fee: event.target.value })} /><span className="hint">{readBack(txForm.fee)}</span></div>
         </div>
         <div className="field"><label htmlFor="t-n">Ghi chú</label><input id="t-n" maxLength="500" value={txForm.note} onChange={(event) => setTxForm({ ...txForm, note: event.target.value })} /></div>
         <div className="small muted">Giao dịch bán vượt khối lượng đang nắm sẽ bị từ chối.</div>

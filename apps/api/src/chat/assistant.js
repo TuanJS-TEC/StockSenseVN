@@ -2,7 +2,6 @@
 // template answer with citations -> output filter. Every number in an answer comes from retrieved records.
 import { hasCapability } from '@stocksense/core/access';
 import { getVolatilityLabel } from '@stocksense/core/labels';
-import { EXPERIMENTAL_FORECAST_NOTE } from '@stocksense/core/disclaimer';
 import { buildBoardQuote } from '@stocksense/core/price-board';
 import { changeOver, sma, rsi, macd } from '@stocksense/core/indicators';
 import { addTradingSessions, dayStatus } from '@stocksense/core/calendar';
@@ -1060,8 +1059,7 @@ export function createChatAssistant(deps) {
     const citations = [...cards.map(cardCitation), explained?.citation].filter(Boolean);
     const hasBands = cards.some((card) => cardCitation(card));
     const status = cards.length ? await withBudget(deps.market.status(), adapterTimeoutMs).then((read) => (read.ok ? read.value : null)) : null;
-    const experimental = status?.state === 'demo' ? 'Lưu ý: đây là dữ liệu dự báo mẫu vì mô hình chưa được triển khai. '
-      : status?.state === 'experimental' ? `Lưu ý: ${EXPERIMENTAL_FORECAST_NOTE}. ` : '';
+    const experimental = status?.state === 'demo' ? 'Lưu ý: đây là dữ liệu dự báo mẫu vì mô hình chưa được triển khai. ' : '';
     const content = [
       ...(cards.length && !hasBands ? [NO_DATA] : []),
       ...(fromContext ? [fromPage(asked[0])] : []),
@@ -1092,7 +1090,7 @@ export function createChatAssistant(deps) {
     if (!status?.dataDate) return result('forecast_status', `${NO_DATA} Chưa có dự báo nào.`);
     const due = (n) => { const d = addTradingSessions(status.dataDate, n, calendar); return d.status === 'ok' ? `phiên ${weekday(d.date)} ${day(d.date)}` : 'chưa xác nhận'; };
     const note = status.forecastStatus === 'stale' ? ' Lưu ý: chưa có dự báo cho phiên gần nhất, đây là dự báo cũ.'
-      : status.state === 'experimental' ? ` Lưu ý: ${EXPERIMENTAL_FORECAST_NOTE}.` : status.state === 'demo' ? ' Lưu ý: đây là dữ liệu dự báo mẫu.' : '';
+      : status.state === 'demo' ? ' Lưu ý: đây là dữ liệu dự báo mẫu.' : '';
     const content = `Dự báo mới nhất có ngày dữ liệu ${day(status.dataDate)}${status.modelVersion ? ` (mô hình ${status.modelVersion})` : ''}: `
       + `T+2 đến ${due(2)}, T+5 đến ${due(5)}. Mỗi mã có dải giá và mức biến động riêng; hỏi "Dự báo FPT" để xem một mã.${note}`;
     return result('forecast_status', content, [{ type: 'forecast', label: `Dự báo ngày ${day(status.dataDate)}${status.modelVersion ? ` · mô hình ${status.modelVersion}` : ''}`, date: status.dataDate, path: '/board' }]);

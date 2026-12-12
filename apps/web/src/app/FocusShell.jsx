@@ -8,9 +8,9 @@ import { NON_MODEL_CHART, NOT_ANALYSED, openSymbol, pickSymbol, rememberSymbols,
 import { selectSymbol, symbolFocus, useSymbolFocus } from './symbolFocus.js';
 import { currentTheme, setTheme } from './uiTheme.js';
 import { Disclaimer, Icon } from './icons.jsx';
-import { AlertBell, DataStatus, NAV, NoticeToast, SymbolSearch, isActive, prefetchBoard } from './shellParts.jsx';
+import { AlertBell, ChatFab, NAV, NoticeToast, SymbolSearch, WorldClock, isActive, prefetchBoard } from './shellParts.jsx';
 import { ForecastCard } from '../components/forecast.jsx';
-import { limitPosition, lots, px, readBack, signedPct, signedPx, toneOf } from '../components/boardFormat.js';
+import { limitPosition, lots, px, readBack, signedPct, signedPx, toInput, toneOf, toVnd } from '../components/boardFormat.js';
 import { liveBoard, useLiveBoard } from '../features/price-board/liveBoardStore.js';
 import { BandFan, bandPositionOf, bandTitle, FanChart } from '../features/session-band/BandFan.jsx';
 import { SessionPulse } from '../features/session-band/SessionPulse.jsx';
@@ -182,11 +182,11 @@ function ContextPanel({ canWatch, canChat }) {
   }
   async function createAlert(event) {
     event.preventDefault();
-    const target = Number(String(alertForm.target).replace(',', '.'));
-    if (!(target > 0)) { showNotice('Nhập giá mục tiêu (nghìn đồng) lớn hơn 0.'); return; }
+    const target = toVnd(alertForm.target);
+    if (!(target > 0)) { showNotice('Nhập giá mục tiêu (đồng) lớn hơn 0.'); return; }
     setBusy(true);
     try {
-      await api.alerts.createRule({ symbol: selected, condition: alertForm.condition, target_price: Math.round(target * 1000) });
+      await api.alerts.createRule({ symbol: selected, condition: alertForm.condition, target_price: target });
       setAlertForm({ ...alertForm, target: '' });
       showNotice(`Đã thêm cảnh báo giá cho ${selected}.`);
     } catch (error) { showNotice(error.message || 'Không tạo được cảnh báo giá.'); }
@@ -238,10 +238,10 @@ function ContextPanel({ canWatch, canChat }) {
     {canWatch && !external && <section className="fx-ctx-sec"><h3>Cảnh báo giá <a href="/alerts" onClick={(event) => { event.preventDefault(); navigate('/alerts'); }}>Quy tắc</a></h3>
       <form className="fx-alert" onSubmit={createAlert}>
         <select value={alertForm.condition} onChange={(event) => setAlertForm({ ...alertForm, condition: event.target.value })} aria-label="Điều kiện"><option value="price_above">Vượt lên trên</option><option value="price_below">Giảm xuống dưới</option></select>
-        <input inputMode="decimal" value={alertForm.target} onChange={(event) => setAlertForm({ ...alertForm, target: event.target.value })} placeholder={px(price)} aria-label="Giá mục tiêu, nghìn đồng" />
+        <input inputMode="numeric" value={alertForm.target} onChange={(event) => setAlertForm({ ...alertForm, target: event.target.value })} placeholder={price ? toInput(price) : ''} aria-label="Giá mục tiêu, đồng" />
         <button className="btn" type="submit" disabled={busy}>Đặt</button>
       </form>
-      <p className="small muted">Giá nghìn đồng, so với giá đóng cửa. {readBack(String(alertForm.target).replace(',', '.'))}</p>
+      <p className="small muted">Giá đồng, so với giá đóng cửa. {readBack(alertForm.target)}</p>
     </section>}
 
     {canChat && <section className="fx-ctx-sec"><h3>Hỏi đáp</h3>
@@ -305,7 +305,7 @@ export function FocusShell({ children }) {
       <div className="fx-center">
         <header className="top">
           {canSymbols && <PaneToggle side="left" open={panes.wl} onToggle={() => togglePane('wl')} />}
-          <DataStatus />
+          <WorldClock />
           <div className="grow" />
           {canSymbols && <SymbolSearch />}
           {hasCapability(user.role, 'alerts.inbox.read.self') && <AlertBell />}
@@ -316,6 +316,7 @@ export function FocusShell({ children }) {
       </div>
       {canSymbols && panes.ctx && <ContextPanel canWatch={canWatch} canChat={canChat} />}
     </div>
+    {canChat && pathname !== '/chat' && <ChatFab />}
     <div className={`more-sheet ${more ? 'open' : ''}`}>
       {items.filter((item) => item.path && !tabs.some(([path]) => path === item.path)).map((item) => <button key={item.label} className="nav" type="button" onClick={() => go(item.path)}><Icon name={item.icon} /><span>{item.label}</span></button>)}
       <button className="nav" type="button" onClick={() => { const next = currentTheme() === 'dark' ? 'light' : 'dark'; setTheme(next); setMore(false); }}><Icon name="moon" /><span>Sáng / Tối</span></button>

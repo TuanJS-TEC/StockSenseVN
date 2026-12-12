@@ -11,7 +11,8 @@ const cite = (...numbers) => numbers.map((n) => <a key={n} className="lp-cite" h
 
 export function Market() {
   return <section id="thi-truong" data-scene="deep" className="lp-market">
-    <h2>Thị trường không thiếu người đoán. Thứ đắt giá là cái giá của việc bấm lệnh vội.</h2>
+    <h2>Tính toán & dự đoán <br></br> là miễn phí. </h2> 
+    <h2>Lệnh bấm vội thì không.</h2>
     <div className="lp-figures">
       <div><p className="lp-figure">14.666.355</p><p>tài khoản chứng khoán tại ngày 30/11/2026 theo VSDC, trong đó khoảng 99,82% là nhà đầu tư cá nhân. Khi gần như cả thị trường cùng nhìn vào một bảng điện, lợi thế không đến từ việc đoán nhanh hơn, mà từ việc hiểu rõ rủi ro hơn. {cite(1, 2)}</p></div>
       <div><p className="lp-figure">0,4%–0,8%</p><p>là khoảng chi phí thường phải trả sau mỗi vòng mua – bán, do StockSense cộng từ biểu phí công bố (phí môi giới phổ biến 0,15%–0,35% mỗi chiều và 0,1% thuế khi bán, tùy công ty chứng khoán). Chưa biết lãi hay lỗ, tài khoản đã mòn dần theo số lần giao dịch cảm tính. {cite(3, 4)}</p></div>

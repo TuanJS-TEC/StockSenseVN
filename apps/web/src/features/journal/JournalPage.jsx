@@ -5,7 +5,7 @@ import { hasCapability } from '@stocksense/core/access';
 import { Icon } from '../../app/icons.jsx';
 import { Modal } from '../../app/Modal.jsx';
 import { HabitsPanel } from '../session-band/HabitsPanel.jsx';
-import { fullMoney, priceK } from '../../components/boardFormat.js';
+import { fullMoney, priceVnd } from '../../components/boardFormat.js';
 
 const decimal = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -125,10 +125,10 @@ export function JournalPage() {
         <div className="card-h"><h2>{entry.symbol} · {entry.title}</h2></div>
         <dl className="kv">
           <dt>Ngày</dt><dd className="num">{dateOf(entry)}</dd>
-          {plan && <><dt>Kế hoạch gốc (nghìn)</dt><dd className="num">{plan.side === 'long' ? 'Mua' : 'Bán'} · vào {priceK(plan.entry_price)}{plan.entry_price_max ? `–${priceK(plan.entry_price_max)}` : ''} · CL {priceK(plan.stop_price)} · MT {priceK(plan.target_price)}</dd></>}
-          {snapshot.exit_price != null && <><dt>Thoát (nghìn)</dt><dd className="num">{priceK(snapshot.exit_price)} · {CLOSE_REASONS[snapshot.close_reason] ?? 'Đóng thủ công'}</dd></>}
+          {plan && <><dt>Kế hoạch gốc (đ)</dt><dd className="num">{plan.side === 'long' ? 'Mua' : 'Bán'} · vào {priceVnd(plan.entry_price)}{plan.entry_price_max ? `–${priceVnd(plan.entry_price_max)}` : ''} · CL {priceVnd(plan.stop_price)} · MT {priceVnd(plan.target_price)}</dd></>}
+          {snapshot.exit_price != null && <><dt>Thoát (đ)</dt><dd className="num">{priceVnd(snapshot.exit_price)} · {CLOSE_REASONS[snapshot.close_reason] ?? 'Đóng thủ công'}</dd></>}
           {entry.realized_pnl != null && <><dt>Kết quả</dt><dd className={`num ${entry.realized_pnl >= 0 ? 'c-up' : 'c-down'}`}>{fullMoney(entry.realized_pnl, { signed: true })}{snapshot.realized_r != null ? ` · ${decimal.format(snapshot.realized_r)}R` : ''}</dd></>}
-          {snapshot.plan_snapshot && <><dt>Giá lúc lập (nghìn)</dt><dd className="num">{snapshot.plan_snapshot.market_price == null ? '—' : `${priceK(snapshot.plan_snapshot.market_price)} (${snapshot.plan_snapshot.price_date})`}</dd></>}
+          {snapshot.plan_snapshot && <><dt>Giá lúc lập (đ)</dt><dd className="num">{snapshot.plan_snapshot.market_price == null ? '—' : `${priceVnd(snapshot.plan_snapshot.market_price)} (${snapshot.plan_snapshot.price_date})`}</dd></>}
           {snapshot.revisions?.length > 0 && <><dt>Chỉnh sửa trước khi đóng</dt><dd>{snapshot.revisions.length} lần</dd></>}
           <dt>Dự báo lúc quyết định</dt><dd className="muted">Chưa khả dụng</dd>
         </dl>

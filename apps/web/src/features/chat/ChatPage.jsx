@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../api/index.js';
 import { navigate } from '../../app/navigation.js';
-import { Disclaimer, Icon } from '../../app/icons.jsx';
+import { Disclaimer } from '../../app/icons.jsx';
 import { contextFromSearch, draftPlans, draftSaver, previousTurns, sourceCitations } from './context.js';
 
 const suggestions = ['Giá FPT hôm nay?', 'Dự báo T+5 của VCB', 'Tin mới về HPG', 'VN-Index hôm nay thế nào?', 'Danh mục của tôi', 'R:R là gì?'];
@@ -17,7 +17,8 @@ const saveDrafts = draftSaver((plan) => api.plans.create(plan));
 const time = new Intl.DateTimeFormat('vi-VN', { timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 
 // FR-M12: chat answers built from StockSense data with citations; order/advice requests are refused.
-export function ChatPage() {
+// compact: the conversation alone, for the floating quick-chat panel (ChatFab).
+export function ChatPage({ compact = false }) {
   const [sessions, setSessions] = useState([]);
   const [llm, setLlm] = useState(null);
   const [selectedId, setSelectedId] = useState('');
@@ -27,7 +28,7 @@ export function ChatPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pending = useRef(null);
-  const [contextSymbol, setContextSymbol] = useState(() => contextFromSearch(window.location.search));
+  const [contextSymbol, setContextSymbol] = useState(() => (compact ? null : contextFromSearch(window.location.search)));
   const endRef = useRef(null);
 
   async function refreshSessions(preferredId = '') {
@@ -55,27 +56,18 @@ export function ChatPage() {
 
   // "Mở Chat hỏi đáp" pressed while already here keeps the pathname, so the page is not remounted.
   useEffect(() => {
+    if (compact) return undefined;
     const follow = () => setContextSymbol(contextFromSearch(window.location.search));
     window.addEventListener('popstate', follow);
     return () => window.removeEventListener('popstate', follow);
   }, []);
 
   function dropContext() {
-    window.history.replaceState({}, '', '/chat');
+    if (!compact) window.history.replaceState({}, '', '/chat');
     setContextSymbol(null);
   }
 
   useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'end' }); }, [messages]);
-
-  async function createSession() {
-    setBusy(true); setError('');
-    try {
-      const result = await api.chat.createSession();
-      await refreshSessions(result.session.id);
-      return result.session.id;
-    } catch (e) { setError(e.message || 'Không tạo được phiên chat.'); return ''; }
-    finally { setBusy(false); }
-  }
 
   // A change to one message (the draft card's saved state), kept in this tab's copy of the conversation.
   function updateMessage(id, changes) {
@@ -110,26 +102,9 @@ export function ChatPage() {
     finally { setBusy(false); }
   }
 
-  async function removeSession(id) {
-    setBusy(true); setError('');
-    try { await api.chat.deleteSession(id); dropLocal(id); await refreshSessions(selectedId === id ? '' : selectedId); }
-    catch (e) { setError(e.message || 'Không xóa được phiên chat.'); }
-    finally { setBusy(false); }
-  }
-
   if (loading) return <section className="content"><div className="card loading-card">Đang tải trò chuyện…</div></section>;
   const active = sessions.find((session) => session.id === selectedId);
-  return <section className="content chat-page">
-    <header className="pagehead"><div><h1>Chat hỏi đáp</h1><p>Trả lời từ dữ liệu của StockSense VN: giá, dự báo, tin tức, thị trường, thuật ngữ và dữ liệu của chính bạn. Mỗi câu trả lời kèm nguồn.</p></div>{llm !== null && <span className="chip info">{llm ? 'Mô hình ngôn ngữ đọc câu hỏi, số liệu lấy từ dữ liệu hệ thống' : 'Trả lời theo dữ liệu, chưa dùng mô hình ngôn ngữ'}</span>}</header>
-    {error && <div className="note bad" role="alert">{error}</div>}
-    <div className="chat-layout">
-      <aside className="card chat-sessions"><div className="card-h"><div><h2>Phiên chat</h2><p className="small muted">Riêng tư theo tài khoản</p></div><button className="btn sm pri" type="button" onClick={createSession} disabled={busy}>Mới</button></div>
-        {sessions.length ? <div className="chat-session-list">{sessions.map((session) => <div className={`chat-session ${session.id === selectedId ? 'selected' : ''}`} key={session.id}>
-          <button type="button" className="chat-session-select" onClick={() => { setSelectedId(session.id); setError(''); }}><b>{session.title}</b><small>{new Date(session.updated_at).toLocaleDateString('vi-VN')} · {session.message_count} câu hỏi</small></button>
-          <button type="button" className="chat-session-delete" aria-label={`Xóa phiên ${session.title}`} title="Xóa phiên" disabled={busy} onClick={() => { if (window.confirm(`Xóa phiên chat "${session.title}"? Không thể hoàn tác.`)) removeSession(session.id); }}><Icon name="close" /></button>
-        </div>)}</div> : <p className="empty-row">Chưa có phiên chat. Gửi câu hỏi đầu tiên để tạo phiên.</p>}
-      </aside>
-      <section className="card chat-conversation" aria-label="Nội dung hội thoại">
+  const conversation = <section className="card chat-conversation" aria-label="Nội dung hội thoại">
         <div className="card-h"><div><h2>{active?.title ?? 'Bắt đầu cuộc trò chuyện'}</h2><p className="small muted">Lịch sử chỉ hiển thị với chủ tài khoản.</p></div></div>
         <div className="chat-messages" aria-live="polite">
           {messages.map((message) => <article key={message.id} className={`chat-message ${message.role === 'user' ? 'from-user' : 'from-assistant'} ${message.status === 'blocked' ? 'blocked' : ''}`}>
@@ -151,8 +126,12 @@ export function ChatPage() {
           <div className="chat-composer-footer"><small>{draft.length}/8000</small><button className="btn pri" type="submit" disabled={!draft.trim() || busy}>{busy ? 'Đang trả lời…' : 'Gửi câu hỏi'}</button></div>
         </form>
         <Disclaimer>Chat chỉ trả lời từ dữ liệu của hệ thống và mang tính tham khảo, không phải tư vấn đầu tư.</Disclaimer>
-      </section>
-    </div>
+      </section>;
+  if (compact) return <>{error && <div className="note bad" role="alert">{error}</div>}{conversation}</>;
+  return <section className="content chat-page">
+    <header className="pagehead"><div><h1>Chat hỏi đáp</h1><p>Trả lời từ dữ liệu của StockSense VN: giá, dự báo, tin tức, thị trường, thuật ngữ và dữ liệu của chính bạn. Mỗi câu trả lời kèm nguồn.</p></div>{llm !== null && <span className="chip info">{llm ? 'Mô hình ngôn ngữ đọc câu hỏi, số liệu lấy từ dữ liệu hệ thống' : 'Trả lời theo dữ liệu, chưa dùng mô hình ngôn ngữ'}</span>}</header>
+    {error && <div className="note bad" role="alert">{error}</div>}
+    {conversation}
   </section>;
 }
 

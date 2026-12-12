@@ -5,7 +5,7 @@ import { ROLE_LABELS, hasCapability } from '@stocksense/core/access';
 import { navigate } from './navigation.js';
 import { rememberSymbols } from './symbolAccess.js';
 import { Icon } from './icons.jsx';
-import { AlertBell, DataStatus, NAV, NoticeToast, SymbolSearch, isActive, prefetchBoard } from './shellParts.jsx';
+import { AlertBell, ChatFab, NAV, NoticeToast, SymbolSearch, WorldClock, isActive, prefetchBoard } from './shellParts.jsx';
 import { UI_FOCUS } from './uiTheme.js';
 import { FocusShell } from './FocusShell.jsx';
 
@@ -42,7 +42,7 @@ function ClassicShell({ children }) {
       </aside>
       <div className="main">
         <header className="top">
-          <DataStatus />
+          <WorldClock />
           <div className="grow" />
           {hasCapability(user.role, 'symbols.read') && <SymbolSearch />}
           {hasCapability(user.role, 'alerts.inbox.read.self') && <AlertBell />}
@@ -55,6 +55,7 @@ function ClassicShell({ children }) {
       <button className="nav" type="button" onClick={logout}>Đăng xuất</button>
     </div>
     <NoticeToast />
+    {hasCapability(user.role, 'chat.use.self') && pathname !== '/chat' && <ChatFab />}
     <nav className="bottombar" style={admin ? { gridTemplateColumns: '1fr 1fr' } : undefined} aria-label="Điều hướng nhanh">
       {tabs.map(([path, label, icon]) => <button key={label} type="button" className={path && (pathname === path || pathname.startsWith(`${path}/`)) ? 'on' : ''} onClick={() => (path ? go(path) : setMore(!more))}><Icon name={icon} /><span>{label}</span></button>)}
     </nav>

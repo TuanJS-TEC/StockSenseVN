@@ -7,7 +7,7 @@ import { SessionTimeline, settlementSentences } from './SettlementCard.jsx';
 import { useBands } from './bandStore.js';
 import { NV2 } from './flags.js';
 import { useLiveBoard } from '../price-board/liveBoardStore.js';
-import { priceK } from '../../components/boardFormat.js';
+import { priceVnd } from '../../components/boardFormat.js';
 import './session-band.css';
 
 const num = (value) => (value === '' || value == null ? null : Number(value));
@@ -87,7 +87,7 @@ export function PlanBandSnapshots({ plan, onUpdated }) {
       {list.map((snap) => (
         <div key={snap.id} className="small" style={{ padding: '4px 0' }}>
           <b>Dải ngày {dm(snap.data_date)}</b> <span className="muted">· {snap.model_version}{snap.stale ? ' · dải cũ lúc lưu' : ''}</span><br />
-          <span className="num">T+2 {priceK(snap.band.t2?.low)} – {priceK(snap.band.t2?.high)} · T+5 {priceK(snap.band.t5?.low)} – {priceK(snap.band.t5?.high)} (nghìn)</span>
+          <span className="num">T+2 {priceVnd(snap.band.t2?.low)} – {priceVnd(snap.band.t2?.high)} · T+5 {priceVnd(snap.band.t5?.low)} – {priceVnd(snap.band.t5?.high)} (đ)</span>
         </div>
       ))}
       {open && newer && <button className="btn sm" type="button" disabled={busy} onClick={addNewest}>Cập nhật theo dải mới (ngày {dm(current.dataDate)})</button>}

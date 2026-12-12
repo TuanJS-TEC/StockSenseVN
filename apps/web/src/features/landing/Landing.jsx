@@ -58,10 +58,10 @@ export function Landing({ children }) {
     <main>
       <section className="lp-hero">
         <HeroVideo />
-        <h1><span>Đừng đoán</span> <span>tăng giảm.</span> <span>Hãy đo</span> <span>biên độ.</span></h1>
+        <h1><span>Dừng suy đoán</span> <span> chủ quan.</span> <span>Hãy xác định</span> <span>biên độ.</span></h1>
         <div className="lp-hero-foot">
           <div>
-            <p>StockSense VN ước lượng mức biến động và dải giá 80% của cổ phiếu Việt Nam trong 2 và 5 phiên tới — để bạn tự đặt kỳ vọng và điểm cắt lỗ có cơ sở.</p>
+            <p>Đo lường trước biên độ giá 2 và 5 phiên tới — giúp bạn chọn điểm chốt lời và cắt lỗ chuẩn xác hơn.</p>
             <p className="lp-note">Mô hình đang trong giai đoạn thử nghiệm. Mọi ước lượng chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.</p>
           </div>
           <div className="lp-cta"><SignUp /><a className="lp-btn" href="#du-bao">Xem cách đọc dự báo</a></div>
