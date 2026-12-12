@@ -4,7 +4,6 @@ import { ApiError } from '../errors.js';
 
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_FAILED_LOGINS = 5;
-const MAX_DEVICES = 2;
 const MAX_CODE_ATTEMPTS = 5;
 const dummyPasswordHash = await hashPassword('not-a-valid-user-password');
 
@@ -57,19 +56,19 @@ export function createPostgresAuthRepository(pool) {
       return { userId: row.id, email: row.email };
     },
 
-    async login(email, password) {
+    async login(email, password, deviceType) {
       const checked = await this.verifyCredentials(email, password);
-      return checked?.userId ? this.issueSession(checked.userId) : checked;
+      return checked?.userId ? this.issueSession(checked.userId, deviceType) : checked;
     },
 
-    // New session; the user's sessions beyond MAX_DEVICES, least recently used first, are signed out.
-    async issueSession(userId) {
+    // New session; the user's other session of the same device type ('desktop' or 'phone') is signed out.
+    async issueSession(userId, deviceType) {
       const token = randomBytes(32).toString('base64url');
       const tokenHash = sessionTokenHash(token);
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
-        // The row lock on users also serialises concurrent logins of one account, so the device cap holds.
+        // The row lock on users also serialises concurrent logins of one account, so one session per device type holds.
         const updated = await client.query(`UPDATE users SET failed_login_count = 0, locked_until = NULL, updated_at = now()
           WHERE id = $1 AND is_active = true AND (locked_until IS NULL OR locked_until <= now())
           RETURNING id, email, role, must_change_password, full_name`, [userId]);
@@ -77,12 +76,10 @@ export function createPostgresAuthRepository(pool) {
           await client.query('ROLLBACK');
           return null;
         }
-        await client.query(`INSERT INTO auth_sessions(user_id, token_hash, expires_at)
-          VALUES ($1, $2, now() + ($3 * interval '1 millisecond'))`, [userId, tokenHash, TOKEN_TTL_MS]);
-        await client.query(`UPDATE auth_sessions SET revoked_at = now()
-          WHERE user_id = $1 AND revoked_at IS NULL AND id NOT IN (
-            SELECT id FROM auth_sessions WHERE user_id = $1 AND revoked_at IS NULL AND expires_at > now()
-            ORDER BY (token_hash = $2) DESC, last_seen_at DESC, created_at DESC LIMIT $3)`, [userId, tokenHash, MAX_DEVICES]);
+        await client.query(`INSERT INTO auth_sessions(user_id, token_hash, expires_at, device_type)
+          VALUES ($1, $2, now() + ($3 * interval '1 millisecond'), $4)`, [userId, tokenHash, TOKEN_TTL_MS, deviceType]);
+        await client.query(`UPDATE auth_sessions SET revoked_at = now(), revoked_reason = 'new_login'
+          WHERE user_id = $1 AND token_hash <> $2 AND device_type = $3 AND revoked_at IS NULL AND expires_at > now()`, [userId, tokenHash, deviceType]);
         await client.query('COMMIT');
         return { token, user: mapUser(updated.rows[0]), maxAgeSeconds: TOKEN_TTL_MS / 1000 };
       } catch (error) {
@@ -105,7 +102,7 @@ export function createPostgresAuthRepository(pool) {
     },
 
     // Session for a right code; null for a wrong, used, expired or exhausted challenge (each try counts).
-    async completeLoginChallenge(challengeId, codeHash) {
+    async completeLoginChallenge(challengeId, codeHash, deviceType) {
       const { rows } = await pool.query(`UPDATE login_challenges SET attempts = attempts + 1
         WHERE id = $1 AND consumed_at IS NULL AND expires_at > now() AND attempts < $2
         RETURNING user_id, code_hash`, [challengeId, MAX_CODE_ATTEMPTS]);
@@ -114,7 +111,7 @@ export function createPostgresAuthRepository(pool) {
       const consumed = await pool.query(`UPDATE login_challenges SET consumed_at = now()
         WHERE id = $1 AND consumed_at IS NULL`, [challengeId]);
       if (!consumed.rowCount) return null;
-      return this.issueSession(row.user_id);
+      return this.issueSession(row.user_id, deviceType);
     },
 
     async findUserByToken(token) {
@@ -129,6 +126,14 @@ export function createPostgresAuthRepository(pool) {
       await pool.query(`UPDATE auth_sessions SET last_seen_at = now()
         WHERE id = $1 AND last_seen_at < now() - interval '5 minutes'`, [row.session_id]);
       return mapUser(row);
+    },
+
+    // True when this session ended because the account signed in on another device of the same type.
+    async replacedByNewLogin(token) {
+      if (!token || token.length > 128) return false;
+      const { rowCount } = await pool.query(`SELECT 1 FROM auth_sessions
+        WHERE token_hash = $1 AND revoked_reason = 'new_login'`, [sessionTokenHash(token)]);
+      return rowCount > 0;
     },
 
     async revokeToken(token) {

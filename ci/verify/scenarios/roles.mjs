@@ -139,7 +139,9 @@ async function signIn(name) {
   await page.fill('#lg-p', DEMO_PASSWORD);
   await page.click('form.login-form button[type=submit]');
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));
-  secret((await context.cookies()).find((cookie) => cookie.name === 'stocksense_session')?.value);
+  const session = (await context.cookies()).find((cookie) => cookie.name === 'stocksense_session')?.value;
+  secret(session);
+  accounts[name] = `stocksense_session=${session}`;   // this login signed out the earlier desktop session of the account
   return page;
 }
 const bodyText = (page) => page.locator('body').innerText();

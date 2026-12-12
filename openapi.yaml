@@ -540,8 +540,8 @@ paths:
         '202':
           description: >-
             LOGIN_OTP=on only. The password is right; a 6-digit code was emailed to the account. No session yet:
-            send the code to /auth/login/verify within 10 minutes. A new session signs out the account's least recently
-            used sessions beyond 2 devices.
+            send the code to /auth/login/verify within 10 minutes. A new session signs out the account's other
+            session of the same device type (one computer + one phone, from the User-Agent; client=mobile is a phone).
           content:
             application/json:
               schema:
@@ -574,7 +574,7 @@ paths:
                 client: { type: string, enum: [web, mobile], default: web }
       responses:
         '200':
-          description: Same as /auth/login 200. Max 2 sessions per account; older ones are revoked. 5 wrong codes end the challenge.
+          description: Same as /auth/login 200. One computer + one phone session per account; the older one of the same type is revoked. 5 wrong codes end the challenge.
           content:
             application/json:
               schema:
@@ -1495,7 +1495,7 @@ components:
     Symbol: { in: path, name: symbol, required: true, schema: { type: string, pattern: '^[A-Z0-9.-]{1,12}$' } }
   responses:
     Unauthorized:
-      description: Missing or expired session
+      description: Missing or expired session (UNAUTHENTICATED), or ended by a newer login on the same device type (SESSION_REPLACED)
       content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
     Forbidden:
       description: Authenticated user lacks capability

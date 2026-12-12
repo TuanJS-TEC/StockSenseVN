@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import { navigate } from '../../app/navigation.js';
 
 export function LoginPage() {
-  const { login, verifyLogin } = useAuth();
+  const { login, verifyLogin, signedOutReason } = useAuth();
   const isMockMode = import.meta.env.VITE_API_MODE !== 'real';
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
@@ -54,6 +54,7 @@ export function LoginPage() {
   return (
     <form className="login-form" onSubmit={(event) => { event.preventDefault(); sendPassword(); }}>
       <h1>Đăng nhập</h1>
+      {signedOutReason && <div className="note warn" role="alert">{signedOutReason}</div>}
       <div className="field">
         <label htmlFor="lg-e">Email</label>
         <input id="lg-e" type="email" placeholder="ban@example.com" autoComplete="username" required

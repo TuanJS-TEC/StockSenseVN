@@ -1,15 +1,23 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from '../api/index.js';
+import { navigate } from '../app/navigation.js';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [signedOutReason, setSignedOutReason] = useState('');
 
   useEffect(() => {
     let active = true;
-    const clearSession = () => { if (active) setUser(null); };
+    const clearSession = (event) => {
+      if (!active) return;
+      setUser(null);
+      if (!event.detail) return;
+      setSignedOutReason(event.detail);
+      if (window.location.pathname === '/') navigate('/login');   // "/" is the landing page, without the login form
+    };
     window.addEventListener('stocksense:unauthorized', clearSession);
     // Only a 401 means "signed out". Rate limiting (429), network or server errors are retried with
     // backoff so a valid session is not mistaken for a logged-out one.
@@ -30,11 +38,21 @@ export function AuthProvider({ children }) {
     return () => { active = false; window.removeEventListener('stocksense:unauthorized', clearSession); };
   }, []);
 
+  // Coming back to this window: find out at once that another login ended the session (a 401 clears it, see above).
+  useEffect(() => {
+    if (!user) return undefined;
+    const recheck = () => { api.auth.me().catch(() => {}); };
+    window.addEventListener('focus', recheck);
+    return () => window.removeEventListener('focus', recheck);
+  }, [user]);
+
   const value = useMemo(() => ({
     user,
     loading,
+    signedOutReason,
     // Returns { otp_required, challenge_id } when the server mailed a login code; the page then calls verifyLogin.
     async login(credentials) {
+      setSignedOutReason('');
       const session = await api.auth.login(credentials);
       if (session.otp_required) return session;
       setUser(session.user);
@@ -54,7 +72,7 @@ export function AuthProvider({ children }) {
       await api.auth.logout();
       setUser(null);
     },
-  }), [user, loading]);
+  }), [user, loading, signedOutReason]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

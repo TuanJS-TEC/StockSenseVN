@@ -269,18 +269,24 @@ function clearSessionCookie(reply) {
   reply.clearCookie(sessionCookie, { path: '/api/v1', httpOnly: true, sameSite: 'lax', secure: process.env.COOKIE_SECURE === 'true' });
 }
 
+async function unauthenticated(request, reply) {
+  clearSessionCookie(reply);
+  if (await postgresAuth?.replacedByNewLogin(request.sessionToken)) {
+    return fail(reply, request, 401, 'SESSION_REPLACED', 'Bạn đã bị đăng xuất vì tài khoản vừa đăng nhập trên một trình duyệt khác. Mỗi tài khoản chỉ dùng được trên 1 máy tính và 1 điện thoại cùng lúc.');
+  }
+  return fail(reply, request, 401, 'UNAUTHENTICATED', 'Vui lòng đăng nhập.');
+}
+
 async function requireSession(request, reply) {
   if (!request.user) {
-    clearSessionCookie(reply);
-    return fail(reply, request, 401, 'UNAUTHENTICATED', 'Vui lòng đăng nhập.');
+    return unauthenticated(request, reply);
   }
 }
 
 function requireCapability(capability) {
   return async (request, reply) => {
     if (!request.user) {
-      clearSessionCookie(reply);
-      return fail(reply, request, 401, 'UNAUTHENTICATED', 'Vui lòng đăng nhập.');
+      return unauthenticated(request, reply);
     }
     if (!ROLE_CAPABILITIES[request.user.role]?.includes(capability)) {
       return fail(reply, request, 403, 'FORBIDDEN', 'Tài khoản không có quyền truy cập chức năng này.');
@@ -512,7 +518,7 @@ app.post('/api/v1/auth/login', {
   const normalizedEmail = email.trim().toLowerCase();
   let login;
   if (postgresAuth) {
-    login = loginOtpMode === 'on' ? await postgresAuth.verifyCredentials(normalizedEmail, password) : await postgresAuth.login(normalizedEmail, password);
+    login = loginOtpMode === 'on' ? await postgresAuth.verifyCredentials(normalizedEmail, password) : await postgresAuth.login(normalizedEmail, password, deviceType(request, client));
     if (login?.emailUnverified) {
       return fail(reply, request, 403, 'EMAIL_NOT_VERIFIED', 'Vui lòng xác thực email trước khi đăng nhập. Kiểm tra hộp thư hoặc yêu cầu gửi lại email xác thực.');
     }
@@ -550,10 +556,15 @@ app.post('/api/v1/auth/login/verify', {
       !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(challengeId) || typeof code !== 'string' || !/^\d{6}$/.test(code.trim())) {
     return fail(reply, request, 422, 'VALIDATION_ERROR', 'Mã đăng nhập gồm 6 chữ số.');
   }
-  const login = await postgresAuth.completeLoginChallenge(challengeId, hashVerificationCode(code.trim()));
+  const login = await postgresAuth.completeLoginChallenge(challengeId, hashVerificationCode(code.trim()), deviceType(request, client));
   if (!login) return fail(reply, request, 401, 'LOGIN_CODE_INVALID', 'Mã không đúng hoặc đã hết hạn. Nhập lại mã, hoặc đăng nhập lại để nhận mã mới.');
   return sendSession(reply, client, login);
 });
+
+// shortcut: the User-Agent decides, so an iPad (it says Macintosh) or a phone asking for the desktop site counts as a computer.
+function deviceType(request, client) {
+  return client === 'mobile' || /Mobi|Android/i.test(request.headers['user-agent'] ?? '') ? 'phone' : 'desktop';
+}
 
 function sendSession(reply, client, login) {
   reply.header('Cache-Control', 'no-store');

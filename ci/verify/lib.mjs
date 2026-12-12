@@ -30,9 +30,10 @@ export function check(criterion, label, ok, { expected, actual } = {}) {
   return ok;
 }
 
-export async function http(path, { body, method, cookie } = {}) {
+export async function http(path, { body, method, cookie, userAgent } = {}) {
   const res = await fetch(`${BASE}/api/v1${path}`, { method: method ?? (body ? 'POST' : 'GET'), signal: AbortSignal.timeout(30_000),
-    headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}),
+      ...(userAgent ? { 'User-Agent': userAgent } : {}) }, body: body ? JSON.stringify(body) : undefined });
   return { status: res.status, headers: res.headers, body: await res.json().catch(() => null) };
 }
 
@@ -40,8 +41,8 @@ export async function http(path, { body, method, cookie } = {}) {
 export const DEMO_PASSWORD = env.SEED_DEMO_PASSWORD;
 if (!DEMO_PASSWORD) { console.error('thiếu SEED_DEMO_PASSWORD: chạy qua ci/verify.sh'); process.exit(2); }
 secrets.add(DEMO_PASSWORD);
-export async function login(role) {
-  const res = await http('/auth/login', { body: { email: `${role}@stocksense.vn`, password: DEMO_PASSWORD } });
+export async function login(role, { userAgent } = {}) {
+  const res = await http('/auth/login', { userAgent, body: { email: `${role}@stocksense.vn`, password: DEMO_PASSWORD } });
   const cookie = res.headers.getSetCookie()[0]?.split(';')[0] ?? null;
   if (cookie) secrets.add(cookie.split('=')[1]);
   return { status: res.status, cookie };

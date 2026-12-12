@@ -10,6 +10,11 @@ export class ApiError extends Error {
   }
 }
 
+// detail: the reason to show on the login page when another login ended this session; null otherwise.
+function signedOut(error) {
+  window.dispatchEvent(new CustomEvent('stocksense:unauthorized', { detail: error?.code === 'SESSION_REPLACED' ? error.message : null }));
+}
+
 export async function request(path, options = {}) {
   let response;
   try {
@@ -38,7 +43,7 @@ export async function request(path, options = {}) {
   if (!response.ok) {
     const error = body?.error;
     if (response.status === 401 && !path.startsWith('/auth/login')) {
-      window.dispatchEvent(new Event('stocksense:unauthorized'));
+      signedOut(error);
     }
     throw new ApiError(
       response.status,
@@ -61,7 +66,7 @@ export async function download(path, filename, accept = 'application/pdf') {
   if (!response.ok) {
     let body;
     try { body = await response.json(); } catch { body = null; }
-    if (response.status === 401) window.dispatchEvent(new Event('stocksense:unauthorized'));
+    if (response.status === 401) signedOut(body?.error);
     throw new ApiError(response.status, body?.error?.code ?? 'REQUEST_FAILED', body?.error?.message ?? 'Không tải được báo cáo.');
   }
   const blob = await response.blob();

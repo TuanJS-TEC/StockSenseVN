@@ -7,7 +7,7 @@
 |---|---|---|
 | `rules` | không | `chat-rules` |
 | `agent` | LLM giả lập `ci/verify/fake-llm.mjs` trên 3997, `CHAT_AGENT=staging` | `chat-agent-fallback` |
-| `ui` | web thật (vite dev, `apps/web`) trên 5199, proxy sang 3998; Chromium headless qua Playwright 1.64.0 | `chat-ui` |
+| `ui` | web thật (vite dev, `apps/web`) trên 5199, proxy sang 3998; Chromium headless qua Playwright 1.64.0 | `chat-ui`, `roles`, `sessions` |
 | `live` | `CHAT_AGENT=staging` + **LM Studio thật** (duyệt 2026-12-08) | `chat-live` |
 
 Scenario kiểm tra bằng assertion, ghi evidence vào `.verify-runs/<run_id>/` (git-ignored).
@@ -238,3 +238,15 @@ Vẫn cần duyệt: push, chạy `chat-ui` trên CI (cài Chromium trên agent)
   giả (TLS tự ký): sai mật khẩu 401 không gửi mail; đúng mật khẩu 202 + mã 6 số qua mail, chưa có cookie; sai mã 401; đúng mã → phiên;
   dùng lại mã 401; thiết bị 3 đăng xuất thiết bị 1 (thiết bị 2, 3 vẫn vào), DB còn 2 phiên; 5 lần sai → đúng mã cũng 401; mã sai định dạng 422.
 - **Chưa chứng minh:** bước nhập mã trên trình duyệt (`LOGIN_OTP=on` chưa có scenario); gửi email thật qua SMTP production; chạy trên live.
+
+### 2026-12-12 · 1 máy tính + 1 điện thoại mỗi tài khoản (migration 043)
+
+- **Lý do:** owner mở Safari + Chrome trên cùng máy, cả hai vẫn vào được: luật cũ cho 2 phiên bất kỳ, mỗi trình duyệt là 1 phiên.
+- **Đã thay đổi:** phiên mới đăng xuất phiên cũ cùng loại thiết bị; trình duyệt bị đăng xuất nhận 401 `SESSION_REPLACED` và hiện lý do.
+  Scenario mới `sessions` (profile `ui`, AC-SES-01..05, AC-SES-UI-01..02). `roles.mjs`: dùng cookie của lần đăng nhập trên trình duyệt,
+  vì lần đó đăng xuất cookie API trước.
+- **Đã chứng minh:** trước khi sửa `20261212T145530Z-sessions-c8f6` FAIL; sau khi sửa `20261212T145731Z-sessions-ceb4` PASS 9/9 ·
+  `20261212T145649Z-roles-8f49` 20/20 · `20261212T145655Z-chat-ui-a1d5` 6/6 · vitest 1006/1006. Chạy riêng với `LOGIN_OTP=on`:
+  `/auth/login/verify` áp dụng cùng luật cho web và `client=mobile`.
+- **Live:** 2026-12-12 22:01, migration 043, trên nền `3679c6e` (`20261212T150111Z-sessions-7fca` 9/9, `20261212T150117Z-roles-d3d9` 20/20).
+- **Chưa chứng minh:** Safari thật (chỉ giả lập User-Agent); đăng nhập thật trên live.
