@@ -1,0 +1,62 @@
+{
+  "status": "draft",
+  "visibility": "public",
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Không nói về điều kiện, hồ sơ và giới hạn mua bán cổ phiếu quỹ theo pháp luật chứng khoán."
+  ],
+  "not_equivalent_to": [],
+  "answer_detail": null,
+  "related_ids": [
+    "shares-outstanding",
+    "eps"
+  ],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-12",
+  "review_after": "2027-06-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản nháp 12/12/2026. Chờ chủ dự án duyệt nguyên văn answer_short."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là tài liệu kiến thức của một công ty chứng khoán (chủ dự án đồng ý 12/12/2026), không phải văn bản pháp luật hay chuẩn mực kế toán."
+    },
+    {
+      "field": "limitations",
+      "question": "Điều kiện và giới hạn mua, bán cổ phiếu quỹ theo Luật Chứng khoán hiện hành chưa đối chiếu với văn bản gốc."
+    }
+  ],
+  "id": "treasury-shares",
+  "version": 1,
+  "category": "indicator",
+  "title": "Cổ phiếu quỹ",
+  "aliases": [
+    "cổ phiếu quỹ",
+    "mua cổ phiếu quỹ",
+    "bán cổ phiếu quỹ",
+    "treasury stock",
+    "treasury shares"
+  ],
+  "example_questions": [
+    "Cổ phiếu quỹ là gì?",
+    "Cổ phiếu quỹ có được nhận cổ tức không?"
+  ],
+  "answer_short": "Cổ phiếu quỹ là cổ phiếu do chính công ty đại chúng phát hành mua lại từ thị trường (HOSE, HNX, UPCoM) bằng nguồn vốn hợp pháp.\n\nTrong thời gian doanh nghiệp nắm giữ, cổ phiếu quỹ không được tính vào số cổ phiếu đang lưu hành, không có quyền biểu quyết, không nhận cổ tức và không được ưu tiên mua cổ phiếu phát hành thêm. Vì vậy khi tính EPS và giá trị sổ sách mỗi cổ phiếu, cổ phiếu quỹ được trừ khỏi số cổ phiếu lưu hành.\n\nSau khi mua lại, doanh nghiệp có thể giữ lại để dùng sau (ví dụ cho chương trình ESOP), bán ra hoặc hủy bỏ, tùy nghị quyết của Đại hội đồng cổ đông.\n\nBài này không nói về điều kiện và giới hạn mua, bán cổ phiếu quỹ theo pháp luật chứng khoán. Nguồn: tài liệu kiến thức của Chứng khoán DSC. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "sources": [
+    {
+      "type": "url",
+      "title": "Chứng khoán DSC — Cổ phiếu quỹ là gì?",
+      "ref": "https://www.dsc.com.vn/kien-thuc/co-phieu-quy-la-gi",
+      "revision": "Trang kiến thức của Công ty Cổ phần Chứng khoán DSC, bản đọc ngày 12/12/2026",
+      "section": "“Cổ phiếu quỹ là cổ phiếu do chính doanh nghiệp phát hành mua lại từ thị trường thứ cấp bằng nguồn vốn hợp pháp. Sau khi được mua lại, số cổ phiếu này không còn được tính vào tổng lượng cổ phiếu đang lưu hành … cổ phiếu quỹ cần trừ khỏi số cổ phiếu lưu hành khi tính EPS và giá trị sổ sách.” “Cổ phiếu quỹ không được hưởng quyền biểu quyết, không nhận cổ tức và không được ưu tiên mua cổ phiếu phát hành thêm trong suốt thời gian doanh nghiệp nắm giữ.” “Doanh nghiệp có thể giữ lại cổ phiếu quỹ để tái sử dụng cho chương trình ESOP, huy động vốn bổ sung, hoặc hủy bỏ vĩnh viễn — tùy theo nghị quyết của Đại hội đồng cổ đông tại từng thời điểm.” “Cổ phiếu quỹ được tạo ra khi chính công ty đại chúng thực hiện mua lại cổ phiếu đang lưu hành của mình trên thị trường thứ cấp (HoSE, HNX, UPCOM) bằng nguồn vốn hợp pháp theo quy định của UBCKNN.”",
+      "checked_at": "2026-12-12"
+    }
+  ]
+}

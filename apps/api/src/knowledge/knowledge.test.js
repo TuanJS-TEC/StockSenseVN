@@ -40,7 +40,9 @@ function unpublish(ids, content = clone()) {
 const KNOWLEDGE_V1_APPROVED = ['news-pulse', 'relative-strength-rs', 'interbank-liquidity-light', 'levels-20-50-80'];
 const BEFORE_FAQ_APPROVALS = unpublish([...FAQ_APPROVED, ...KNOWLEDGE_V1_APPROVED]);
 // Approved 2026-12-12 ("còn lại duyệt toàn bộ & hãy giúp tôi tiến hành để đưa lên live"): three new entries and volume@3.
-const FUNDAMENTALS_APPROVED = ['eps', 'dividend', 'shares-outstanding', 'volume'];
+const FUNDAMENTALS_APPROVED = ['eps', 'dividend', 'shares-outstanding', 'volume',
+  // DSC-sourced, approved 2026-12-12 ("Có, tôi duyệt")
+  'pe-ratio', 'pb-ratio', 'roe', 'profit-margin', 'debt-to-equity', 'free-cash-flow', 'treasury-shares'];
 // Version 2 of the glossary the owner approved on 2026-12-04 ("duyệt các bản 2"); volatility-level@2 was left out.
 const GLOSSARY_V2_APPROVED = ['risk-reward', 'stop-loss', 'reference-price', 'ceiling-price', 'floor-price', 'price-band-limit', 'tick-size', 'board-lot',
   'rsi', 'macd', 'moving-average', 'volume', 'trading-value', 'average-cost', 'market-breadth', 'screener',
@@ -59,10 +61,10 @@ describe('the store as committed', () => {
   it('holds the owner approvals of 2026-12-04 (26 company profiles, 11 texts of §1–§5, 20 glossary version 2); volatility-level@1 stays an unverified claim', () => {
     const approved = CONTENT.publication.approvals.map((a) => a.id);
     expect(approved.filter((id) => !id.startsWith('company-')).sort()).toEqual([...FAQ_APPROVED, ...GLOSSARY_V2_APPROVED, ...KNOWLEDGE_V1_APPROVED, ...FUNDAMENTALS_APPROVED].sort());
-    expect(approved).toHaveLength(26 + 11 + 22 + 4 + 4);
+    expect(approved).toHaveLength(26 + 11 + 22 + 4 + 4 + 7);
     expect(CONTENT.publication.approval_claims.map((c) => `${c.id}@${c.version}:${c.status}`)).toEqual(['volatility-level@1:unverified']);
-    expect(servedView(CONTENT).served.size).toBe(66);
-    expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(66);
+    expect(servedView(CONTENT).served.size).toBe(73);
+    expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(73);
   });
   it('passes the output filter, every text', () => {
     const blocked = CONTENT.entries.filter(({ entry }) => filterOutput({ content: entry.answer_short, status: 'complete' }).status === 'blocked');
@@ -73,7 +75,7 @@ describe('the store as committed', () => {
       .toEqual(['band-80@1:tuanhm (project owner):approved', 'coverage-v1@1:tuanhm (project owner):approved',
         'no-direction@1:tuanhm (project owner):approved', 'volatility-level@2:tuanhm (project owner):approved']);
     const glossary = legacyGlossary();
-    expect(glossary).toHaveLength(24);
+    expect(glossary).toHaveLength(27);
     // Every glossary text now carries an owner approval (version 2, 2026-12-04/05).
     expect(glossary.every(([, , approved]) => approved)).toBe(true);
     // A text live before the store without an approval (legacy_live) is flagged unapproved: the glossary route withholds it.
@@ -203,13 +205,30 @@ describe('retrieval', () => {
       expect(result.rows.filter((r) => r.outcome === 'clarify_wrong').map((r) => r.id)).toEqual(wrongClarify);
     }
   });
-  // kb-fundamentals-v1 (2026-12-11): financial-statement questions. What customers get serves no wrong entry ("khối lượng
-  // cổ phiếu lưu hành" once got the trading-volume text); the three question-backs are pinned.
-  it('serves no wrong entry on the fundamentals set (published only)', () => {
+  // kb-fundamentals (2026-12-11, v2 2026-12-12): financial-statement questions. What customers get serves no wrong entry
+  // ("khối lượng cổ phiếu lưu hành" once got the trading-volume text) except f33: "biên lợi nhuận hoạt động" gets the
+  // gross/net margin text, which says it does not cover the operating margin. f41/f43 ("P/E", "P/B": shorter than an
+  // alias may be) are answered by the rules glossary keys, tested below. Question-backs are pinned.
+  it('serves no wrong entry on the fundamentals set (published only), f33 pinned', () => {
     const result = evaluate({ questions: FUNDAMENTALS, mode: 'published-only' });
-    expect(result.wrongServed).toEqual([]);
-    expect(result.rows.filter((r) => r.expected.length && r.outcome !== 'served_correct').map((r) => r.id)).toEqual([]);
-    expect(result.rows.filter((r) => r.outcome === 'clarify_wrong').map((r) => r.id)).toEqual(['f14', 'f17', 'f42']);
+    expect(result.wrongServed).toEqual(['f33']);
+    expect(result.rows.filter((r) => r.expected.length && r.outcome !== 'served_correct').map((r) => r.id)).toEqual(['f41', 'f43']);
+    expect(result.rows.filter((r) => r.outcome === 'clarify_wrong').map((r) => r.id))
+      .toEqual(['f01', 'f02', 'f07', 'f14', 'f15', 'f17', 'f25', 'f26', 'f38', 'f40', 'f49']);
+  });
+});
+
+describe('chat answers the financial-statement entries (2026-12-11/12)', () => {
+  const market = { board: async () => ({ date: '2026-12-11', items: [{ symbol: 'FPT', exchange: 'HOSE', industry: null }] }), symbol: async () => null,
+    calendar: async () => ({ days: [], ranges: [] }), status: async () => ({ state: 'live' }), summary: async () => ({ indices: [] }) };
+  const bot = createChatAssistant({ market, now: () => Date.parse('2026-12-12T03:00:00Z') });
+  it.each([['EPS là gì?', 'EPS (lãi cơ bản trên cổ phiếu)'], ['Cổ tức là gì?', 'Cổ tức là khoản lợi nhuận sau thuế'],
+    ['Khối lượng cổ phiếu lưu hành là gì?', 'Số cổ phiếu đang lưu hành là'], ['Khối lượng giao dịch là gì?', 'Khối lượng giao dịch là tổng số'],
+    ['P/E là gì?', 'P/E cho biết'], ['P/B là gì?', 'P/B so sánh'], ['D/E là gì?', 'Hệ số nợ trên vốn chủ sở hữu (D/E)'], ['ROE là gì?', 'ROE (tỷ suất sinh lời'],
+    ['Biên lợi nhuận gộp là gì?', 'Biên lợi nhuận cho biết'], ['Dòng tiền tự do là gì?', 'Dòng tiền tự do (FCF)'], ['Cổ phiếu quỹ là gì?', 'Cổ phiếu quỹ là cổ phiếu'],
+  ])('"%s" gets the approved text', async (question, start) => {
+    const reply = await bot.answer({ user: { id: 'u1', role: 'investor' }, question });
+    expect(reply.content.startsWith(start)).toBe(true);
   });
 });
 

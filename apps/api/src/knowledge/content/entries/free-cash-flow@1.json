@@ -1,0 +1,54 @@
+{
+  "status": "draft",
+  "visibility": "public",
+  "definition": null,
+  "implementation_definition": null,
+  "formula": "FCF = CFO − CapEx (mã số 20 cộng mã số 21 trên báo cáo lưu chuyển tiền tệ mẫu B03-DN)",
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Có nhiều biến thể (FCFF, FCFE); bài chỉ nêu cách tính FCF cơ bản.",
+    "StockSense chưa hiển thị dòng tiền tự do của từng mã."
+  ],
+  "not_equivalent_to": [],
+  "answer_detail": null,
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-12",
+  "review_after": "2027-06-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản nháp 12/12/2026. Chờ chủ dự án duyệt nguyên văn answer_short."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là tài liệu kiến thức của một công ty chứng khoán (chủ dự án đồng ý 12/12/2026), không phải văn bản pháp luật hay chuẩn mực kế toán."
+    }
+  ],
+  "id": "free-cash-flow",
+  "version": 1,
+  "category": "indicator",
+  "title": "Dòng tiền tự do (FCF)",
+  "aliases": [
+    "dòng tiền tự do",
+    "fcf",
+    "free cash flow"
+  ],
+  "example_questions": [
+    "Dòng tiền tự do là gì?",
+    "FCF tính thế nào?"
+  ],
+  "answer_short": "Dòng tiền tự do (FCF) là phần tiền mặt ròng còn lại sau khi lấy tiền thu từ hoạt động kinh doanh trừ tiền chi mua sắm, xây dựng tài sản cố định (capex).\n\nCông thức: FCF = Lưu chuyển tiền thuần từ hoạt động kinh doanh − Tiền chi mua sắm, xây dựng tài sản cố định. Trên báo cáo lưu chuyển tiền tệ mẫu B03-DN, hai dòng này là mã số 20 và mã số 21; mã số 21 đã ghi số âm trong ngoặc đơn, nên FCF = mã số 20 + mã số 21.\n\nVí dụ: mã số 20 là 1.500 tỷ đồng, mã số 21 là (600) tỷ đồng thì FCF = 1.500 − 600 = 900 tỷ đồng.\n\nCó nhiều biến thể khác (FCFF, FCFE) tính thêm lãi vay hay nợ vay; bài này chỉ nêu cách tính cơ bản. StockSense chưa hiển thị dòng tiền tự do của từng mã. Nguồn: tài liệu kiến thức của Chứng khoán DSC. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "sources": [
+    {
+      "type": "url",
+      "title": "Chứng khoán DSC — Dòng tiền tự do là gì?",
+      "ref": "https://www.dsc.com.vn/kien-thuc/dong-tien-tu-do-la-gi",
+      "revision": "Trang kiến thức của Công ty Cổ phần Chứng khoán DSC, bản đọc ngày 12/12/2026",
+      "section": "“Dòng tiền tự do (FCF) là phần tiền mặt ròng còn lại sau khi lấy tiền thu từ kinh doanh trừ chi phí mua sắm tài sản cố định.” “Theo mẫu B03-DN ban hành kèm Thông tư 200/2014/TT-BTC, lưu chuyển tiền thuần từ hoạt động kinh doanh nằm ở mã số 20. Tiền chi mua sắm, xây dựng tài sản cố định (TSCĐ) nằm ở mã số 21.” “FCF = CFO − CapEx” “Mã số 21 đã đặt trong ngoặc đơn mang dấu âm sẵn trên báo cáo. Vì vậy, công thức nhanh trên Excel là lấy mã số 20 + mã số 21.”",
+      "checked_at": "2026-12-12"
+    }
+  ]
+}

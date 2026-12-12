@@ -1,0 +1,76 @@
+{
+  "status": "draft",
+  "visibility": "public",
+  "definition": null,
+  "implementation_definition": null,
+  "formula": "D/E = Tổng nợ phải trả ÷ Vốn chủ sở hữu",
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Có nơi chỉ tính nợ vay thay vì tổng nợ phải trả; báo cáo thường niên có thể ghi hệ số này dưới dạng %.",
+    "StockSense chưa hiển thị D/E của từng mã."
+  ],
+  "not_equivalent_to": [],
+  "answer_detail": null,
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-12",
+  "review_after": "2027-06-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản nháp 12/12/2026. Chờ chủ dự án duyệt nguyên văn answer_short."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là tài liệu kiến thức của một công ty chứng khoán (chủ dự án đồng ý 12/12/2026), không phải văn bản pháp luật hay chuẩn mực kế toán."
+    }
+  ],
+  "id": "debt-to-equity",
+  "version": 1,
+  "category": "indicator",
+  "title": "Hệ số nợ trên vốn chủ sở hữu (D/E)",
+  "aliases": [
+    "hệ số nợ trên vốn chủ sở hữu",
+    "tỷ lệ nợ trên vốn chủ sở hữu",
+    "nợ trên vốn chủ sở hữu",
+    "nợ trên vốn chủ",
+    "hệ số nợ/vốn chủ sở hữu",
+    "debt to equity"
+  ],
+  "example_questions": [
+    "D/E là gì?",
+    "Tỷ lệ nợ trên vốn chủ sở hữu là gì?"
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "d/e",
+      "chi so d/e",
+      "he so d/e",
+      "de ratio"
+    ],
+    "order": 26,
+    "note": "New entry, not live before the store: \"P/E\", \"P/B\", \"D/E\" are shorter than the 3-letter alias minimum, so the rules glossary route carries them."
+  },
+  "answer_short": "Hệ số nợ trên vốn chủ sở hữu (D/E) cho biết cứ 1 đồng vốn chủ sở hữu thì doanh nghiệp đang dùng bao nhiêu đồng nợ.\n\nCông thức: D/E = Tổng nợ phải trả ÷ Vốn chủ sở hữu.\n\nVí dụ: tổng nợ phải trả 6.000 tỷ đồng, vốn chủ sở hữu 4.000 tỷ thì D/E = 6.000 ÷ 4.000 = 1,5 lần.\n\nD/E nhỏ hơn 1 nghĩa là vốn chủ sở hữu nhiều hơn nợ; lớn hơn 1 là nợ nhiều hơn vốn chủ. Có nơi chỉ tính nợ vay thay vì tổng nợ phải trả, và báo cáo thường niên có thể ghi hệ số này dưới dạng %. StockSense chưa hiển thị D/E của từng mã. Nguồn: tài liệu kiến thức của Chứng khoán DSC. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "sources": [
+    {
+      "type": "url",
+      "title": "Chứng khoán DSC — Nợ phải trả là gì?",
+      "ref": "https://www.dsc.com.vn/kien-thuc/no-phai-tra-la-gi",
+      "revision": "Trang kiến thức của Công ty Cổ phần Chứng khoán DSC, bản đọc ngày 12/12/2026",
+      "section": "mục “Hệ số nợ trên vốn chủ sở hữu (D/E Ratio)”: “D/E (Debt-to-Equity) đo tỷ lệ giữa tổng nợ và vốn chủ sở hữu, cho biết cứ 1 đồng vốn chủ thì doanh nghiệp đang dùng bao nhiêu đồng nợ vay.” “D/E = Tổng nợ phải trả ÷ Vốn chủ sở hữu” “D/E < 1 Vốn chủ chiếm đa số”, “D/E > 1 Nợ vay chiếm đa số”",
+      "checked_at": "2026-12-12"
+    },
+    {
+      "type": "url",
+      "title": "Báo cáo thường niên 2025 của FPT — các chỉ tiêu tài chính chủ yếu",
+      "ref": "https://bctn2025.fpt.com/wp-content/uploads/2026/04/BCTN-2025.pdf",
+      "revision": "Báo cáo thường niên 2025",
+      "section": "trang PDF 59: “Hệ số Nợ/Vốn chủ sở hữu 41,8% 48,2%” (ghi dưới dạng %)",
+      "checked_at": "2026-12-11"
+    }
+  ]
+}

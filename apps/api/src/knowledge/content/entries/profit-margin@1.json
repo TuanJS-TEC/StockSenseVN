@@ -1,0 +1,66 @@
+{
+  "status": "draft",
+  "visibility": "public",
+  "definition": null,
+  "implementation_definition": null,
+  "formula": "Biên lợi nhuận gộp (%) = [(Doanh thu thuần - Giá vốn hàng bán) / Doanh thu thuần] x 100%; Biên lợi nhuận ròng (%) = (Lợi nhuận sau thuế / Doanh thu thuần) x 100%",
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "StockSense chưa hiển thị biên lợi nhuận của từng mã.",
+    "Không nói về biên lợi nhuận hoạt động (nguồn không định nghĩa)."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "Biên độ dao động giá",
+      "why": "Biên độ là giới hạn tăng giảm giá trong phiên; biên lợi nhuận là tỷ lệ lợi nhuận trên doanh thu."
+    }
+  ],
+  "answer_detail": null,
+  "related_ids": [
+    "price-band-limit"
+  ],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-12",
+  "review_after": "2027-06-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản nháp 12/12/2026. Chờ chủ dự án duyệt nguyên văn answer_short."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là tài liệu kiến thức của một công ty chứng khoán (chủ dự án đồng ý 12/12/2026), không phải văn bản pháp luật hay chuẩn mực kế toán."
+    }
+  ],
+  "id": "profit-margin",
+  "version": 1,
+  "category": "indicator",
+  "title": "Biên lợi nhuận gộp và biên lợi nhuận ròng",
+  "aliases": [
+    "biên lợi nhuận",
+    "biên lợi nhuận gộp",
+    "biên lợi nhuận ròng",
+    "biên gộp",
+    "biên ròng",
+    "tỷ suất lợi nhuận gộp",
+    "gross margin",
+    "net margin"
+  ],
+  "example_questions": [
+    "Biên lợi nhuận gộp là gì?",
+    "Biên lợi nhuận ròng tính thế nào?"
+  ],
+  "answer_short": "Biên lợi nhuận cho biết doanh nghiệp giữ lại bao nhiêu phần trăm lợi nhuận trên doanh thu thuần.\n\n- Biên lợi nhuận gộp = (Doanh thu thuần − Giá vốn hàng bán) ÷ Doanh thu thuần × 100%: phần còn lại sau khi trừ giá vốn hàng bán.\n- Biên lợi nhuận ròng = Lợi nhuận sau thuế ÷ Doanh thu thuần × 100%: số đồng lợi nhuận sau thuế thu về từ 100 đồng doanh thu, đã tính chi phí bán hàng, quản lý và tài chính.\n\nVí dụ: doanh thu thuần 10.000 tỷ đồng, giá vốn 7.000 tỷ, lợi nhuận sau thuế 800 tỷ thì biên gộp = 3.000 ÷ 10.000 = 30%, biên ròng = 800 ÷ 10.000 = 8%.\n\nBài này không nói về biên lợi nhuận hoạt động. Biên lợi nhuận khác biên độ dao động giá trong phiên. StockSense chưa hiển thị biên lợi nhuận của từng mã. Nguồn: tài liệu kiến thức của Chứng khoán DSC. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "sources": [
+    {
+      "type": "url",
+      "title": "Chứng khoán DSC — Nhóm các chỉ số phân tích báo cáo tài chính",
+      "ref": "https://www.dsc.com.vn/kien-thuc/cac-chi-so-phan-tich-bao-cao-tai-chinh",
+      "revision": "Trang kiến thức của Công ty Cổ phần Chứng khoán DSC, bản đọc ngày 12/12/2026",
+      "section": "mục “Biên lợi nhuận gộp” và “Biên lợi nhuận ròng”: “Biên lợi nhuận gộp (%) = [(Doanh thu thuần - Giá vốn hàng bán) / Doanh thu thuần] x 100%” “Biên lợi nhuận ròng cho biết doanh nghiệp thu về bao nhiêu đồng lợi nhuận sau thuế từ 100 đồng doanh thu. Chỉ số này đã tính đến toàn bộ chi phí bán hàng, chi phí quản lý và chi phí tài chính.” “Biên lợi nhuận ròng (%) = (Lợi nhuận sau thuế / Doanh thu thuần) x 100%”",
+      "checked_at": "2026-12-12"
+    }
+  ]
+}

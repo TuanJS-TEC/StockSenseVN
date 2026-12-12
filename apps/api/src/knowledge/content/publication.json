@@ -536,6 +536,62 @@
       "approved_by": "tuanhm (project owner)",
       "approved_at": "2026-12-12",
       "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of eps@1, dividend@1, shares-outstanding@1 and volume@3 verbatim (2026-12-11) and asked for verbatim approval: \"sử dụng toàn bộ kho tri thức từ bên ngoài để thay thế các khais niệm mà do tôi tự kiếm duyệt thủ công. Chỉ những dữ liệu nào mà các nguồn tri thức bên ngoài này không có thì dùng của tôi, còn lại duyệt toàn bộ & hãy giúp tôi tiến hành để đưa lên live\". Read by the agent as approval of the four texts shown. The external sources were checked against the 63 approved entries the same day: none holds any of their concepts, so no approved entry was replaced. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "pe-ratio",
+      "version": 1,
+      "content_hash": "sha256:25592535db9b7049436d1ed67dff6110e4e31cde8d74c29cba9a857bb8496483",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-12",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of pe-ratio@1, pb-ratio@1, roe@1, profit-margin@1, debt-to-equity@1, free-cash-flow@1 and treasury-shares@1 verbatim and asked whether the owner approves the seven texts verbatim and agrees to put them live: \"Có, tôi duyệt\". Source basis agreed the same day: \"Đồng ý dùng tài liệu của công ty chứng khoán làm nguồn với các khái niệm chưa có.\" Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "pb-ratio",
+      "version": 1,
+      "content_hash": "sha256:c588916cc29e6e14c6e71255d4bf13aac957f64705a0bd24742f3421198ccee9",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-12",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of pe-ratio@1, pb-ratio@1, roe@1, profit-margin@1, debt-to-equity@1, free-cash-flow@1 and treasury-shares@1 verbatim and asked whether the owner approves the seven texts verbatim and agrees to put them live: \"Có, tôi duyệt\". Source basis agreed the same day: \"Đồng ý dùng tài liệu của công ty chứng khoán làm nguồn với các khái niệm chưa có.\" Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "roe",
+      "version": 1,
+      "content_hash": "sha256:d7adcb2a2d5908b4d148ae71afec2df5985cc1daa7dc38353a33f58449c428e7",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-12",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of pe-ratio@1, pb-ratio@1, roe@1, profit-margin@1, debt-to-equity@1, free-cash-flow@1 and treasury-shares@1 verbatim and asked whether the owner approves the seven texts verbatim and agrees to put them live: \"Có, tôi duyệt\". Source basis agreed the same day: \"Đồng ý dùng tài liệu của công ty chứng khoán làm nguồn với các khái niệm chưa có.\" Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "profit-margin",
+      "version": 1,
+      "content_hash": "sha256:4d182ab0c7ec6e172c34eb185866c1f68fa46d5f27001c85401a9b1e766a6047",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-12",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of pe-ratio@1, pb-ratio@1, roe@1, profit-margin@1, debt-to-equity@1, free-cash-flow@1 and treasury-shares@1 verbatim and asked whether the owner approves the seven texts verbatim and agrees to put them live: \"Có, tôi duyệt\". Source basis agreed the same day: \"Đồng ý dùng tài liệu của công ty chứng khoán làm nguồn với các khái niệm chưa có.\" Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "debt-to-equity",
+      "version": 1,
+      "content_hash": "sha256:01df82cb764805b7f5eca20fe9e0cf2b9c222208bed0f63f62911e8775f6b0e8",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-12",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of pe-ratio@1, pb-ratio@1, roe@1, profit-margin@1, debt-to-equity@1, free-cash-flow@1 and treasury-shares@1 verbatim and asked whether the owner approves the seven texts verbatim and agrees to put them live: \"Có, tôi duyệt\". Source basis agreed the same day: \"Đồng ý dùng tài liệu của công ty chứng khoán làm nguồn với các khái niệm chưa có.\" Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "free-cash-flow",
+      "version": 1,
+      "content_hash": "sha256:95e5bf48c097dd226d1e4a6b44bb5e6f13c3789ce8d66ddea69d33d4f9c281d6",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-12",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of pe-ratio@1, pb-ratio@1, roe@1, profit-margin@1, debt-to-equity@1, free-cash-flow@1 and treasury-shares@1 verbatim and asked whether the owner approves the seven texts verbatim and agrees to put them live: \"Có, tôi duyệt\". Source basis agreed the same day: \"Đồng ý dùng tài liệu của công ty chứng khoán làm nguồn với các khái niệm chưa có.\" Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "treasury-shares",
+      "version": 1,
+      "content_hash": "sha256:79d1d5d7eb9827122a1cd2172470680fb89cf15d555bd04bddb937f71ba8dab7",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-12",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of pe-ratio@1, pb-ratio@1, roe@1, profit-margin@1, debt-to-equity@1, free-cash-flow@1 and treasury-shares@1 verbatim and asked whether the owner approves the seven texts verbatim and agrees to put them live: \"Có, tôi duyệt\". Source basis agreed the same day: \"Đồng ý dùng tài liệu của công ty chứng khoán làm nguồn với các khái niệm chưa có.\" Recorded by the agent on that written instruction."
     }
   ],
   "approval_claims": [
@@ -1077,6 +1133,62 @@
       "basis": "approval",
       "published_at": "2026-12-12",
       "note": "replaces volume@2 (owner approval 2026-12-12): one sentence telling it apart from shares outstanding"
+    },
+    {
+      "id": "pe-ratio",
+      "version": 1,
+      "content_hash": "sha256:25592535db9b7049436d1ed67dff6110e4e31cde8d74c29cba9a857bb8496483",
+      "basis": "approval",
+      "published_at": "2026-12-12",
+      "note": "new entry, DSC-sourced (owner approval 2026-12-12)"
+    },
+    {
+      "id": "pb-ratio",
+      "version": 1,
+      "content_hash": "sha256:c588916cc29e6e14c6e71255d4bf13aac957f64705a0bd24742f3421198ccee9",
+      "basis": "approval",
+      "published_at": "2026-12-12",
+      "note": "new entry, DSC-sourced (owner approval 2026-12-12)"
+    },
+    {
+      "id": "roe",
+      "version": 1,
+      "content_hash": "sha256:d7adcb2a2d5908b4d148ae71afec2df5985cc1daa7dc38353a33f58449c428e7",
+      "basis": "approval",
+      "published_at": "2026-12-12",
+      "note": "new entry, DSC-sourced (owner approval 2026-12-12)"
+    },
+    {
+      "id": "profit-margin",
+      "version": 1,
+      "content_hash": "sha256:4d182ab0c7ec6e172c34eb185866c1f68fa46d5f27001c85401a9b1e766a6047",
+      "basis": "approval",
+      "published_at": "2026-12-12",
+      "note": "new entry, DSC-sourced (owner approval 2026-12-12)"
+    },
+    {
+      "id": "debt-to-equity",
+      "version": 1,
+      "content_hash": "sha256:01df82cb764805b7f5eca20fe9e0cf2b9c222208bed0f63f62911e8775f6b0e8",
+      "basis": "approval",
+      "published_at": "2026-12-12",
+      "note": "new entry, DSC-sourced (owner approval 2026-12-12)"
+    },
+    {
+      "id": "free-cash-flow",
+      "version": 1,
+      "content_hash": "sha256:95e5bf48c097dd226d1e4a6b44bb5e6f13c3789ce8d66ddea69d33d4f9c281d6",
+      "basis": "approval",
+      "published_at": "2026-12-12",
+      "note": "new entry, DSC-sourced (owner approval 2026-12-12)"
+    },
+    {
+      "id": "treasury-shares",
+      "version": 1,
+      "content_hash": "sha256:79d1d5d7eb9827122a1cd2172470680fb89cf15d555bd04bddb937f71ba8dab7",
+      "basis": "approval",
+      "published_at": "2026-12-12",
+      "note": "new entry, DSC-sourced (owner approval 2026-12-12)"
     }
   ],
   "revoked": []

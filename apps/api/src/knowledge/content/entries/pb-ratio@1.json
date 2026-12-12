@@ -1,0 +1,70 @@
+{
+  "status": "draft",
+  "visibility": "public",
+  "definition": null,
+  "implementation_definition": null,
+  "formula": "P/B = Giá thị trường của cổ phiếu / Giá trị sổ sách của cổ phiếu; giá trị sổ sách mỗi cổ phiếu = (Tổng tài sản – Tổng nợ) / Số cổ phiếu đang lưu hành",
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "StockSense chưa hiển thị P/B của từng mã."
+  ],
+  "not_equivalent_to": [],
+  "answer_detail": null,
+  "related_ids": [
+    "shares-outstanding"
+  ],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-12",
+  "review_after": "2027-06-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản nháp 12/12/2026. Chờ chủ dự án duyệt nguyên văn answer_short."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là tài liệu kiến thức của một công ty chứng khoán (chủ dự án đồng ý 12/12/2026), không phải văn bản pháp luật hay chuẩn mực kế toán."
+    }
+  ],
+  "id": "pb-ratio",
+  "version": 1,
+  "category": "indicator",
+  "title": "P/B (giá trên giá trị sổ sách)",
+  "aliases": [
+    "chỉ số p/b",
+    "hệ số p/b",
+    "tỷ số p/b",
+    "giá trên giá trị sổ sách",
+    "giá trị sổ sách",
+    "book value",
+    "price to book"
+  ],
+  "example_questions": [
+    "P/B là gì?",
+    "Giá trị sổ sách là gì?"
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "p/b",
+      "chi so p/b",
+      "he so p/b",
+      "pb ratio"
+    ],
+    "order": 25,
+    "note": "New entry, not live before the store: \"P/E\", \"P/B\", \"D/E\" are shorter than the 3-letter alias minimum, so the rules glossary route carries them."
+  },
+  "answer_short": "P/B so sánh giá cổ phiếu trên thị trường với giá trị sổ sách của cổ phiếu, tức giá trị tài sản ròng ghi trên sổ sách kế toán chia cho mỗi cổ phiếu.\n\nCông thức:\n- Giá trị sổ sách mỗi cổ phiếu = (Tổng tài sản − Tổng nợ) ÷ Số cổ phiếu đang lưu hành.\n- P/B = Giá thị trường của cổ phiếu ÷ Giá trị sổ sách mỗi cổ phiếu.\n\nVí dụ: tổng tài sản 1.200 tỷ đồng, tổng nợ 500 tỷ đồng, 50 triệu cổ phiếu đang lưu hành thì giá trị sổ sách = 700 tỷ ÷ 50 triệu = 14.000 đồng/cổ phiếu. Giá thị trường 21.000 đồng thì P/B = 21.000 ÷ 14.000 = 1,5 lần.\n\nP/B lớn hơn 1 nghĩa là giá thị trường cao hơn giá trị sổ sách; nhỏ hơn 1 là thấp hơn. StockSense chưa hiển thị P/B của từng mã. Nguồn: tài liệu kiến thức của Chứng khoán DSC. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "sources": [
+    {
+      "type": "url",
+      "title": "Chứng khoán DSC — Chỉ số P/B là gì?",
+      "ref": "https://www.dsc.com.vn/kien-thuc/chi-so-p-b-la-gi-cach-ap-dung-de-tim-doanh-nghiep-dang-bi-dinh-gia-thap",
+      "revision": "Trang kiến thức của Công ty Cổ phần Chứng khoán DSC, bản đọc ngày 12/12/2026",
+      "section": "mục “Công thức tính chỉ số P/B”: “P/B = Giá thị trường của cổ phiếu / Giá trị sổ sách của cổ phiếu” … “Giá trị sổ sách của cổ phiếu là giá trị tài sản ròng của doanh nghiệp được ghi trên sổ sách kế toán.” … “Book Value = (Tổng tài sản – Tổng nợ) / Số cổ phiếu đang lưu hành”",
+      "checked_at": "2026-12-12"
+    }
+  ]
+}
