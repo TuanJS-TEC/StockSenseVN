@@ -504,6 +504,38 @@
       "approved_by": "tuanhm (project owner)",
       "approved_at": "2026-12-05",
       "evidence": "Owner decision written in a Claude Code session on 2026-12-05, after the agent showed answer_short verbatim: \"Duyệt nguyên văn Mức 20/50/80 cùng nhãn web \\\"Mức 50% – trung vị của phân phối giá dự báo\\\".\" This also settles the entry's open question on the web label (apps/web/src/components/forecast.jsx#Levels). Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "eps",
+      "version": 1,
+      "content_hash": "sha256:2829dcd0bdf2c07d73ca77738ae55141ee5adfd3a99c91b8d854e0527464aefa",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-12",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of eps@1, dividend@1, shares-outstanding@1 and volume@3 verbatim (2026-12-11) and asked for verbatim approval: \"sử dụng toàn bộ kho tri thức từ bên ngoài để thay thế các khais niệm mà do tôi tự kiếm duyệt thủ công. Chỉ những dữ liệu nào mà các nguồn tri thức bên ngoài này không có thì dùng của tôi, còn lại duyệt toàn bộ & hãy giúp tôi tiến hành để đưa lên live\". Read by the agent as approval of the four texts shown. The external sources were checked against the 63 approved entries the same day: none holds any of their concepts, so no approved entry was replaced. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "dividend",
+      "version": 1,
+      "content_hash": "sha256:187bd854a24d53339596c2a78cabe4ecbe5ed2f22018772d0cc9918a31c032d3",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-12",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of eps@1, dividend@1, shares-outstanding@1 and volume@3 verbatim (2026-12-11) and asked for verbatim approval: \"sử dụng toàn bộ kho tri thức từ bên ngoài để thay thế các khais niệm mà do tôi tự kiếm duyệt thủ công. Chỉ những dữ liệu nào mà các nguồn tri thức bên ngoài này không có thì dùng của tôi, còn lại duyệt toàn bộ & hãy giúp tôi tiến hành để đưa lên live\". Read by the agent as approval of the four texts shown. The external sources were checked against the 63 approved entries the same day: none holds any of their concepts, so no approved entry was replaced. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "shares-outstanding",
+      "version": 1,
+      "content_hash": "sha256:4474b0c16e36c28a0a9c04fd4e53b821565ba0ae50f01f403f11159eb164e789",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-12",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of eps@1, dividend@1, shares-outstanding@1 and volume@3 verbatim (2026-12-11) and asked for verbatim approval: \"sử dụng toàn bộ kho tri thức từ bên ngoài để thay thế các khais niệm mà do tôi tự kiếm duyệt thủ công. Chỉ những dữ liệu nào mà các nguồn tri thức bên ngoài này không có thì dùng của tôi, còn lại duyệt toàn bộ & hãy giúp tôi tiến hành để đưa lên live\". Read by the agent as approval of the four texts shown. The external sources were checked against the 63 approved entries the same day: none holds any of their concepts, so no approved entry was replaced. Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "volume",
+      "version": 3,
+      "content_hash": "sha256:ea008a6cefa58a247228f422804f012b8437c5a3fc63b7376c9fb9d33cb27854",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-12",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of eps@1, dividend@1, shares-outstanding@1 and volume@3 verbatim (2026-12-11) and asked for verbatim approval: \"sử dụng toàn bộ kho tri thức từ bên ngoài để thay thế các khais niệm mà do tôi tự kiếm duyệt thủ công. Chỉ những dữ liệu nào mà các nguồn tri thức bên ngoài này không có thì dùng của tôi, còn lại duyệt toàn bộ & hãy giúp tôi tiến hành để đưa lên live\". Read by the agent as approval of the four texts shown. The external sources were checked against the 63 approved entries the same day: none holds any of their concepts, so no approved entry was replaced. Recorded by the agent on that written instruction."
     }
   ],
   "approval_claims": [
@@ -903,14 +935,6 @@
       "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
     },
     {
-      "id": "volume",
-      "version": 2,
-      "content_hash": "sha256:7a9dfb6e7c359144e45aaf74750732a484c576cf0dc4ed111e643b36143ddf29",
-      "basis": "approval",
-      "published_at": "2026-12-04",
-      "note": "version 2 replaces version 1 (owner approval 2026-12-04)"
-    },
-    {
       "id": "trading-value",
       "version": 2,
       "content_hash": "sha256:673d7b8984f1b6fb5332f857e6d90ea69f8a9e3e484782bafc128e7a5a6cad62",
@@ -1021,6 +1045,38 @@
       "basis": "approval",
       "published_at": "2026-12-05",
       "note": "new entry (owner approval 2026-12-05)"
+    },
+    {
+      "id": "eps",
+      "version": 1,
+      "content_hash": "sha256:2829dcd0bdf2c07d73ca77738ae55141ee5adfd3a99c91b8d854e0527464aefa",
+      "basis": "approval",
+      "published_at": "2026-12-12",
+      "note": "new entry (owner approval 2026-12-12)"
+    },
+    {
+      "id": "dividend",
+      "version": 1,
+      "content_hash": "sha256:187bd854a24d53339596c2a78cabe4ecbe5ed2f22018772d0cc9918a31c032d3",
+      "basis": "approval",
+      "published_at": "2026-12-12",
+      "note": "new entry (owner approval 2026-12-12)"
+    },
+    {
+      "id": "shares-outstanding",
+      "version": 1,
+      "content_hash": "sha256:4474b0c16e36c28a0a9c04fd4e53b821565ba0ae50f01f403f11159eb164e789",
+      "basis": "approval",
+      "published_at": "2026-12-12",
+      "note": "new entry (owner approval 2026-12-12); fixes \"khối lượng cổ phiếu lưu hành\" getting the trading-volume text"
+    },
+    {
+      "id": "volume",
+      "version": 3,
+      "content_hash": "sha256:ea008a6cefa58a247228f422804f012b8437c5a3fc63b7376c9fb9d33cb27854",
+      "basis": "approval",
+      "published_at": "2026-12-12",
+      "note": "replaces volume@2 (owner approval 2026-12-12): one sentence telling it apart from shares outstanding"
     }
   ],
   "revoked": []

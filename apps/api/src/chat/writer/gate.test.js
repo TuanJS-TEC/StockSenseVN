@@ -9,11 +9,13 @@ const general = [{ intent: 'general_question', symbol: null }];
 const gate = (text, items = general, inStore = false) => writerGate({ items, text, norm: normalize(text), known, coverage, inStore });
 
 describe('writer gate (spec 2026-12-05 §5.1, §5.0.1): only general questions with no symbol, rule or live figure', () => {
-  it.each(['Lạm phát là gì?', 'Phí cơ hội là gì?', 'Chính sách thuế ảnh hưởng thế nào tới lạm phát?', 'Cổ tức là gì?', 'Trái phiếu khác cổ phiếu thế nào?',
+  it.each(['Lạm phát là gì?', 'Phí cơ hội là gì?', 'Chính sách thuế ảnh hưởng thế nào tới lạm phát?', 'Lãi suất thực là gì?', 'Trái phiếu khác cổ phiếu thế nào?',
     'Chi phí giao dịch ảnh hưởng thế nào đến lợi nhuận?', 'Bình quân giá (DCA) là gì?', 'NPV và IRR khác nhau thế nào?'])(
     'lets "%s" through', (text) => expect(gate(text)).toEqual({ ok: true }));
   it.each(['Giá trần là gì?', 'Bước giá trên HOSE?', 'Margin là gì?', 'Thuế chuyển nhượng cổ phiếu bao nhiêu?', 'Phí môi giới tính thế nào?',
-    'Mua T+2 thì khi nào về tài khoản?', 'Biên độ dao động là gì?', 'RSI là gì?'])(
+    'Mua T+2 thì khi nào về tài khoản?', 'Biên độ dao động là gì?', 'RSI là gì?',
+    // entries of 2026-12-11 (dividend, eps): the store answers them now, not the writer
+    'Cổ tức là gì?', 'EPS là gì?'])(
     'sends the VN-rule or store question "%s" back to the store', (text) => expect(gate(text)).toEqual({ ok: false, reason: 'vn_rule' }));
   it.each(['Lãi kép của fpt?', 'P/E của XYZ là bao nhiêu?'])('refuses "%s", which names a ticker', (text) => expect(gate(text)).toEqual({ ok: false, reason: 'symbol' }));
   it('sends a term the rules glossary answers (R:R) to the store', () => expect(gate('R:R là gì?', general, true)).toEqual({ ok: false, reason: 'vn_rule' }));

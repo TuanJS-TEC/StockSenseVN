@@ -2,7 +2,7 @@
 // or rendering is involved (those are in the API E2E run). Two serving modes:
 //   published-only  what the candidate serves to customers (policy approved_only, no drafts)
 //   draft-preview   staging preview (approved_only + drafts, labelled); never a production score
-// Use: node apps/api/eval/knowledge/run.mjs [--set questions|holdout|check] [--mode published-only|draft-preview] [--write]
+// Use: node apps/api/eval/knowledge/run.mjs [--set questions|holdout|check|fundamentals] [--mode published-only|draft-preview] [--write]
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
@@ -14,6 +14,8 @@ const load = (name) => JSON.parse(readFileSync(`${HERE}${name}.json`, 'utf8'));
 export const QUESTIONS = load('questions');
 export const HOLDOUT = load('holdout');
 export const CHECK = existsSync(`${HERE}check.json`) ? load('check') : null;
+// Financial-statement concepts (kb-fundamentals-v1, 2026-12-11): mostly not in the store, so most cases test abstention.
+export const FUNDAMENTALS = load('fundamentals');
 
 // Metric definitions (also in the report):
 //   retrieved  the ranked candidate ids, all tiers (alias, then lexical); top 3 shown
@@ -90,7 +92,7 @@ export function report(r) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const arg = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
-  const set = { questions: QUESTIONS, holdout: HOLDOUT, check: CHECK }[arg('--set', 'questions')];
+  const set = { questions: QUESTIONS, holdout: HOLDOUT, check: CHECK, fundamentals: FUNDAMENTALS }[arg('--set', 'questions')];
   const result = evaluate({ questions: set, mode: arg('--mode', 'published-only') });
   const text = report(result);
   console.log(text);

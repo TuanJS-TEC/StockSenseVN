@@ -1,0 +1,97 @@
+{
+  "status": "draft",
+  "visibility": "public",
+  "definition": null,
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "StockSense chưa hiển thị số cổ phiếu đang lưu hành của từng mã.",
+    "Quy định về cổ phiếu quỹ của công ty đại chúng chưa được đối chiếu."
+  ],
+  "not_equivalent_to": [
+    {
+      "term": "Khối lượng giao dịch",
+      "why": "Khối lượng giao dịch là số cổ phiếu khớp lệnh trong một phiên."
+    }
+  ],
+  "answer_detail": null,
+  "related_ids": [
+    "eps",
+    "volume"
+  ],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-11",
+  "review_after": "2027-06-01",
+  "id": "shares-outstanding",
+  "version": 1,
+  "category": "indicator",
+  "title": "Số cổ phiếu đang lưu hành",
+  "aliases": [
+    "cổ phiếu đang lưu hành",
+    "cổ phiếu lưu hành",
+    "số cổ phiếu lưu hành",
+    "số lượng cổ phiếu lưu hành",
+    "số lượng cổ phiếu đang lưu hành",
+    "khối lượng cổ phiếu lưu hành",
+    "khối lượng cổ phiếu đang lưu hành"
+  ],
+  "example_questions": [
+    "Số cổ phiếu đang lưu hành là gì?",
+    "Khối lượng cổ phiếu lưu hành là gì?"
+  ],
+  "answer_short": "Số cổ phiếu đang lưu hành là số cổ phiếu phổ thông công ty đã phát hành và đang do cổ đông nắm giữ. Cổ phần công ty đã mua lại thì không tính: Luật Doanh nghiệp coi cổ phần được mua lại là cổ phần chưa bán (khoản 2 Điều 134), và Chuẩn mực kế toán số 30 điều chỉnh số cổ phiếu lưu hành theo số cổ phiếu được mua lại hoặc được phát hành thêm.\n\nCon số này là mẫu số khi tính EPS: EPS dùng số bình quân gia quyền của cổ phiếu phổ thông đang lưu hành trong kỳ.\n\nSố cổ phiếu đang lưu hành khác khối lượng giao dịch. Khối lượng giao dịch là số cổ phiếu khớp lệnh trong một phiên.\n\nStockSense chưa hiển thị số cổ phiếu đang lưu hành của từng mã; con số này có trong báo cáo tài chính của công ty.",
+  "sources": [
+    {
+      "type": "url",
+      "ref": "https://congbaocdn.chinhphu.vn/CongBaoCP/CongBao/2025/8/45864/58268-1-1105-1106.pdf",
+      "revision": "Văn bản hợp nhất số 67/VBHN-VPQH ngày 15/8/2025 (Luật Doanh nghiệp 59/2020/QH14, sửa đổi đến Luật 76/2025/QH15), Công báo số 1105 + 1106 ngày 31/8/2025",
+      "checked_at": "2026-12-11",
+      "title": "Luật Doanh nghiệp — Điều 134 xử lý cổ phần được mua lại",
+      "section": "khoản 2 Điều 134, trang PDF 94: “Cổ phần được mua lại theo quy định tại Điều 132 và Điều 133 của Luật này được coi là cổ phần chưa bán …”"
+    },
+    {
+      "type": "url",
+      "ref": "https://moit.gov.vn/upload/2005517/20210623/QD%20100-2005-BTC.doc",
+      "revision": "Quyết định 100/2005/QĐ-BTC ngày 28/12/2005 (bản .doc trên trang Bộ Công Thương)",
+      "checked_at": "2026-12-11",
+      "title": "Chuẩn mực kế toán Việt Nam số 30 — số bình quân gia quyền",
+      "section": "đoạn 18: “… số lượng cổ phiếu phổ thông lưu hành đầu kỳ được điều chỉnh theo số cổ phiếu phổ thông được mua lại hoặc được phát hành thêm nhân với hệ số thời gian …”"
+    },
+    {
+      "type": "repo",
+      "title": "Bài Khối lượng giao dịch (đã duyệt)",
+      "ref": "apps/api/src/knowledge/content/entries/volume@2.json",
+      "revision": "a2d1b04",
+      "section": null,
+      "checked_at": "2026-12-11"
+    }
+  ],
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản nháp 11/12/2026 (nguồn ngoài: đánh giá docs/reports/2026-12-10-external-datasets-assessment.md). Chờ chủ dự án duyệt nguyên văn answer_short."
+    },
+    {
+      "field": "limitations",
+      "question": "Luật Chứng khoán (cổ phiếu quỹ của công ty đại chúng) chưa đọc được: các trang văn bản pháp luật chặn truy cập tự động."
+    }
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "khoi luong co phieu luu hanh",
+      "khoi luong co phieu dang luu hanh",
+      "so luong co phieu luu hanh",
+      "so luong co phieu dang luu hanh",
+      "so co phieu luu hanh",
+      "so co phieu dang luu hanh",
+      "co phieu luu hanh",
+      "co phieu dang luu hanh"
+    ],
+    "order": 23,
+    "note": "New entry, not live before the store: the keys exist only so the rules glossary route (longest key wins) prefers this entry over the bare \"khoi luong\" key of volume."
+  }
+}

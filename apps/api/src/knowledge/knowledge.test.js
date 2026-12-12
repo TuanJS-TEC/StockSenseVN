@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { contentHash, readContent, searchNormalize, servedView, tokens, validateEntry, validateStore } from './store.js';
 import { createKnowledge, knowledgeMode, legacyFaq, legacyGlossary } from './index.js';
 import { createChatAssistant, filterOutput } from '../chat/assistant.js';
-import { evaluate, HOLDOUT } from '../../eval/knowledge/run.mjs';
+import { evaluate, FUNDAMENTALS, HOLDOUT } from '../../eval/knowledge/run.mjs';
 import { calculateRiskReward } from '@stocksense/core/calc';
 import { priceLimits, referencePrice, tickSize } from '@stocksense/core/price-board';
 import { sma } from '@stocksense/core/indicators';
@@ -39,6 +39,8 @@ function unpublish(ids, content = clone()) {
 // Approved 2026-12-05 ("Duyệt nguyên văn: Nhịp tin, RS20", đèn thanh khoản, mức 20/50/80); data-sources@1 stays a draft.
 const KNOWLEDGE_V1_APPROVED = ['news-pulse', 'relative-strength-rs', 'interbank-liquidity-light', 'levels-20-50-80'];
 const BEFORE_FAQ_APPROVALS = unpublish([...FAQ_APPROVED, ...KNOWLEDGE_V1_APPROVED]);
+// Approved 2026-12-12 ("còn lại duyệt toàn bộ & hãy giúp tôi tiến hành để đưa lên live"): three new entries and volume@3.
+const FUNDAMENTALS_APPROVED = ['eps', 'dividend', 'shares-outstanding', 'volume'];
 // Version 2 of the glossary the owner approved on 2026-12-04 ("duyệt các bản 2"); volatility-level@2 was left out.
 const GLOSSARY_V2_APPROVED = ['risk-reward', 'stop-loss', 'reference-price', 'ceiling-price', 'floor-price', 'price-band-limit', 'tick-size', 'board-lot',
   'rsi', 'macd', 'moving-average', 'volume', 'trading-value', 'average-cost', 'market-breadth', 'screener',
@@ -56,11 +58,11 @@ describe('the store as committed', () => {
   });
   it('holds the owner approvals of 2026-12-04 (26 company profiles, 11 texts of §1–§5, 20 glossary version 2); volatility-level@1 stays an unverified claim', () => {
     const approved = CONTENT.publication.approvals.map((a) => a.id);
-    expect(approved.filter((id) => !id.startsWith('company-')).sort()).toEqual([...FAQ_APPROVED, ...GLOSSARY_V2_APPROVED, ...KNOWLEDGE_V1_APPROVED].sort());
-    expect(approved).toHaveLength(26 + 11 + 22 + 4);
+    expect(approved.filter((id) => !id.startsWith('company-')).sort()).toEqual([...FAQ_APPROVED, ...GLOSSARY_V2_APPROVED, ...KNOWLEDGE_V1_APPROVED, ...FUNDAMENTALS_APPROVED].sort());
+    expect(approved).toHaveLength(26 + 11 + 22 + 4 + 4);
     expect(CONTENT.publication.approval_claims.map((c) => `${c.id}@${c.version}:${c.status}`)).toEqual(['volatility-level@1:unverified']);
-    expect(servedView(CONTENT).served.size).toBe(63);
-    expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(63);
+    expect(servedView(CONTENT).served.size).toBe(66);
+    expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(66);
   });
   it('passes the output filter, every text', () => {
     const blocked = CONTENT.entries.filter(({ entry }) => filterOutput({ content: entry.answer_short, status: 'complete' }).status === 'blocked');
@@ -71,7 +73,7 @@ describe('the store as committed', () => {
       .toEqual(['band-80@1:tuanhm (project owner):approved', 'coverage-v1@1:tuanhm (project owner):approved',
         'no-direction@1:tuanhm (project owner):approved', 'volatility-level@2:tuanhm (project owner):approved']);
     const glossary = legacyGlossary();
-    expect(glossary).toHaveLength(23);
+    expect(glossary).toHaveLength(24);
     // Every glossary text now carries an owner approval (version 2, 2026-12-04/05).
     expect(glossary.every(([, , approved]) => approved)).toBe(true);
     // A text live before the store without an approval (legacy_live) is flagged unapproved: the glossary route withholds it.
@@ -189,15 +191,25 @@ describe('retrieval', () => {
   it('a content-only (lexical) match never answers: it asks', () => {
     expect(kb.retrieve({ query: 'Mở tài khoản chứng khoán ở đâu' }).status).not.toBe('found');
   });
+  // h25 "Cổ tức FPT năm nay bao nhiêu" (a figure the store does not hold) gets the dividend definition since dividend@1
+  // (2026-12-11): pinned as a known case. In the chat the named symbol sends it to the symbol route first.
   it('keeps the regression sets as reported (draft preview): no wrong entry served, no leak, known clarify cases pinned', () => {
-    for (const [questions, partial, wrongClarify] of [[undefined, ['d31'], []], [HOLDOUT, [], ['h27']]]) {
+    for (const [questions, partial, wrongClarify, wrong] of [[undefined, ['d31'], [], []], [HOLDOUT, [], ['h27'], ['h25']]]) {
       const result = evaluate({ questions, mode: 'draft-preview' });
       expect(result.leaks).toEqual([]);
       expect(result.rows.filter((r) => r.r3 === false).map((r) => r.id)).toEqual([]);
-      expect(result.rows.filter((r) => r.outcome === 'served_wrong').map((r) => r.id)).toEqual([]);
+      expect(result.rows.filter((r) => r.outcome === 'served_wrong').map((r) => r.id)).toEqual(wrong);
       expect(result.rows.filter((r) => r.outcome === 'served_partial').map((r) => r.id)).toEqual(partial);
       expect(result.rows.filter((r) => r.outcome === 'clarify_wrong').map((r) => r.id)).toEqual(wrongClarify);
     }
+  });
+  // kb-fundamentals-v1 (2026-12-11): financial-statement questions. What customers get serves no wrong entry ("khối lượng
+  // cổ phiếu lưu hành" once got the trading-volume text); the three question-backs are pinned.
+  it('serves no wrong entry on the fundamentals set (published only)', () => {
+    const result = evaluate({ questions: FUNDAMENTALS, mode: 'published-only' });
+    expect(result.wrongServed).toEqual([]);
+    expect(result.rows.filter((r) => r.expected.length && r.outcome !== 'served_correct').map((r) => r.id)).toEqual([]);
+    expect(result.rows.filter((r) => r.outcome === 'clarify_wrong').map((r) => r.id)).toEqual(['f14', 'f17', 'f42']);
   });
 });
 

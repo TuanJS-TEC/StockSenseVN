@@ -1,0 +1,76 @@
+{
+  "status": "draft",
+  "visibility": "public",
+  "definition": "Cổ tức là khoản lợi nhuận sau thuế được trả cho mỗi cổ phần bằng tiền hoặc bằng tài sản khác.",
+  "implementation_definition": null,
+  "formula": null,
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "StockSense chưa có số liệu cổ tức của từng mã: câu hỏi “cổ tức FPT năm nay bao nhiêu” chỉ nhận được bài giải thích này.",
+    "Không nói về thuế thu nhập cá nhân đối với cổ tức.",
+    "Không nói về ngày giao dịch không hưởng quyền và cách điều chỉnh giá tham chiếu.",
+    "Theo Luật Doanh nghiệp; quy định riêng cho công ty đại chúng trong pháp luật chứng khoán chưa được đối chiếu."
+  ],
+  "not_equivalent_to": [],
+  "answer_detail": null,
+  "related_ids": [],
+  "required_runtime_fields": [],
+  "effective_from": "2026-12-11",
+  "review_after": "2027-06-01",
+  "id": "dividend",
+  "version": 1,
+  "category": "policy",
+  "title": "Cổ tức",
+  "aliases": [
+    "cổ tức",
+    "chia cổ tức",
+    "trả cổ tức",
+    "cổ tức tiền mặt",
+    "cổ tức bằng cổ phiếu",
+    "cổ tức bằng cổ phần"
+  ],
+  "example_questions": [
+    "Cổ tức là gì?",
+    "Cổ tức được trả bằng những hình thức nào?",
+    "Bao lâu thì công ty phải trả cổ tức?"
+  ],
+  "answer_short": "Cổ tức là khoản lợi nhuận sau thuế công ty cổ phần trả cho mỗi cổ phần, bằng tiền hoặc bằng tài sản khác (Luật Doanh nghiệp, khoản 5 Điều 4, bản hợp nhất năm 2025).\n\nTheo Điều 135 của Luật:\n- Cổ tức có thể trả bằng tiền mặt (bằng Đồng Việt Nam), bằng cổ phần của công ty hoặc bằng tài sản khác quy định tại Điều lệ công ty.\n- Công ty chỉ được trả cổ tức cho cổ phần phổ thông khi đã hoàn thành nghĩa vụ thuế và các nghĩa vụ tài chính khác, đã trích lập các quỹ và bù đắp lỗ trước đó, và ngay sau khi trả vẫn thanh toán đủ các khoản nợ đến hạn.\n- Cổ tức phải được thanh toán đầy đủ trong 06 tháng kể từ ngày kết thúc họp Đại hội đồng cổ đông thường niên.\n- Cổ đông chuyển nhượng cổ phần sau khi danh sách cổ đông đã chốt và trước ngày trả cổ tức thì người chuyển nhượng vẫn là người nhận cổ tức.\n- Trả cổ tức bằng cổ phần thì công ty đăng ký tăng vốn điều lệ tương ứng với tổng mệnh giá số cổ phần dùng để trả.\n\nVí dụ: cổ tức tiền mặt 1.500 đồng mỗi cổ phần, cổ đông có 1.000 cổ phần được chia tổng cộng 1.500.000 đồng.\n\nStockSense chưa có số liệu cổ tức của từng mã. Bài này không nói về thuế đối với cổ tức và về giá tham chiếu ngày giao dịch không hưởng quyền. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "sources": [
+    {
+      "type": "url",
+      "ref": "https://congbaocdn.chinhphu.vn/CongBaoCP/CongBao/2025/8/45864/58268-1-1105-1106.pdf",
+      "revision": "Văn bản hợp nhất số 67/VBHN-VPQH ngày 15/8/2025 (Luật Doanh nghiệp 59/2020/QH14, sửa đổi đến Luật 76/2025/QH15), Công báo số 1105 + 1106 ngày 31/8/2025",
+      "checked_at": "2026-12-11",
+      "title": "Luật Doanh nghiệp — định nghĩa cổ tức",
+      "section": "khoản 5 Điều 4, trang PDF 4: “Cổ tức là khoản lợi nhuận sau thuế được trả cho mỗi cổ phần bằng tiền hoặc bằng tài sản khác.”"
+    },
+    {
+      "type": "url",
+      "ref": "https://congbaocdn.chinhphu.vn/CongBaoCP/CongBao/2025/8/45864/58268-1-1105-1106.pdf",
+      "revision": "Văn bản hợp nhất số 67/VBHN-VPQH ngày 15/8/2025 (Luật Doanh nghiệp 59/2020/QH14, sửa đổi đến Luật 76/2025/QH15), Công báo số 1105 + 1106 ngày 31/8/2025",
+      "checked_at": "2026-12-11",
+      "title": "Luật Doanh nghiệp — Điều 135 Trả cổ tức (khoản 2, 3, 4)",
+      "section": "trang PDF 94: điều kiện trả cổ tức cổ phần phổ thông (điểm a–c khoản 2); “Cổ tức có thể được chi trả bằng tiền mặt, bằng cổ phần của công ty hoặc bằng tài sản khác quy định tại Điều lệ công ty.”; “Cổ tức phải được thanh toán đầy đủ trong thời hạn 06 tháng kể từ ngày kết thúc họp Đại hội đồng cổ đông thường niên.”"
+    },
+    {
+      "type": "url",
+      "ref": "https://congbaocdn.chinhphu.vn/CongBaoCP/CongBao/2025/8/45864/58268-1-1105-1106.pdf",
+      "revision": "Văn bản hợp nhất số 67/VBHN-VPQH ngày 15/8/2025 (Luật Doanh nghiệp 59/2020/QH14, sửa đổi đến Luật 76/2025/QH15), Công báo số 1105 + 1106 ngày 31/8/2025",
+      "checked_at": "2026-12-11",
+      "title": "Luật Doanh nghiệp — Điều 135 (khoản 5, 6)",
+      "section": "trang PDF 95: người chuyển nhượng là người nhận cổ tức (khoản 5); “Công ty phải đăng ký tăng vốn điều lệ tương ứng với tổng mệnh giá các cổ phần dùng để chi trả cổ tức …” (khoản 6)"
+    }
+  ],
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản nháp 11/12/2026 (nguồn ngoài: đánh giá docs/reports/2026-12-10-external-datasets-assessment.md). Chờ chủ dự án duyệt nguyên văn answer_short."
+    },
+    {
+      "field": "limitations",
+      "question": "Quy định riêng về trả cổ tức của công ty đại chúng (Luật Chứng khoán và văn bản hướng dẫn) chưa đọc được: các trang văn bản pháp luật chặn truy cập tự động."
+    }
+  ]
+}
