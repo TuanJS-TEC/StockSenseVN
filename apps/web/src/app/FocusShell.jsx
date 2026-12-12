@@ -8,7 +8,7 @@ import { NON_MODEL_CHART, NOT_ANALYSED, openSymbol, pickSymbol, rememberSymbols,
 import { selectSymbol, symbolFocus, useSymbolFocus } from './symbolFocus.js';
 import { currentTheme, setTheme } from './uiTheme.js';
 import { Disclaimer, Icon } from './icons.jsx';
-import { AlertBell, ChatFab, NAV, NoticeToast, SymbolSearch, WorldClock, isActive, prefetchBoard } from './shellParts.jsx';
+import { AlertBell, ChatFab, NAV, NoticeToast, PriceTicker, SymbolSearch, WorldClock, isActive, prefetchBoard } from './shellParts.jsx';
 import { ForecastCard } from '../components/forecast.jsx';
 import { limitPosition, lots, px, readBack, signedPct, signedPx, toInput, toneOf, toVnd } from '../components/boardFormat.js';
 import { liveBoard, useLiveBoard } from '../features/price-board/liveBoardStore.js';
@@ -306,7 +306,7 @@ export function FocusShell({ children }) {
         <header className="top">
           {canSymbols && <PaneToggle side="left" open={panes.wl} onToggle={() => togglePane('wl')} />}
           <WorldClock />
-          <div className="grow" />
+          <PriceTicker />
           {canSymbols && <SymbolSearch />}
           {hasCapability(user.role, 'alerts.inbox.read.self') && <AlertBell />}
           <div className="fx-user"><b>{user.full_name || user.email}</b><small>{ROLE_LABELS[user.role]}</small></div>

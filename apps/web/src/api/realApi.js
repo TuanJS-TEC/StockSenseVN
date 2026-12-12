@@ -28,6 +28,7 @@ export const realApi = {
   market: {
     status: () => cached('market.status', 30_000, () => request('/market/status')),
     summary: () => request('/market/summary'),
+    commodities: () => request('/market/commodities'),
     board: () => cached('market.board', 15_000, () => request('/market/board')),
     // Electronic board: every listed stock with bid/ask depth, plus index cards ({ updatedAt, vn30, indices, rows }).
     live: () => request('/market/live'),

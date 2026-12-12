@@ -222,6 +222,22 @@ div.fx-modal-back { z-index: 90; } /* the loading placeholder is not in the top 
 /* Blocks nested in a card or the pop-up are squarer than their parent. */
 .card .fc, .card .nv-pulse, .fx-modal .fc, .sqv-side, .sqv-fc > .nv-bandforecast, .card .notification-option, .sqv-side .fx-seg, .sqv-side .fx-seg button { border-radius: 0; }
 
+/* Price ticker: its own line under the header row, or inside the row once the centre column is about 960px wide. */
+[data-ui="focus"] .top:has(.price-ticker) { padding-bottom: 42px; }
+[data-ui="focus"] .top .price-ticker { position: absolute; inset: auto 20px 9px; }
+@media (min-width: 1640px) {
+  [data-ui="focus"] .top:has(.price-ticker) { padding-bottom: 10px; }
+  [data-ui="focus"] .top .price-ticker { position: static; }
+}
+@media (min-width: 1370px) {
+  [data-ui="focus"] :is(.wl-off, .ctx-off) .top:has(.price-ticker) { padding-bottom: 10px; }
+  [data-ui="focus"] :is(.wl-off, .ctx-off) .top .price-ticker { position: static; }
+}
+@media (min-width: 1080px) {
+  [data-ui="focus"] .wl-off.ctx-off .top:has(.price-ticker) { padding-bottom: 10px; }
+  [data-ui="focus"] .wl-off.ctx-off .top .price-ticker { position: static; }
+}
+
 /* ---- narrower screens ---- */
 @media (max-width: 1360px) {
   .fx-app, .fx-app.ctx-off { grid-template-columns: 60px 264px minmax(0, 1fr); }
@@ -239,6 +255,7 @@ div.fx-modal-back { z-index: 90; } /* the loading placeholder is not in the top 
   .fx-app, .fx-app.no-market, .fx-app.wl-off, .fx-app.ctx-off, .fx-app.wl-off.ctx-off { grid-template-columns: minmax(0, 1fr); }
   .fx-rail, .fx-user { display: none; }
   [data-ui="focus"] .top { padding: 10px 14px; flex-wrap: wrap; row-gap: 6px; }
+  [data-ui="focus"] .top .price-ticker { inset-inline: 14px; }
   [data-ui="focus"] .top:has(.search) .datastat { order: 1; flex: 1 0 100%; }
   [data-ui="focus"] .top:has(.search) .grow { display: none; }
   [data-ui="focus"] .top .search { flex: 1 1 0; }

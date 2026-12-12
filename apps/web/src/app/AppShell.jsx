@@ -5,7 +5,7 @@ import { ROLE_LABELS, hasCapability } from '@stocksense/core/access';
 import { navigate } from './navigation.js';
 import { rememberSymbols } from './symbolAccess.js';
 import { Icon } from './icons.jsx';
-import { AlertBell, ChatFab, NAV, NoticeToast, SymbolSearch, WorldClock, isActive, prefetchBoard } from './shellParts.jsx';
+import { AlertBell, ChatFab, NAV, NoticeToast, PriceTicker, SymbolSearch, WorldClock, isActive, prefetchBoard } from './shellParts.jsx';
 import { UI_FOCUS } from './uiTheme.js';
 import { FocusShell } from './FocusShell.jsx';
 
@@ -43,7 +43,7 @@ function ClassicShell({ children }) {
       <div className="main">
         <header className="top">
           <WorldClock />
-          <div className="grow" />
+          <PriceTicker />
           {hasCapability(user.role, 'symbols.read') && <SymbolSearch />}
           {hasCapability(user.role, 'alerts.inbox.read.self') && <AlertBell />}
         </header>

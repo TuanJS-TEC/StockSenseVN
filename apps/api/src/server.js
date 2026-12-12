@@ -39,6 +39,7 @@ import { createNewsHub, startNewsListener } from './market/news-hub.js';
 import { externalSymbolDetail, startLiveBoard } from './market/live-board.js';
 import { createDnseChart, INTRADAY_RESOLUTIONS, SYMBOL_PATTERN } from './market/dnse-chart.js';
 import { createTtlCache } from './market/ttl-cache.js';
+import { createCommodities } from './market/commodities.js';
 import { startPriceCatchup } from './market/price-catchup.js';
 import { applyForecastState, bandCutoff, bandSnapshot, planContext, priceBands } from './market/session-band.js';
 import { habitStats, HABIT_MIN_PLANS, vnDate } from '@stocksense/core/settlement';
@@ -86,6 +87,7 @@ if (liveBoard && databaseEnabled) {
 // DNSE candles: intraday chart of any symbol, and daily bars of listed stocks the database does not track.
 // DNSE_CHART_ENABLED=false turns both off (symbol pages then only cover database symbols, as before).
 const dnseChart = process.env.DNSE_CHART_ENABLED === 'false' ? null : createDnseChart();
+const commodities = createCommodities();
 const externalQuote = (symbol) => (dnseChart && SYMBOL_PATTERN.test(symbol) ? liveBoard?.quote(symbol) ?? null : null);
 // NV1 / NV2 (plan.md round 4): forecast bands next to the live price, session pulse, settlement calendar, plan vs band.
 // NV_SESSION_BAND=off turns the new endpoints off and plans are saved without a band snapshot (behaviour before 2026-11-25).
@@ -776,6 +778,8 @@ app.get('/api/v1/market/summary', { preHandler: requireCapability('market.read')
   const data = await market.summary();
   return data ? envelope(data) : dataNotReady(reply, request);
 });
+// Gold and fuel prices of the header ticker; items is empty while the source has never answered.
+app.get('/api/v1/market/commodities', { preHandler: requireCapability('market.read') }, async () => envelope(await commodities()));
 // Tracked-symbol board (with forecasts): end-of-day rows, overlaid with SSI intraday quotes during the session.
 app.get('/api/v1/market/board', { preHandler: requireCapability('symbols.read') }, async () => envelope(await market.board()));
 // Electronic board snapshot: every listed stock with 3-level bid/ask, matched trade and foreign flows, plus index cards.

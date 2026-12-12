@@ -197,6 +197,14 @@ export const mockApi = {
     async status() { await delay(); return structuredClone(marketMock.status); },
     // The interbank cell is part of the live overview; the demo carries one so the layout matches production.
     async summary() { await delay(); return { ...structuredClone(marketMock.summary), interbank: { light: 'normal', onRate: 5.3, change: 1.15, w1Rate: 5.25, date: '2026-10-06', percentile: 63 } }; },
+    async commodities() {
+      await delay();
+      return { source: 'dữ liệu mẫu', updatedAt: '2026-10-06T15:00:00+07:00', items: [
+        { key: 'tphcm_sjc', label: 'Vàng SJC', unit: 'VND/lượng', buy: 132_000_000, price: 136_000_000, change: 700_000, date: '2026-10-06' },
+        { key: 'thegioi', label: 'Vàng thế giới', unit: 'USD/oz', buy: 3729.8, price: 3731.8, change: 22.4, date: '2026-10-06' },
+        { key: 'ron_95', label: 'Xăng E10 RON 95-III', unit: 'VND/lít', buy: null, price: 18_730, change: 150, date: '2026-10-06' },
+        { key: 'dau_diesel', label: 'Dầu Diesel', unit: 'VND/lít', buy: null, price: 23_800, change: -980, date: '2026-10-06' }] };
+    },
     async symbols() { await delay(); return structuredClone(marketMock.symbols); },
     // Demo electronic board: fixture closes only, no order book or intraday feed.
     async live() {

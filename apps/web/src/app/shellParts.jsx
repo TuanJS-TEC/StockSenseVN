@@ -72,6 +72,29 @@ export function WorldClock() {
   </div>;
 }
 
+// Gold and fuel prices scrolling next to the clock. A price that is not from today shows its date (fuel changes weekly).
+const decimal = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
+const tickerPrice = (value, unit) => decimal.format(unit === 'VND/lượng' ? value / 1e6 : value);
+const TICKER_UNITS = { 'VND/lượng': 'tr/lượng', 'VND/lít': 'đ/lít', 'VND/kg': 'đ/kg' };
+export function PriceTicker() {
+  const [data, setData] = useState(null);
+  useEffect(() => {
+    let active = true;
+    const load = () => api.market.commodities().then((result) => { if (active) setData(result); }).catch(() => {});
+    load();
+    const timer = window.setInterval(load, 600_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
+  if (!data?.items.length) return <div className="grow" />;
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const items = data.items.map(({ key, label, unit, buy, price, change, date }) => <span key={key}><b>{label}</b>{' '}
+    <span className="num">{buy ? `${tickerPrice(buy, unit)} – ` : ''}{tickerPrice(price, unit)}</span> {TICKER_UNITS[unit] ?? unit}
+    {change ? <span className={`num ${change > 0 ? 'wc-up' : 'wc-down'}`}> {change > 0 ? '▲' : '▼'}{tickerPrice(Math.abs(change), unit)}</span> : null}
+    {date !== today && ` (${date.slice(8)}/${date.slice(5, 7)})`}</span>);
+  const title = `Giá vàng (mua – bán) và xăng dầu. Nguồn: ${data.source}${data.updatedAt ? `, cập nhật ${dateTime.format(new Date(data.updatedAt))}` : ''}`;
+  return <div className="wc-marq price-ticker" role="group" aria-label={title} title={title}><div className="wc-track"><div>{items}</div><div aria-hidden="true">{items}</div></div></div>;
+}
+
 // FR-M5-05: bell with unread counter and a popover of the latest alerts.
 export function AlertBell() {
   const [unread, setUnread] = useState(0);

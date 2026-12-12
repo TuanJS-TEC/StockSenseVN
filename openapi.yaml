@@ -998,6 +998,40 @@ paths:
         '200': { description: Market index and breadth summary, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/MarketSummary' } } } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /market/commodities:
+    get:
+      tags: [Market]
+      summary: Gold (SJC, PNJ, world) and retail fuel prices of the header ticker
+      x-required-capability: market.read
+      security: [{ SessionCookie: [] }, { BearerAuth: [] }]
+      description: Read from VnExpress at most every 10 minutes; during an outage the last good prices are kept. items is empty until the first good answer. buy is null for fuel; price is the selling price; date is the day the price applies from.
+      responses:
+        '200':
+          description: Commodity prices
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      source: { type: string }
+                      updatedAt: { type: [string, 'null'], format: date-time }
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            key: { type: string }
+                            label: { type: string }
+                            unit: { type: string, enum: [VND/lượng, USD/oz, VND/lít, VND/kg] }
+                            buy: { type: [number, 'null'] }
+                            price: { type: number }
+                            change: { type: [number, 'null'] }
+                            date: { type: string, format: date }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /symbols:
     get:
       tags: [Symbols]

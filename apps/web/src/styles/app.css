@@ -598,6 +598,9 @@ a.brand { text-decoration: none; color: inherit; }
 .wc-marq:hover .wc-track { animation-play-state: paused; }
 @keyframes wc-scroll { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .wc-track { animation: none; } }
+.top .price-ticker { flex: 1 1 260px; min-width: 150px; font-size: 12px; color: var(--muted); }
+.wc-up { color: var(--up); }
+.wc-down { color: var(--down); }
 .wc-more { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; }
 .wc-more:hover { background: var(--surface-2); }
 .wc-more .ic { width: 16px; height: 16px; }
