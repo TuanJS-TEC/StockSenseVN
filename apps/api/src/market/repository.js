@@ -6,6 +6,7 @@ import { buildBoardQuote } from '@stocksense/core/price-board';
 import { defaultWindow, mapNlpNews, newsPulse, vnDayRange } from './nlp-news.js';
 import { applyForecastState, bandCutoff } from './session-band.js';
 import { relativeStrength } from './relative-strength.js';
+import { annualRoe } from './roe.js';
 import { flowSignals } from './netflows.js';
 import { interbankLight } from './interbank.js';
 import { createTtlCache } from './ttl-cache.js';
@@ -224,6 +225,11 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
   async function readSymbol(symbol) {
     const rs = rsMap(); // in parallel with the reads below
     const flows = flowMap();
+    const roe = pool.query('SELECT fiscal_year, net_profit, equity FROM annual_financials WHERE symbol = $1', [symbol.toUpperCase()])
+      .then((read) => ({ value: annualRoe(read.rows) })).catch((error) => {
+        console.error('[StockSense API] annual financials unavailable', error.message);
+        return { value: null, unavailable: true };
+      });
     const { rows } = await pool.query(`${symbolSelect}
       WHERE price.close_price IS NOT NULL AND s.symbol = $1 AND s.is_enabled = true LIMIT 1`, [symbol.toUpperCase()]);
     if (!rows[0]) return null;
@@ -242,10 +248,10 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     const recentNews = flags[0].recent_news;
     const newsTracked = flags[0].news_tracked !== false;
     const missingNews = newsTracked && recentNews === 0;
-    const [rsRead, flowRead] = [await rs, await flows];
+    const [rsRead, flowRead, roeRead] = [await rs, await flows, await roe];
     // dataUnavailable: reads that failed (as opposed to "no data"), so the chat can say which one it is.
-    const dataUnavailable = [...(rsRead.unavailable ? ['relativeStrength'] : []), ...(flowRead.unavailable ? ['flows'] : [])];
-    return { ...item, relativeStrength: rsRead.get(item.symbol) ?? null, flows: flowRead.get(item.symbol) ?? null, dataUnavailable,
+    const dataUnavailable = [...(rsRead.unavailable ? ['relativeStrength'] : []), ...(flowRead.unavailable ? ['flows'] : []), ...(roeRead.unavailable ? ['roe'] : [])];
+    return { ...item, relativeStrength: rsRead.get(item.symbol) ?? null, flows: flowRead.get(item.symbol) ?? null, roe: roeRead.value, dataUnavailable,
       newsPulse: newsTracked ? newsPulse(flags[0]) : null, dataFlags: { stalePrice, newsTracked, missingNews, recentNews }, dataStatus: stalePrice ? 'stale' : missingNews ? 'missing_news' : 'complete' };
   }
 

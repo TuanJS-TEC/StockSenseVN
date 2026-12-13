@@ -592,6 +592,14 @@
       "approved_by": "tuanhm (project owner)",
       "approved_at": "2026-12-12",
       "evidence": "Owner decision written in a Claude Code session on 2026-12-12, after the agent showed answer_short of pe-ratio@1, pb-ratio@1, roe@1, profit-margin@1, debt-to-equity@1, free-cash-flow@1 and treasury-shares@1 verbatim and asked whether the owner approves the seven texts verbatim and agrees to put them live: \"Có, tôi duyệt\". Source basis agreed the same day: \"Đồng ý dùng tài liệu của công ty chứng khoán làm nguồn với các khái niệm chưa có.\" Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "roe",
+      "version": 2,
+      "content_hash": "sha256:654b2aacc5e0c9e41186962d013a680ae7dcfd6efaeb8814d6648786304b69f0",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-13",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-13, after the agent showed answer_short of roe@2 verbatim and asked whether the owner approves it verbatim and agrees to the four deployment steps: \"duyệt nguyên văn roe@2, làm cả 4 bước đưa lên web đi\". Recorded by the agent on that written instruction."
     }
   ],
   "approval_claims": [
@@ -1152,11 +1160,11 @@
     },
     {
       "id": "roe",
-      "version": 1,
-      "content_hash": "sha256:d7adcb2a2d5908b4d148ae71afec2df5985cc1daa7dc38353a33f58449c428e7",
+      "version": 2,
+      "content_hash": "sha256:654b2aacc5e0c9e41186962d013a680ae7dcfd6efaeb8814d6648786304b69f0",
       "basis": "approval",
-      "published_at": "2026-12-12",
-      "note": "new entry, DSC-sourced (owner approval 2026-12-12)"
+      "published_at": "2026-12-13",
+      "note": "replaces version 1: per-symbol annual ROE is now shown (owner approval 2026-12-13)"
     },
     {
       "id": "profit-margin",

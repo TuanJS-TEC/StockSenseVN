@@ -1,0 +1,70 @@
+{
+  "status": "draft",
+  "visibility": "public",
+  "definition": null,
+  "implementation_definition": null,
+  "formula": "ROE = (Lợi nhuận sau thuế / Vốn chủ sở hữu bình quân) × 100%",
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "Có nơi tính ROE trên vốn chủ sở hữu cuối kỳ thay vì bình quân, nên số ROE của các nguồn có thể khác nhau.",
+    "ROE từng mã trên StockSense được tính theo công thức này, trên báo cáo tài chính cả năm (chưa gồm các quý của năm đang chạy)."
+  ],
+  "not_equivalent_to": [],
+  "answer_detail": null,
+  "related_ids": [],
+  "required_runtime_fields": [
+    {
+      "path": "roe",
+      "kind": "derived",
+      "adapter": "market.symbol"
+    }
+  ],
+  "effective_from": "2026-12-13",
+  "review_after": "2027-06-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản nháp 13/12/2026. Chờ chủ dự án duyệt nguyên văn answer_short."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là tài liệu kiến thức của một công ty chứng khoán (chủ dự án đồng ý 12/12/2026), không phải văn bản pháp luật hay chuẩn mực kế toán."
+    }
+  ],
+  "id": "roe",
+  "version": 2,
+  "category": "indicator",
+  "title": "ROE (tỷ suất sinh lời trên vốn chủ sở hữu)",
+  "aliases": [
+    "roe",
+    "tỷ suất sinh lời trên vốn chủ sở hữu",
+    "tỷ suất lợi nhuận trên vốn chủ sở hữu",
+    "lợi nhuận trên vốn chủ sở hữu",
+    "return on equity"
+  ],
+  "example_questions": [
+    "ROE là gì?",
+    "ROE tính thế nào?"
+  ],
+  "answer_short": "ROE (tỷ suất sinh lời trên vốn chủ sở hữu) cho biết cứ mỗi 100 đồng vốn chủ sở hữu, doanh nghiệp tạo ra bao nhiêu đồng lợi nhuận sau thuế.\n\nCông thức: ROE = Lợi nhuận sau thuế ÷ Vốn chủ sở hữu bình quân × 100%, trong đó vốn chủ sở hữu bình quân = (Vốn đầu kỳ + Vốn cuối kỳ) ÷ 2.\n\nVí dụ: lợi nhuận sau thuế 900 tỷ đồng, vốn chủ sở hữu đầu kỳ 4.000 tỷ và cuối kỳ 5.000 tỷ thì vốn bình quân là 4.500 tỷ, ROE = 900 ÷ 4.500 × 100% = 20%.\n\nCó nơi tính ROE trên vốn chủ sở hữu cuối kỳ thay vì bình quân, nên ROE của các nguồn có thể khác nhau. ROE từng mã trên StockSense được tính theo công thức này, trên báo cáo tài chính cả năm (chưa gồm các quý của năm đang chạy). Nguồn của công thức: tài liệu kiến thức của Chứng khoán DSC. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "sources": [
+    {
+      "type": "url",
+      "title": "Chứng khoán DSC — Chỉ số ROE là gì?",
+      "ref": "https://www.dsc.com.vn/kien-thuc/chi-so-roe-la-gi-cach-tinh-y-nghia-va-tam-quan-trong-doi-voi-nha-dau-tu",
+      "revision": "Trang kiến thức của Công ty Cổ phần Chứng khoán DSC, bản đọc ngày 12/12/2026",
+      "section": "“ROE cho biết cứ mỗi 100 đồng vốn chủ sở hữu, doanh nghiệp có thể sinh ra bao nhiêu đồng lợi nhuận sau thuế.” “ROE = (Lợi nhuận sau thuế / Vốn chủ sở hữu bình quân) × 100%” “Vốn chủ sở hữu bình quân = (Vốn đầu kỳ + Vốn cuối kỳ) / 2”",
+      "checked_at": "2026-12-12"
+    },
+    {
+      "type": "url",
+      "title": "Chứng khoán DSC — 5 chỉ số phân tích cơ bản",
+      "ref": "https://www.dsc.com.vn/kien-thuc/5-chi-so-quan-trong-cua-phan-tich-co-ban-trong-chung-khoan",
+      "revision": "Trang kiến thức của Công ty Cổ phần Chứng khoán DSC, bản đọc ngày 12/12/2026",
+      "section": "mục “Chỉ số ROE và ROA”: “ROE = Lợi nhuận ròng / Vốn chủ sở hữu” (không lấy bình quân)",
+      "checked_at": "2026-12-12"
+    }
+  ]
+}

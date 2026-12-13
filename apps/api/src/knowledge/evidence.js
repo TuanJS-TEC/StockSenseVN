@@ -47,6 +47,15 @@ export const RUNTIME = {
     return [part('derived', { symbol: s, asOf: d.flows.foreign.asOf, unit: '%', source: `flows:${s}/foreign@${d.flows.foreign.asOf}`,
       text: `${s} đến phiên ${day(d.flows.foreign.asOf)}: ${note ?? 'không có phân kỳ giá – khối ngoại theo điều kiện của hệ thống'}.` })];
   } },
+  roe: { needs: 'symbol', field: 'roe', read: (d, s) => {
+    if (!d.roe?.length) return null;
+    const [latest, ...older] = d.roe;
+    const past = older.map((y) => `${y.year}: ${dec(1).format(y.pct)}%`).join('; ');
+    const ref = `roe:${s}@${latest.year}`;
+    return [part('derived', { symbol: s, asOf: `${latest.year}-12-31`, unit: '%', source: ref,
+      citation: { type: 'financials', label: `Báo cáo tài chính năm ${latest.year} của ${s} (Finhay)`, ref },
+      text: `ROE của ${s} năm ${latest.year}: ${dec(1).format(latest.pct)}%${past && ` (${past})`}, tính từ báo cáo tài chính năm (Finhay).` })];
+  } },
   'news-pulse': { needs: 'symbol', read: (d, s) => {
     const p = d.newsPulse;
     if (!p) return null;
@@ -105,7 +114,7 @@ export function renderEvidence(parts) {
       : { intent: 'knowledge_data', symbol: p.symbol, status: 'served', freshness: p.stale ? 'stale' : 'current', sources: [p.source] }));
   const citations = [];
   for (const p of parts) {
-    const citation = p.kind === 'knowledge_definition' ? p.citation : p.kind === 'gap' ? null
+    const citation = p.citation ? p.citation : p.kind === 'gap' ? null // a part with its own source, else the page it was read from
       : p.symbol ? symbolCitation(p.symbol, p.asOf) : { type: 'market', label: 'Tổng quan thị trường', date: p.asOf ?? undefined, path: '/overview' };
     if (citation && !citations.some((c) => (c.ref ?? c.path) === (citation.ref ?? citation.path))) citations.push(citation);
   }

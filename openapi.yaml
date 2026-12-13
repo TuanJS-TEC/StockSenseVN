@@ -1828,6 +1828,10 @@ components:
             proprietary: { type: [object, 'null'], description: 'Null when this investor has no row on its own newest date (Finhay publishes proprietary flows a day after foreign ones)', properties: { asOf: { type: string, format: date }, net5: { type: [number, 'null'] }, net20: { type: [number, 'null'] }, ratio20: { type: [number, 'null'], description: 'net20 / (buy + sell of the 20 sessions) x 100' }, streak: { type: [object, 'null'], properties: { side: { type: string, enum: [buy, sell] }, sessions: { type: integer } } } } }
             priceChange20: { type: [number, 'null'], description: 'Close change over the 20 sessions, %' }
             divergence: { type: [string, 'null'], enum: [price_up_foreign_net_sell, price_down_foreign_net_buy, null], description: '|priceChange20| >= 2, |foreign ratio20| >= 5 and opposite signs' }
+        roe:
+          type: [array, 'null']
+          description: Annual ROE, newest first, up to 3 fiscal years = net profit after tax / average of opening and closing equity x 100 (annual_financials, Finhay via AI_Core). Null when no year can be computed. Symbol detail only
+          items: { type: object, properties: { year: { type: integer }, pct: { type: number } } }
         foreignNet20: { type: [number, 'null'], description: 'Screener items only: flows.foreign.net20' }
         closePrice: { type: number }
         priceDate: { type: [string, 'null'], format: date }

@@ -5,6 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { contentHash, readContent, searchNormalize, servedView, tokens, validateEntry, validateStore } from './store.js';
 import { createKnowledge, knowledgeMode, legacyFaq, legacyGlossary } from './index.js';
 import { createChatAssistant, filterOutput } from '../chat/assistant.js';
+import { createAgent } from '../chat/agent/agent.js';
 import { evaluate, FUNDAMENTALS, HOLDOUT } from '../../eval/knowledge/run.mjs';
 import { calculateRiskReward } from '@stocksense/core/calc';
 import { priceLimits, referencePrice, tickSize } from '@stocksense/core/price-board';
@@ -60,8 +61,8 @@ describe('the store as committed', () => {
   });
   it('holds the owner approvals of 2026-12-04 (26 company profiles, 11 texts of §1–§5, 20 glossary version 2); volatility-level@1 stays an unverified claim', () => {
     const approved = CONTENT.publication.approvals.map((a) => a.id);
-    expect(approved.filter((id) => !id.startsWith('company-')).sort()).toEqual([...FAQ_APPROVED, ...GLOSSARY_V2_APPROVED, ...KNOWLEDGE_V1_APPROVED, ...FUNDAMENTALS_APPROVED].sort());
-    expect(approved).toHaveLength(26 + 11 + 22 + 4 + 4 + 7);
+    expect(approved.filter((id) => !id.startsWith('company-')).sort()).toEqual([...FAQ_APPROVED, ...GLOSSARY_V2_APPROVED, ...KNOWLEDGE_V1_APPROVED, ...FUNDAMENTALS_APPROVED, 'roe'].sort()); // roe@2, approved 2026-12-13
+    expect(approved).toHaveLength(26 + 11 + 22 + 4 + 4 + 7 + 1);
     expect(CONTENT.publication.approval_claims.map((c) => `${c.id}@${c.version}:${c.status}`)).toEqual(['volatility-level@1:unverified']);
     expect(servedView(CONTENT).served.size).toBe(73);
     expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(73);
@@ -214,14 +215,14 @@ describe('retrieval', () => {
     expect(result.wrongServed).toEqual(['f33']);
     expect(result.rows.filter((r) => r.expected.length && r.outcome !== 'served_correct').map((r) => r.id)).toEqual(['f41', 'f43']);
     expect(result.rows.filter((r) => r.outcome === 'clarify_wrong').map((r) => r.id))
-      .toEqual(['f01', 'f02', 'f07', 'f14', 'f15', 'f17', 'f25', 'f26', 'f38', 'f40', 'f49']);
+      .toEqual(['f01', 'f02', 'f07', 'f14', 'f15', 'f17', 'f25', 'f26', 'f38', 'f40', 'f49', 'f50']); // f50: roe@2 says "báo cáo tài chính"
   });
 });
 
 describe('chat answers the financial-statement entries (2026-12-11/12)', () => {
   const market = { board: async () => ({ date: '2026-12-11', items: [{ symbol: 'FPT', exchange: 'HOSE', industry: null }] }), symbol: async () => null,
     calendar: async () => ({ days: [], ranges: [] }), status: async () => ({ state: 'live' }), summary: async () => ({ indices: [] }) };
-  const bot = createChatAssistant({ market, now: () => Date.parse('2026-12-12T03:00:00Z') });
+  const bot = createChatAssistant({ market, now: () => Date.parse('2026-12-13T03:00:00Z') });
   it.each([['EPS là gì?', 'EPS (lãi cơ bản trên cổ phiếu)'], ['Cổ tức là gì?', 'Cổ tức là khoản lợi nhuận sau thuế'],
     ['Khối lượng cổ phiếu lưu hành là gì?', 'Số cổ phiếu đang lưu hành là'], ['Khối lượng giao dịch là gì?', 'Khối lượng giao dịch là tổng số'],
     ['P/E là gì?', 'P/E cho biết'], ['P/B là gì?', 'P/B so sánh'], ['D/E là gì?', 'Hệ số nợ trên vốn chủ sở hữu (D/E)'], ['ROE là gì?', 'ROE (tỷ suất sinh lời'],
@@ -229,6 +230,40 @@ describe('chat answers the financial-statement entries (2026-12-11/12)', () => {
   ])('"%s" gets the approved text', async (question, start) => {
     const reply = await bot.answer({ user: { id: 'u1', role: 'investor' }, question });
     expect(reply.content.startsWith(start)).toBe(true);
+  });
+});
+
+describe('ROE of a symbol (roe@2, annual_financials)', () => {
+  const ROE = { FPT: [{ year: 2025, pct: 28.3 }, { year: 2024, pct: 28.7 }, { year: 2023, pct: 28.2 }], HPG: null };
+  const items = ['FPT', 'HPG'].map((symbol) => ({ symbol, exchange: 'HOSE', industry: null }));
+  const deps = { knowledgeContent: publish(['roe@2']), now: () => Date.parse('2026-12-14T03:00:00Z'), market: {
+    board: async () => ({ date: '2026-12-11', items }), calendar: async () => ({ days: [], ranges: [] }), status: async () => ({ state: 'live' }),
+    prices: async () => ({ items: [] }), nlpNews: async () => ({ items: [] }), summary: async () => ({ indices: [] }),
+    symbol: async (symbol) => ({ symbol, analysisEnabled: true, roe: ROE[symbol], dataUnavailable: [] }) } };
+  const ask = (question, extra) => createChatAssistant({ ...deps, ...extra }).answer({ user: { id: 'u1', role: 'investor' }, question });
+  const LINE = 'ROE của FPT năm 2025: 28,3% (2024: 28,7%; 2023: 28,2%), tính từ báo cáo tài chính năm (Finhay).';
+
+  it.each(['ROE của FPT', 'roe fpt bao nhiêu', 'Tỷ suất sinh lời trên vốn chủ sở hữu của FPT'])('"%s": the formula, then the yearly figures with their source', async (question) => {
+    const reply = await ask(question);
+    expect(reply.content).toContain(LINE);
+    expect(reply.citations).toContainEqual({ type: 'financials', label: 'Báo cáo tài chính năm 2025 của FPT (Finhay)', ref: 'roe:FPT@2025' });
+  });
+  it('a symbol without statements is a gap, a failed read is unavailable, "ROE là gì?" gives no figure of a symbol', async () => {
+    expect((await ask('ROE của HPG')).items.at(-1)).toMatchObject({ symbol: 'HPG', status: 'missing' });
+    const market = { ...deps.market, symbol: async () => ({ roe: null, dataUnavailable: ['roe'] }) };
+    expect((await ask('ROE của FPT', { market })).items.at(-1)).toMatchObject({ symbol: 'FPT', status: 'unavailable' });
+    expect((await ask('ROE là gì?')).content).not.toContain('FPT');
+  });
+  it('the agent reads it through search_knowledge and may quote only those figures', async () => {
+    const run = (say) => {
+      const answers = [{ ok: true, raw: '', toolCalls: [{ id: 'c1', type: 'function', function: { name: 'search_knowledge', arguments: '{"query":"ROE","symbols":["FPT"]}' } }] }, { ok: true, raw: say }];
+      return ask('ROE của FPT', { agent: { model: 'm', ...createAgent({ client: { complete: async () => answers.shift() } }) } });
+    };
+    const said = 'ROE của FPT năm 2025 là 28,3%, so với 28,7% năm 2024.';
+    expect((await run(said)).content).toBe(said);
+    const invented = await run('ROE của FPT năm 2025 là 31,9%.');
+    expect(invented.content).not.toContain('31,9');
+    expect(invented.content).toContain(LINE);
   });
 });
 
