@@ -600,6 +600,30 @@
       "approved_by": "tuanhm (project owner)",
       "approved_at": "2026-12-13",
       "evidence": "Owner decision written in a Claude Code session on 2026-12-13, after the agent showed answer_short of roe@2 verbatim and asked whether the owner approves it verbatim and agrees to the four deployment steps: \"duyệt nguyên văn roe@2, làm cả 4 bước đưa lên web đi\". Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "eps",
+      "version": 2,
+      "content_hash": "sha256:8b1e9ee7fd2f8d8968c41d9acea315e317ccc23cebd1c77cfbef82c0a6b0f6a8",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-13",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-13, after the agent showed verbatim the sentences that differ from the approved version 1 of eps, pe-ratio and pb-ratio, said the rest is unchanged, and asked whether the owner approves them verbatim and agrees to deploy: \"duyệt nguyên văn cả 3 bài, đưa lên web đi\". Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "pe-ratio",
+      "version": 2,
+      "content_hash": "sha256:8b90e8405dbf87b111843bd660df0e53213c5409a821b218e61b9e0c822a4826",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-13",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-13, after the agent showed verbatim the sentences that differ from the approved version 1 of eps, pe-ratio and pb-ratio, said the rest is unchanged, and asked whether the owner approves them verbatim and agrees to deploy: \"duyệt nguyên văn cả 3 bài, đưa lên web đi\". Recorded by the agent on that written instruction."
+    },
+    {
+      "id": "pb-ratio",
+      "version": 2,
+      "content_hash": "sha256:ecbdb305c2f61d1a987127e1117fb6b844786b82fc91aac24f6c61675e8232e6",
+      "approved_by": "tuanhm (project owner)",
+      "approved_at": "2026-12-13",
+      "evidence": "Owner decision written in a Claude Code session on 2026-12-13, after the agent showed verbatim the sentences that differ from the approved version 1 of eps, pe-ratio and pb-ratio, said the rest is unchanged, and asked whether the owner approves them verbatim and agrees to deploy: \"duyệt nguyên văn cả 3 bài, đưa lên web đi\". Recorded by the agent on that written instruction."
     }
   ],
   "approval_claims": [
@@ -1112,11 +1136,11 @@
     },
     {
       "id": "eps",
-      "version": 1,
-      "content_hash": "sha256:2829dcd0bdf2c07d73ca77738ae55141ee5adfd3a99c91b8d854e0527464aefa",
+      "version": 2,
+      "content_hash": "sha256:8b1e9ee7fd2f8d8968c41d9acea315e317ccc23cebd1c77cfbef82c0a6b0f6a8",
       "basis": "approval",
-      "published_at": "2026-12-12",
-      "note": "new entry (owner approval 2026-12-12)"
+      "published_at": "2026-12-13",
+      "note": "replaces version 1: the per-symbol figure is now shown (owner approval 2026-12-13)"
     },
     {
       "id": "dividend",
@@ -1144,19 +1168,19 @@
     },
     {
       "id": "pe-ratio",
-      "version": 1,
-      "content_hash": "sha256:25592535db9b7049436d1ed67dff6110e4e31cde8d74c29cba9a857bb8496483",
+      "version": 2,
+      "content_hash": "sha256:8b90e8405dbf87b111843bd660df0e53213c5409a821b218e61b9e0c822a4826",
       "basis": "approval",
-      "published_at": "2026-12-12",
-      "note": "new entry, DSC-sourced (owner approval 2026-12-12)"
+      "published_at": "2026-12-13",
+      "note": "replaces version 1: the per-symbol figure is now shown (owner approval 2026-12-13)"
     },
     {
       "id": "pb-ratio",
-      "version": 1,
-      "content_hash": "sha256:c588916cc29e6e14c6e71255d4bf13aac957f64705a0bd24742f3421198ccee9",
+      "version": 2,
+      "content_hash": "sha256:ecbdb305c2f61d1a987127e1117fb6b844786b82fc91aac24f6c61675e8232e6",
       "basis": "approval",
-      "published_at": "2026-12-12",
-      "note": "new entry, DSC-sourced (owner approval 2026-12-12)"
+      "published_at": "2026-12-13",
+      "note": "replaces version 1: the per-symbol figure is now shown (owner approval 2026-12-13)"
     },
     {
       "id": "roe",

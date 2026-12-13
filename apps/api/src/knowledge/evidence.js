@@ -21,6 +21,18 @@ export const definitionPart = (served) => ({
 const part = (kind, fields) => ({ kind, ...fields });
 const symbolCitation = (symbol, asOf) => ({ type: 'symbol', label: `Trang ${symbol}`, date: asOf ?? undefined, path: `/symbols/${symbol}` });
 
+// EPS, P/E and P/B of a symbol (market.symbol().valuation); line(v, quarter) → the sentence after "<name> của <mã>".
+const valuation = (name, line) => ({ needs: 'symbol', field: 'valuation', read: (d, s) => {
+  const v = d.valuation;
+  if (!v) return null;
+  if (v.sharesPending) return [gapPart(s, 'missing', 'shares_pending', `${name} của ${s}: tạm chưa hiển thị. Giá đã điều chỉnh theo quyền hoặc cổ tức, nhưng số cổ phiếu ở nguồn dữ liệu chưa cập nhật tương ứng nên con số có thể sai.`)];
+  const quarter = `quý ${v.period.slice(1, 2)}/${v.period.slice(3)}`;
+  const ref = `valuation:${s}@${v.asOf}`;
+  return [part('observed', { symbol: s, asOf: v.asOf, unit: null, source: ref, citation: { type: 'financials', label: `Chỉ số tài chính ${s} đến ${quarter} (Finhay)`, ref },
+    text: `${name} của ${s}${line(v, quarter)} (Finhay).` })];
+} });
+const atClose = (v) => `giá đóng cửa ${vnd.format(v.close)} đồng phiên ${day(v.asOf)}`;
+
 // Concept → reader of the runtime data it explains. `needs` says which read: a symbol detail (market.symbol, the symbol
 // page's read) or the market summary (market.summary, the overview page's read). Concepts not listed have no data route.
 export const RUNTIME = {
@@ -47,6 +59,11 @@ export const RUNTIME = {
     return [part('derived', { symbol: s, asOf: d.flows.foreign.asOf, unit: '%', source: `flows:${s}/foreign@${d.flows.foreign.asOf}`,
       text: `${s} đến phiên ${day(d.flows.foreign.asOf)}: ${note ?? 'không có phân kỳ giá – khối ngoại theo điều kiện của hệ thống'}.` })];
   } },
+  eps: valuation('EPS', (v, quarter) => `: ${vnd.format(v.eps)} đồng/cổ phiếu, 4 quý gần nhất đến ${quarter}`),
+  'pe-ratio': valuation('P/E', (v, quarter) => (v.pe == null ? ` không tính được vì EPS 4 quý gần nhất đến ${quarter} không dương (${vnd.format(v.eps)} đồng)`
+    : `: ${dec(2).format(v.pe)} lần, tính trên ${atClose(v)} và EPS 4 quý gần nhất đến ${quarter} là ${vnd.format(v.eps)} đồng`)),
+  'pb-ratio': valuation('P/B', (v, quarter) => (v.pb == null ? ': nguồn chưa có số'
+    : `: ${dec(2).format(v.pb)} lần, tính trên ${atClose(v)} và vốn chủ sở hữu cuối ${quarter}`)),
   roe: { needs: 'symbol', field: 'roe', read: (d, s) => {
     if (!d.roe?.length) return null;
     const [latest, ...older] = d.roe;

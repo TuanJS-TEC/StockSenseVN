@@ -22,7 +22,7 @@ export const TOOLS = [
     { symbol: { type: 'string' } }, ['symbol']),
   fn('get_news', 'Tối đa 3 tin gần nhất gắn với một mã (tiêu đề, nguồn, ngày).', { symbol: { type: 'string' } }, ['symbol']),
   fn('search_knowledge', 'Tra kho nội dung đã duyệt: quy định giao dịch chứng khoán Việt Nam (trần, sàn, biên độ, bước giá, lô…), '
-    + 'khái niệm của hệ thống (dải 80%, mức biến động, R:R…), thuật ngữ, hồ sơ doanh nghiệp, và ROE theo năm của một mã (query "ROE", topic concept, điền symbols). '
+    + 'khái niệm của hệ thống (dải 80%, mức biến động, R:R…), thuật ngữ, hồ sơ doanh nghiệp, và ROE, EPS, P/E, P/B của một mã (query là tên chỉ số, ví dụ "P/E", topic concept, điền symbols). '
     + 'Bắt buộc dùng trước khi nêu bất kỳ quy định hay con số nào về thị trường Việt Nam.',
   { query: { type: 'string', description: 'Câu hỏi hoặc khái niệm cần tra, tiếng Việt' },
     symbols: symbolList('Mã liên quan, nếu có'),

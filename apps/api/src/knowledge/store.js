@@ -58,7 +58,8 @@ export function validateEntry(entry, file = null) {
   for (const alias of entry.aliases ?? []) {
     const norm = searchNormalize(alias);
     // A short alias such as "rs" would match half the questions; legacy keys keep their own rules (legacy.keys).
-    if (norm.replace(/[^a-z0-9]/g, '').length < 3) fail(`alias "${alias}" is shorter than 3 letters or digits`);
+    // "p/e" is one token, so it is specific enough.
+    if (norm.replace(/[^a-z0-9]/g, '').length < 3 && !/^[a-z]\/[a-z]$/.test(norm)) fail(`alias "${alias}" is shorter than 3 letters or digits`);
   }
   if (!list(entry.example_questions, isText)) fail('example_questions must be a list of strings');
   for (const field of ['definition', 'implementation_definition', 'formula', 'unit', 'interpretation', 'answer_detail']) {

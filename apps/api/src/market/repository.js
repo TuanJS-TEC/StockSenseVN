@@ -230,6 +230,12 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
         console.error('[StockSense API] annual financials unavailable', error.message);
         return { value: null, unavailable: true };
       });
+    const valuation = pool.query(`SELECT trade_date::text AS trade_date, close, eps, pe, pb, fiscal_period, shares_pending
+        FROM symbol_valuations WHERE symbol = $1`, [symbol.toUpperCase()])
+      .then((read) => ({ value: mapValuation(read.rows[0]) })).catch((error) => {
+        console.error('[StockSense API] valuations unavailable', error.message);
+        return { value: null, unavailable: true };
+      });
     const { rows } = await pool.query(`${symbolSelect}
       WHERE price.close_price IS NOT NULL AND s.symbol = $1 AND s.is_enabled = true LIMIT 1`, [symbol.toUpperCase()]);
     if (!rows[0]) return null;
@@ -248,10 +254,11 @@ export function createPostgresMarketRepository(pool, { modelVersion = process.en
     const recentNews = flags[0].recent_news;
     const newsTracked = flags[0].news_tracked !== false;
     const missingNews = newsTracked && recentNews === 0;
-    const [rsRead, flowRead, roeRead] = [await rs, await flows, await roe];
+    const [rsRead, flowRead, roeRead, valuationRead] = [await rs, await flows, await roe, await valuation];
     // dataUnavailable: reads that failed (as opposed to "no data"), so the chat can say which one it is.
-    const dataUnavailable = [...(rsRead.unavailable ? ['relativeStrength'] : []), ...(flowRead.unavailable ? ['flows'] : []), ...(roeRead.unavailable ? ['roe'] : [])];
-    return { ...item, relativeStrength: rsRead.get(item.symbol) ?? null, flows: flowRead.get(item.symbol) ?? null, roe: roeRead.value, dataUnavailable,
+    const dataUnavailable = [...(rsRead.unavailable ? ['relativeStrength'] : []), ...(flowRead.unavailable ? ['flows'] : []), ...(roeRead.unavailable ? ['roe'] : []),
+      ...(valuationRead.unavailable ? ['valuation'] : [])];
+    return { ...item, relativeStrength: rsRead.get(item.symbol) ?? null, flows: flowRead.get(item.symbol) ?? null, roe: roeRead.value, valuation: valuationRead.value, dataUnavailable,
       newsPulse: newsTracked ? newsPulse(flags[0]) : null, dataFlags: { stalePrice, newsTracked, missingNews, recentNews }, dataStatus: stalePrice ? 'stale' : missingNews ? 'missing_news' : 'complete' };
   }
 
@@ -602,4 +609,11 @@ export function sortScreener(items, { sort = 'symbol', direction = 'asc' } = {})
     if (NULLS_LAST.has(key) && (a[key] == null || b[key] == null)) return (a[key] == null) - (b[key] == null);
     return factor * ((a[key] ?? 0) - (b[key] ?? 0));
   });
+}
+
+// symbol_valuations (migration 045). While the share count lags a price adjustment the figures are withheld, not sent.
+function mapValuation(row) {
+  if (!row?.fiscal_period) return null;
+  const at = { asOf: row.trade_date, sharesPending: row.shares_pending };
+  return row.shares_pending ? at : { ...at, close: number(row.close), eps: number(row.eps), pe: number(row.pe), pb: number(row.pb), period: row.fiscal_period };
 }

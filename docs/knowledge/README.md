@@ -28,7 +28,7 @@ apps/api/src/knowledge/
 ```
 
 Schema một entry: xem `validateEntry` (store.js). Các trường bắt buộc gồm id, version, category, title, status (`draft`,
-`in_review`, `retired`), visibility, aliases (≥ 3 chữ/số), example_questions, các trường A (định nghĩa chung), B (cách
+`in_review`, `retired`), visibility, aliases (≥ 3 chữ/số, hoặc dạng "p/e"), example_questions, các trường A (định nghĩa chung), B (cách
 StockSenseVN tính, tham số kèm `source_ref`), C (`required_runtime_fields`: đường dẫn, loại và adapter, không có giá trị), sources
 (type, title, ref, revision, section, checked_at), hiệu lực, unresolved. Văn bản phục vụ không được chứa URL, HTML hay link Markdown.
 Content hash = sha256 của JSON chuẩn hóa, bỏ trường `status`.

@@ -61,8 +61,8 @@ describe('the store as committed', () => {
   });
   it('holds the owner approvals of 2026-12-04 (26 company profiles, 11 texts of §1–§5, 20 glossary version 2); volatility-level@1 stays an unverified claim', () => {
     const approved = CONTENT.publication.approvals.map((a) => a.id);
-    expect(approved.filter((id) => !id.startsWith('company-')).sort()).toEqual([...FAQ_APPROVED, ...GLOSSARY_V2_APPROVED, ...KNOWLEDGE_V1_APPROVED, ...FUNDAMENTALS_APPROVED, 'roe'].sort()); // roe@2, approved 2026-12-13
-    expect(approved).toHaveLength(26 + 11 + 22 + 4 + 4 + 7 + 1);
+    expect(approved.filter((id) => !id.startsWith('company-')).sort()).toEqual([...FAQ_APPROVED, ...GLOSSARY_V2_APPROVED, ...KNOWLEDGE_V1_APPROVED, ...FUNDAMENTALS_APPROVED, 'roe', 'eps', 'pe-ratio', 'pb-ratio'].sort()); // the last four: version 2, approved 2026-12-13
+    expect(approved).toHaveLength(26 + 11 + 22 + 4 + 4 + 7 + 4);
     expect(CONTENT.publication.approval_claims.map((c) => `${c.id}@${c.version}:${c.status}`)).toEqual(['volatility-level@1:unverified']);
     expect(servedView(CONTENT).served.size).toBe(73);
     expect(servedView(CONTENT, { policy: 'legacy' }).served.size).toBe(73);
@@ -213,7 +213,7 @@ describe('retrieval', () => {
   it('serves no wrong entry on the fundamentals set (published only), f33 pinned', () => {
     const result = evaluate({ questions: FUNDAMENTALS, mode: 'published-only' });
     expect(result.wrongServed).toEqual(['f33']);
-    expect(result.rows.filter((r) => r.expected.length && r.outcome !== 'served_correct').map((r) => r.id)).toEqual(['f41', 'f43']);
+    expect(result.rows.filter((r) => r.expected.length && r.outcome !== 'served_correct').map((r) => r.id)).toEqual([]);
     expect(result.rows.filter((r) => r.outcome === 'clarify_wrong').map((r) => r.id))
       .toEqual(['f01', 'f02', 'f07', 'f14', 'f15', 'f17', 'f25', 'f26', 'f38', 'f40', 'f49', 'f50']); // f50: roe@2 says "báo cáo tài chính"
   });
@@ -264,6 +264,41 @@ describe('ROE of a symbol (roe@2, annual_financials)', () => {
     const invented = await run('ROE của FPT năm 2025 là 31,9%.');
     expect(invented.content).not.toContain('31,9');
     expect(invented.content).toContain(LINE);
+  });
+});
+
+describe('EPS, P/E and P/B of a symbol (symbol_valuations)', () => {
+  const at = { asOf: '2026-12-11', sharesPending: false, close: 47_600, period: 'Q3 2026' };
+  const VALUATION = { FPT: { ...at, eps: 5456, pe: 8.73, pb: 2.09 }, TCB: { asOf: '2026-12-11', sharesPending: true }, HPG: { ...at, eps: -500, pe: null, pb: 1.1 }, VNM: null };
+  const items = Object.keys(VALUATION).map((symbol) => ({ symbol, exchange: 'HOSE', industry: null }));
+  const bot = createChatAssistant({ knowledgeContent: publish(['eps@2', 'pe-ratio@2', 'pb-ratio@2']), now: () => Date.parse('2026-12-14T03:00:00Z'), market: {
+    board: async () => ({ date: '2026-12-11', items }), calendar: async () => ({ days: [], ranges: [] }), status: async () => ({ state: 'live' }),
+    prices: async () => ({ items: [] }), nlpNews: async () => ({ items: [] }), summary: async () => ({ indices: [] }),
+    symbol: async (symbol) => ({ symbol, analysisEnabled: true, valuation: VALUATION[symbol], dataUnavailable: [] }) } });
+  const ask = (question) => bot.answer({ user: { id: 'u1', role: 'investor' }, question });
+
+  it.each([
+    ['EPS của FPT', 'EPS của FPT: 5.456 đồng/cổ phiếu, 4 quý gần nhất đến quý 3/2026 (Finhay).'],
+    ['P/E của FPT bao nhiêu?', 'P/E của FPT: 8,73 lần, tính trên giá đóng cửa 47.600 đồng phiên 11/12/2026 và EPS 4 quý gần nhất đến quý 3/2026 là 5.456 đồng (Finhay).'],
+    ['p/b fpt', 'P/B của FPT: 2,09 lần, tính trên giá đóng cửa 47.600 đồng phiên 11/12/2026 và vốn chủ sở hữu cuối quý 3/2026 (Finhay).'],
+    ['P/E của HPG', 'P/E của HPG không tính được vì EPS 4 quý gần nhất đến quý 3/2026 không dương (-500 đồng) (Finhay).'],
+  ])('"%s"', async (question, line) => {
+    const reply = await ask(question);
+    expect(reply.content).toContain(line);
+    expect(reply.citations.at(-1)).toMatchObject({ type: 'financials', label: expect.stringContaining('đến quý 3/2026 (Finhay)') });
+  });
+  it('gives no figure while the share count lags the price, and says why', async () => {
+    const reply = await ask('P/E của TCB');
+    expect(reply.content).toContain('P/E của TCB: tạm chưa hiển thị.');
+    expect(reply.items.at(-1)).toMatchObject({ symbol: 'TCB', status: 'missing', reasonCode: 'shares_pending' });
+    expect((await ask('P/E của VNM')).items.at(-1)).toMatchObject({ symbol: 'VNM', status: 'missing', reasonCode: 'no_data' });
+  });
+  it('two ratios of one symbol share one source; "P/E là gì?" names no symbol', async () => {
+    const reply = await ask('EPS và P/E của FPT');
+    expect(reply.content).toContain('EPS của FPT: 5.456');
+    expect(reply.content).toContain('P/E của FPT: 8,73');
+    expect(reply.citations.filter((c) => c.type === 'financials')).toHaveLength(1);
+    expect((await ask('P/E là gì?')).content).not.toContain('FPT');
   });
 });
 

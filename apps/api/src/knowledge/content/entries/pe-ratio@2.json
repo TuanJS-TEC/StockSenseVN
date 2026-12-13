@@ -1,0 +1,76 @@
+{
+  "status": "draft",
+  "visibility": "public",
+  "definition": null,
+  "implementation_definition": null,
+  "formula": "P/E = Giá cổ phiếu / EPS",
+  "parameters": [],
+  "unit": null,
+  "interpretation": null,
+  "limitations": [
+    "P/E từng mã trên StockSense dùng EPS của 4 quý gần nhất, tính trên số cổ phiếu niêm yết mới nhất (dữ liệu Finhay); EPS âm thì không tính P/E."
+  ],
+  "not_equivalent_to": [],
+  "answer_detail": null,
+  "related_ids": [
+    "eps"
+  ],
+  "required_runtime_fields": [
+    {
+      "path": "valuation",
+      "kind": "observed",
+      "adapter": "market.symbol"
+    }
+  ],
+  "effective_from": "2026-12-13",
+  "review_after": "2027-06-01",
+  "unresolved": [
+    {
+      "field": "approval",
+      "question": "Bản nháp 13/12/2026. Chờ chủ dự án duyệt nguyên văn answer_short."
+    },
+    {
+      "field": "sources",
+      "question": "Nguồn là tài liệu kiến thức của một công ty chứng khoán (chủ dự án đồng ý 12/12/2026), không phải văn bản pháp luật hay chuẩn mực kế toán."
+    }
+  ],
+  "id": "pe-ratio",
+  "version": 2,
+  "category": "indicator",
+  "title": "P/E (giá trên lợi nhuận mỗi cổ phiếu)",
+  "aliases": [
+    "p/e",
+    "chỉ số p/e",
+    "hệ số p/e",
+    "tỷ số p/e",
+    "giá trên thu nhập",
+    "giá trên lợi nhuận",
+    "price to earnings"
+  ],
+  "example_questions": [
+    "P/E là gì?",
+    "Chỉ số P/E tính thế nào?"
+  ],
+  "legacy": {
+    "kind": "glossary",
+    "keys": [
+      "p/e",
+      "chi so p/e",
+      "he so p/e",
+      "pe ratio"
+    ],
+    "order": 24,
+    "note": "New entry, not live before the store: \"P/E\", \"P/B\", \"D/E\" are shorter than the 3-letter alias minimum, so the rules glossary route carries them."
+  },
+  "answer_short": "P/E cho biết nhà đầu tư đang trả bao nhiêu đồng giá cổ phiếu cho 1 đồng lợi nhuận trên mỗi cổ phiếu (EPS) của doanh nghiệp.\n\nCông thức: P/E = Giá cổ phiếu ÷ EPS.\n\nVí dụ: giá cổ phiếu 30.000 đồng, EPS 2.000 đồng thì P/E = 30.000 ÷ 2.000 = 15 lần.\n\nP/E thay đổi theo giá mỗi phiên và theo EPS mỗi kỳ báo cáo. P/E từng mã trên StockSense dùng EPS của 4 quý gần nhất, tính trên số cổ phiếu niêm yết mới nhất (dữ liệu Finhay); EPS âm thì không tính P/E. Nguồn của công thức: tài liệu kiến thức của Chứng khoán DSC. Đây không phải đánh giá hay khuyến nghị về cổ phiếu.",
+  "sources": [
+    {
+      "type": "url",
+      "title": "Chứng khoán DSC — 5 chỉ số phân tích cơ bản",
+      "ref": "https://www.dsc.com.vn/kien-thuc/5-chi-so-quan-trong-cua-phan-tich-co-ban-trong-chung-khoan",
+      "revision": "Trang kiến thức của Công ty Cổ phần Chứng khoán DSC, bản đọc ngày 12/12/2026",
+      "section": "mục “Chỉ số P/E & P/B”: “P/E thể hiện mối tương quan giữa giá thị trường của cổ phiếu và lợi nhuận trên mỗi cổ phiếu (EPS). Đây là chỉ số cho biết nhà đầu tư phải trả bao nhiêu tiền cho 1 đồng lợi nhuận mà doanh nghiệp tạo ra.” “P/E = Giá cổ phiếu / EPS”",
+      "checked_at": "2026-12-12"
+    }
+  ]
+}

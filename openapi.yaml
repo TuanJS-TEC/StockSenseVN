@@ -1832,6 +1832,17 @@ components:
           type: [array, 'null']
           description: Annual ROE, newest first, up to 3 fiscal years = net profit after tax / average of opening and closing equity x 100 (annual_financials, Finhay via AI_Core). Null when no year can be computed. Symbol detail only
           items: { type: object, properties: { year: { type: integer }, pct: { type: number } } }
+        valuation:
+          type: [object, 'null']
+          description: Latest EPS (trailing 4 quarters, parent shareholders, listed shares), P/E and P/B from Finhay via AI_Core (symbol_valuations). Only asOf and sharesPending when the share count lags a price adjustment. Symbol detail only
+          properties:
+            asOf: { type: string, format: date }
+            sharesPending: { type: boolean }
+            close: { type: number }
+            eps: { type: number, description: VND per share }
+            pe: { type: [number, 'null'], description: Null when EPS is not positive }
+            pb: { type: [number, 'null'] }
+            period: { type: string, description: 'Newest quarter included, e.g. Q3 2026' }
         foreignNet20: { type: [number, 'null'], description: 'Screener items only: flows.foreign.net20' }
         closePrice: { type: number }
         priceDate: { type: [string, 'null'], format: date }

@@ -5,7 +5,7 @@
 -- The password is a psql variable and is never stored here. Rerunning resets the grants to exactly this list.
 -- 2026-12-04: investor_netflows and interbank_rates (migrations 036/037) added; without them the chat's market reads of
 -- net flows and the interbank light fail with "permission denied" (found on staging; live not yet regranted).
--- 2026-12-13: annual_financials (migration 044) added; without it the chat says the ROE read is unavailable.
+-- 2026-12-13: annual_financials and symbol_valuations (migrations 044/045) added; without them the chat says ROE, EPS, P/E and P/B are unavailable.
 SELECT format('CREATE ROLE stocksense_chat_market_ro LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD %L', :'password')
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'stocksense_chat_market_ro') \gexec
 ALTER ROLE stocksense_chat_market_ro LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD :'password';
@@ -19,5 +19,5 @@ GRANT SELECT ON
   market_index_daily, market_indices, market_summary, index_memberships,
   news_items, news_item_symbols, nlp_news, symbol_session_profile,
   market_calendar_coverage, symbol_session_exceptions,
-  investor_netflows, interbank_rates, annual_financials
+  investor_netflows, interbank_rates, annual_financials, symbol_valuations
 TO stocksense_chat_market_ro;
