@@ -15,3 +15,14 @@ new_usecase.md
 AI-Core/
 /reports/
 .verify-runs/
+
+# Markdown: ignore everything except system docs (READMEs, docs/, project docs, project skill)
+*.md
+!/README.md
+!/apps/*/README.md
+!/apps/api/acceptance/README.md
+!/mobile/README.md
+!/mobile/AGENTS.md
+!/docs/**/*.md
+!/.claude/skills/**/*.md
+!/Tài liệu chạy dự án/**/*.md
