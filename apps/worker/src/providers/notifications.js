@@ -4,11 +4,12 @@ export function emailProviderConfigured() {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_FROM && process.env.SMTP_USER && process.env.SMTP_PASS);
 }
 
-export async function sendNotificationEmail(to, subject, text) {
+// html is optional: without it the email is text only.
+export async function sendNotificationEmail(to, subject, text, html) {
   if (!emailProviderConfigured()) throw Object.assign(new Error('SMTP is not configured.'), { code: 'EMAIL_NOT_CONFIGURED' });
   const transport = nodemailer.createTransport({ host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 587),
     secure: process.env.SMTP_SECURE === 'true', auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }, requireTLS: process.env.SMTP_SECURE !== 'true' });
-  await transport.sendMail({ from: process.env.SMTP_FROM, to, subject, text });
+  await transport.sendMail({ from: process.env.SMTP_FROM, to, subject, text, ...(html ? { html } : {}) });
 }
 
 export async function sendTelegramMessage(chatId, text) {

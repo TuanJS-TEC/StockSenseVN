@@ -2,7 +2,7 @@ import { parseArgs } from 'node:util';
 import pg from 'pg';
 import { createSsiProvider } from './providers/ssi.js';
 import { sendNotificationEmail } from './providers/notifications.js';
-import { alertText } from './jobs/notification-delivery.js';
+import { alertHtml, alertText } from './jobs/notification-delivery.js';
 import { latestSession, loadDigest, runMarketDigest } from './jobs/market-digest.js';
 
 // No arguments: today's digest to every active user. --to <email>: the newest session's digest to that address only, nothing is stored.
@@ -20,7 +20,7 @@ try {
   if (values.to) {
     const digest = await loadDigest({ pool, provider, date: await latestSession(pool) });
     const text = alertText({ ...digest, alert_type: 'market_digest' });
-    await sendNotificationEmail(values.to, digest.title, text);
+    await sendNotificationEmail(values.to, digest.title, text, alertHtml({ alert_type: 'market_digest', payload: { html: digest.html } }));
     console.info(`[StockSense digest] test email sent.\n${text}`);
   } else {
     const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
